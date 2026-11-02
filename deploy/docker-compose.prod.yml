@@ -1,0 +1,34 @@
+# Production database for the single-VM layout (docs/OPERATOR.md section 8). Postgres only: the API
+# and the video worker run on the host under systemd, and nothing in the app uses Redis yet
+# (docs/adr/0001-engine-video-jobs.md), so there is no redis service here.
+# Use: POSTGRES_PASSWORD=<long random> docker compose -f deploy/docker-compose.prod.yml up -d
+# The published port is bound to 127.0.0.1: only the host's API and worker reach it.
+name: yourtutor-prod # pinned so the data volume keeps its name wherever the file is run from
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-tutor}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD to a long random value}
+      POSTGRES_DB: ${POSTGRES_DB:-yourtutor}
+    # One API process and one worker: a small pool is plenty and leaves memory for the engine.
+    command: ["postgres", "-c", "max_connections=50", "-c", "shared_buffers=256MB"]
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ../infra/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-tutor} -d ${POSTGRES_DB:-yourtutor}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  postgres_data:
