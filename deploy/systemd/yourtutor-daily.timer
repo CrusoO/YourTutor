@@ -1,0 +1,12 @@
+# Runs yourtutor-daily.service once a day. Persistent: a run missed while the VM was off happens
+# at the next boot. Enable the timer, not the service: systemctl enable --now yourtutor-daily.timer
+[Unit]
+Description=Run the YourTutor daily jobs
+
+[Timer]
+OnCalendar=*-*-* 20:00:00 UTC
+RandomizedDelaySec=600
+Persistent=true
+
+[Install]
+WantedBy=timers.target
