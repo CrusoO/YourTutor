@@ -1,0 +1,25 @@
+# YourTutor API on the single VM (docs/OPERATOR.md section 8.2). Not tested under systemd.
+# Install: copy to /etc/systemd/system/, then `systemctl daemon-reload && systemctl enable --now yourtutor-api`.
+# Layout assumed (deploy/setup-vm.sh creates it): code in /srv/yourtutor, a venv in /srv/yourtutor/venv,
+# settings in /srv/yourtutor/.env (chmod 600, owned by the yourtutor user, never committed).
+[Unit]
+Description=YourTutor API
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+User=yourtutor
+WorkingDirectory=/srv/yourtutor/apps/api
+EnvironmentFile=/srv/yourtutor/.env
+Environment=PYTHONUTF8=1
+# One process on purpose: the rate limits live in memory (GO_NO_GO known gaps), so a second
+# worker process would double every limit. Listens on this machine only; Caddy is the front door.
+ExecStart=/srv/yourtutor/venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --workers 1
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+
+[Install]
+WantedBy=multi-user.target

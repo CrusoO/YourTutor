@@ -1,0 +1,32 @@
+# Video-job worker on the same VM as the API: it claims queued jobs from the database and runs the
+# engine (`pnpm video:job`). Not tested under systemd. Install like yourtutor-api.service.
+# Needs on the host: Node with corepack/pnpm, ffmpeg, the engine's Python voice packages and
+# Playwright Chromium, all installed for the yourtutor user (deploy/setup-vm.sh).
+[Unit]
+Description=YourTutor video-job worker
+After=network-online.target yourtutor-api.service
+Wants=network-online.target
+
+[Service]
+User=yourtutor
+WorkingDirectory=/srv/yourtutor/apps/api
+EnvironmentFile=/srv/yourtutor/.env
+Environment=PYTHONUTF8=1
+# One worker, one job at a time: a render is CPU bound (about 1.4 s of work per second of video)
+# and the engine's own job limits are not all applied yet (engine ADR 0093).
+ExecStart=/srv/yourtutor/venv/bin/python -m app.video_jobs
+Restart=always
+RestartSec=5
+# Stopping the unit stops the whole group, so the browser, ffmpeg and python the engine started
+# do not outlive a cancelled or crashed job.
+KillMode=control-group
+TimeoutStopSec=30
+# Lowest priority and a memory ceiling, so a render cannot starve the API on the same machine.
+Nice=10
+MemoryMax=16G
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+
+[Install]
+WantedBy=multi-user.target
