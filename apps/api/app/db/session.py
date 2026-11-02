@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Generator
+from urllib.parse import quote
 
 from fastapi import HTTPException
 from sqlalchemy import create_engine
@@ -12,8 +13,12 @@ from app.config import settings
 def database_url(override: str | None = None) -> str:
     if override:
         return override
+    # Escaped so a password with "@", ":", "/" or "#" (a managed database may issue one) cannot
+    # be read as part of the host.
+    user = quote(settings.postgres_user, safe="")
+    password = quote(settings.postgres_password, safe="")
     return (
-        f"postgresql+psycopg://{settings.postgres_user}:{settings.postgres_password}"
+        f"postgresql+psycopg://{user}:{password}"
         f"@{settings.postgres_host}:{settings.postgres_port}/{settings.postgres_db}"
     )
 
