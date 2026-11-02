@@ -79,8 +79,8 @@ as_app uv pip install --python "$VENV/bin/python" kokoro-onnx onnxruntime soundf
 
 step "engine: dependencies and the headless browser"
 as_app bash -c "cd '$ENGINE_DIR' && pnpm install --frozen-lockfile"
-(cd "$ENGINE_DIR" && runuser -u "$APP_USER" -- pnpm exec playwright install-deps chromium 2>/dev/null) || \
-  (cd "$ENGINE_DIR" && pnpm exec playwright install-deps chromium)
+# The browser's system libraries need root (apt); the browser itself is installed as the service user.
+(cd "$ENGINE_DIR" && pnpm exec playwright install-deps chromium)
 as_app bash -c "cd '$ENGINE_DIR' && pnpm exec playwright install chromium"
 
 step "systemd units"
