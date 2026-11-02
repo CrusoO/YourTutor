@@ -12,6 +12,10 @@ User=yourtutor
 WorkingDirectory=/srv/yourtutor/apps/api
 EnvironmentFile=/srv/yourtutor/.env
 Environment=PYTHONUTF8=1
+# The engine runs its voice worker through EVE_PYTHON (default: whatever `python` is on PATH):
+# point both at the environment that has kokoro-onnx installed.
+Environment=EVE_PYTHON=/srv/yourtutor/venv/bin/python
+Environment=PATH=/srv/yourtutor/venv/bin:/usr/local/bin:/usr/bin:/bin
 # One worker, one job at a time: a render is CPU bound (about 1.4 s of work per second of video)
 # and the engine's own job limits are not all applied yet (engine ADR 0093).
 ExecStart=/srv/yourtutor/venv/bin/python -m app.video_jobs
