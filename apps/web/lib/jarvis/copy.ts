@@ -1,0 +1,27 @@
+import type { Say } from "./types";
+import { coreCopy } from "./copy.core.en";
+import { opticsCopy } from "./copy.optics.en";
+import { uiCopy } from "./copy.ui.en";
+
+/**
+ * The one place a `Say` becomes text. Tables are per area so builders never edit the same file:
+ * core (router, formulas, equations), optics (mirrors, lenses, diagnosis of optics), ui (screens).
+ * Another language is added by shipping another set of tables and choosing it here; nothing in code names a language.
+ * A missing key returns the key itself, and a test fails on any key that is used but missing.
+ */
+const EN: Record<string, string> = { ...coreCopy, ...opticsCopy, ...uiCopy };
+
+export function copyTables(): Record<string, string> {
+  return EN;
+}
+
+export function copy(say: Say, table: Record<string, string> = EN): string {
+  const raw = table[say.key];
+  if (raw === undefined) return say.key;
+  const params = say.params ?? {};
+  return raw.replace(/\{(\w+)\}/g, (_m, name: string) => (name in params ? String(params[name]) : `{${name}}`));
+}
+
+export function say(key: string, params?: Record<string, string | number>): Say {
+  return params ? { key, params } : { key };
+}

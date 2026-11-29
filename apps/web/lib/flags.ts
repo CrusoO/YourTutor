@@ -58,3 +58,35 @@ export function stepEntryEnabled(): boolean {
 export function reviewerDeskEnabled(): boolean {
   return process.env.NEXT_PUBLIC_REVIEWER_DESK === "true";
 }
+
+/**
+ * The guided tutor ("Jarvis"): type any problem, Brownie reads it on the device, finds where you go wrong, and teaches with
+ * voice, drawings and figures you can move. THE MASTER SWITCH: set NEXT_PUBLIC_JARVIS_ENABLED to exactly "false" and the
+ * whole feature disappears (the page 404s and no entry point shows). Off in production unless exactly "true"; on by default
+ * only in `next dev`. Everything below is also off when this is off.
+ */
+export function jarvisEnabled(): boolean {
+  const v = process.env.NEXT_PUBLIC_JARVIS_ENABLED;
+  if (v === "true") return true;
+  if (v === "false") return false;
+  return process.env.NODE_ENV === "development";
+}
+
+/** Spoken lines in the guided tutor (the browser's own voice). On with the master switch unless exactly "false". */
+export function jarvisVoiceEnabled(): boolean {
+  return jarvisEnabled() && process.env.NEXT_PUBLIC_JARVIS_VOICE !== "false";
+}
+
+/**
+ * Speaking to the guided tutor with the browser's speech recognition. Off unless exactly "true": the browser may send the
+ * audio to its maker, so it needs the family's consent first. The transcript only fills the text box; it is read on the
+ * device like typed text.
+ */
+export function jarvisListenEnabled(): boolean {
+  return jarvisEnabled() && process.env.NEXT_PUBLIC_JARVIS_LISTEN === "true";
+}
+
+/** A model that words explanations for problems the device cannot solve. Off unless exactly "true". Not built yet: this only reserves the switch. */
+export function jarvisModelEnabled(): boolean {
+  return jarvisEnabled() && process.env.NEXT_PUBLIC_JARVIS_MODEL === "true";
+}

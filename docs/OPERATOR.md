@@ -450,6 +450,7 @@ Settings, by name only (never write values into the repo):
 - Database: the `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `POSTGRES_HOST`, `POSTGRES_PORT` settings (a hosted Postgres such as Neon; the API refuses the default dev password in production).
 - Sign-in codes: for a pilot that also has learners, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`. For reviewers only, no SMTP is needed: set `REVIEWERS_ONLY=true` and hand out admin-issued codes (section 11).
 - Reviewer desk: `REVIEWER_DESK_ENABLED=true` on the API, `NEXT_PUBLIC_REVIEWER_DESK=true` on the web build; optional `REVIEWER_ALLOWLIST`, `REVIEWER_DAILY_CAP_SECONDS`, `REVIEW_RATE_PER_DECISION_INR`, `REVIEW_MONTHLY_CAP_INR`.
+- Guided tutor (`/ask`): web build only, no API setting. `NEXT_PUBLIC_JARVIS_ENABLED=true` turns it on in production; set it to `false` (or remove it) and rebuild to turn the route and every link to it off at once. Optional: `NEXT_PUBLIC_JARVIS_VOICE=false` (no spoken lines), `NEXT_PUBLIC_JARVIS_LISTEN=true` (microphone; the browser may send audio to its maker, so only with consent), `NEXT_PUBLIC_JARVIS_MODEL` (reserved, not built). Typed problems are read on the device and never sent.
 - Keep `ALLOW_DRAFT_CONTENT` and `SERVE_TIER_A_UNREVIEWED` false: the review routes read drafts directly and need neither.
 - `REVIEW_SNAPSHOT_ENABLED` (default true) and `REVIEW_SNAPSHOT_PATH` (default: the committed file) only need setting to turn the snapshot off or move it.
 
