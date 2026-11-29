@@ -168,6 +168,20 @@ describe("solution: verified only when the checks pass", () => {
     expect(s.steps.some((st) => st.math?.includes("1/f = 1/u + 1/v"))).toBe(true);
   });
 
+  it.each([
+    [mirrorFamily, "concave mirror f = 10 cm, u = 30 cm", "in front of the mirror", false],
+    [mirrorFamily, "concave mirror f = 10 cm, u = 5 cm", "behind the mirror", true],
+    [lensFamily, "convex lens f = 10 cm, u = 30 cm", "far side of the lens", false],
+    [lensFamily, "concave lens f = 10 cm, u = 30 cm", "same side of the lens as the object", true],
+  ])("%#: the sign sentence appears only for a negative image distance (%s)", (family, text, where, minus) => {
+    const t = copyTables();
+    const step = lessonOf(family, text).solution.steps.find((st) => st.say.key.startsWith("optics.sol.result_v"))!;
+    const words = copyTables()[step.say.key];
+    expect(t[step.say.key]).toBeTruthy();
+    expect(words).toContain(where);
+    expect(words.includes("minus sign")).toBe(minus);
+  });
+
   it("the answer is shown in the unit the student typed", () => {
     const l = lessonOf(mirrorFamily, "concave mirror f = 100 mm, u = 300 mm");
     expect(l.solution.answers[0].shown).toBe("150 mm");

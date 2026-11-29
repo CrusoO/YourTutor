@@ -108,9 +108,6 @@ export default function FigureCanvas({ view, cues, zonesLive, onZone, drag, band
             return (
               <>
                 <rect className="jv-band" x={Math.min(a, b)} y={view.viewBox.h * 0.2} width={Math.abs(b - a)} height={view.viewBox.h * 0.6} rx={4} />
-                <text className="jv-fnote" x={(a + b) / 2} y={view.viewBox.h * 0.2 - 4} textAnchor="middle">
-                  {copy({ key: "ui.figure.band" })}
-                </text>
               </>
             );
           })()}
@@ -132,23 +129,22 @@ export default function FigureCanvas({ view, cues, zonesLive, onZone, drag, band
               onKeyDown={zoneKey(z.id)}
             >
               <rect className="jv-s-zone" x={z.x} y={z.y} width={z.w} height={z.h} rx={6} />
-              <text x={z.x + z.w / 2} y={z.y + z.h / 2 + 3} textAnchor="middle">
-                {copy(z.label)}
+              <text x={z.x + z.w / 2} y={z.y + z.h / 2 + 4} textAnchor="middle">
+                {copy(z.short ?? z.label)}
               </text>
             </g>
           ))
         : null}
-      {h && drag ? (
+      {h && drag && drag.live ? (
         <g
-          className={drag.live ? "jv-drag" : undefined}
+          className="jv-drag"
           role="slider"
-          tabIndex={drag.live ? 0 : -1}
+          tabIndex={0}
           aria-label={copy(drag.spec.label)}
           aria-valuemin={drag.spec.min}
           aria-valuemax={drag.spec.max}
           aria-valuenow={drag.value}
-          aria-disabled={!drag.live}
-          data-testid="jv-handle"
+                    data-testid="jv-handle"
           onKeyDown={key}
           onPointerDown={(e) => {
             if (!drag.live) return;
@@ -168,12 +164,10 @@ export default function FigureCanvas({ view, cues, zonesLive, onZone, drag, band
             dragging.current = false;
           }}
         >
-          <rect className="jv-hit" x={h.x} y={h.y} width={h.w} height={h.h} />
-          {drag.live ? (
-            <text className="jv-dragtxt" x={h.x + h.w / 2} y={h.y + h.h + 12} textAnchor="middle">
-              {"< >"}
-            </text>
-          ) : null}
+          <rect className="jv-hit" x={h.x} y={h.y} width={h.w} height={h.h} rx={6} />
+          <g className="jv-grab" aria-hidden="true" transform={`translate(${h.x + h.w / 2} ${h.y + h.h + 10})`}>
+            <path d="M-14,0 l6,-5 v3.5 h16 v-3.5 l6,5 l-6,5 v-3.5 h-16 v3.5z" />
+          </g>
         </g>
       ) : null}
       {view.note ? (

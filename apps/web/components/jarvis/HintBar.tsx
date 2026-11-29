@@ -16,18 +16,20 @@ export default function HintBar({
   onStuck: () => void;
   videoOffered: boolean;
 }) {
+  const used = Math.min(3, hintsUsed);
+  const spent = used >= 3;
   return (
     <>
-      <div className="jv-acts" style={{ paddingTop: 0 }}>
+      <div className="jv-acts jv-help">
         {showHint ? (
-          <button type="button" className="jv-btn sec" onClick={onHint} disabled={hintsUsed >= 3}>
-            {copy({ key: "ui.hint.button" })}
+          <button type="button" className="jv-btn sec" onClick={onHint} disabled={spent}>
+            {spent ? copy({ key: "ui.hint.count", params: { n: 3 } }) : copy({ key: "ui.hint.button" })}
           </button>
         ) : null}
         <button type="button" className="jv-btn sec" onClick={onStuck}>
           {copy({ key: "ui.stuck.button" })}
         </button>
-        {showHint && hintsUsed > 0 ? <span className="jv-note" style={{ alignSelf: "center", padding: 0 }}>{copy({ key: "ui.hint.count", params: { n: Math.min(3, hintsUsed) } })}</span> : null}
+        {showHint && used > 0 && !spent ? <span className="jv-note jv-count">{copy({ key: "ui.hint.count", params: { n: used } })}</span> : null}
       </div>
       {videoOffered ? (
         <p className="jv-note" role="status">

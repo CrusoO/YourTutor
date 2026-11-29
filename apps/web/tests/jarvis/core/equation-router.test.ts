@@ -393,3 +393,18 @@ describe("router", () => {
     expect(JSON.stringify({ ...r, problem: { ...r.problem, extra: undefined } })).not.toContain("A car travels");
   });
 });
+
+describe("router: a mirror problem missing a number is not a tie with a formula", () => {
+  const ctx: RouterContext = { screen: () => "ok", families: FAMILIES };
+  it("asks for the missing object distance", () => {
+    const r = routeText("A concave mirror has focal length 10 cm. Where does the image form?", ctx);
+    expect(r.kind).toBe("solve");
+    expect(r.problem?.family).toBe("mirror");
+    expect(r.problem?.missing.map((m) => m.key)).toContain("u");
+  });
+  it("still lets a plain formula problem through to the formula family", () => {
+    const r = routeText("A car travels 150 km in 2 hours. What is its speed?", ctx);
+    expect(r.kind).toBe("solve");
+    expect(r.problem?.family).toBe("formula");
+  });
+});

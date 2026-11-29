@@ -76,9 +76,27 @@ const ZONES: Record<string, string> = {
   beyondF: "Same side, beyond F",
 };
 
+const ZONE_SHORT: Record<string, string> = {
+  behind: "Behind",
+  PF: "P to F",
+  FC: "F to C",
+  beyond: "Beyond C",
+  front: "In front",
+  behindPF: "P to F",
+  behindFar: "Beyond F",
+  same: "Object side",
+  lensF: "Inside F",
+  F2F: "F to 2F",
+  beyond2F: "Beyond 2F",
+  farSide: "Far side",
+  nearLens: "Inside F",
+  beyondF: "Beyond F",
+};
+
 function zoneRows(): Record<string, string> {
   const out: Record<string, string> = {};
   for (const [id, text] of Object.entries(ZONES)) out[`optics.zone.${id}`] = text;
+  for (const [id, text] of Object.entries(ZONE_SHORT)) out[`optics.zone.short.${id}`] = text;
   return out;
 }
 
@@ -248,7 +266,10 @@ export const opticsCopy: Record<string, string> = {
   "optics.sol.result_u": "The object is {u} away.",
   "optics.sol.rearrange_v": "Rearrange to find the image distance.",
   "optics.sol.sub_v": "Put in the focal length {f} and the object distance {u}.",
-  "optics.sol.result_v": "The image distance is {v}. A minus sign means a virtual image.",
+  "optics.sol.result_v.mirror.real": "The image distance is {v}. The image forms in front of the mirror.",
+  "optics.sol.result_v.mirror.virtual": "The image distance is {v}. A minus sign means a virtual image, and it sits behind the mirror.",
+  "optics.sol.result_v.lens.real": "The image distance is {v}. The image forms on the far side of the lens, away from the object.",
+  "optics.sol.result_v.lens.virtual": "The image distance is {v}. A minus sign means a virtual image, and it sits on the same side of the lens as the object.",
   "optics.sol.mag": "The magnification tells the size and whether it is upside down.",
   "optics.sol.height": "The image height is the magnification times the object height.",
 

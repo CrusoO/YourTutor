@@ -15,7 +15,7 @@ export const uiCopy: Record<string, string> = {
   "ui.toggle.voice": "Voice",
   "ui.toggle.captions": "Captions",
   "ui.toggle.group": "Sound and captions",
-  "ui.new": "Type a new problem",
+  "ui.new": "New problem",
 
   "ui.composer.label": "Type your problem",
   "ui.composer.placeholder": "Type your problem here",

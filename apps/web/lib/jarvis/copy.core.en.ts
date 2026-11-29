@@ -122,7 +122,7 @@ const fixed: Record<string, string> = {
   "core.route.empty": "Type a problem or a question and I will help.",
   "core.route.too_long": "That is a lot to read at once. Can you type just the problem, in a few lines?",
   "core.route.try_again": "Something went wrong on my side. Please try again.",
-  "core.route.unsure": "I could not read that as a problem I can check. You can type it again with the numbers and units, choose a topic, or ask for a video.",
+  "core.route.unsure": "I could not read that as a problem I can check. Try typing it again with the numbers and their units.",
   "core.route.ambiguous": "I can read that in more than one way. Which one do you mean?",
   "core.safety.distress": "I am glad you told me. You do not have to carry this alone. Please talk to someone you trust now, or call a local helpline. If you are in danger, call your local emergency number.",
   "core.safety.blocked": "I cannot help with that here. I can help with maths, science and everyday calculations.",
@@ -131,7 +131,7 @@ const fixed: Record<string, string> = {
   "core.greeting.bye": "See you next time. Keep going!",
   "core.greeting.smalltalk": "I am ready to help. Type a problem with its numbers and I will check it with you.",
   "core.concept.handoff":
-    "That is a question about an idea, and I only teach by solving problems with numbers. You can type a problem about it, pick a topic to practise, or ask for a video that explains the idea.",
+    "That is a question about an idea. Here I teach by working through problems with numbers, so type a problem about it and we will start there. The normal Brownie chat is the place for questions about ideas.",
   "core.choice.family.mirror": "A mirror problem",
   "core.choice.family.lens": "A lens problem",
   "core.choice.family.formula": "Use a formula with these numbers",

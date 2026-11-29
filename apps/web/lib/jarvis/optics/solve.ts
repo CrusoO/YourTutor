@@ -84,7 +84,7 @@ export function buildSolution(ctx: Ctx): Solution {
   } else {
     steps.push({ say: say("optics.sol.rearrange_v"), math: "1/v = 1/f - 1/u" });
     steps.push({ say: say("optics.sol.sub_v", { f: F, u: U }), math: `1/v = 1/${F} - 1/${U}` });
-    steps.push({ say: say("optics.sol.result_v", { v: V }), math: `v = ${V}` });
+    steps.push({ say: say(`optics.sol.result_v.${device}.${img.real ? "real" : "virtual"}`, { v: V }), math: `v = ${V}` });
     steps.push({ say: say("optics.sol.mag"), math: `m = -v/u = ${fmtNum(m)}` });
     const vAns = q("v", v, "m", V);
     const mAns = q("m", m, "", fmtNum(m));

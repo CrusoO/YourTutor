@@ -1,4 +1,5 @@
 import { cleanup, configure, render, screen, waitFor, within } from "@testing-library/react";
+import { renderToString } from "react-dom/server";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import JarvisApp from "@/components/jarvis/JarvisApp";
@@ -71,8 +72,9 @@ describe("JarvisApp", () => {
     await user.click(screen.getByRole("button", { name: "Give me a hint" }));
     await user.click(screen.getByRole("button", { name: "Give me a hint" }));
     expect(line()).toHaveTextContent("Third hint text.");
-    expect(screen.getByText("Hint 3 of 3")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Give me a hint" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Hint 3 of 3" })).toBeDisabled();
+    expect(screen.queryByRole("button", { name: "Give me a hint" })).toBeNull();
+    expect(screen.getAllByRole("button", { name: "I am still stuck" })).toHaveLength(1);
     handle.focus();
     await user.keyboard("{ArrowRight}");
     expect(line()).toHaveTextContent("Yes, that is big.");
@@ -80,6 +82,30 @@ describe("JarvisApp", () => {
     expect(line()).toHaveTextContent("Closer means bigger.");
     await user.click(screen.getByRole("button", { name: "Finish" }));
     expect(screen.queryByRole("button", { name: "Finish" })).toBeNull();
+  });
+
+  it("renders each help control once during explore, and the handle only while dragging is allowed", async () => {
+    const user = userEvent.setup();
+    render(<JarvisApp deps={fakeDeps()} />);
+    await typeAndSend(user, "x");
+    await user.click(await screen.findByRole("button", { name: "Yes, that is right" }));
+    expect(screen.queryByRole("slider")).toBeNull();
+    await user.click(within(screen.getByTestId("jv-figure")).getByRole("button", { name: "Zone B" }));
+    await waitFor(() => expect(line()).toHaveTextContent("Move the candle"));
+    expect(screen.getAllByRole("button", { name: "Give me a hint" })).toHaveLength(1);
+    expect(screen.getAllByRole("button", { name: "I am still stuck" })).toHaveLength(1);
+    expect(screen.getByRole("slider", { name: "Candle position" })).toBeInTheDocument();
+  });
+
+  it("first render matches the server: Voice and saved switches appear only after mount", () => {
+    vi.stubGlobal("speechSynthesis", { speak: vi.fn(), cancel: vi.fn() });
+    window.localStorage.setItem("yt_jarvis_captions", "0");
+    const html = renderToString(<JarvisApp deps={fakeDeps()} />);
+    expect(html).not.toContain("Voice");
+    expect(html).toContain('aria-pressed="true"');
+    render(<JarvisApp deps={fakeDeps()} />);
+    expect(screen.getByRole("button", { name: "Voice" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Captions" })).toHaveAttribute("aria-pressed", "false");
   });
 
   it("offers the stuck path and the words panel with the code checks", async () => {
@@ -126,7 +152,7 @@ describe("JarvisApp", () => {
     render(<JarvisApp deps={fakeDeps()} />);
     await typeAndSend(user, "hi there");
     await waitFor(() => expect(line()).toHaveTextContent("Hello there."));
-    await user.click(screen.getByRole("button", { name: "Type a new problem" }));
+    await user.click(screen.getByRole("button", { name: "New problem" }));
     await typeAndSend(user, "i will kill myself");
     await waitFor(() => expect(line()).toHaveTextContent("Please talk to someone you trust"));
     expect(screen.queryByTestId("jv-figure")).toBeNull();
@@ -258,12 +284,12 @@ describe("JarvisApp", () => {
     expect(await screen.findByLabelText(/type your problem/i)).toBeInTheDocument();
   });
 
-  it("returns to a blank screen from Type a new problem", async () => {
+  it("returns to a blank screen from New problem", async () => {
     const user = userEvent.setup();
     render(<JarvisApp deps={fakeDeps()} />);
     await typeAndSend(user, "x");
     await user.click(await screen.findByRole("button", { name: "Yes, that is right" }));
-    await user.click(screen.getByRole("button", { name: "Type a new problem" }));
+    await user.click(screen.getByRole("button", { name: "New problem" }));
     expect(line()).toHaveTextContent(/Hi, I am Brownie/);
     expect(screen.queryByTestId("jv-you")).toBeNull();
     expect(screen.queryByTestId("jv-figure")).toBeNull();

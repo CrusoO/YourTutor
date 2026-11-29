@@ -39,6 +39,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
   const [on, setOn] = useState(true);
   const [captions, setCaptions] = useState(true);
   const [voice, setVoice] = useState(false);
+  const [voiceReady, setVoiceReady] = useState(false); // read after mount so the first render matches the server
   const [view, setView] = useState<View>({ k: "blank" });
   const [typed, setTyped] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -56,6 +57,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
   useEffect(() => {
     setOn(readFlag(TUTOR_ON_KEY, true));
     setCaptions(readFlag(CAPTIONS_KEY, true));
+    setVoiceReady(jarvisVoiceEnabled() && speaker.available);
     const l = deps.learner.load();
     learnerRef.current = l;
     setLearner(l);
@@ -184,7 +186,9 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
   } else if (view.k === "lesson" && session) {
     line = session.line;
     mode = session.phase === "attempt" && session.attemptSpec ? "attempt" : null;
-    actions = session.actions.map((a) => ({ id: a.id, kind: a.kind, label: a.label, onPick: () => dispatch(a.event) }));
+    // hint and stuck live in the HintBar, so each shows once
+    const inHintBar = ["predict", "test", "attempt", "explore"].includes(session.phase);
+    actions = session.actions.filter((a) => !(inHintBar && (a.id === "hint" || a.id === "stuck"))).map((a) => ({ id: a.id, kind: a.kind, label: a.label, onPick: () => dispatch(a.event) }));
   }
 
   // ---- figure ----
@@ -230,7 +234,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
         <p className="jv-sub">{copy(say("ui.subtitle"))}</p>
       </div>
       <label className="jv-switch">
-        <input type="checkbox" checked={on} onChange={(e) => toggleOn(e.target.checked)} />
+        <input type="checkbox" className="jv-sw" checked={on} onChange={(e) => toggleOn(e.target.checked)} />
         {copy(say("ui.switch.label"))}
       </label>
     </div>
@@ -260,7 +264,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
       <style>{JARVIS_CSS}</style>
       {head}
       <ToggleBar
-        voiceAvailable={jarvisVoiceEnabled() && speaker.available}
+        voiceAvailable={voiceReady}
         voice={voice}
         captions={captions}
         onVoice={() => {

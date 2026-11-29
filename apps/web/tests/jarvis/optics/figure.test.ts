@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { copyTables } from "@/lib/jarvis/copy";
 import { figureIds, renderFigure } from "@/lib/jarvis/figures";
 import { AX, FPX, OBJ_H, VIEW_H, VIEW_W } from "@/lib/jarvis/optics/figure";
 import { imageFor } from "@/lib/jarvis/optics/math";
@@ -315,6 +316,11 @@ describe("cues, readouts, zones, handle", () => {
       expect(z.x).toBeGreaterThanOrEqual(0);
       expect(z.x + z.w).toBeLessThanOrEqual(VIEW_W);
       expect(z.label.key).toBe(`optics.zone.${z.id}`);
+      expect(z.short?.key).toBe(`optics.zone.short.${z.id}`);
+      const tbl = copyTables();
+      expect(tbl[`optics.zone.short.${z.id}`]).toBeTruthy();
+      expect(tbl[`optics.zone.short.${z.id}`].length).toBeLessThanOrEqual(11);
+      expect(tbl[`optics.zone.short.${z.id}`]).not.toContain("optics.");
     }
   });
   it("zones do not overlap", () => {

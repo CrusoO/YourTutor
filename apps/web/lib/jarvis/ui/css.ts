@@ -5,16 +5,21 @@ export const JARVIS_CSS = `
 .jv h1{font-size:1.4rem;line-height:1.2;margin:0}
 .jv .jv-sub{margin:2px 0 0;color:var(--c-muted);font-size:.9rem}
 .jv-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
-.jv-bar{display:flex;flex-wrap:wrap;gap:8px}
-.jv-tog,.jv-btn{font:inherit;font-size:.9rem;font-weight:600;min-height:44px;min-width:44px;padding:8px 14px;border-radius:12px;border:1.5px solid var(--c-line);background:var(--c-surface);color:var(--c-text);cursor:pointer;text-align:left}
-.jv-tog{border-radius:999px;text-align:center}
-.jv-tog[aria-pressed="true"]{background:var(--c-accent);border-color:var(--c-accent);color:var(--c-accent-fg,#fff)}
-.jv-btn.pri{background:var(--c-accent);border-color:var(--c-accent);color:var(--c-accent-fg,#fff)}
-.jv-btn.sec{background:transparent}
-.jv-btn:disabled{opacity:.6;cursor:default}
+.jv-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.jv .jv-tog.jv-tog,.jv .jv-btn.jv-btn{font-family:var(--ff-body,inherit);font-size:.95rem;font-weight:600;text-transform:none;letter-spacing:0;line-height:1.25;min-height:44px;min-width:44px;width:auto;max-width:100%;padding:8px 16px;border-radius:12px;border:1.5px solid var(--c-line);background:var(--c-surface);color:var(--c-text);cursor:pointer;text-align:left;display:inline-flex;align-items:center}
+.jv .jv-tog.jv-tog{border-radius:999px;text-align:center;justify-content:center;padding:8px 14px}
+.jv .jv-tog.jv-tog[aria-pressed="true"]{background:var(--c-accent);border-color:var(--c-accent);color:var(--c-accent-fg,#fff)}
+.jv .jv-btn.jv-btn.pri{background:var(--c-accent);border-color:var(--c-accent);color:var(--c-accent-fg,#fff)}
+.jv .jv-btn.jv-btn.sec{background:transparent}
+.jv .jv-btn.jv-btn:disabled,.jv .jv-tog.jv-tog:disabled{opacity:.65;cursor:default}
+.jv-help{padding-top:0;align-items:center}
+.jv-count{padding:0}
 .jv :is(button,textarea,input,summary,a,[role="slider"],[role="button"]):focus-visible{outline:3px solid var(--c-focus);outline-offset:2px}
-.jv-switch{display:flex;gap:8px;align-items:center;font-size:.9rem;min-height:44px}
-.jv-switch input{width:20px;height:20px}
+.jv .jv-switch{display:inline-flex;flex-direction:row;gap:10px;align-items:center;font-size:.95rem;font-weight:600;min-height:44px;cursor:pointer}
+.jv .jv-switch input.jv-sw{box-sizing:border-box;min-width:44px;max-width:44px;min-height:26px;max-height:26px;appearance:none;-webkit-appearance:none;flex:none;position:relative;width:44px;height:26px;margin:0;padding:0;border-radius:999px;border:1.5px solid var(--c-line);background:var(--c-surface-2,var(--c-surface));cursor:pointer;transition:background .15s}
+.jv .jv-switch input.jv-sw::before{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:var(--c-muted);transition:transform .15s,background .15s}
+.jv .jv-switch input.jv-sw:checked{background:var(--c-accent);border-color:var(--c-accent)}
+.jv .jv-switch input.jv-sw:checked::before{transform:translateX(18px);background:var(--c-accent-fg,#fff)}
 .jv-card{background:var(--c-surface);border:1px solid var(--c-line);border-radius:16px;overflow:hidden}
 .jv-bubble{margin-left:40px;padding:8px 12px;border-radius:14px 14px 4px 14px;background:var(--c-accent-soft,var(--c-surface));border:1px solid var(--c-line)}
 .jv-bubble b{display:block;font-size:.72rem;color:var(--c-muted);text-transform:uppercase;letter-spacing:.06em}
@@ -28,8 +33,8 @@ export const JARVIS_CSS = `
 .jv-chip.rule{background:var(--c-warning);color:var(--c-bg);border-color:transparent}
 .jv-acts{display:flex;flex-wrap:wrap;gap:8px;padding:8px 14px 14px}
 .jv-note{margin:0;padding:0 14px 12px;font-size:.85rem;color:var(--c-muted)}
-.jv-stage{background:var(--c-surface-2,var(--c-surface));padding:6px}
-.jv-stage svg{display:block;width:100%;height:auto;touch-action:none;user-select:none}
+.jv-stage{background:var(--c-surface-2,var(--c-surface));padding:0}
+.jv-stage svg{display:block;width:100%;height:auto;min-height:210px;touch-action:none;user-select:none}
 .jv-read{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px;margin:0;padding:8px 12px 10px;border-top:1px solid var(--c-line)}
 .jv-read div{font-size:.75rem;color:var(--c-muted)}
 .jv-read dd{margin:0;font-size:.95rem;font-weight:600;color:var(--c-text);font-variant-numeric:tabular-nums}
@@ -49,21 +54,21 @@ export const JARVIS_CSS = `
 .jv-s-bar{fill:var(--c-info);fill-opacity:.7;stroke:none}
 .jv-s-barAccent{fill:var(--c-warning);stroke:none}
 .jv-s-handle{fill:var(--c-accent);fill-opacity:.15;stroke:var(--c-accent);stroke-dasharray:3 3}
-.jv-s-label{fill:var(--c-text);font:600 10px system-ui,sans-serif;stroke:none}
+.jv-s-label{fill:var(--c-text);font:600 12px system-ui,sans-serif;stroke:none}
 .jv-s-zone{fill:var(--c-accent);fill-opacity:.08;stroke:var(--c-accent);stroke-dasharray:3 3;stroke-opacity:.8}
 .jv-zone{cursor:pointer}
 .jv-zone:hover rect,.jv-zone:focus rect{fill-opacity:.22}
-.jv-zone text{fill:var(--c-text);font:600 9.5px system-ui,sans-serif;pointer-events:none}
+.jv-zone text{fill:var(--c-text);font:600 11px system-ui,sans-serif;pointer-events:none}
 .jv-flame{fill:var(--c-warning);stroke:none}
 .jv-wick{stroke:var(--c-text);stroke-width:1}
 .jv-faded{opacity:.55}
 .jv-band{fill:var(--c-warning);fill-opacity:.25}
-.jv-fnote{fill:var(--c-warning);font:600 10px system-ui,sans-serif}
+.jv-fnote{fill:var(--c-warning);font:600 12px system-ui,sans-serif}
 .jv-drag{cursor:grab}
 .jv-drag:focus{outline:none}
 .jv-drag:focus-visible .jv-hit{stroke:var(--c-focus);stroke-width:2.5;stroke-dasharray:4 3}
-.jv-hit{fill:transparent;stroke:none}
-.jv-dragtxt{fill:var(--c-accent);font:600 9.5px system-ui,sans-serif}
+.jv-hit{fill:transparent;stroke:var(--c-accent);stroke-opacity:.35;stroke-dasharray:3 3}
+.jv-grab path{fill:var(--c-accent);stroke:none}
 @keyframes jv-in{from{opacity:0}to{opacity:1}}
 .jv-appear{animation:jv-in .5s ease both}
 @media (prefers-reduced-motion:reduce){.jv-appear{animation:none}}
@@ -75,7 +80,9 @@ export const JARVIS_CSS = `
 .jv details{border:1px solid var(--c-line);border-radius:14px;background:var(--c-surface);padding:10px 14px}
 .jv summary{cursor:pointer;font-weight:700;min-height:32px;color:var(--c-accent)}
 .jv details h3{font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--c-muted);margin:12px 0 4px}
-.jv details ol,.jv details ul{margin:0;padding-left:20px}
+.jv details ol,.jv details ul{margin:0;padding-left:20px;overflow-wrap:anywhere}
+.jv details{min-width:0;overflow-wrap:anywhere}
+.jv details p{margin:6px 0}
 .jv details li{margin-bottom:4px}
 .jv code{font-size:.85em;background:var(--c-surface-2,transparent);padding:0 4px;border-radius:4px;overflow-wrap:anywhere}
 .jv-meter{height:8px;background:var(--c-line);border-radius:4px;overflow:hidden}

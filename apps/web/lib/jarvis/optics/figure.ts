@@ -127,7 +127,8 @@ export function renderOptics(device: Device, spec: FigureSpec, state: FigureStat
     const hide = id !== "P" && id !== "O" ? cueFocus : undefined;
     const c = hide ? { cue: hide } : {};
     shapes.push({ t: "circle", id: `pt_${id}`, cx: x, cy: AX, r: 2.8, style: "point", ...c });
-    shapes.push({ t: "text", id: `lbl_${id}`, x, y: AX - 8, text: say(key), style: "label", anchor: "middle", ...c });
+    const lx = id === "P" && device === "mirror" ? x + (conv ? 9 : -9) : x; // keep the P mark clear of the mirror line
+    shapes.push({ t: "text", id: `lbl_${id}`, x: lx, y: AX - 9, text: say(key), style: "label", anchor: "middle", ...c });
   }
 
   // object
@@ -196,6 +197,7 @@ export function renderOptics(device: Device, spec: FigureSpec, state: FigureStat
     w: b - a - 4,
     h: 34,
     label: say(`optics.zone.${id}`),
+    short: say(`optics.zone.short.${id}`),
   }));
 
   // readouts: shown once the lesson reveals the answer

@@ -136,6 +136,7 @@ export interface Zone {
   w: number;
   h: number;
   label: Say;
+  short?: Say; // a few words for the drawing; label stays the full text for the button name
 }
 
 export interface Readout {

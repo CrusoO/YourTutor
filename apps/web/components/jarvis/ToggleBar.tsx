@@ -2,7 +2,7 @@
 
 import { copy } from "@/lib/jarvis/copy";
 
-/** Voice (off until tapped), Captions, and the way back to a blank screen. */
+/** Voice (off until tapped), Captions, and the way back to a blank screen. One compact row of pills. */
 export default function ToggleBar({
   voiceAvailable,
   voice,

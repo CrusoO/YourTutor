@@ -64,6 +64,8 @@ function isConceptQuestion(text: string): boolean {
   return CONCEPT_STARTERS.some((p) => startsWithPhrase(words, p));
 }
 
+const SPECIALISTS = new Set<string>(["mirror", "lens"]);
+
 const unsure = (reason: string, key = "core.route.unsure"): Route => ({ kind: "unsure", reason, say: say(key) });
 
 function solveRoute(p: ParsedProblem, reason: string): Route {
@@ -121,6 +123,16 @@ export function routeText(text: string, ctx: RouterContext): Route {
     if (problem && problem.confidence >= MIN_CONFIDENCE) found.push({ family, problem });
   }
   found.sort((a, b) => b.problem.confidence - a.problem.confidence);
+  // A family that read a domain word (mirror, lens) beats the generic formula and equation readers: "a concave mirror with
+  // f = 10 cm" is a mirror problem that is missing a number, not a tie with a formula that happens to use f.
+  if (found.some((x) => SPECIALISTS.has(x.family.id))) {
+    const named = found.filter((x) => SPECIALISTS.has(x.family.id));
+    const lead = named[0].problem.confidence;
+    const rest = found
+      .filter((x) => !SPECIALISTS.has(x.family.id))
+      .map((x) => ({ ...x, problem: { ...x.problem, confidence: Math.min(x.problem.confidence, lead - TIE_GAP - 0.01) } }));
+    found.splice(0, found.length, ...named, ...rest);
+  }
 
   if (found.length === 0) {
     if (isConceptQuestion(t)) return { kind: "concept", reason: "concept", say: say("core.concept.handoff") };
