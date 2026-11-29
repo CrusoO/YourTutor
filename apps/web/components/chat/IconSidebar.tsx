@@ -5,6 +5,8 @@ import { usePathname } from "next/navigation";
 import { Icon } from "@/components/ui/icons";
 import { applyComfort, readComfort, saveComfort } from "@/lib/comfort";
 import { cn } from "@/lib/cn";
+import { jarvisEnabled } from "@/lib/flags";
+import { copy as jarvisCopy } from "@/lib/jarvis/copy";
 import { useChatApi } from "./ChatProvider";
 
 const NAV = [
@@ -62,6 +64,21 @@ export function IconSidebar() {
             </Link>
           );
         })}
+        {jarvisEnabled() ? (
+          <Link
+            href="/ask"
+            aria-label={jarvisCopy({ key: "ui.entry.link" })}
+            title={jarvisCopy({ key: "ui.entry.link" })}
+            aria-current={pathname === "/ask" ? "page" : undefined}
+            data-testid="nav-guided-tutor"
+            className={cn(
+              "grid size-11 place-items-center rounded-[10px] transition-colors",
+              pathname === "/ask" ? "bg-accent-soft text-accent-ink" : "text-muted hover:bg-surface-2 hover:text-ink",
+            )}
+          >
+            <Icon name="chat" size={16} />
+          </Link>
+        ) : null}
       </nav>
 
       <div className="flex flex-col items-center gap-3">

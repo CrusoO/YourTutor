@@ -1,0 +1,32 @@
+import type { FigureSpec, FigureState, FigureView, LearnerState, Lesson, ParsedProblem, Route, Say } from "../types";
+import type { Session, SessionEvent, StepResult } from "../session-types";
+import type { Diagnose } from "./runner";
+import type { ScreenFn } from "./screen";
+
+/** What the router is given. `screen` is the safety check; `prefer` carries a tapped choice id when the first read was ambiguous. */
+export interface RouterCtx {
+  screen: ScreenFn;
+  prefer?: string;
+}
+
+/**
+ * Everything the screen needs from the other modules, injected so tests can use fakes and the real wiring lives in
+ * one place (components/jarvis/defaultDeps.ts).
+ */
+export interface JarvisDeps {
+  route(text: string, ctx: RouterCtx): Route | Promise<Route>;
+  complete(problem: ParsedProblem, key: string, valueSi: number): ParsedProblem;
+  readBack(problem: ParsedProblem): Say;
+  buildLesson(problem: ParsedProblem): Lesson;
+  diagnose: Diagnose;
+  startSession(lesson: Lesson): StepResult;
+  step(session: Session, event: SessionEvent, diagnose: (stepId: string, answer: string | number) => import("../types").Diagnosis): StepResult;
+  renderFigure(spec: FigureSpec, state: FigureState): FigureView;
+  learner: {
+    load(): LearnerState;
+    apply(state: LearnerState, effect: Extract<import("../session-types").Effect, { t: "learn" }>): LearnerState;
+    save(state: LearnerState): void;
+    reset(): LearnerState;
+  };
+  loadScreen(): Promise<ScreenFn>;
+}

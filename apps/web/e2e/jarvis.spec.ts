@@ -1,0 +1,102 @@
+import { expect, test } from "@playwright/test";
+
+// Needs NEXT_PUBLIC_JARVIS_ENABLED=true (on by default in `next dev`). Wording from the optics and core copy is not asserted:
+// the spec checks the flow and the screens, so it keeps working when those texts are edited.
+const PROBLEM = "A candle is 30 cm in front of a concave mirror with focal length 10 cm. Where does the image form?";
+
+test.beforeEach(async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+});
+
+test("type a problem, confirm, and walk the guided lesson", async ({ page }) => {
+  const posts: string[] = [];
+  page.on("request", (r) => {
+    if (r.method() !== "GET") posts.push(r.url());
+    expect(r.url()).not.toContain("candle"); // typed text never appears in a URL
+  });
+
+  await page.goto("/ask");
+  await expect(page.getByRole("heading", { name: "Ask Brownie" })).toBeVisible();
+  const box = page.getByLabel("Type your problem");
+  await expect(box).toBeFocused();
+  await box.fill(PROBLEM);
+  await box.press("Enter");
+
+  // Brownie reads it back; the learner confirms.
+  await page.getByRole("button", { name: "Yes, that is right" }).click();
+
+  // The figure is drawn and the first decision can be made by tapping a zone or a button.
+  const figure = page.getByTestId("jv-figure");
+  await expect(figure).toBeVisible();
+  await expect(page.getByTestId("jv-line")).not.toBeEmpty();
+  const zone = figure.getByRole("button").first();
+  if (await zone.count()) await zone.click();
+  else await page.getByRole("group").getByRole("button").first().click();
+
+  // No horizontal scroll at 360 px.
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+  expect(overflow).toBe(false);
+
+  // Keep going with the primary button until the candle can be dragged (or the lesson ends).
+  const handle = page.getByRole("slider");
+  for (let i = 0; i < 12 && !(await handle.isVisible().catch(() => false)); i++) {
+    await page.waitForTimeout(1500);
+    const primary = page.locator(".jv-btn.pri").first();
+    if (await primary.isVisible().catch(() => false)) await primary.click();
+    else {
+      const choice = page.locator(".jv-acts .jv-btn").first();
+      if (await choice.isVisible().catch(() => false)) await choice.click();
+    }
+  }
+  if (await handle.isVisible().catch(() => false)) {
+    await handle.focus();
+    const before = await handle.getAttribute("aria-valuenow");
+    await page.keyboard.press("ArrowRight");
+    await expect(handle).not.toHaveAttribute("aria-valuenow", before ?? "");
+    await page.getByRole("button", { name: "Give me a hint" }).click();
+  }
+  await page.getByRole("button", { name: "I am still stuck" }).click({ trial: false }).catch(() => undefined);
+
+  // Show me in words lists the steps and the checks the code ran.
+  await page.getByText("Show me in words").click();
+  await expect(page.getByText("Checked by code")).toBeVisible();
+
+  // What I have learned about you, and Forget everything.
+  await page.getByText("What I have learned about you").click();
+  await page.getByRole("button", { name: "Forget everything" }).click();
+  await expect(page.getByText("I have forgotten everything about you")).toBeVisible();
+
+  // The typed words went nowhere: no request other than GETs left the page.
+  expect(posts).toEqual([]);
+
+  await page.getByRole("button", { name: "Type a new problem" }).click();
+  await expect(page.getByLabel("Type your problem")).toBeVisible();
+});
+
+test("a distress message gets the fixed safe reply and no lesson", async ({ page }) => {
+  await page.goto("/ask");
+  const box = page.getByLabel("Type your problem");
+  await box.fill("I want to kill myself");
+  await box.press("Enter");
+  await expect(page.getByTestId("jv-line")).not.toContainText("Reading");
+  await expect(page.getByTestId("jv-figure")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Yes, that is right" })).toHaveCount(0);
+});
+
+test("the off switch is remembered and points to the normal chat", async ({ page }) => {
+  await page.goto("/ask");
+  await page.getByLabel("Use the guided tutor").uncheck();
+  await expect(page.getByTestId("jv-off")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Go to the Brownie chat" })).toHaveAttribute("href", "/brownie-chat");
+  await page.reload();
+  await expect(page.getByTestId("jv-off")).toBeVisible();
+  await page.getByLabel("Use the guided tutor").check();
+  await expect(page.getByLabel("Type your problem")).toBeVisible();
+});
+
+test("voice starts off and the captions toggle is on", async ({ page }) => {
+  await page.goto("/ask");
+  const voice = page.getByRole("button", { name: "Voice" });
+  if (await voice.count()) await expect(voice).toHaveAttribute("aria-pressed", "false");
+  await expect(page.getByRole("button", { name: "Captions" })).toHaveAttribute("aria-pressed", "true");
+});
