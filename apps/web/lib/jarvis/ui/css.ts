@@ -93,7 +93,7 @@ export const JARVIS_CSS = `
 .jv-msg.old p{margin:0}
 .jv-msg.old .jv-mnote{display:none}
 .jv-echo{align-self:flex-end;margin:0 6px;font-size:.82rem;color:var(--c-muted)}
-.jv-hero{position:relative;margin-top:88px;min-width:0}
+.jv-hero{position:relative;margin-top:108px;min-width:0}
 .jv-card2{position:relative;z-index:1;background:var(--c-surface);border:1px solid var(--c-line);border-radius:26px;padding:20px 22px 22px;box-shadow:0 18px 40px -22px rgba(0,0,0,.5),0 1px 0 rgba(255,255,255,.04) inset}
 .jv-who{margin:0 0 8px;font-size:.78rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--c-muted)}
 .jv-herotext{font-family:var(--ff-body,inherit);font-size:clamp(1.05rem,.95rem + .5vw,1.3rem);font-weight:600;line-height:1.32;letter-spacing:-.012em;color:var(--c-text);overflow-wrap:anywhere}
@@ -102,24 +102,22 @@ export const JARVIS_CSS = `
 .jv-herotext .jv-mnote a{color:var(--c-accent);font-weight:700}
 .jv details.jv-fold{margin-top:10px;border:0;background:transparent;padding:0;font-family:var(--ff-body,inherit);font-size:.9rem;font-weight:500;letter-spacing:0}
 .jv-fold ul{margin:4px 0 0}
-/* the avatar: our own brownie character, peeking from behind the top edge of the card */
-.jv-avatar{position:absolute;left:26px;top:-84px;width:104px;height:80px;z-index:0;pointer-events:none;--av-body:#6b4226;--av-glaze:#3d2314;--av-accent:var(--c-warning);--av-eye:#fff6ea}
-.jv-avatar svg{display:block;width:100%;height:100%;overflow:visible}
-.jv-avatar .av-body{fill:var(--av-body)}
-.jv-avatar .av-glaze{fill:var(--av-glaze)}
-.jv-avatar .av-eye{fill:var(--av-eye)}
-.jv-avatar .av-shine{fill:var(--av-glaze)}
-.jv-avatar .av-cheek{fill:#e98a7b;opacity:.55}
-.jv-avatar .av-mouth{fill:none;stroke:var(--av-eye);stroke-width:3;stroke-linecap:round}
-.jv-avatar .av-spark{fill:var(--av-accent);transform-origin:60px 13px;animation:jv-twinkle 3.2s ease-in-out infinite}
-.jv-avatar .av-sp{fill:var(--c-teal)}
-.jv-avatar .av-sp.b{fill:var(--c-warning)}
-.jv-avatar .av-sp.c{fill:var(--c-info)}
-.jv-avatar .av-eyes{transform-origin:60px 70px;animation:jv-blink 5s infinite}
-.jv-avatar.talking .av-mouth{animation:jv-talk .32s ease-in-out infinite alternate;transform-origin:60px 82px}
+/* the avatar: Brownie's face, two eyes and a mouth that glow above the card and change with what Brownie is doing */
+.jv-avatar{position:absolute;left:26px;top:-104px;width:132px;height:99px;z-index:0;pointer-events:none;--av-eye:var(--c-accent)}
+.jv-avatar svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 8px color-mix(in srgb,var(--av-eye) 55%,transparent))}
+.jv-avatar .av-eye,.jv-avatar .av-fill,.jv-avatar .av-dots circle{fill:var(--av-eye)}
+.jv-avatar .av-line{fill:none;stroke:var(--av-eye);stroke-width:4.2;stroke-linecap:round}
+.jv-avatar .av-z{fill:var(--av-eye);font:700 15px var(--ff-body,sans-serif);opacity:.85;animation:jv-bob 2.4s ease-in-out infinite}
+.jv-avatar .av-eyes{transform-origin:60px 34px;animation:jv-blink 5s infinite}
+.jv-avatar .av-talk{transform-box:fill-box;transform-origin:center;animation:jv-talk .3s ease-in-out infinite alternate}
+.jv-avatar .av-ring{transform-box:fill-box;transform-origin:center;animation:jv-listen 1.1s ease-in-out infinite}
+.jv-avatar .av-dots circle{animation:jv-bob 1.2s ease-in-out infinite}
+.jv-avatar .av-dots circle:nth-child(2){animation-delay:.2s}.jv-avatar .av-dots circle:nth-child(3){animation-delay:.4s}
+.jv-avatar.hello svg{animation:jv-hop .6s ease-out 2}
 @keyframes jv-blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
-@keyframes jv-talk{from{transform:scaleY(1)}to{transform:scaleY(1.7)}}
-@keyframes jv-twinkle{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.25) rotate(12deg)}}
+@keyframes jv-talk{from{transform:scale(1,.55)}to{transform:scale(1.1,1.5)}}
+@keyframes jv-listen{0%,100%{transform:scale(1)}50%{transform:scale(1.14)}}
+@keyframes jv-hop{0%,100%{transform:translateY(0)}40%{transform:translateY(-9px)}}
 .jv-dots{display:inline-flex;gap:5px;align-items:center;min-height:30px}
 .jv-dot{width:8px;height:8px;border-radius:50%;background:var(--c-muted);animation:jv-bob 1s ease-in-out infinite}
 .jv-dot:nth-of-type(2){animation-delay:.15s}.jv-dot:nth-of-type(3){animation-delay:.3s}
@@ -127,9 +125,23 @@ export const JARVIS_CSS = `
 @keyframes jv-bob{0%,80%,100%{opacity:.35;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
 @keyframes jv-pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .jv-pop{animation:jv-pop .28s ease both}
-@media (prefers-reduced-motion:reduce){.jv-pop,.jv-dot,.jv-mic.on::after,.jv-avatar .av-eyes,.jv-avatar .av-spark,.jv-avatar.talking .av-mouth{animation:none}}
-:root[data-motion="reduce"] :is(.jv-pop,.jv-dot,.jv-mic.on::after,.jv-avatar .av-eyes,.jv-avatar .av-spark,.jv-avatar.talking .av-mouth){animation:none}
+@media (prefers-reduced-motion:reduce){.jv-pop,.jv-dot,.jv-mic.on::after,.jv-avatar .av-eyes,.jv-avatar .av-talk,.jv-avatar .av-ring,.jv-avatar .av-dots circle,.jv-avatar .av-z,.jv-avatar.hello svg{animation:none}}
+:root[data-motion="reduce"] :is(.jv-pop,.jv-dot,.jv-mic.on::after,.jv-avatar .av-eyes,.jv-avatar .av-talk,.jv-avatar .av-ring,.jv-avatar .av-dots circle,.jv-avatar .av-z,.jv-avatar.hello svg){animation:none}
 /* Example cards on the blank screen, and the lesson tracker */
+/* the warm start: a Skip pill while Brownie greets, then three cards to begin with */
+.jv-introbar{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:34px}
+.jv-introtap{font-size:.84rem;font-weight:600;color:var(--c-accent);animation:jv-bob 1.6s ease-in-out infinite}
+.jv .jv-skip.jv-skip{width:auto;margin:0;padding:6px 14px;border-radius:999px;border:1px solid var(--c-line);background:var(--c-surface);color:var(--c-muted);font:inherit;font-size:.84rem;font-weight:600;text-transform:none;letter-spacing:0;cursor:pointer}
+.jv .jv-skip.jv-skip:hover{color:var(--c-text);border-color:var(--c-accent)}
+.jv-cards{padding:4px 0 2px}
+.jv-cards ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.jv .jv-card.jv-card{display:flex;flex-direction:column;align-items:flex-start;gap:4px;width:100%;min-height:118px;padding:14px 14px 16px;border-radius:20px;border:1px solid var(--c-line);background:var(--c-surface);color:var(--c-text);font:inherit;text-align:left;text-transform:none;letter-spacing:0;cursor:pointer;box-shadow:0 10px 24px -18px rgba(0,0,0,.5);transition:transform .15s,border-color .15s,box-shadow .15s}
+.jv .jv-card.jv-card:hover{transform:translateY(-2px);border-color:var(--c-accent);box-shadow:0 14px 28px -16px color-mix(in srgb,var(--c-accent) 55%,transparent)}
+.jv-card-ic{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;margin-bottom:6px;color:var(--c-accent);background:color-mix(in srgb,var(--c-accent) 14%,transparent)}
+.jv-card-tag{font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--c-muted)}
+.jv-card-t{font-size:.98rem;font-weight:650;line-height:1.28;letter-spacing:-.005em}
+@media (max-width:620px){.jv-cards ul{grid-template-columns:1fr}.jv .jv-card.jv-card{min-height:0;flex-direction:row;align-items:center;gap:12px;padding:12px 14px}.jv-card-ic{margin:0;flex:none}.jv-card-tag{display:none}}
+@media (prefers-reduced-motion:reduce){.jv .jv-card.jv-card{transition:none}.jv-introtap{animation:none}}
 .jv-starters{padding:6px 2px 2px}
 .jv-starters-h{margin:0 0 10px;font-size:.84rem;font-weight:600;color:var(--c-muted)}
 .jv-starters ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -147,12 +159,6 @@ export const JARVIS_CSS = `
 .jv-track span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (prefers-reduced-motion:reduce){.jv .jv-starter.jv-starter{transition:none}}
 .jv-prep{margin:0 0 6px;padding:0 8px;font-size:.8rem;color:var(--c-muted)}
-.jv-avatar .av-arm{transform-origin:109px 84px}
-.jv-avatar.waving .av-arm{animation:jv-wave 1.1s ease-in-out 3}
-@keyframes jv-wave{0%,100%{transform:rotate(0)}25%{transform:rotate(-24deg)}75%{transform:rotate(20deg)}}
-@media (prefers-reduced-motion:reduce){.jv-avatar.waving .av-arm{animation:none}}
-:root[data-motion="reduce"] .jv-avatar.waving .av-arm{animation:none}
-.jv-avatar:not(.waving) .av-arm{display:none}
 .jv-end{height:0}
 .jv-chips{display:flex;flex-wrap:wrap;gap:6px;padding:2px 4px 4px}
 .jv-chip{border:1px solid var(--c-line);border-radius:999px;padding:2px 10px;font-size:.8rem;font-weight:600;background:var(--c-surface-2,var(--c-surface))}

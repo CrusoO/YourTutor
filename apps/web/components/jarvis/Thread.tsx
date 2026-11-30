@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { copy } from "@/lib/jarvis/copy";
 import type { BeatChip } from "@/lib/jarvis/types";
-import BrownieAvatar from "./BrownieAvatar";
+import type { Emotion } from "@/lib/jarvis/ui/emotion";
+import BrownieFace from "./BrownieFace";
 
 export interface Msg {
   id: number;
@@ -18,7 +19,7 @@ export interface Msg {
 
 /** The whole conversation, oldest first. It is a log, so a screen reader hears each new line once. Quick replies sit outside it.
  * Brownie's newest line is the big card with the avatar peeking over it; earlier lines are quiet history above it. */
-export function Thread({ msgs, thinking, speaking = false }: { msgs: Msg[]; thinking: string | null; speaking?: boolean }) {
+export function Thread({ msgs, thinking, emotion = "neutral" }: { msgs: Msg[]; thinking: string | null; emotion?: Emotion }) {
   const first = msgs.length === 1; // the very first hello comes with a wave
   let lastBrownie = -1;
   msgs.forEach((m, i) => {
@@ -79,7 +80,7 @@ export function Thread({ msgs, thinking, speaking = false }: { msgs: Msg[]; thin
         }
         return (
           <div key={m.id} className="jv-hero jv-pop">
-            <BrownieAvatar speaking={speaking} wave={first} />
+            <BrownieFace emotion={emotion} wave={first} />
             <div className="jv-card2">
               <p className="jv-who">{copy({ key: "ui.brownie" })}</p>
               <div className="jv-herotext">{body}</div>
@@ -89,7 +90,7 @@ export function Thread({ msgs, thinking, speaking = false }: { msgs: Msg[]; thin
       })}
       {thinking ? (
         <div className="jv-hero" data-testid="jv-thinking">
-          <BrownieAvatar speaking />
+          <BrownieFace emotion="thinking" />
           <div className="jv-card2">
             <p className="jv-who">{copy({ key: "ui.brownie" })}</p>
             <div className="jv-dots">

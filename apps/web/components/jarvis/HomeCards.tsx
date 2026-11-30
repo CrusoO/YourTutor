@@ -1,0 +1,72 @@
+"use client";
+
+import { copy } from "@/lib/jarvis/copy";
+
+/**
+ * Three ways to start, as cards (the layout idea comes from a design mock; the content is ours). Each is a real action, not a
+ * statistic: nothing here is invented about the learner. A card that cannot work right now (no microphone) is simply left out.
+ */
+export interface HomeCardsProps {
+  onTalk: (() => void) | null;
+  onAsk: (text: string) => void;
+}
+
+function Icon({ name }: { name: "mic" | "cube" | "pencil" }) {
+  const common = { width: 22, height: 22, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true, focusable: false };
+  if (name === "mic")
+    return (
+      <svg {...common}>
+        <rect x="9" y="3" width="6" height="11" rx="3" />
+        <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
+      </svg>
+    );
+  if (name === "cube")
+    return (
+      <svg {...common}>
+        <path d="M12 3 4 7.5v9L12 21l8-4.5v-9L12 3Zm0 9 8-4.5M12 12 4 7.5M12 12v9" />
+      </svg>
+    );
+  return (
+    <svg {...common}>
+      <path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4Z" />
+    </svg>
+  );
+}
+
+export default function HomeCards({ onTalk, onAsk }: HomeCardsProps) {
+  return (
+    <section className="jv-cards" aria-label={copy({ key: "ui.cards.label" })} data-testid="jv-cards">
+      <ul>
+        {onTalk ? (
+          <li>
+            <button type="button" className="jv-card" onClick={onTalk} data-testid="jv-card-talk">
+              <span className="jv-card-ic">
+                <Icon name="mic" />
+              </span>
+              <span className="jv-card-tag">{copy({ key: "ui.card.talk.tag" })}</span>
+              <span className="jv-card-t">{copy({ key: "ui.card.talk.title" })}</span>
+            </button>
+          </li>
+        ) : null}
+        <li>
+          <button type="button" className="jv-card" onClick={() => onAsk(copy({ key: "ui.card.pic.text" }))} data-testid="jv-card-pic">
+            <span className="jv-card-ic">
+              <Icon name="cube" />
+            </span>
+            <span className="jv-card-tag">{copy({ key: "ui.card.pic.tag" })}</span>
+            <span className="jv-card-t">{copy({ key: "ui.card.pic.title" })}</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" className="jv-card" onClick={() => onAsk(copy({ key: "ui.starter.mirror.text" }))} data-testid="jv-card-problem">
+            <span className="jv-card-ic">
+              <Icon name="pencil" />
+            </span>
+            <span className="jv-card-tag">{copy({ key: "ui.card.prob.tag" })}</span>
+            <span className="jv-card-t">{copy({ key: "ui.card.prob.title" })}</span>
+          </button>
+        </li>
+      </ul>
+    </section>
+  );
+}

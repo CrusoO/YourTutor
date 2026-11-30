@@ -44,6 +44,8 @@ export interface JarvisDeps {
   neural?: NeuralVoice;
   /** Pre-recorded lines (the authored scene sentences). Absent: every line is spoken live. */
   clips?: NarrationClips;
+  /** The warm start: Brownie greets by voice, says in a line how to use it, with a Skip button and start cards. Off in tests unless asked. */
+  intro?: boolean;
   /** Listening on the device (a small speech model in a worker), for when the browser's own service is missing or unreachable. Absent: no such fallback. */
   local?: LocalAsr;
   /** Where on-device listening reads the microphone from. Tests pass a fake; the real one is the default. */

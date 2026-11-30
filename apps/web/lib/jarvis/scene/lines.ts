@@ -6,7 +6,7 @@ import { SCENES } from "./library";
  * scene's beats and recap. The recording script and the test that keeps recordings and words in step both read this list.
  */
 export function authoredLines(): string[] {
-  const lines = [copy({ key: "ui.hello" }), copy({ key: "ui.scene.intro" })];
+  const lines = [copy({ key: "ui.hello" }), copy({ key: "ui.intro.how" }), copy({ key: "ui.scene.intro" })];
   for (const s of SCENES) {
     for (const b of s.beats) lines.push(copy(b.say));
     lines.push(copy({ key: "ui.scene.recap", params: { title: copy(s.title) } }));

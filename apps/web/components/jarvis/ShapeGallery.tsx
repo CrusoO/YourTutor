@@ -1,7 +1,9 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import BrownieFace from "@/components/jarvis/BrownieFace";
 import Scene3D from "@/components/jarvis/Scene3D";
+import type { Emotion } from "@/lib/jarvis/ui/emotion";
 import { JARVIS_CSS } from "@/lib/jarvis/ui/css";
 import { dynamicText } from "@/lib/jarvis/scene/author";
 import { cueMap } from "@/lib/jarvis/scene/render";
@@ -9,6 +11,7 @@ import { SHAPE_EXAMPLES } from "@/lib/jarvis/scene/shape/examples";
 import { declaredParts } from "@/lib/jarvis/scene/shape/validate";
 import type { Object3DScene } from "@/lib/jarvis/scene/types";
 
+const FACES: Emotion[] = ["neutral", "happy", "listening", "thinking", "speaking", "surprised", "curious", "sleepy", "proud", "oops"];
 const nice = (id: string) => id.replace(/-/g, " ").replace(/^./, (c) => c.toUpperCase());
 
 /** A page to look at the shape language's example objects in the 3D viewer. For people building the language, not for learners. */
@@ -36,6 +39,16 @@ export default function ShapeGallery() {
   return (
     <main className="jv" style={{ padding: 16, maxWidth: 900, margin: "0 auto" }}>
       <style>{JARVIS_CSS}</style>
+      <style>{".face-cell .jv-avatar{position:static;margin:0 auto 4px}"}</style>
+      <h2>Brownie&apos;s faces</h2>
+      <div style={{ display: "flex", gap: 24, flexWrap: "wrap", margin: "8px 0 28px" }} data-testid="face-gallery">
+        {FACES.map((e) => (
+          <div key={e} className="face-cell" style={{ width: 132, textAlign: "center" }}>
+            <BrownieFace emotion={e} />
+            <small>{e}</small>
+          </div>
+        ))}
+      </div>
       <h1>Shape language gallery</h1>
       <p>{ex.note}</p>
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 12 }}>

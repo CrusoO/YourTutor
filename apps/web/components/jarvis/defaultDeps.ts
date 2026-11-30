@@ -65,6 +65,7 @@ export function defaultDeps(): JarvisDeps {
     draw: jarvisDemoEnabled() ? drawDemo : drawBrownie,
     neural: new NeuralVoice(),
     clips: new NarrationClips(),
+    intro: true,
     local: new LocalAsr(asrModelFor(currentLocale())),
   };
 }

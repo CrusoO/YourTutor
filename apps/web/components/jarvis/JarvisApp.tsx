@@ -27,7 +27,9 @@ import type { Choice, FigureView, LearnerState, Lesson, ParsedProblem, Say } fro
 import type { Session, SessionEvent } from "@/lib/jarvis/session-types";
 import type { AskResult } from "@/lib/jarvis/ask-types";
 import ProgressTrack from "./ProgressTrack";
+import HomeCards from "./HomeCards";
 import Starters from "./Starters";
+import { emotionFor, MOOD_MS, SLEEPY_AFTER_MS, type Mood } from "@/lib/jarvis/ui/emotion";
 import ActionBar, { type BarAction } from "./ActionBar";
 import Composer, { type ComposerMode } from "./Composer";
 import FigureCanvas from "./FigureCanvas";
@@ -81,6 +83,15 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
   const [micReady, setMicReady] = useState(false);
   const [speaking, setSpeaking] = useState(false);
   const [listening, setListening] = useState(false);
+  // Brownie's face: a short mood after something happens, and sleepy when nothing has happened for a while
+  const [mood, setMood] = useState<Mood | null>(null);
+  const [idle, setIdle] = useState(false);
+  const moodTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  function flash(m: Mood) {
+    setMood(m);
+    if (moodTimer.current) clearTimeout(moodTimer.current);
+    moodTimer.current = setTimeout(() => setMood(null), MOOD_MS);
+  }
   const [micNotice, setMicNotice] = useState(false);
   const [localOffer, setLocalOffer] = useState(false); // the offer to listen on this device
   const [localPct, setLocalPct] = useState<number | null>(null);
@@ -214,6 +225,119 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
     if (!screenRef.current) screenRef.current = await deps.loadScreen();
     return screenRef.current;
   }, [deps]);
+
+  // ---- the warm start: Brownie greets by voice, says how to use it, and the learner can skip ----
+  const introRef = useRef<"idle" | "running" | "done">("idle");
+  const [introDone, setIntroDone] = useState(!deps.intro);
+  const [introTap, setIntroTap] = useState(false); // the browser blocked the first voice: ask for one tap
+  const introTimers = useRef<Array<ReturnType<typeof setInterval> | ReturnType<typeof setTimeout>>>([]);
+  function finishIntro() {
+    introRef.current = "done";
+    introTimers.current.forEach((t) => {
+      clearTimeout(t as ReturnType<typeof setTimeout>);
+      clearInterval(t as ReturnType<typeof setInterval>);
+    });
+    introTimers.current = [];
+    setIntroTap(false);
+    setIntroDone(true);
+  }
+  /** Calls `then` once Brownie has stopped talking (or after `capMs`). */
+  function whenQuiet(then: () => void, capMs = 25_000) {
+    const t0 = Date.now();
+    const id = setInterval(() => {
+      if (introRef.current !== "running") return clearInterval(id);
+      if (!speaker.speaking || Date.now() - t0 > capMs) {
+        clearInterval(id);
+        then();
+      }
+    }, 200);
+    introTimers.current.push(id);
+  }
+  function runIntro() {
+    if (introRef.current !== "idle") return;
+    introRef.current = "running";
+    setIntroTap(false);
+    flash("happy");
+    speakLine(copy(say("ui.hello")));
+    introTimers.current.push(
+      setTimeout(
+        () =>
+          whenQuiet(() => {
+            if (introRef.current !== "running") return;
+            tell(say("ui.intro.how"));
+            introTimers.current.push(setTimeout(() => whenQuiet(finishIntro), 500));
+          }),
+        700,
+      ),
+    );
+  }
+  /** Skip: stop talking, show the how-to line as text, and go straight to the cards. */
+  function skipIntro() {
+    speaker.stop();
+    if (introRef.current !== "done") {
+      setMsgs((cur) => (cur.some((m) => m.text === copy(say("ui.intro.how"))) ? cur : [...cur, { id: ++idRef.current, who: "brownie", text: copy(say("ui.intro.how")) }]));
+      finishIntro();
+    }
+  }
+  useEffect(() => {
+    if (!deps.intro || stage.k !== "welcome" || msgs.length !== 1) return;
+    const active = (navigator as Navigator & { userActivation?: { hasBeenActive: boolean } }).userActivation?.hasBeenActive;
+    const onGesture = () => {
+      document.removeEventListener("pointerdown", onGesture);
+      document.removeEventListener("keydown", onGesture);
+      if (introRef.current === "idle") runIntro();
+    };
+    let hintTimer: ReturnType<typeof setTimeout> | null = null;
+    if (active || !speaker.enabled) runIntro();
+    else {
+      // browsers only let a page speak after the person has touched it: wait for the first tap, and say so
+      setIntroTap(true);
+      document.addEventListener("pointerdown", onGesture);
+      document.addEventListener("keydown", onGesture);
+      hintTimer = setTimeout(() => {
+        // nobody tapped: show the how-to as text so the screen is not stuck
+        if (introRef.current === "idle") skipIntro();
+      }, 9000);
+    }
+    return () => {
+      document.removeEventListener("pointerdown", onGesture);
+      document.removeEventListener("keydown", onGesture);
+      if (hintTimer) clearTimeout(hintTimer);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  // a learner who types or taps something before the intro ends takes over
+  useEffect(() => {
+    if (introRef.current === "running" && (stage.k !== "welcome" || msgs.some((m) => m.who === "you"))) finishIntro();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stage.k, msgs.length]);
+
+  // ---- the face: moods from what happens in a lesson, and sleepy after a long quiet ----
+  const lastMistakes = useRef(0);
+  /* eslint-disable react-hooks/exhaustive-deps */
+  useEffect(() => {
+    if (session?.phase === "done") flash("proud");
+  }, [session?.phase]);
+  useEffect(() => {
+    const n = session?.mistakes.length ?? 0;
+    if (n > lastMistakes.current) flash("oops");
+    lastMistakes.current = n;
+  }, [session?.mistakes.length]);
+  useEffect(() => {
+    if (session?.wrongOnPredict) flash("curious");
+  }, [session?.wrongOnPredict]);
+  useEffect(() => {
+    setIdle(false);
+    const t = setTimeout(() => setIdle(true), SLEEPY_AFTER_MS);
+    return () => clearTimeout(t);
+  }, [msgs.length, listening, speaking, stage.k]);
+  useEffect(
+    () => () => {
+      if (moodTimer.current) clearTimeout(moodTimer.current);
+    },
+    [],
+  );
+  /* eslint-enable react-hooks/exhaustive-deps */
 
   // ---- the thread ----
   function push(m: Omit<Msg, "id">) {
@@ -410,6 +534,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
     if (!scene) return;
     planRef.current = null;
     practiceRef.current = 0;
+    flash("surprised");
     tell(say("ui.scene.intro"), { note: copy(say(PROVENANCE_NOTE[scene.provenance])) });
     startLesson(sceneProblem(sceneId));
   }
@@ -1240,8 +1365,17 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
         ) : null}
         <section className={`jv-chat${stage.k === "welcome" && msgs.length === 1 ? " welcome" : ""}`} aria-label={copy(say("ui.lesson.region"))}>
           {stage.k === "lesson" && lesson && session ? <ProgressTrack lesson={lesson} phase={session.phase} /> : null}
-          <Thread msgs={msgs} thinking={thinking} speaking={speaking} />
+          {deps.intro && !introDone ? (
+            <div className="jv-introbar">
+              {introTap ? <span className="jv-introtap">{copy(say("ui.intro.tap"))}</span> : <span />}
+              <button type="button" className="jv-skip" onClick={skipIntro} data-testid="jv-skip">
+                {copy(say("ui.intro.skip"))}
+              </button>
+            </div>
+          ) : null}
+          <Thread msgs={msgs} thinking={thinking} emotion={emotionFor({ listening, thinking: !!thinking, speaking, mood, idle })} />
           {stage.k === "lesson" && session?.chips.length ? <Chips chips={session.chips} /> : null}
+          {deps.intro && introDone && stage.k === "welcome" ? <HomeCards onTalk={micReady ? toggleMic : null} onAsk={submit} /> : null}
           <ActionBar ref={quickRef} actions={actions} />
           {stage.k === "idle" && !lesson && showExamples ? <Starters onPick={submit} /> : null}
           <div className="jv-end" ref={endRef} aria-hidden="true" />
