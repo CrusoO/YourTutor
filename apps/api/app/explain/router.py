@@ -21,6 +21,7 @@ from app.db.models import StudentRow
 from app.explain import proof
 from app.explain.answer_guard import enforce_no_leak, load_active_item
 from app.explain.chat_stream import final, stream_reply
+from app.explain.scene_cache import SceneStore
 from app.explain.service import Gate, explain
 from app.explain.service_chat import build_chat, can_stream, prepare_chat
 from app.explain.service_lesson import (
@@ -29,7 +30,7 @@ from app.explain.service_lesson import (
     build_rest,
     clean_client_opening,
 )
-from app.explain.service_scene import build_scene
+from app.explain.service_scene import build_scene, revalidate_scene
 from app.explain.story import build_story
 from app.safety import guarded_llm_route, is_paused
 from app.safety_classifier import get_classifier
@@ -160,20 +161,29 @@ def explain_scene(body: ExplainIn, db: DbSession, actor: ActorDep) -> dict[str, 
 
     Returns {kind:"scene", scene:{...}} where the scene is always marked provenance "model": nothing
     here checks the facts. Needs EXPLAIN_ENABLED and EXPLAIN_SCENE_ENABLED, the student's
-    ai_processing consent, a model key and room in the daily cap. Same safety screen as /explain.
+    ai_processing consent, a model key and room in the daily cap (a saved scene from the shared
+    cache costs none). Same safety screen as /explain.
     """
     gate, _ = _lesson_gate(db, actor)
     gate = Gate(enabled=gate.enabled and settings.explain_scene_enabled, allowed=gate.allowed)
-    if _over_budget():
-        return BUSY
     assert actor.student_id is not None  # _lesson_gate refuses anyone else
+    days = settings.explain_scene_cache_days
+    store = SceneStore(db, days, revalidate_scene) if days > 0 else None
+    # The budget is charged inside build_scene, just before a model call: a saved scene is free.
     return guarded_llm_route(
         db,
         actor.student_id,
         "scene",
         body.prompt,
         body.language,
-        lambda: build_scene(body.prompt, body.language, gate, restricted=True),
+        lambda: build_scene(
+            body.prompt,
+            body.language,
+            gate,
+            restricted=True,
+            store=store,
+            charge=lambda: not _over_budget(),
+        ),
     )
 
 

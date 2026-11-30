@@ -289,7 +289,9 @@ def test_the_scene_endpoint_needs_both_switches(
 ) -> None:
     seen: dict[str, Any] = {}
 
-    def fake(question: str, language: str, gate: Any, restricted: bool) -> dict[str, Any]:
+    def fake(
+        question: str, language: str, gate: Any, restricted: bool, **_extra: Any
+    ) -> dict[str, Any]:
         seen.update(gate=gate, restricted=restricted)
         return {"kind": "scene", "scene": {}}
 

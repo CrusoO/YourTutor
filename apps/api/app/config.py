@@ -183,6 +183,9 @@ class Settings(BaseSettings):
     explain_scene_enabled: bool = (
         False  # env: EXPLAIN_SCENE_ENABLED; model-drawn scenes need this and EXPLAIN_ENABLED
     )
+    # env: EXPLAIN_SCENE_CACHE_DAYS; how long a saved, shared scene is served (0 = the 24 h memory
+    # cache only). Every read re-checks the scene; an entry failing today's limits is dropped.
+    explain_scene_cache_days: int = 90
     explain_signing_key: str = ""  # env: EXPLAIN_SIGNING_KEY; signs video sources (random if empty)
     llm_story_model: str = ""  # env: LLM_STORY_MODEL; tried first for animated stories
     llm_story_api_key: str = ""  # env: LLM_STORY_API_KEY; the key for that model

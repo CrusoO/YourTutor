@@ -908,3 +908,21 @@ class VideoJobRow(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class SceneCacheRow(Base):
+    """A shared, checked scene for a normalised question. Holds no learner identity and no raw
+    question: `key_text` is the normalised key (topic words, locale, versions) only."""
+
+    __tablename__ = "scene_cache"
+
+    key_hash: Mapped[str] = mapped_column(String(64), primary_key=True)
+    key_text: Mapped[str] = mapped_column(String(600))
+    locale: Mapped[str] = mapped_column(String(16))
+    prompt_version: Mapped[str] = mapped_column(String(32))
+    model_id: Mapped[str] = mapped_column(String(120))
+    provenance: Mapped[str] = mapped_column(String(16), default="model")
+    scene_json: Mapped[dict] = mapped_column(JSONType)
+    hit_count: Mapped[int] = mapped_column(Integer, default=0)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    last_hit_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)

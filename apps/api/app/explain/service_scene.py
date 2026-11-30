@@ -13,11 +13,12 @@ and the question text is never stored or logged here.
 from __future__ import annotations
 
 import re
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
 from app.config import settings
-from app.explain import lesson_cache
+from app.explain import lesson_cache, scene_cache
 from app.explain.service import Completer, ExplainProvider, Gate, precheck, unavailable
 from app.explain.story import extract_json
 from app.llm.prompt import STUDENT_TAG, Prompt
@@ -175,6 +176,39 @@ def clean_scene(data: dict[str, Any] | None) -> dict[str, Any] | None:
     return {**base, "left": left, "right": right, "rows": rows, "beats": beats}
 
 
+def _raw_from_scene(scene: dict[str, Any]) -> dict[str, Any] | None:
+    """A checked scene turned back into the model's shape, so `clean_scene` can re-check it."""
+    concept = scene.get("concept")
+    beats = scene.get("beats")
+    if not isinstance(beats, list) or not all(isinstance(b, dict) for b in beats):
+        return None
+    raw: dict[str, Any] = {
+        "concept": concept,
+        "title": scene.get("title"),
+        "narration": [b.get("say") for b in beats],
+    }
+    if concept == "process":
+        raw.update(items=scene.get("stages"), loop=scene.get("loop"))
+    elif concept == "timeline":
+        raw["items"] = scene.get("events")
+    elif concept == "structure":
+        raw.update(items=scene.get("parts"), container=scene.get("container"))
+    elif concept == "comparison":
+        raw.update(left=scene.get("left"), right=scene.get("right"), rows=scene.get("rows"))
+    else:
+        return None
+    return raw
+
+
+def revalidate_scene(scene: dict[str, Any]) -> bool:
+    """True when a saved scene still passes today's checks and the blocked-word list, unchanged."""
+    raw = _raw_from_scene(scene)
+    if raw is None or clean_scene(raw) != scene:
+        return False
+    text = str(scene).lower()
+    return not any(term in text for term in default_rules().blocked_terms)
+
+
 def build_prompt(question: str, language: str, restricted: bool) -> Prompt:
     scope = SYLLABUS_SCOPE if restricted else OPEN_SCOPE
     system = PROMPT_FILE.read_text(encoding="utf-8").strip().replace("{scope_rule}", scope)
@@ -191,8 +225,14 @@ def build_scene(
     provider: Completer | None = None,
     model: str | None = None,
     restricted: bool = False,
+    store: scene_cache.SceneStore | None = None,
+    charge: Callable[[], bool] | None = None,
 ) -> dict[str, Any]:
-    """One checked scene for a typed question, or an honest `unavailable` / `out_of_scope`."""
+    """One checked scene for a typed question, or an honest `unavailable` / `out_of_scope`.
+
+    `store` is the shared database cache (used only with the real provider). `charge` is called
+    once, just before the first model call, and returns False when the daily budget is spent: a
+    cache hit never reaches it, so a hit costs no budget."""
     language = language if language in LANGUAGES else "en"
     early, text_in, chosen = precheck(question, language, gate, provider, model)
     if early is not None:
@@ -215,8 +255,18 @@ def build_scene(
         if provider is None
         else None
     )
-    if cache_key is not None and (hit := lesson_cache.get(cache_key)) is not None:
+    shared_key = (
+        scene_cache.key_text(text_in, language, PROMPT_VERSION, restricted)
+        if store is not None and provider is None
+        else None
+    )
+    if shared_key is not None and store is not None:
+        if (saved := store.get(shared_key)) is not None:
+            return {"kind": "scene", "scene": saved, "cached": True}
+    elif cache_key is not None and (hit := lesson_cache.get(cache_key)) is not None:
         return hit
+    if charge is not None and not charge():
+        return {"kind": "unavailable", "reason": "daily_limit"}
 
     actual = provider or ExplainProvider(
         json_mode=True,
@@ -249,7 +299,9 @@ def build_scene(
             outcome = unavailable("checks")
             continue
         result = {"kind": "scene", "scene": scene}
-        if cache_key is not None:
+        if shared_key is not None and store is not None:
+            store.put(shared_key, scene, locale=language, version=PROMPT_VERSION, model=chosen)
+        elif cache_key is not None:
             lesson_cache.put(cache_key, result)
         return result
     return outcome
