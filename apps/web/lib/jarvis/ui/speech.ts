@@ -1,8 +1,11 @@
 /**
- * The browser's own voice. Off until the learner turns voice replies on (browsers need a tap first). Nothing is recorded or sent.
+ * The browser's own voice, with the best installed voice chosen and text said the way people say it (see voice.ts).
+ * Voice replies are on by themselves; the learner can say "turn off the voice" (browsers need a tap or a key first). Nothing is recorded or sent.
  * It also reports when it starts and finishes talking, which the stop control and "Talk mode" (mic reopens) use. Every
  * browser feature is guarded, so a browser without speech simply stays silent.
  */
+import { pickVoice, sentences, speakable } from "./voice";
+
 export class Speaker {
   private on = false;
   private active = false;
@@ -39,21 +42,44 @@ export class Speaker {
   say(text: string): void {
     if (!this.on || !this.synth || !text.trim() || typeof SpeechSynthesisUtterance === "undefined") return;
     const mine = ++this.gen;
+    const parts = sentences(speakable(text));
     try {
       this.synth.cancel?.();
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = this.lang;
-      const finish = (natural: boolean) => {
-        if (mine !== this.gen) return;
-        this.setActive(false);
-        if (natural) this.onIdle?.();
-      };
-      utterance.onend = () => finish(true);
-      utterance.onerror = () => finish(false);
       this.setActive(true);
-      this.synth.speak(utterance);
+      const voice = this.bestVoice();
+      const next = (i: number) => {
+        if (mine !== this.gen) return; // a newer line (or Stop) took over
+        const utterance = new SpeechSynthesisUtterance(parts[i]);
+        utterance.lang = voice?.lang ?? this.lang;
+        if (voice) utterance.voice = voice;
+        utterance.rate = 0.97;
+        utterance.pitch = 1;
+        const last = i === parts.length - 1;
+        utterance.onend = () => {
+          if (mine !== this.gen) return;
+          if (!last) return next(i + 1);
+          this.setActive(false);
+          this.onIdle?.();
+        };
+        utterance.onerror = () => {
+          if (mine !== this.gen) return;
+          this.setActive(false);
+        };
+        this.synth?.speak(utterance);
+      };
+      next(0);
     } catch {
       this.setActive(false);
+    }
+  }
+
+  /** The best installed voice for the language. The list can arrive late, so it is read on every line. */
+  private bestVoice(): SpeechSynthesisVoice | null {
+    try {
+      const voices = this.synth?.getVoices?.() ?? [];
+      return voices.length ? pickVoice(voices, this.lang) : null;
+    } catch {
+      return null;
     }
   }
 
