@@ -21,6 +21,11 @@ function sceneOf(p: ParsedProblem): Scene {
   return s;
 }
 
+/** About how long a sentence takes to read, so the picture does not race ahead of a reader. Voice, when on, can only lengthen it. */
+export function holdFor(text: string): number {
+  return Math.max(2600, Math.min(14000, Math.round(text.length * 62)));
+}
+
 export function buildSceneLesson(p: ParsedProblem): Lesson {
   const s = sceneOf(p);
   return {
@@ -40,7 +45,7 @@ export function buildSceneLesson(p: ParsedProblem): Lesson {
       {
         kind: "reveal",
         id: "reveal",
-        beats: s.beats.map((b, i) => ({ say: b.say, cues: [`b${i}`], chips: [] })),
+        beats: s.beats.map((b, i) => ({ say: b.say, cues: [`b${i}`], chips: [], holdMs: holdFor(copy(b.say)) })),
       },
       { kind: "recap", id: "recap", say: say("ui.scene.recap", { title: copy(s.title) }), chips: [] },
     ],

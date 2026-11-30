@@ -8,6 +8,7 @@ import { resolveChoice, routeText } from "@/lib/jarvis/router";
 import { startSession, step } from "@/lib/jarvis/session";
 import type { Family, ParsedProblem } from "@/lib/jarvis/types";
 import type { JarvisDeps } from "@/lib/jarvis/ui/deps";
+import { NarrationClips } from "@/lib/jarvis/ui/narration";
 import { NeuralVoice } from "@/lib/jarvis/ui/neural";
 import { loadScreen } from "@/lib/jarvis/ui/screen";
 
@@ -58,5 +59,6 @@ export function defaultDeps(): JarvisDeps {
     ask: askBrownie,
     draw: drawBrownie,
     neural: new NeuralVoice(),
+    clips: new NarrationClips(),
   };
 }

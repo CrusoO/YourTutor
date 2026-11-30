@@ -1,5 +1,7 @@
 /**
- * Brownie's voice. Two engines behind one control:
+ * Brownie's voice. Three engines behind one control, tried in this order:
+ *  - a pre-recorded line (see narration.ts): the authored sentences of the explainer scenes, spoken once offline with the natural
+ *    voice and shipped as small audio files, so every device hears the same warm voice at once;
  *  - the on-device natural voice (see neural.ts) once the learner has downloaded it, English only;
  *  - otherwise the browser's own voice, with the best installed voice chosen (see voice.ts).
  * Either way text is said the way people say it, one sentence at a time. Voice replies are on by themselves; the learner can
@@ -8,6 +10,7 @@
  * browser feature is guarded, so a browser without speech simply stays silent.
  */
 import { applyLexicon } from "./lexicon";
+import { AudioElementPlayer, type ClipPlayer, type NarrationClips } from "./narration";
 import { WebAudioPlayer, type NeuralVoice, type Player } from "./neural";
 import { pickVoice, sentences, speakable } from "./voice";
 
@@ -20,6 +23,9 @@ export class Speaker {
   private neural: NeuralVoice | null = null;
   private player: Player | null = null;
   private readonly makePlayer: () => Player;
+  private clips: NarrationClips | null = null;
+  private clipPlayer: ClipPlayer | null = null;
+  private makeClipPlayer: () => ClipPlayer = () => new AudioElementPlayer();
 
   constructor(
     private readonly synth: SpeechSynthesis | undefined,
@@ -54,6 +60,12 @@ export class Speaker {
     if (!on) this.stop();
   }
 
+  /** Gives the speaker the recorded lines. `player` is for tests. */
+  useClips(clips: NarrationClips | null, player?: () => ClipPlayer): void {
+    this.clips = clips;
+    if (player) this.makeClipPlayer = player;
+  }
+
   /** Gives the speaker the natural voice. It is used for English once it is ready; until then the browser voice speaks. */
   useNeural(voice: NeuralVoice | null): void {
     this.neural = voice;
@@ -65,14 +77,31 @@ export class Speaker {
 
   say(text: string): void {
     if (!this.on || !text.trim()) return;
-    const neural = this.usesNeural();
-    if (!neural && (!this.synth || typeof SpeechSynthesisUtterance === "undefined")) return;
+    const english = this.lang.toLowerCase().split("-")[0] === "en";
+    const clip = english ? this.clips?.lookup(text) : null;
+    if (!clip && !this.usesNeural() && (!this.synth || typeof SpeechSynthesisUtterance === "undefined")) return;
     const mine = ++this.gen;
-    const parts = sentences(applyLexicon(speakable(text), this.lang));
     this.cancelAll();
     this.setActive(true);
-    if (neural) void this.sayNeural(parts, mine);
+    if (clip) void this.sayClip(clip.url, text, mine);
+    else this.sayLive(text, mine);
+  }
+
+  /** A line with no recording: the natural voice if it is ready, otherwise the browser's voice. */
+  private sayLive(text: string, mine: number): void {
+    const parts = sentences(applyLexicon(speakable(text), this.lang));
+    if (this.usesNeural()) void this.sayNeural(parts, mine);
     else this.sayBrowser(parts, mine, 0);
+  }
+
+  /** A recorded line. If the file cannot be played (missing, blocked, a bad connection) the line is spoken live instead. */
+  private async sayClip(url: string, text: string, mine: number): Promise<void> {
+    this.clipPlayer ??= this.makeClipPlayer();
+    const result = await this.clipPlayer.play(url);
+    if (mine !== this.gen || result === "stopped") return;
+    if (result === "failed") return this.sayLive(text, mine);
+    this.setActive(false);
+    this.onIdle?.();
   }
 
   /** The natural voice: the next sentence is made while the current one plays, so there is no gap between them. */
@@ -150,6 +179,7 @@ export class Speaker {
       /* nothing to cancel */
     }
     this.player?.stop();
+    this.clipPlayer?.stop();
   }
 
   stop(): void {

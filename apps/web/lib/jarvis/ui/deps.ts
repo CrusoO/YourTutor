@@ -2,6 +2,7 @@ import type { FigureSpec, FigureState, FigureView, LearnerState, Lesson, ParsedP
 import type { Session, SessionEvent, StepResult } from "../session-types";
 import type { AskFn } from "../ask-types";
 import type { DrawFn } from "../draw";
+import type { NarrationClips } from "./narration";
 import type { NeuralVoice } from "./neural";
 import type { Diagnose } from "./runner";
 import type { ScreenFn } from "./screen";
@@ -40,4 +41,6 @@ export interface JarvisDeps {
   draw?: DrawFn;
   /** The on-device natural voice, not loaded until the learner agrees to the download. Absent: no offer. */
   neural?: NeuralVoice;
+  /** Pre-recorded lines (the authored scene sentences). Absent: every line is spoken live. */
+  clips?: NarrationClips;
 }

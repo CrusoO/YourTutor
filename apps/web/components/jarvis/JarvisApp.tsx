@@ -54,6 +54,7 @@ type Stage =
   | { k: "answered" };
 
 const say = (key: string, params?: Record<string, string | number>): Say => (params ? { key, params } : { key });
+const BEAT_SPEECH_CAP_MS = 30000; // a beat never waits more than this for the voice, so a stuck voice cannot freeze a lesson
 const SEND_BEAT_MS = 600; // the visible pause between a spoken message and sending it, so the learner can still change it
 const HELP_PHASES = ["predict", "test", "attempt", "explore"];
 
@@ -157,6 +158,11 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
     micRef.current = canListen;
     setMicReady(canListen);
     speaker.subscribe({ onSpeaking: setSpeaking, onIdle: () => reopenRef.current() });
+    // Recorded lines: the authored sentences are spoken from small audio files, the same warm voice on every device.
+    if (deps.clips && canSpeak) {
+      speaker.useClips(deps.clips);
+      void deps.clips.load();
+    }
     // The natural voice: only offered where it is likely to run well. A learner who said yes before gets it loaded quietly.
     const nv = deps.neural;
     if (nv && canSpeak && jarvisNeuralVoiceEnabled() && neuralCapable()) {
@@ -305,6 +311,28 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
       onChange: setSession,
       io: {
         speak: (t) => speakLine(t),
+        // A beat lasts at least its own time, and never ends while Brownie is still saying it (a long sentence is not cut off by the next one).
+        setTimer: (fn, ms) => {
+          const state = { id: undefined as ReturnType<typeof setTimeout> | undefined, off: false };
+          const started = performance.now();
+          const check = () => {
+            if (state.off) return;
+            const waited = performance.now() - started;
+            if (waited >= ms && (!speaker.speaking || waited > BEAT_SPEECH_CAP_MS)) {
+              state.off = true;
+              fn();
+              return;
+            }
+            state.id = setTimeout(check, 120);
+          };
+          state.id = setTimeout(check, ms);
+          return state;
+        },
+        clearTimer: (h) => {
+          const state = h as { id?: ReturnType<typeof setTimeout>; off: boolean };
+          state.off = true;
+          if (state.id) clearTimeout(state.id);
+        },
         learn: (effect) => {
           const next = deps.learner.apply(learnerRef.current ?? deps.learner.load(), effect);
           learnerRef.current = next;

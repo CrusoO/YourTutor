@@ -6,6 +6,7 @@ import JarvisApp from "@/components/jarvis/JarvisApp";
 import { defaultDeps } from "@/components/jarvis/defaultDeps";
 import { fakeDraw } from "@/lib/jarvis/drawFake";
 import { fakeAsk } from "@/lib/jarvis/askFake";
+import { lineKey, NarrationClips } from "@/lib/jarvis/ui/narration";
 import type { Route } from "@/lib/jarvis/types";
 import { renderFigure } from "@/lib/jarvis/figures";
 import { isAskable, partSay } from "@/lib/jarvis/parts";
@@ -88,6 +89,50 @@ describe("3D explainers (no WebGL here, so the flat diagram stands in)", () => {
       expect(await screen.findByTestId("jv-figure")).toHaveAccessibleName(title);
     }
   });
+});
+
+describe("a beat waits for the voice to finish", () => {
+  it("does not start the next sentence while the last one is still being said, and goes on as soon as it ends", async () => {
+    const spoken: Array<{ text: string; onend?: () => void }> = [];
+    vi.stubGlobal("SpeechSynthesisUtterance", class { onend?: () => void; onerror?: () => void; lang = ""; rate = 1; pitch = 1; voice: unknown; constructor(public text: string) {} });
+    vi.stubGlobal("speechSynthesis", { speak: (u: { text: string; onend?: () => void }) => spoken.push(u), cancel: vi.fn(), getVoices: () => [] });
+    const user = userEvent.setup();
+    render(<JarvisApp deps={defaultDeps()} />);
+    await user.click(screen.getByRole("button", { name: "Physics" }));
+    await user.click(await screen.findByRole("button", { name: "A lever in 3D" }));
+    await waitFor(() => expect(spoken.some((u) => /stiff bar that can turn/.test(u.text))).toBe(true));
+    const afterFirst = spoken.length;
+    await new Promise((r) => setTimeout(r, 3400)); // longer than the beat's own minimum time
+    expect(spoken.slice(afterFirst).some((u) => /fulcrum/.test(u.text))).toBe(false); // the next beat has not started: the voice is still going
+    spoken[afterFirst - 1].onend?.(); // the voice finishes the sentence
+    await waitFor(() => expect(spoken.slice(afterFirst).some((u) => /fulcrum/.test(u.text))).toBe(true), { timeout: 2000 });
+    vi.unstubAllGlobals();
+  }, 20000);
+});
+
+describe("recorded narration in a scene", () => {
+  it("speaks the scene's sentences from the recordings, one after another, and the browser voice is not used", async () => {
+    const first = "A lever is a stiff bar that can turn.";
+    const second = "It turns around a pivot called the fulcrum.";
+    const manifest = { version: 1, voice: "t", model: "t", lines: { [lineKey(first)]: { f: "one.mp3", s: 2 }, [lineKey(second)]: { f: "two.mp3", s: 2 } } };
+    const urls: string[] = [];
+    const ends: Array<() => void> = [];
+    vi.stubGlobal("Audio", class { onended: (() => void) | null = null; onerror: (() => void) | null = null; constructor(public src: string) { urls.push(src); ends.push(() => this.onended?.()); } play() { return Promise.resolve(); } pause() {} });
+    const spoken: string[] = [];
+    vi.stubGlobal("SpeechSynthesisUtterance", class { constructor(public text: string) {} });
+    vi.stubGlobal("speechSynthesis", { speak: (u: { text: string }) => spoken.push(u.text), cancel: vi.fn(), getVoices: () => [] });
+    const clips = new NarrationClips("/narration/en", (async () => ({ ok: true, json: async () => manifest })) as unknown as typeof fetch);
+    const user = userEvent.setup();
+    render(<JarvisApp deps={{ ...defaultDeps(), clips }} />);
+    await user.click(screen.getByRole("button", { name: "Physics" }));
+    await user.click(await screen.findByRole("button", { name: "A lever in 3D" }));
+    await waitFor(() => expect(urls).toContain("/narration/en/one.mp3"));
+    expect(urls).not.toContain("/narration/en/two.mp3"); // the second waits for the first to finish
+    ends[ends.length - 1]();
+    await waitFor(() => expect(urls).toContain("/narration/en/two.mp3"), { timeout: 4000 });
+    expect(spoken.filter((t) => /stiff bar|fulcrum/.test(t))).toEqual([]); // never spoken by the browser voice
+    vi.unstubAllGlobals();
+  }, 20000);
 });
 
 describe("the guide cursor", () => {

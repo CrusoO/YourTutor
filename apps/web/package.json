@@ -10,6 +10,7 @@
     "start": "next start --port 3000",
     "lint": "tsc --noEmit",
     "test": "vitest run",
+    "narration": "npx --yes tsx scripts/make-narration.ts",
     "test:e2e": "playwright test",
     "test:weight": "playwright test e2e/weight.spec.ts",
     "check:weight": "node scripts/check-weight.mjs",
