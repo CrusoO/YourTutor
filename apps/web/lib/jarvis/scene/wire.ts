@@ -1,6 +1,8 @@
 import type { Say } from "../types";
 import { dynamicText, forgetDynamicScene, newDynamicId, rememberDynamicScene } from "./author";
 import { ACTION_AMOUNTS, ACTION_DIRS, ACTION_KINDS, ACTION_REPEATS, ACTION_SPEEDS, ACTION_TONES, type Action, type Beat, type Provenance, type Scene } from "./types";
+import { objectById } from "./objects";
+import { proceduralById } from "./objects-procedural";
 import { validateShape } from "./shape/validate";
 import { validateScene } from "./validate";
 
@@ -135,6 +137,12 @@ function build(w: Obj, id: string, say: (v: unknown) => Say | null): Scene | nul
       return { ...base, concept: "comparison", left, right, rows };
     }
     case "object3d": {
+      // an object picked by name from our own library (the part library or a built-by-maths object): the id must be one we have
+      if (typeof w.object === "string" && w.shape === undefined) {
+        const parts = partsOf(w.parts, say, false);
+        const known = !!proceduralById(w.object) || !!objectById(w.object);
+        return known && parts ? { ...base, concept: "object3d", objectId: w.object, parts } : null;
+      }
       // a model-written 3D object: the shape is data only and is checked in full (the same checks as the server's), never trusted as sent
       const shape = validateShape(w.shape);
       const parts = partsOf(w.parts, say, false);

@@ -32,10 +32,12 @@ export function partRoles(spec: ShapeSpec): Map<string, ColorRole | undefined> {
 function materialFor(three: typeof T, color: string, planes: T.Plane[], role: ColorRole | undefined): T.MeshStandardMaterial {
   const c = new three.Color(color);
   const glassy = role === "glass";
-  const m = new three.MeshStandardMaterial({
+  const m = new three.MeshPhysicalMaterial({
     color: c,
-    roughness: role === "metal" ? 0.35 : 0.55,
-    metalness: role === "metal" ? 0.8 : 0.06,
+    roughness: role === "metal" ? 0.3 : 0.5,
+    metalness: role === "metal" ? 0.85 : 0.06,
+    clearcoat: role === "metal" || glassy ? 0 : 0.25, // a soft sheen under the studio light
+    clearcoatRoughness: 0.4,
     transparent: glassy,
     opacity: glassy ? 0.45 : 1,
     side: three.DoubleSide, // a cut-open object shows its inside

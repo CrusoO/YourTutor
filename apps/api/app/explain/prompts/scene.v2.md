@@ -45,8 +45,8 @@ Example of a whole object3d answer (a rocket):
 BEATS (object3d). "narration" is a list of 2 to 12 beats. Each beat is an object {"say": ..., "reveals": [part ids], "acts": [...]}.
 - Each beat is 2 to 3 plain sentences (at most 420 characters).
 - "reveals" lists the parts that appear while the beat is spoken. Every part in the shape must be revealed exactly once across all beats, and a beat that reveals nothing must carry at least one act. Part ids in "items" must be exactly the part names used in the shape.
-- "acts" (up to 3 per beat) use acts to show what the words say: flow for things that move through parts, pulse for beating or breathing, glow to point at a part, slide for a part or the whole thing moving, spin for turning. Each act is {"kind": ...} plus optional keys:
-  - flow: "via" is 2 to 4 part ids in order (required). pulse and glow: "part" is one part id (required). slide and spin: "part" is optional; left out, the whole object moves.
+- "acts" (up to 3 per beat) use acts to show what the words say: flow for things that move through parts, pulse for beating or breathing, glow to point at a part, slide for a part or the whole thing moving, spin for turning, xray to see inside (use it together with a flow so the moving thing can be followed), focus to move the camera in on one part. Each act is {"kind": ...} plus optional keys:
+  - flow: "via" is 2 to 4 part ids in order (required). pulse, glow and focus: "part" is one part id (required). slide, spin and xray: "part" is optional; left out, the whole object moves or goes see-through.
   - optional for all: "speed" slow|normal|fast, "amount" small|normal|large, "dir" up|down|left|right, "tone" accent|warning|teal|info|danger|neutral|metal|glass|bone|tissue (flow and glow), "repeat" bounce|restart (slide).
   - no other keys.
 

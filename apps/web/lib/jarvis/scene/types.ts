@@ -39,9 +39,11 @@ export type Provenance = "computed" | "reviewed" | "unreviewed" | "model";
 /**
  * What a 3D object DOES while a beat is spoken. A closed list: the author picks one and a few named settings, the viewer does the
  * moving. `pulse` makes a part beat or breathe, `glow` lights it up, `flow` sends small particles along a route through the named
- * parts (blood, current, heat), `slide` moves a part (or the whole object) along a direction and back, `spin` turns the whole object.
+ * parts (blood, current, heat), `slide` moves a part (or the whole object) along a direction and back, `spin` turns the whole object,
+ * `xray` makes the object (or one part) see-through so what is inside shows (a flow is easiest to follow this way), and `focus` moves the
+ * camera in on one part while the others fade back.
  */
-export const ACTION_KINDS = ["pulse", "glow", "flow", "slide", "spin"] as const;
+export const ACTION_KINDS = ["pulse", "glow", "flow", "slide", "spin", "xray", "focus"] as const;
 export type ActionKind = (typeof ACTION_KINDS)[number];
 export const ACTION_SPEEDS = ["slow", "normal", "fast"] as const;
 export const ACTION_AMOUNTS = ["small", "normal", "large"] as const;
@@ -51,7 +53,7 @@ export const ACTION_TONES = ["accent", "warning", "teal", "info", "danger", "neu
 
 export interface Action {
   kind: ActionKind;
-  /** The part it acts on. Left out for `slide` and `spin` it means the whole object. Not used by `flow`. */
+  /** The part it acts on. Left out for `slide`, `spin` and `xray` it means the whole object. Needed by `pulse`, `glow` and `focus`. Not used by `flow`. */
   part?: string;
   /** `flow` only: the parts the particles pass through, in order (2 to 4). */
   via?: string[];

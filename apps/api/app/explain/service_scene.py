@@ -50,7 +50,7 @@ BEATS_3D = (2, 12)
 ACTS_PER_BEAT = 3
 
 # Same lists as ACTION_* in apps/web/lib/jarvis/scene/types.ts. Change both together.
-ACTION_KINDS = ("pulse", "glow", "flow", "slide", "spin")
+ACTION_KINDS = ("pulse", "glow", "flow", "slide", "spin", "xray", "focus")
 ACTION_SPEEDS = ("slow", "normal", "fast")
 ACTION_AMOUNTS = ("small", "normal", "large")
 ACTION_DIRS = ("up", "down", "left", "right")
@@ -196,7 +196,7 @@ def _act(raw: Any, known: list[str], path: str, errs: list[str]) -> dict[str, An
     else:
         if via is not None:
             errs.append(f"{path}: only flow uses via.")
-        if kind in ("pulse", "glow"):
+        if kind in ("pulse", "glow", "focus"):
             if not (isinstance(part, str) and part in known):
                 errs.append(f"{path}.part: {kind} needs one known part id.")
             else:

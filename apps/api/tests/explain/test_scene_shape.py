@@ -245,6 +245,23 @@ def test_a_flow_needs_two_parts_and_pulse_and_glow_need_a_known_part() -> None:
     assert ss.check_scene(data)[0] is not None
 
 
+def test_xray_and_focus_are_known_acts_and_focus_needs_a_known_part() -> None:
+    ok = _heart()
+    ok["narration"][1]["acts"] = [{"kind": "xray"}, {"kind": "focus", "part": "aorta"}]
+    assert ss.check_scene(ok)[0] is not None
+    one = _heart()
+    one["narration"][1]["acts"] = [{"kind": "xray", "part": "aorta"}]
+    assert ss.check_scene(one)[0] is not None
+    for act in (
+        {"kind": "focus"},
+        {"kind": "focus", "part": "nope"},
+        {"kind": "xray", "part": "nope"},
+    ):
+        data = _heart()
+        data["narration"][1]["acts"] = [act]
+        assert _reasons(data), act
+
+
 def test_unknown_act_keys_and_values_are_refused() -> None:
     for act in (
         {"kind": "explode", "part": "aorta"},

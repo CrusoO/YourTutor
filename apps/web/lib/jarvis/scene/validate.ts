@@ -1,5 +1,6 @@
 import { copy } from "../copy";
 import { objectById } from "./objects";
+import { proceduralById } from "./objects-procedural";
 import { validateShape, declaredParts } from "./shape/validate";
 import type { Scene } from "./types";
 
@@ -92,14 +93,15 @@ export function validateScene(s: Scene): SceneCheck {
     case "object3d": {
       // a scene carries either a library object (by id) or its own shape, which must pass the shape checks
       const shape = s.shape ? validateShape(s.shape) : null;
-      const def = s.shape ? undefined : objectById(s.objectId);
+      const proc = s.shape ? undefined : proceduralById(s.objectId);
+      const def = s.shape || proc ? undefined : objectById(s.objectId);
       if (shape) for (const e of shape.errors) errors.push(`shape: ${e}`);
-      else need(!!def, `unknown 3D object "${s.objectId}"`);
+      else need(!!def || !!proc, `unknown 3D object "${s.objectId}"`);
       const shapeParts = shape?.spec ? declaredParts(shape.spec) : null;
       within(s.parts.length, LIMITS.structureParts, "parts");
       for (const p of s.parts) {
         if (shape) need(!shapeParts || shapeParts.includes(p.id), `part "${p.id}" is not part of the shape`);
-        else need(!def || def.parts.some((dp) => dp.id === p.id), `part "${p.id}" is not part of the 3D object "${s.objectId}"`);
+        else need((!def && !proc) || !!def?.parts.some((dp) => dp.id === p.id) || !!proc?.parts.includes(p.id), `part "${p.id}" is not part of the 3D object "${s.objectId}"`);
         short(p.label, LIMITS.label, `label of ${p.id}`);
         short(p.meaning, LIMITS.meaning, `meaning of ${p.id}`);
       }
@@ -128,7 +130,7 @@ export function validateScene(s: Scene): SceneCheck {
         const known = (id: string | undefined) => !!id && ids.includes(id);
         if (a.kind === "flow") {
           need(!!a.via && a.via.length >= 2 && a.via.length <= 4 && a.via.every((v) => known(v)), `beat ${i + 1}: a flow needs 2 to 4 known parts in "via"`);
-        } else if (a.kind === "pulse" || a.kind === "glow") {
+        } else if (a.kind === "pulse" || a.kind === "glow" || a.kind === "focus") {
           need(known(a.part), `beat ${i + 1}: ${a.kind} needs a known part`);
         } else if (a.part !== undefined) {
           need(known(a.part), `beat ${i + 1}: ${a.kind} names an unknown part "${a.part}"`);

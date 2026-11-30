@@ -56,10 +56,12 @@ export function geometryFor(three: typeof T, p: Prim): T.BufferGeometry {
 export function materialFor(three: typeof T, p: Prim, palette: Palette, planes: T.Plane[]): T.MeshStandardMaterial {
   const opacity = p.opacity ?? 1;
   const color = new three.Color(palette[p.tone]);
-  const m = new three.MeshStandardMaterial({
+  const m = new three.MeshPhysicalMaterial({
     color,
-    roughness: p.tone === "metal" ? 0.35 : 0.55,
-    metalness: p.tone === "metal" ? 0.8 : 0.08,
+    roughness: p.tone === "metal" ? 0.3 : 0.5,
+    metalness: p.tone === "metal" ? 0.85 : 0.06,
+    clearcoat: p.tone === "metal" || p.tone === "glass" ? 0 : 0.25, // a soft sheen, so surfaces read as real material under the studio light
+    clearcoatRoughness: 0.4,
     transparent: opacity < 1,
     opacity,
     side: opacity < 1 || p.wedge ? three.DoubleSide : three.FrontSide,

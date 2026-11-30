@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { copy } from "@/lib/jarvis/copy";
 import { objectById } from "@/lib/jarvis/scene/objects";
+import { proceduralById } from "@/lib/jarvis/scene/objects-procedural";
 import { cueMap } from "@/lib/jarvis/scene/render";
 import type { Object3DScene } from "@/lib/jarvis/scene/types";
 import { buildObject, disposeObject, readPalette, type BuiltObject } from "@/lib/jarvis/scene/three-build";
@@ -56,12 +57,13 @@ export default function Scene3D({ scene, cues, ask, fallback }: Props) {
   cuesRef.current = cues;
   askRef.current = ask;
   cutRef.current = cut;
-  const def = scene.shape ? undefined : objectById(scene.objectId);
+  const proc = scene.shape ? undefined : proceduralById(scene.objectId);
+  const def = scene.shape || proc ? undefined : objectById(scene.objectId);
   const shape = scene.shape;
-  const startView: [number, number] = def?.view ?? [-25, 14];
+  const startView: [number, number] = def?.view ?? proc?.view ?? [-25, 14];
 
   useEffect(() => {
-    if ((!def && !shape) || !webglAvailable()) return setMode("flat");
+    if ((!def && !shape && !proc) || !webglAvailable()) return setMode("flat");
     const host = hostRef.current;
     if (!host) return;
     let cancelled = false;
@@ -75,7 +77,7 @@ export default function Scene3D({ scene, cues, ask, fallback }: Props) {
         if (!cancelled) setMode("flat");
         return;
       }
-      if (cancelled || (!def && !shape)) return;
+      if (cancelled || (!def && !shape && !proc)) return;
       let renderer: import("three").WebGLRenderer;
       try {
         renderer = new three.WebGLRenderer({ antialias: true, alpha: true });
@@ -91,12 +93,32 @@ export default function Scene3D({ scene, cues, ask, fallback }: Props) {
       host.prepend(canvas);
 
       const palette = readPalette(host);
-      const built: BuiltObject = shape ? buildShapeObject(three, shape, palette) : buildObject(three, def!, palette);
+      const built: BuiltObject = shape ? buildShapeObject(three, shape, palette) : proc ? proc.build(three, palette) : buildObject(three, def!, palette);
       const sceneT = new three.Scene();
-      sceneT.add(new three.HemisphereLight(0xffffff, 0x556070, 1.15));
-      const sun = new three.DirectionalLight(0xffffff, 1.7);
+      // a small studio: soft sky light, a warm key, a cool fill and a rim from behind, plus a room reflection for the glossy surfaces
+      sceneT.add(new three.HemisphereLight(0xffffff, 0x556070, 0.55));
+      const sun = new three.DirectionalLight(0xfff0e0, 1.9);
       sun.position.set(4, 6, 5);
-      sceneT.add(sun);
+      const fillL = new three.DirectionalLight(0xbfd4ff, 0.55);
+      fillL.position.set(-5, 1, 3);
+      const rimL = new three.DirectionalLight(0xffffff, 0.9);
+      rimL.position.set(0, 3, -5);
+      sceneT.add(sun, fillL, rimL);
+      try {
+        const { RoomEnvironment } = await import("three/examples/jsm/environments/RoomEnvironment.js");
+        const pmrem = new three.PMREMGenerator(renderer);
+        sceneT.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+        sceneT.environmentIntensity = 0.5;
+        pmrem.dispose();
+      } catch {
+        /* no reflection: the lights alone still light the object */
+      }
+      if (cancelled) {
+        disposeObject(built);
+        renderer.dispose();
+        canvas.remove();
+        return;
+      }
       // The object turns about its own middle, and the camera looks at that middle, so a tall or off-centre object is framed properly.
       const box = new three.Box3().setFromObject(built.root);
       const centre = box.getCenter(new three.Vector3());
@@ -225,6 +247,10 @@ export default function Scene3D({ scene, cues, ask, fallback }: Props) {
       let raf = 0;
       let prev = performance.now();
       let appliedCut: boolean | null = null;
+      // see-through and camera focus: how see-through each part is now, how far the camera has moved in, and where it looks
+      const seeThrough = new Map<string, number>();
+      const lookAt = new three.Vector3();
+      let zoom = 1;
       const frame = (now: number) => {
         const dt = Math.min(0.05, (now - prev) / 1000);
         prev = now;
@@ -255,11 +281,18 @@ export default function Scene3D({ scene, cues, ask, fallback }: Props) {
         const grow2 = new Map<string, number>();
         const lift = new Map<string, import("three").Vector3>();
         const lit = new Map<string, { k: number; tone: string }>();
+        let xrayAll = false;
+        const xrayParts = new Set<string>();
+        let focusPart: string | null = null;
         pivot.position.set(0, 0, 0);
         for (const a of acts) {
           const sp = SPEED[a.speed ?? "normal"];
           const amt = AMOUNT[a.amount ?? "normal"];
-          if (a.kind === "pulse" && a.part) grow2.set(a.part, 1 + amt * swing(secs * 1.1 * sp));
+          if (a.kind === "xray") {
+            if (a.part) xrayParts.add(a.part);
+            else xrayAll = true;
+          } else if (a.kind === "focus" && a.part) focusPart = a.part;
+          else if (a.kind === "pulse" && a.part) grow2.set(a.part, 1 + amt * swing(secs * 1.1 * sp));
           else if (a.kind === "glow" && a.part) lit.set(a.part, { k: 0.35 + 0.65 * swing(secs * 0.7 * sp), tone: a.tone ?? "warning" });
           else if (a.kind === "slide") {
             const d = DIRS[a.dir ?? "up"];
@@ -296,9 +329,26 @@ export default function Scene3D({ scene, cues, ask, fallback }: Props) {
           if (off) p.group.position.add(off);
           const picked = askRef.current.picked === id;
           const glowNow = lit.get(id);
+          // see-through while x-rayed, faded back while another part is in focus
+          const wantSee = xrayAll || xrayParts.has(id) ? 0.24 : focusPart && focusPart !== id ? 0.3 : 1;
+          const seeNow = (seeThrough.get(id) ?? 1) + (wantSee - (seeThrough.get(id) ?? 1)) * Math.min(1, dt * 6);
+          seeThrough.set(id, seeNow);
           p.group.traverse((n) => {
             const m = (n as import("three").Mesh).material as import("three").MeshStandardMaterial | undefined;
-            if (!m || !("emissive" in m)) return;
+            if (!m) return;
+            if (m.userData.baseOpacity === undefined) {
+              m.userData.baseOpacity = m.opacity;
+              m.userData.baseTransparent = m.transparent;
+              m.userData.baseDepthWrite = m.depthWrite;
+            }
+            const fading = seeNow < 0.995;
+            if (m.transparent !== (fading || m.userData.baseTransparent)) {
+              m.transparent = fading || m.userData.baseTransparent;
+              m.needsUpdate = true;
+            }
+            m.opacity = m.userData.baseOpacity * seeNow;
+            m.depthWrite = m.userData.baseDepthWrite && seeNow > 0.9;
+            if (!("emissive" in m)) return;
             if (picked) {
               m.emissive.setHex(0x335599);
               m.emissiveIntensity = 0.9;
@@ -318,6 +368,18 @@ export default function Scene3D({ scene, cues, ask, fallback }: Props) {
           f.group.children.forEach((dot, i) => dot.position.copy(f.curve.getPointAt((secs * 0.22 * f.speed + i / f.n) % 1)));
         }
         pivot.updateMatrixWorld(true);
+
+        // focus: the camera drifts toward the part and zooms in a little; with no focus it drifts back
+        const fp = focusPart ? built.parts.get(focusPart) : undefined;
+        const wantLook = fp ? fp.anchor.clone().applyMatrix4(built.root.matrixWorld).multiplyScalar(0.5) : new three.Vector3();
+        lookAt.lerp(wantLook, Math.min(1, dt * 3));
+        zoom += ((fp ? 1.4 : 1) - zoom) * Math.min(1, dt * 3);
+        if (camera.zoom !== zoom) {
+          camera.zoom = zoom;
+          camera.updateProjectionMatrix();
+        }
+        camera.lookAt(lookAt);
+        camera.updateMatrixWorld(true);
 
         for (const [id, pin] of pins) {
           const part = built.parts.get(id);
