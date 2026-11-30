@@ -95,7 +95,7 @@ export interface TimelineScene extends SceneBase {
 
 /**
  * A 3D object from the part library (see objects.ts). The parts here name and explain parts of that object; the geometry is the
- * library's. A model never produces one of these: only the four flat kinds can come from a model.
+ * library's. A model may write the `shape` (data only, fully checked); it never picks geometry any other way.
  */
 export interface Object3DScene extends SceneBase {
   concept: "object3d";

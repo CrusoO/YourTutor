@@ -28,6 +28,26 @@ function sceneFor(id: string, extra: Partial<Object3DScene> = {}): Object3DScene
   };
 }
 
+describe("a part built on its own", () => {
+  it("sits exactly where it sits in the whole object, and is a smooth closed piece, not a torn-off patch", () => {
+    const heart = SHAPE_EXAMPLES.find((e) => e.id === "heart")!;
+    const whole = buildShape(heart.spec, { resolution: 28 });
+    const piece = buildShape(heart.spec, { resolution: 28, isolate: "left-ventricle", frame: whole.frame });
+    const idx = whole.parts.indexOf("left-ventricle");
+    expect(piece.indices.length).toBeGreaterThan(0);
+    for (const v of piece.positions) expect(Math.abs(v)).toBeLessThan(1.15); // inside the whole object's frame
+    const a = piece.anchors[idx]!;
+    const b = whole.anchors[idx]!;
+    expect(Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2])).toBeLessThan(0.45);
+  });
+
+  it("is empty, not an error, for a part the shape does not have", () => {
+    const heart = SHAPE_EXAMPLES.find((e) => e.id === "heart")!;
+    const whole = buildShape(heart.spec, { resolution: 20 });
+    expect(buildShape(heart.spec, { resolution: 20, isolate: "nope", frame: whole.frame }).indices.length).toBe(0);
+  });
+});
+
 describe("a shape in the 3D viewer", () => {
   it.each(SHAPE_EXAMPLES.map((e) => [e.id] as const))("%s builds into one mesh group per named part, all with triangles", (id) => {
     const ex = SHAPE_EXAMPLES.find((e) => e.id === id)!;

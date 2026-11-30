@@ -82,28 +82,34 @@ export function splitByPart(three: typeof T, mesh: ShapeMesh): { base: T.BufferG
 }
 
 export function buildShapeObject(three: typeof T, spec: ShapeSpec, palette: Palette, resolution = 56): BuiltObject {
-  const mesh = buildShape(spec, { resolution });
+  const whole = buildShape(spec, { resolution });
   const planes: T.Plane[] = [];
   // "cut it open" removes everything beyond the middle along x; the near side stays
   const cutPlane = new three.Plane(new three.Vector3(-1, 0, 0), 0);
   const root = new three.Group();
   const baseGroup = new three.Group();
   const roles = partRoles(spec);
-  const { base, parts: geoms } = splitByPart(three, mesh);
+  // parts of the surface that belong to no named part stay in the always-visible base
+  const { base } = splitByPart(three, whole);
   if (base) baseGroup.add(new three.Mesh(base, materialFor(three, palette.neutral, planes, "neutral")));
   root.add(baseGroup);
   const parts = new Map<string, { group: T.Group; anchor: T.Vector3 }>();
-  mesh.parts.forEach((id, i) => {
-    const g = geoms.get(i);
+  whole.parts.forEach((id, i) => {
+    // each part is its own smooth surface, built on the same grid as the whole, so it looks right while the others are still hidden
+    const piece = buildShape(spec, { resolution, isolate: id, frame: whole.frame });
     const group = new three.Group();
-    if (g) {
+    if (piece.indices.length) {
+      const g = new three.BufferGeometry();
+      g.setAttribute("position", new three.BufferAttribute(piece.positions, 3));
+      g.setAttribute("normal", new three.BufferAttribute(piece.normals, 3));
+      g.setIndex(new three.BufferAttribute(piece.indices, 1));
       const role = roles.get(id);
       const m = new three.Mesh(g, materialFor(three, roleColor(role, palette), planes, role));
       m.userData.partId = id;
       group.add(m);
     }
     root.add(group);
-    const a = mesh.anchors[i];
+    const a = piece.anchors[i] ?? whole.anchors[i];
     parts.set(id, { group, anchor: a ? new three.Vector3(a[0], a[1], a[2]) : new three.Vector3() });
   });
   return { root, base: baseGroup, parts, cutPlane, planes };

@@ -1,6 +1,7 @@
 import { askCopy } from "./copy.ask.en";
 import type { AskFn } from "./ask-types";
 import { fromBody, type DrawFn, type DrawResult } from "./draw";
+import { demoObjectWire } from "./demo-shapes";
 
 /**
  * DEMO MODE (NEXT_PUBLIC_JARVIS_DEMO=true): lets the whole "idea question" flow be tried without a model key. It answers ONE
@@ -37,6 +38,8 @@ export const DEMO_WIRE = {
 
 export const drawDemo: DrawFn = async (question): Promise<DrawResult> => {
   await new Promise((r) => setTimeout(r, 700)); // a moment, like a real call, so the "Drawing it..." state is visible
+  const object = demoObjectWire(question);
+  if (object) return fromBody(object);
   if (!IS_VACCINE.test(question)) return { ok: false, reason: "declined" };
   return fromBody(DEMO_WIRE);
 };

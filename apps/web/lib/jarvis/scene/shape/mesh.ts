@@ -1,3 +1,4 @@
+import { isolatePart } from "./isolate";
 import { compileShape, type CompiledShape } from "./sdf";
 import type { ShapeSpec, Vec3 } from "./types";
 
@@ -28,16 +29,28 @@ export interface ShapeMesh {
   clipped: boolean;
   /** The resolution used (after clamping). */
   resolution: number;
+  /** The sampling box and the centring used, so a part built on its own can be placed exactly where it sits in the whole. */
+  frame: MeshFrame;
+}
+
+export interface MeshFrame {
+  box: [number, number, number, number, number, number];
+  mid: [number, number, number];
+  scale: number;
 }
 
 export interface BuildOptions {
   /** Cells along the longest side. Default 40, at most 64. */
   resolution?: number;
+  /** Build only this named part's own surface (see isolate.ts). Needs `frame` from the whole object's mesh to line up with it. */
+  isolate?: string;
+  frame?: MeshFrame;
 }
 
 const EMPTY = (parts: string[], resolution: number): ShapeMesh => ({
   positions: new Float32Array(0), normals: new Float32Array(0), indices: new Uint32Array(0), partIds: new Int32Array(0),
   parts, anchors: parts.map(() => null), clipped: false, resolution,
+  frame: { box: [0, 0, 0, 1, 1, 1], mid: [0, 0, 0], scale: 1 },
 });
 
 /** Find a tighter box than the analytic one by probing a coarse grid, so the fine grid is not wasted on empty space. */
@@ -62,9 +75,15 @@ function tightBox(c: CompiledShape): [number, number, number, number, number, nu
 /** Build the mesh for a validated spec. */
 export function buildShape(spec: ShapeSpec, opts: BuildOptions = {}): ShapeMesh {
   const res = Math.max(8, Math.min(MAX_RESOLUTION, Math.round(opts.resolution ?? DEFAULT_RESOLUTION)));
-  const c = compileShape(spec);
-  const box = tightBox(c);
-  if (!box) return EMPTY(c.parts, res);
+  const whole = compileShape(spec);
+  let c = whole;
+  if (opts.isolate !== undefined) {
+    const piece = isolatePart(spec.root, opts.isolate);
+    if (!piece) return EMPTY(whole.parts, res);
+    c = compileShape({ ...spec, root: piece });
+  }
+  const box = opts.frame?.box ?? tightBox(whole);
+  if (!box) return EMPTY(whole.parts, res);
 
   const ext = Math.max(box[3] - box[0], box[4] - box[1], box[5] - box[2]);
   const cell = ext / res;
@@ -149,7 +168,7 @@ export function buildShape(spec: ShapeSpec, opts: BuildOptions = {}): ShapeMesh 
     const len = Math.hypot(gx, gy, gz);
     if (len > 1e-12) { rawN[v * 3] = gx / len; rawN[v * 3 + 1] = gy / len; rawN[v * 3 + 2] = gz / len; }
     else rawN[v * 3 + 1] = 1;
-    partIds[v] = c.partIndexAt(x, y, z);
+    partIds[v] = opts.isolate !== undefined ? whole.parts.indexOf(opts.isolate) : c.partIndexAt(x, y, z);
   }
 
   // centre on the origin and scale so the longest side spans -1 to 1
@@ -159,8 +178,8 @@ export function buildShape(spec: ShapeSpec, opts: BuildOptions = {}): ShapeMesh 
     for (let a = 0; a < 3; a++) { lo[a] = Math.min(lo[a], p[a]); hi[a] = Math.max(hi[a], p[a]); }
   }
   const size = Math.max(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]) || 1;
-  const sc = 2 / size;
-  const mid = [0, 1, 2].map((a) => (lo[a] + hi[a]) / 2);
+  const sc = opts.frame ? opts.frame.scale : 2 / size;
+  const mid = opts.frame ? opts.frame.mid : [0, 1, 2].map((a) => (lo[a] + hi[a]) / 2);
   const positions = new Float32Array(nv * 3);
   for (let v = 0; v < nv; v++) {
     positions[v * 3] = (px[v] - mid[0]) * sc;
@@ -168,7 +187,7 @@ export function buildShape(spec: ShapeSpec, opts: BuildOptions = {}): ShapeMesh 
     positions[v * 3 + 2] = (pz[v] - mid[2]) * sc;
   }
 
-  const sum = c.parts.map(() => [0, 0, 0, 0]);
+  const sum = whole.parts.map(() => [0, 0, 0, 0]);
   for (let v = 0; v < nv; v++) {
     const p = partIds[v];
     if (p < 0) continue;
@@ -176,5 +195,8 @@ export function buildShape(spec: ShapeSpec, opts: BuildOptions = {}): ShapeMesh 
   }
   const anchors = sum.map((s) => (s[3] ? ([s[0] / s[3], s[1] / s[3], s[2] / s[3]] as Vec3) : null));
 
-  return { positions, normals: rawN, indices: Uint32Array.from(tris), partIds, parts: c.parts, anchors, clipped, resolution: res };
+  return {
+    positions, normals: rawN, indices: Uint32Array.from(tris), partIds, parts: whole.parts, anchors, clipped, resolution: res,
+    frame: { box, mid: mid as [number, number, number], scale: sc },
+  };
 }
