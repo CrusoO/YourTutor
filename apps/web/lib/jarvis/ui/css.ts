@@ -4,6 +4,7 @@ export const JARVIS_CSS = `
 .jv *{box-sizing:border-box}
 .jv h1{font-family:var(--ff-body,inherit);font-size:1.05rem;font-weight:700;letter-spacing:-.01em;line-height:1.2;margin:0}
 .jv .jv-sub{margin:2px 0 0;color:var(--c-muted);font-size:.88rem}
+.jv-demo{position:absolute;left:50%;top:-4px;transform:translateX(-50%);margin:0;padding:3px 12px;border-radius:999px;background:var(--c-warning);color:var(--c-bg);font-size:.76rem;font-weight:700;white-space:nowrap}
 .jv-head{display:flex;gap:10px;align-items:center;justify-content:space-between;position:relative}
 .jv .jv-btn.jv-btn{font-family:var(--ff-body,inherit);font-size:.95rem;font-weight:600;text-transform:none;letter-spacing:0;line-height:1.25;min-height:44px;min-width:44px;width:auto;max-width:100%;padding:8px 18px;border-radius:999px;border:1.5px solid var(--c-line);background:var(--c-surface);color:var(--c-text);cursor:pointer;text-align:left;display:inline-flex;align-items:center}
 .jv .jv-btn.jv-btn.pri{background:var(--c-accent);border-color:var(--c-accent);color:var(--c-accent-fg,#fff)}

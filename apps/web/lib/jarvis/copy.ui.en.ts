@@ -16,6 +16,8 @@ export const uiCopy: Record<string, string> = {
   "ui.menu.label": "Menu",
   "ui.menu.new": "New conversation",
   "ui.menu.voice": "Voice replies",
+  "ui.demo.note": "Demo mode: this is a fixed example to show the flow, not a live model.",
+  "ui.demo.banner": "Demo mode. Try: how does a vaccine work",
   "ui.topic.earth3d": "Layers of the Earth",
   "ui.topic.atom3d": "An atom in 3D",
   "ui.topic.water3d": "A water molecule",

@@ -109,5 +109,13 @@ export function jarvisNeuralVoiceEnabled(): boolean {
 
 /** A model that words explanations for problems the device cannot solve. Off unless exactly "true". Not built yet: this only reserves the switch. */
 export function jarvisModelEnabled(): boolean {
-  return jarvisEnabled() && process.env.NEXT_PUBLIC_JARVIS_MODEL === "true";
+  return jarvisEnabled() && (process.env.NEXT_PUBLIC_JARVIS_MODEL === "true" || jarvisDemoEnabled());
+}
+
+/**
+ * Demo mode: tries the idea-question flow with a fixed example reply (one question about vaccines), no model and no key. The
+ * screen says it is a demo. Off unless exactly "true"; never on by default, not even in `next dev`.
+ */
+export function jarvisDemoEnabled(): boolean {
+  return jarvisEnabled() && process.env.NEXT_PUBLIC_JARVIS_DEMO === "true";
 }

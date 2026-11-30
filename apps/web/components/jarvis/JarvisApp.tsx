@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { copy } from "@/lib/jarvis/copy";
-import { jarvisListenEnabled, jarvisModelEnabled, jarvisNeuralVoiceEnabled, jarvisVoiceEnabled } from "@/lib/flags";
+import { jarvisDemoEnabled, jarvisListenEnabled, jarvisModelEnabled, jarvisNeuralVoiceEnabled, jarvisVoiceEnabled } from "@/lib/flags";
 import { currentLocale } from "@/lib/locale";
 import { JARVIS_CSS } from "@/lib/jarvis/ui/css";
 import { parseAttempt } from "@/lib/jarvis/ui/attempt";
@@ -525,7 +525,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
       }
       planRef.current = null;
       practiceRef.current = 0;
-      tell(say("ui.draw.intro"), { note: copy(say(PROVENANCE_NOTE[scene.provenance])) });
+      tell(say("ui.draw.intro"), { note: [copy(say(PROVENANCE_NOTE[scene.provenance])), ...(jarvisDemoEnabled() ? [copy(say("ui.demo.note"))] : [])].join(" ") });
       startLesson(sceneProblem(scene.id));
       return;
     }
@@ -553,7 +553,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
     if (epoch !== epochRef.current || mine !== askRef.current || !alive.current) return;
     if (result.ok) {
       setStage({ k: "answered" });
-      tell(result.text, { note: result.label });
+      tell(result.text, { note: jarvisDemoEnabled() ? `${result.label} ${copy(say("ui.demo.note"))}` : result.label });
       return;
     }
     if (result.reason === "error") {
@@ -1050,6 +1050,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
         <h1>{copy(say("ui.title"))}</h1>
         <p className="jv-sr">{copy(say("ui.subtitle"))}</p>
       </div>
+      {jarvisDemoEnabled() ? <p className="jv-demo" data-testid="jv-demo">{copy(say("ui.demo.banner"))}</p> : null}
       <HeaderMenu
         tutorOn={on}
         onTutor={toggleOn}
