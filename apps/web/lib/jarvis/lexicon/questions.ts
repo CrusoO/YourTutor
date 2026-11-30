@@ -15,7 +15,7 @@ export const CONCEPT_STARTERS: string[] = [
 export const ASK_TRIGGERS: string[] = [
   "what is the", "what is", "what's the", "what's", "whats the", "what will be the", "what would be the", "what are the",
   "what percentage", "what percent", "how much percent", "how much", "how many", "how far", "how long", "how fast", "how high",
-  "how tall", "how deep", "how heavy", "how hot", "how cold", "how big", "find the", "find", "calculate the", "calculate",
+  "what", "how tall", "how deep", "how heavy", "how hot", "how cold", "how big", "find the", "find", "calculate the", "calculate",
   "compute the", "compute", "determine the", "determine", "work out the", "work out", "solve for", "give me the", "tell me the",
   "nikalo", "nikalein", "nikaalo", "batao", "bataiye", "kitna", "kitni", "kitne", "gyat karo", "gyaat karo",
   "ज्ञात कीजिए", "निकालो", "बताओ", "कितना", "कितनी",

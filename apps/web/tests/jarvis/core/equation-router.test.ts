@@ -408,3 +408,21 @@ describe("router: a mirror problem missing a number is not a tie with a formula"
     expect(r.problem?.family).toBe("formula");
   });
 });
+
+describe("router: asked quantity and Hinglish units", () => {
+  const ctx: RouterContext = { screen: () => "ok", families: FAMILIES };
+  it("uses the asked current to pick Ohm's law", () => {
+    for (const t of ["A 12 V battery is connected to a 4 ohm resistor. What current flows?", "What current flows in a 4 ohm resistor across 12 V?"]) {
+      const r = routeText(t, ctx);
+      expect(r.kind).toBe("solve");
+      expect(r.problem?.topic).toBe("ohm");
+      expect(r.problem?.unknown).toBe("I");
+    }
+  });
+  it("reads ghante as hours", () => {
+    const r = routeText("ek gaadi 150 km 2 ghante mein chalti hai, speed batao", ctx);
+    expect(r.kind).toBe("solve");
+    expect(r.problem?.topic).toBe("speed");
+    expect(r.problem?.givens.map((g) => g.symbol).sort()).toEqual(["d", "t"]);
+  });
+});

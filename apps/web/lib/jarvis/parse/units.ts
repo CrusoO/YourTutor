@@ -130,6 +130,9 @@ const WORDS: Record<string, Def> = {
   tonne: TONNE, tonnes: TONNE,
   minute: SYMBOLS.min, minutes: SYMBOLS.min, mins: SYMBOLS.min,
   hour: SYMBOLS.h, hours: SYMBOLS.h,
+  // Hinglish and Hindi unit words: recognition data only, drafts for reviewers.
+  ghanta: SYMBOLS.h, ghante: SYMBOLS.h, ghanton: SYMBOLS.h, "घंटा": SYMBOLS.h, "घंटे": SYMBOLS.h,
+  "मिनट": SYMBOLS.min, "मीटर": SYMBOLS.m, "किलोमीटर": SYMBOLS.km,
   day: DAY, days: DAY,
   week: WEEK, weeks: WEEK,
   month: { dim: D.time, f: 2629800 }, months: { dim: D.time, f: 2629800 },

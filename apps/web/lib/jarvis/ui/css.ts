@@ -54,16 +54,16 @@ export const JARVIS_CSS = `
 .jv-s-bar{fill:var(--c-info);fill-opacity:.7;stroke:none}
 .jv-s-barAccent{fill:var(--c-warning);stroke:none}
 .jv-s-handle{fill:var(--c-accent);fill-opacity:.15;stroke:var(--c-accent);stroke-dasharray:3 3}
-.jv-s-label{fill:var(--c-text);font:600 12px system-ui,sans-serif;stroke:none}
+.jv-s-label{fill:var(--c-text);font:700 15px system-ui,sans-serif;stroke:none}
 .jv-s-zone{fill:var(--c-accent);fill-opacity:.08;stroke:var(--c-accent);stroke-dasharray:3 3;stroke-opacity:.8}
 .jv-zone{cursor:pointer}
 .jv-zone:hover rect,.jv-zone:focus rect{fill-opacity:.22}
-.jv-zone text{fill:var(--c-text);font:600 11px system-ui,sans-serif;pointer-events:none}
+.jv-zone text{fill:var(--c-text);font:600 13px system-ui,sans-serif;pointer-events:none}
 .jv-flame{fill:var(--c-warning);stroke:none}
 .jv-wick{stroke:var(--c-text);stroke-width:1}
 .jv-faded{opacity:.55}
 .jv-band{fill:var(--c-warning);fill-opacity:.25}
-.jv-fnote{fill:var(--c-warning);font:600 12px system-ui,sans-serif}
+.jv-fnote{fill:var(--c-warning);font:600 13px system-ui,sans-serif}
 .jv-drag{cursor:grab}
 .jv-drag:focus{outline:none}
 .jv-drag:focus-visible .jv-hit{stroke:var(--c-focus);stroke-width:2.5;stroke-dasharray:4 3}
