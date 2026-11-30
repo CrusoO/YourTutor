@@ -16,6 +16,7 @@ export const uiCopy: Record<string, string> = {
   "ui.menu.label": "Menu",
   "ui.menu.new": "New conversation",
   "ui.menu.voice": "Voice replies",
+  "ui.drag.tip": "Drag me, or drag anywhere",
   "ui.practice.another": "Try another like this",
   "ui.practice.new": "Something new",
   "ui.practice.intro": "Same kind of problem, new numbers. This is practice number {n}.",

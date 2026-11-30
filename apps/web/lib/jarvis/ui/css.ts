@@ -176,6 +176,10 @@ export const JARVIS_CSS = `
 .jv-priv{margin:0;padding:2px 16px 6px;font-size:.74rem;color:var(--c-muted)}
 .jv-err{margin:0;padding:2px 16px 6px;font-size:.88rem;color:var(--c-danger)}
 .jv .jv-picbtn.jv-picbtn{font-family:var(--ff-body,inherit);text-transform:none;letter-spacing:0;display:inline-flex;align-items:center;min-height:36px;margin:0 0 6px;padding:4px 14px;border-radius:999px;border:1px solid var(--c-line);background:var(--c-surface);color:var(--c-muted);font:inherit;font-size:.84rem;font-weight:600;cursor:pointer}
+.jv-playing{cursor:ew-resize}
+.jv-dragtip{fill:var(--c-accent);font:700 12px system-ui,sans-serif;animation:jv-nudge 1.4s ease-in-out infinite}
+@keyframes jv-nudge{0%,100%{opacity:.55}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.jv-dragtip{animation:none}}
 .jv-askhit{fill:transparent;stroke:transparent;cursor:help}
 .jv-askhit.stroke{fill:none;stroke-width:18;stroke-linecap:round}
 .jv-askhit.on{stroke:var(--c-accent);stroke-opacity:.55;fill:var(--c-accent);fill-opacity:.15}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, type KeyboardEvent, type PointerEvent } from "react";
+import { useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { copy } from "@/lib/jarvis/copy";
 import { keyValue, valueAtX, type DragMap } from "@/lib/jarvis/ui/drag";
 import type { DragSpec, FigureView, Shape } from "@/lib/jarvis/types";
@@ -113,6 +113,7 @@ function AskHit({ s, picked, label, onPick }: { s: Shape; picked: boolean; label
 export default function FigureCanvas({ view, cues, zonesLive, onZone, drag, band, ask }: Props) {
   const svgRef = useRef<SVGSVGElement>(null);
   const dragging = useRef(false);
+  const [touched, setTouched] = useState(false); // the "drag me" hint goes away after the first move
   const visible = view.shapes.filter((s) => !s.cue || cues.includes(s.cue));
 
   function xFromPointer(e: PointerEvent): number | null {
@@ -125,7 +126,22 @@ export default function FigureCanvas({ view, cues, zonesLive, onZone, drag, band
   function move(e: PointerEvent) {
     if (!dragging.current || !drag?.live || !drag.map) return;
     const x = xFromPointer(e);
-    if (x !== null) drag.onChange(valueAtX(drag.map, x, drag.spec));
+    if (x !== null) {
+      setTouched(true);
+      drag.onChange(valueAtX(drag.map, x, drag.spec));
+    }
+  }
+  /** Anywhere on the picture starts a drag while the step is live: the candle follows the finger or the mouse. */
+  function start(e: PointerEvent) {
+    if (!drag?.live || !drag.map) return;
+    if ((e.target as Element).closest?.(".jv-zone,.jv-askpart")) return;
+    dragging.current = true;
+    try {
+      (e.currentTarget as Element).setPointerCapture?.(e.pointerId);
+    } catch {
+      /* not supported: the move still arrives while the pointer stays over the figure */
+    }
+    move(e);
   }
   function key(e: KeyboardEvent) {
     if (!drag?.live) return;
@@ -144,7 +160,22 @@ export default function FigureCanvas({ view, cues, zonesLive, onZone, drag, band
 
   const h = view.handle;
   return (
-    <svg ref={svgRef} viewBox={`0 0 ${view.viewBox.w} ${view.viewBox.h}`} role="img" aria-label={copy(view.alt)} data-testid="jv-figure">
+    <svg
+      ref={svgRef}
+      viewBox={`0 0 ${view.viewBox.w} ${view.viewBox.h}`}
+      role="img"
+      aria-label={copy(view.alt)}
+      data-testid="jv-figure"
+      className={drag?.live ? "jv-playing" : undefined}
+      onPointerDown={start}
+      onPointerMove={move}
+      onPointerUp={() => {
+        dragging.current = false;
+      }}
+      onPointerCancel={() => {
+        dragging.current = false;
+      }}
+    >
       {band && drag?.map ? (
         <g aria-hidden="true">
           {(() => {
@@ -198,29 +229,17 @@ export default function FigureCanvas({ view, cues, zonesLive, onZone, drag, band
           aria-valuenow={drag.value}
                     data-testid="jv-handle"
           onKeyDown={key}
-          onPointerDown={(e) => {
-            if (!drag.live) return;
-            dragging.current = true;
-            try {
-              (e.currentTarget as Element).setPointerCapture?.(e.pointerId);
-            } catch {
-              /* not supported: the move still arrives while the pointer stays over the figure */
-            }
-            move(e);
-          }}
-          onPointerMove={move}
-          onPointerUp={() => {
-            dragging.current = false;
-          }}
-          onPointerCancel={() => {
-            dragging.current = false;
-          }}
         >
-          <rect className="jv-hit" x={h.x} y={h.y} width={h.w} height={h.h} rx={6} />
+          <rect className="jv-hit" x={h.x - 10} y={h.y - 8} width={Math.max(h.w + 20, 44)} height={h.h + 16} rx={10} />
           <g className="jv-grab" aria-hidden="true" transform={`translate(${h.x + h.w / 2} ${h.y + h.h + 10})`}>
             <path d="M-14,0 l6,-5 v3.5 h16 v-3.5 l6,5 l-6,5 v-3.5 h-16 v3.5z" />
           </g>
         </g>
+      ) : null}
+      {h && drag && drag.live && !touched ? (
+        <text className="jv-dragtip" x={h.x + h.w / 2} y={h.y + h.h + 34} textAnchor="middle" aria-hidden="true">
+          {copy({ key: "ui.drag.tip" })}
+        </text>
       ) : null}
       {view.note ? (
         <text className="jv-fnote" x={view.viewBox.w / 2} y={16} textAnchor="middle">
