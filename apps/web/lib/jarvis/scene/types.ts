@@ -1,4 +1,5 @@
 import type { Say } from "../types";
+import type { ShapeSpec } from "./shape/types";
 
 /**
  * The Scene Spec: one small, closed description that every drawn explanation uses, whatever the topic.
@@ -99,6 +100,8 @@ export interface TimelineScene extends SceneBase {
 export interface Object3DScene extends SceneBase {
   concept: "object3d";
   objectId: string;
+  /** When set, the geometry is this shape (the data-only object description in ./shape) instead of a library object; `objectId` is then just a label. */
+  shape?: ShapeSpec;
   parts: Part[];
 }
 

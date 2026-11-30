@@ -6,6 +6,7 @@ import { objectById } from "@/lib/jarvis/scene/objects";
 import { cueMap } from "@/lib/jarvis/scene/render";
 import type { Object3DScene } from "@/lib/jarvis/scene/types";
 import { buildObject, disposeObject, readPalette, type BuiltObject } from "@/lib/jarvis/scene/three-build";
+import { buildShapeObject } from "@/lib/jarvis/scene/three-shape";
 
 /** True when this browser can make a WebGL context (some cannot, and some low-end devices refuse). */
 export function webglAvailable(): boolean {
@@ -49,10 +50,12 @@ export default function Scene3D({ scene, cues, ask, fallback }: Props) {
   cuesRef.current = cues;
   askRef.current = ask;
   cutRef.current = cut;
-  const def = objectById(scene.objectId);
+  const def = scene.shape ? undefined : objectById(scene.objectId);
+  const shape = scene.shape;
+  const startView: [number, number] = def?.view ?? [-25, 14];
 
   useEffect(() => {
-    if (!def || !webglAvailable()) return setMode("flat");
+    if ((!def && !shape) || !webglAvailable()) return setMode("flat");
     const host = hostRef.current;
     if (!host) return;
     let cancelled = false;
@@ -66,7 +69,7 @@ export default function Scene3D({ scene, cues, ask, fallback }: Props) {
         if (!cancelled) setMode("flat");
         return;
       }
-      if (cancelled || !def) return;
+      if (cancelled || (!def && !shape)) return;
       let renderer: import("three").WebGLRenderer;
       try {
         renderer = new three.WebGLRenderer({ antialias: true, alpha: true });
@@ -82,7 +85,7 @@ export default function Scene3D({ scene, cues, ask, fallback }: Props) {
       host.prepend(canvas);
 
       const palette = readPalette(host);
-      const built: BuiltObject = buildObject(three, def, palette);
+      const built: BuiltObject = shape ? buildShapeObject(three, shape, palette) : buildObject(three, def!, palette);
       const sceneT = new three.Scene();
       sceneT.add(new three.HemisphereLight(0xffffff, 0x556070, 1.15));
       const sun = new three.DirectionalLight(0xffffff, 1.7);
@@ -95,7 +98,7 @@ export default function Scene3D({ scene, cues, ask, fallback }: Props) {
       built.root.position.copy(centre).negate();
       const pivot = new three.Group();
       pivot.add(built.root);
-      pivot.rotation.set((def.view[1] * Math.PI) / 180, (def.view[0] * Math.PI) / 180, 0);
+      pivot.rotation.set((startView[1] * Math.PI) / 180, (startView[0] * Math.PI) / 180, 0);
       sceneT.add(pivot);
 
       const camera = new three.PerspectiveCamera(40, 1, 0.1, 200);
@@ -287,7 +290,7 @@ export default function Scene3D({ scene, cues, ask, fallback }: Props) {
   }, [scene.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (mode === "flat") return <>{fallback}</>;
-  const canCut = !!def && def.cut.at < 50;
+  const canCut = !!shape || (!!def && def.cut.at < 50);
   return (
     <div className="jv-3d" ref={hostRef} role="img" aria-label={copy({ key: "ui.scene3d.alt", params: { title: copy(scene.title) } })} data-testid="jv-figure3d">
       {mode === "3d" ? (
