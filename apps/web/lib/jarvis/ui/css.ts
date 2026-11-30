@@ -92,7 +92,7 @@ export const JARVIS_CSS = `
 .jv-msg.old p{margin:0}
 .jv-msg.old .jv-mnote{display:none}
 .jv-echo{align-self:flex-end;margin:0 6px;font-size:.82rem;color:var(--c-muted)}
-.jv-hero{position:relative;margin-top:84px;min-width:0}
+.jv-hero{position:relative;margin-top:88px;min-width:0}
 .jv-card2{position:relative;z-index:1;background:var(--c-surface);border:1px solid var(--c-line);border-radius:26px;padding:20px 22px 22px;box-shadow:0 18px 40px -22px rgba(0,0,0,.5),0 1px 0 rgba(255,255,255,.04) inset}
 .jv-who{margin:0 0 8px;font-size:.78rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--c-muted)}
 .jv-herotext{font-family:var(--ff-body,inherit);font-size:clamp(1.2rem,.95rem + 1.1vw,1.6rem);font-weight:640;line-height:1.32;letter-spacing:-.012em;color:var(--c-text);overflow-wrap:anywhere}
@@ -101,19 +101,24 @@ export const JARVIS_CSS = `
 .jv-herotext .jv-mnote a{color:var(--c-accent);font-weight:700}
 .jv details.jv-fold{margin-top:10px;border:0;background:transparent;padding:0;font-family:var(--ff-body,inherit);font-size:.9rem;font-weight:500;letter-spacing:0}
 .jv-fold ul{margin:4px 0 0}
-/* the avatar: peeks over the top edge of the card, hands resting on it */
-.jv-avatar{position:absolute;left:22px;top:-80px;width:128px;height:102px;z-index:2;pointer-events:none;--av-skin:#8a5a3c;--av-hair:var(--c-teal);--av-eye:#1c1d28;--av-glow:var(--c-teal)}
-.jv-avatar svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 14px color-mix(in srgb,var(--av-glow) 45%,transparent))}
-.jv-avatar .av-hair{fill:var(--av-hair)}
-.jv-avatar .av-skin{fill:var(--av-skin)}
-.jv-avatar .av-white{fill:#fff}
-.jv-avatar .av-pupil{fill:var(--av-eye)}
-.jv-avatar .av-spark{fill:#fff}
+/* the avatar: our own brownie character, peeking from behind the top edge of the card */
+.jv-avatar{position:absolute;left:26px;top:-84px;width:104px;height:80px;z-index:0;pointer-events:none;--av-body:#6b4226;--av-glaze:#3d2314;--av-accent:var(--c-warning);--av-eye:#fff6ea}
+.jv-avatar svg{display:block;width:100%;height:100%;overflow:visible}
+.jv-avatar .av-body{fill:var(--av-body)}
+.jv-avatar .av-glaze{fill:var(--av-glaze)}
+.jv-avatar .av-eye{fill:var(--av-eye)}
+.jv-avatar .av-shine{fill:var(--av-glaze)}
+.jv-avatar .av-cheek{fill:#e98a7b;opacity:.55}
 .jv-avatar .av-mouth{fill:none;stroke:var(--av-eye);stroke-width:3;stroke-linecap:round}
-.jv-avatar .av-eyes{transform-origin:60px 55px;animation:jv-blink 5s infinite}
-.jv-avatar.talking .av-mouth{animation:jv-talk .32s ease-in-out infinite alternate;transform-origin:60px 78px}
+.jv-avatar .av-spark{fill:var(--av-accent);transform-origin:60px 13px;animation:jv-twinkle 3.2s ease-in-out infinite}
+.jv-avatar .av-sp{fill:var(--c-teal)}
+.jv-avatar .av-sp.b{fill:var(--c-warning)}
+.jv-avatar .av-sp.c{fill:var(--c-info)}
+.jv-avatar .av-eyes{transform-origin:60px 70px;animation:jv-blink 5s infinite}
+.jv-avatar.talking .av-mouth{animation:jv-talk .32s ease-in-out infinite alternate;transform-origin:60px 82px}
 @keyframes jv-blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
 @keyframes jv-talk{from{transform:scaleY(1)}to{transform:scaleY(1.7)}}
+@keyframes jv-twinkle{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.25) rotate(12deg)}}
 .jv-dots{display:inline-flex;gap:5px;align-items:center;min-height:30px}
 .jv-dot{width:8px;height:8px;border-radius:50%;background:var(--c-muted);animation:jv-bob 1s ease-in-out infinite}
 .jv-dot:nth-of-type(2){animation-delay:.15s}.jv-dot:nth-of-type(3){animation-delay:.3s}
@@ -121,8 +126,8 @@ export const JARVIS_CSS = `
 @keyframes jv-bob{0%,80%,100%{opacity:.35;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
 @keyframes jv-pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .jv-pop{animation:jv-pop .28s ease both}
-@media (prefers-reduced-motion:reduce){.jv-pop,.jv-dot,.jv-mic.on::after,.jv-avatar .av-eyes,.jv-avatar.talking .av-mouth{animation:none}}
-:root[data-motion="reduce"] :is(.jv-pop,.jv-dot,.jv-mic.on::after,.jv-avatar .av-eyes,.jv-avatar.talking .av-mouth){animation:none}
+@media (prefers-reduced-motion:reduce){.jv-pop,.jv-dot,.jv-mic.on::after,.jv-avatar .av-eyes,.jv-avatar .av-spark,.jv-avatar.talking .av-mouth{animation:none}}
+:root[data-motion="reduce"] :is(.jv-pop,.jv-dot,.jv-mic.on::after,.jv-avatar .av-eyes,.jv-avatar .av-spark,.jv-avatar.talking .av-mouth){animation:none}
 .jv-end{height:0}
 .jv-chips{display:flex;flex-wrap:wrap;gap:6px;padding:2px 4px 4px}
 .jv-chip{border:1px solid var(--c-line);border-radius:999px;padding:2px 10px;font-size:.8rem;font-weight:600;background:var(--c-surface-2,var(--c-surface))}
@@ -132,7 +137,6 @@ export const JARVIS_CSS = `
 .jv .jv-quick .jv-btn.jv-btn{font-size:1rem;padding:10px 22px;min-height:48px;background:var(--c-surface);border:1px solid var(--c-line);color:var(--c-text);box-shadow:0 6px 16px -10px rgba(0,0,0,.45)}
 .jv .jv-quick .jv-btn.jv-btn.pri{background:var(--c-accent);border-color:var(--c-accent);color:var(--c-accent-fg,#fff)}
 .jv .jv-quick .jv-btn.jv-btn.sec{background:var(--c-surface)}
-.jv-ico{margin-right:8px;flex:none}
 .jv-note{margin:0;padding:0 14px 12px;font-size:.85rem;color:var(--c-muted)}
 /* The dock: a floating message box that stays at the bottom while the lesson scrolls */
 .jv-dock{position:sticky;bottom:0;z-index:5;padding:10px 0 max(8px,env(safe-area-inset-bottom,0px));background:linear-gradient(to top,var(--c-bg) 72%,transparent)}
@@ -165,7 +169,7 @@ export const JARVIS_CSS = `
   .jv{padding-left:max(10px,env(safe-area-inset-left,0px));padding-right:max(10px,env(safe-area-inset-right,0px));gap:10px}
   .jv .jv-btn.jv-btn{padding:8px 14px;font-size:.9rem}
   .jv-card2{padding:16px 16px 18px}
-  .jv-avatar{left:16px}
+  .jv-avatar{left:18px}
 }
 /* Tablets and small laptops: a wider single column */
 @media (min-width:640px){

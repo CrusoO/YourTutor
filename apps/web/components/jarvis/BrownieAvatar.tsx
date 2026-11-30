@@ -1,52 +1,45 @@
 "use client";
 
 /**
- * Brownie's face. Every colour comes from a CSS variable so each learner can get their own look later:
- * pass a `look` (or set --av-* on any ancestor). Defaults use the app's colour tokens, so light and dark both work.
+ * Brownie: a small chocolate-brownie character (our own design). It sits behind the top edge of the card with its top showing.
+ * Every colour is a CSS variable so each learner can get their own look later: pass a `look`, or set --av-* on any ancestor.
  */
 export interface AvatarLook {
-  skin?: string;
-  hair?: string;
-  glow?: string;
+  body?: string;
+  glaze?: string;
+  accent?: string;
   eye?: string;
 }
 
-export default function BrownieAvatar({ look, speaking = false, peek = false }: { look?: AvatarLook; speaking?: boolean; peek?: boolean }) {
+export default function BrownieAvatar({ look, speaking = false }: { look?: AvatarLook; speaking?: boolean }) {
   const style = {
-    ...(look?.skin ? { "--av-skin": look.skin } : null),
-    ...(look?.hair ? { "--av-hair": look.hair } : null),
-    ...(look?.glow ? { "--av-glow": look.glow } : null),
+    ...(look?.body ? { "--av-body": look.body } : null),
+    ...(look?.glaze ? { "--av-glaze": look.glaze } : null),
+    ...(look?.accent ? { "--av-accent": look.accent } : null),
     ...(look?.eye ? { "--av-eye": look.eye } : null),
   } as React.CSSProperties;
   return (
-    <div className={`jv-avatar${peek ? " peek" : ""}${speaking ? " talking" : ""}`} style={style} aria-hidden="true">
-      <svg viewBox="0 0 120 96" focusable="false">
-        {/* hair: soft cloud of curls behind the face */}
-        <g className="av-hair">
-          <circle cx="60" cy="30" r="24" />
-          <circle cx="36" cy="40" r="17" />
-          <circle cx="84" cy="40" r="17" />
-          <circle cx="44" cy="22" r="15" />
-          <circle cx="76" cy="22" r="15" />
-          <circle cx="26" cy="56" r="12" />
-          <circle cx="94" cy="56" r="12" />
-        </g>
+    <div className={`jv-avatar${speaking ? " talking" : ""}`} style={style} aria-hidden="true">
+      <svg viewBox="0 0 120 92" focusable="false">
+        {/* a little spark that bobs above the head */}
+        <path className="av-spark" d="M60 2 L63 10 L71 13 L63 16 L60 24 L57 16 L49 13 L57 10 Z" />
+        {/* the brownie: a soft square with a glossy glaze on top */}
+        <rect className="av-body" x="10" y="26" width="100" height="70" rx="24" />
+        <path className="av-glaze" d="M10 50 V50 Q10 26 34 26 H86 Q110 26 110 50 V52 Q104 58 98 52 Q92 46 86 54 Q80 62 72 53 Q64 46 56 55 Q48 63 40 53 Q32 46 24 54 Q17 59 10 52 Z" />
+        {/* sprinkles */}
+        <rect className="av-sp a" x="30" y="34" width="9" height="4" rx="2" transform="rotate(-28 34 36)" />
+        <rect className="av-sp b" x="56" y="31" width="9" height="4" rx="2" transform="rotate(14 60 33)" />
+        <rect className="av-sp c" x="84" y="35" width="9" height="4" rx="2" transform="rotate(-12 88 37)" />
         {/* face */}
-        <ellipse className="av-skin" cx="60" cy="56" rx="31" ry="30" />
-        {/* eyes */}
         <g className="av-eyes">
-          <ellipse className="av-white" cx="47" cy="54" rx="10" ry="11" />
-          <ellipse className="av-white" cx="73" cy="54" rx="10" ry="11" />
-          <circle className="av-pupil" cx="48" cy="56" r="6" />
-          <circle className="av-pupil" cx="72" cy="56" r="6" />
-          <circle className="av-spark" cx="50" cy="53" r="2.2" />
-          <circle className="av-spark" cx="74" cy="53" r="2.2" />
+          <ellipse className="av-eye" cx="44" cy="70" rx="6" ry="8" />
+          <ellipse className="av-eye" cx="76" cy="70" rx="6" ry="8" />
+          <circle className="av-shine" cx="46" cy="66.5" r="2.2" />
+          <circle className="av-shine" cx="78" cy="66.5" r="2.2" />
         </g>
-        {/* mouth */}
-        <path className="av-mouth" d="M52 77 Q60 84 68 77" />
-        {/* hands, resting on the card */}
-        <ellipse className="av-skin av-hand" cx="22" cy="92" rx="9" ry="6" />
-        <ellipse className="av-skin av-hand" cx="98" cy="92" rx="9" ry="6" />
+        <ellipse className="av-cheek" cx="32" cy="80" rx="6" ry="3.5" />
+        <ellipse className="av-cheek" cx="88" cy="80" rx="6" ry="3.5" />
+        <path className="av-mouth" d="M54 80 Q60 86 66 80" />
       </svg>
     </div>
   );

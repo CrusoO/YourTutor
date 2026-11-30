@@ -78,7 +78,7 @@ export function Thread({ msgs, thinking, speaking = false }: { msgs: Msg[]; thin
         }
         return (
           <div key={m.id} className="jv-hero jv-pop">
-            <BrownieAvatar peek speaking={speaking} />
+            <BrownieAvatar speaking={speaking} />
             <div className="jv-card2">
               <p className="jv-who">{copy({ key: "ui.brownie" })}</p>
               <div className="jv-herotext">{body}</div>
@@ -88,7 +88,7 @@ export function Thread({ msgs, thinking, speaking = false }: { msgs: Msg[]; thin
       })}
       {thinking ? (
         <div className="jv-hero" data-testid="jv-thinking">
-          <BrownieAvatar peek speaking />
+          <BrownieAvatar speaking />
           <div className="jv-card2">
             <p className="jv-who">{copy({ key: "ui.brownie" })}</p>
             <div className="jv-dots">
