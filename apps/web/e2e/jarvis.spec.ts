@@ -69,7 +69,7 @@ test("type a problem, confirm, and walk the guided lesson", async ({ page }) => 
   // The typed words went nowhere: no request other than GETs left the page.
   expect(posts).toEqual([]);
 
-  await page.getByRole("button", { name: "Type a new problem" }).click();
+  await page.getByRole("button", { name: "New problem" }).first().click();
   await expect(page.getByLabel("Type your problem")).toBeVisible();
 });
 
