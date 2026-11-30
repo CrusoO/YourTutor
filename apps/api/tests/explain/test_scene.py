@@ -136,7 +136,7 @@ def test_a_timeline_needs_a_date_for_every_event() -> None:
         lambda d: d.update(items=d["items"][:1], narration=["a"]),
         lambda d: d.update(items=d["items"] * 3, narration=["a"] * 9),
         lambda d: d.update(narration=["only one"]),
-        lambda d: d["narration"].__setitem__(0, "z" * 221),
+        lambda d: d["narration"].__setitem__(0, "z" * 421),
         lambda d: d["items"][0].update(label="<b>Bold</b>"),
         lambda d: d["items"][0].update(meaning="see https://example.com"),
         lambda d: d["items"][0].update(meaning="see www.example.com"),
