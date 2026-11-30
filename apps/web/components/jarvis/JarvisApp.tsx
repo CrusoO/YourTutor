@@ -9,6 +9,7 @@ import { JARVIS_CSS } from "@/lib/jarvis/ui/css";
 import { parseAttempt } from "@/lib/jarvis/ui/attempt";
 import { isAskable, partSay } from "@/lib/jarvis/parts";
 import { sceneProblem } from "@/lib/jarvis/scene/family";
+import type { DrawResult } from "@/lib/jarvis/draw";
 import { sceneById } from "@/lib/jarvis/scene/library";
 import { PROVENANCE_NOTE } from "@/lib/jarvis/scene/types";
 import { CLASSES, matchSubject, matchTopic, subjectById, SUBJECTS, topicById, type SubjectId, type Topic, type TopicId } from "@/lib/jarvis/ui/curriculum";
@@ -436,6 +437,41 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
     }
   }
 
+  /** "Draw it for me": one tap sends the question; the reply is checked on the device and drawn, labelled as model-written. */
+  async function drawNow() {
+    if (!deps.draw) return;
+    const epoch = epochRef.current;
+    const mine = ++askRef.current;
+    setStage({ k: "asking" });
+    let result: DrawResult;
+    try {
+      result = await deps.draw(typedRef.current);
+    } catch {
+      result = { ok: false, reason: "error" };
+    }
+    if (epoch !== epochRef.current || mine !== askRef.current || !alive.current) return;
+    if (result.ok) {
+      const scene = sceneById(result.sceneId);
+      if (!scene) {
+        setStage({ k: "concept", retry: true });
+        return tell(say("ui.draw.error"));
+      }
+      planRef.current = null;
+      practiceRef.current = 0;
+      tell(say("ui.draw.intro"), { note: copy(say(PROVENANCE_NOTE[scene.provenance])) });
+      startLesson(sceneProblem(scene.id));
+      return;
+    }
+    if (result.reason === "error") {
+      setStage({ k: "concept", retry: true });
+      return tell(say("ui.draw.error"));
+    }
+    setStage({ k: "idle" });
+    if (result.reason === "disabled") return tell(say("ui.ask.disabled"), { link: { href: "/brownie-chat", label: copy(say("ui.concept.link")) } });
+    if (result.reason === "declined") return tell(say("ui.draw.declined"));
+    tell(say(result.reason === "consent" ? "ui.ask.consent" : "ui.ask.limit"));
+  }
+
   async function askNow() {
     if (!deps.ask) return;
     const epoch = epochRef.current;
@@ -842,7 +878,10 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
       },
     ];
   } else if (stage.k === "concept" && canAsk) {
-    actions = [{ id: "ask", kind: "primary", label: say(stage.retry ? "ui.ask.retry" : "ui.concept.button"), onPick: () => void askNow() }];
+    actions = [
+      ...(deps.draw ? [{ id: "draw", kind: "primary" as const, label: say(stage.retry ? "ui.draw.retry" : "ui.draw.button"), onPick: () => void drawNow() }] : []),
+      { id: "ask", kind: deps.draw ? ("choice" as const) : ("primary" as const), label: say(stage.retry ? "ui.ask.retry" : "ui.concept.button"), onPick: () => void askNow() },
+    ];
   } else if (stage.k === "answered") {
     actions = [
       {

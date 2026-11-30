@@ -4,6 +4,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import FigureCanvas from "@/components/jarvis/FigureCanvas";
 import JarvisApp from "@/components/jarvis/JarvisApp";
 import { defaultDeps } from "@/components/jarvis/defaultDeps";
+import { fakeDraw } from "@/lib/jarvis/drawFake";
+import { fakeAsk } from "@/lib/jarvis/askFake";
+import type { Route } from "@/lib/jarvis/types";
 import { renderFigure } from "@/lib/jarvis/figures";
 import { isAskable, partSay } from "@/lib/jarvis/parts";
 import { copy } from "@/lib/jarvis/copy";
@@ -80,5 +83,57 @@ describe("the guide cursor", () => {
     expect(screen.getByTestId("jv-cursor").getAttribute("style")).not.toBe(first);
     rerender(<FigureCanvas view={v} cues={[]} {...props} />); // a new lesson
     expect(screen.queryByTestId("jv-cursor")).toBeNull();
+  });
+});
+
+describe("Draw it for me (the live planner, with a fake model)", () => {
+  const concept: Route = { kind: "concept", reason: "no_family" };
+  const deps = (draw = fakeDraw()) => ({ ...defaultDeps(), route: () => concept, ask: fakeAsk(), draw });
+
+  it("is offered with the notice, sends nothing until tapped, then draws the picture labelled as model-written", async () => {
+    vi.stubEnv("NEXT_PUBLIC_JARVIS_MODEL", "true");
+    const draw = fakeDraw();
+    const user = userEvent.setup();
+    render(<JarvisApp deps={deps(draw)} />);
+    await user.type(await screen.findByLabelText(/type your problem/i), "why is the sky blue{Enter}");
+    const button = await screen.findByRole("button", { name: "Draw it for me" });
+    expect(screen.getByRole("button", { name: "Ask Brownie" })).toBeInTheDocument(); // words are still offered
+    expect(screen.getByTestId("jv-thread")).toHaveTextContent("This sends your question to Brownie's AI on our server");
+    expect(draw.calls).toEqual([]); // nothing left the device yet
+    await user.click(button);
+    expect(draw.calls).toEqual(["why is the sky blue"]);
+    expect(await screen.findByTestId("jv-figure")).toHaveAccessibleName("Diagram: How rain forms");
+    expect(screen.getByTestId("jv-thread")).toHaveTextContent("Brownie's AI wrote this. Nothing checked it");
+  });
+
+  it("is not offered when the model switch is off", async () => {
+    const user = userEvent.setup();
+    render(<JarvisApp deps={deps()} />);
+    await user.type(await screen.findByLabelText(/type your problem/i), "why is the sky blue{Enter}");
+    await waitFor(() => expect(screen.getByTestId("jv-thread")).toHaveTextContent(/cannot answer|not switched on|chat/i));
+    expect(screen.queryByRole("button", { name: "Draw it for me" })).toBeNull();
+  });
+
+  it("says so, and offers a retry, when the picture fails its checks", async () => {
+    vi.stubEnv("NEXT_PUBLIC_JARVIS_MODEL", "true");
+    const user = userEvent.setup();
+    render(<JarvisApp deps={deps(fakeDraw({ kind: "unavailable", reason: "checks" }))} />);
+    await user.type(await screen.findByLabelText(/type your problem/i), "why is the sky blue{Enter}");
+    await user.click(await screen.findByRole("button", { name: "Draw it for me" }));
+    await waitFor(() => expect(screen.getByTestId("jv-thread")).toHaveTextContent("I could not draw that one"));
+    expect(screen.queryByTestId("jv-figure")).toBeNull();
+    expect(await screen.findByRole("button", { name: "Try drawing again" })).toBeInTheDocument();
+  });
+
+  it("names a refusal and a daily limit plainly", async () => {
+    vi.stubEnv("NEXT_PUBLIC_JARVIS_MODEL", "true");
+    for (const [body, text] of [[{ kind: "out_of_scope" }, "I cannot draw that one"], [{ kind: "unavailable", reason: "daily_limit" }, /limit|later|tomorrow/i]] as const) {
+      cleanup();
+      const user = userEvent.setup();
+      render(<JarvisApp deps={deps(fakeDraw(body))} />);
+      await user.type(await screen.findByLabelText(/type your problem/i), "why is the sky blue{Enter}");
+      await user.click(await screen.findByRole("button", { name: "Draw it for me" }));
+      await waitFor(() => expect(screen.getByTestId("jv-thread")).toHaveTextContent(text));
+    }
   });
 });

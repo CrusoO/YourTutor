@@ -29,6 +29,7 @@ from app.explain.service_lesson import (
     build_rest,
     clean_client_opening,
 )
+from app.explain.service_scene import build_scene
 from app.explain.story import build_story
 from app.safety import guarded_llm_route, is_paused
 from app.safety_classifier import get_classifier
@@ -149,6 +150,30 @@ def explain_lesson(body: LessonIn, db: DbSession, actor: ActorDep) -> dict[str, 
         body.prompt,
         body.language,
         lambda: build_lesson(body.prompt, body.language, gate, restricted=True),
+    )
+
+
+@router.post("/scene")
+def explain_scene(body: ExplainIn, db: DbSession, actor: ActorDep) -> dict[str, Any]:
+    """A typed question drawn as a small diagram: the model fills the slots of one of four kinds
+    (process, structure, comparison, timeline), code checks every field and the app draws it.
+
+    Returns {kind:"scene", scene:{...}} where the scene is always marked provenance "model": nothing
+    here checks the facts. Needs EXPLAIN_ENABLED and EXPLAIN_SCENE_ENABLED, the student's
+    ai_processing consent, a model key and room in the daily cap. Same safety screen as /explain.
+    """
+    gate, _ = _lesson_gate(db, actor)
+    gate = Gate(enabled=gate.enabled and settings.explain_scene_enabled, allowed=gate.allowed)
+    if _over_budget():
+        return BUSY
+    assert actor.student_id is not None  # _lesson_gate refuses anyone else
+    return guarded_llm_route(
+        db,
+        actor.student_id,
+        "scene",
+        body.prompt,
+        body.language,
+        lambda: build_scene(body.prompt, body.language, gate, restricted=True),
     )
 
 

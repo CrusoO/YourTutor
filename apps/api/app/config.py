@@ -180,6 +180,9 @@ class Settings(BaseSettings):
     ask_guests_enabled: bool = False  # env: ASK_GUESTS_ENABLED; guests never get Ask by default
     explain_enabled: bool = False  # env: EXPLAIN_ENABLED; off until turned on
     explain_guests_enabled: bool = False  # env: EXPLAIN_GUESTS_ENABLED; guests hold no AI consent
+    explain_scene_enabled: bool = (
+        False  # env: EXPLAIN_SCENE_ENABLED; model-drawn scenes need this and EXPLAIN_ENABLED
+    )
     explain_signing_key: str = ""  # env: EXPLAIN_SIGNING_KEY; signs video sources (random if empty)
     llm_story_model: str = ""  # env: LLM_STORY_MODEL; tried first for animated stories
     llm_story_api_key: str = ""  # env: LLM_STORY_API_KEY; the key for that model

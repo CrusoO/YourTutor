@@ -1,4 +1,5 @@
 import { askBrownie } from "@/lib/jarvis/ask";
+import { drawBrownie } from "@/lib/jarvis/draw";
 import { FAMILIES } from "@/lib/jarvis/families";
 import { renderFigure } from "@/lib/jarvis/figures";
 import { applyLearn, loadLearner, resetLearner, saveLearner } from "@/lib/jarvis/learner";
@@ -54,5 +55,6 @@ export function defaultDeps(): JarvisDeps {
       return null;
     },
     ask: askBrownie,
+    draw: drawBrownie,
   };
 }

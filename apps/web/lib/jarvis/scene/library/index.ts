@@ -1,4 +1,4 @@
-import { sceneText } from "../author";
+import { dynamicScene, sceneText } from "../author";
 import type { Scene } from "../types";
 
 /**
@@ -215,5 +215,5 @@ const circuits = (): Scene => {
 export const SCENES: Scene[] = [cell(), photosynthesis(), butterfly(), acids(), watercycle(), inventions(), solving(), circuits()];
 
 export function sceneById(id: string): Scene | undefined {
-  return SCENES.find((s) => s.id === id);
+  return SCENES.find((s) => s.id === id) ?? dynamicScene(id);
 }

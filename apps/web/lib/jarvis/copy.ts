@@ -3,7 +3,7 @@ import { askCopy } from "./copy.ask.en";
 import { coreCopy } from "./copy.core.en";
 import { opticsCopy } from "./copy.optics.en";
 import { uiCopy } from "./copy.ui.en";
-import { sceneCopy } from "./scene/author";
+import { dynamicCopy, sceneCopy } from "./scene/author";
 import "./scene/library"; // registers the scene text before the tables are built
 
 /**
@@ -19,7 +19,7 @@ export function copyTables(): Record<string, string> {
 }
 
 export function copy(say: Say, table: Record<string, string> = EN): string {
-  const raw = table[say.key];
+  const raw = table[say.key] ?? (table === EN ? dynamicCopy[say.key] : undefined); // a model-drawn scene's words are looked up last
   if (raw === undefined) return say.key;
   const params = say.params ?? {};
   return raw.replace(/\{(\w+)\}/g, (_m, name: string) => (name in params ? String(params[name]) : `{${name}}`));
