@@ -1,9 +1,9 @@
-import { cleanup, configure, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, configure, render, screen, waitFor, within } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import JarvisApp from "@/components/jarvis/JarvisApp";
-import { fakeDeps } from "./fixtures";
+import { fakeDeps, s } from "./fixtures";
 
 vi.mock("@/lib/jarvis/copy", async (importOriginal) => {
   const o = await importOriginal<typeof import("@/lib/jarvis/copy")>();
@@ -13,6 +13,7 @@ vi.mock("@/lib/jarvis/copy", async (importOriginal) => {
 vi.mock("next/link", () => ({ default: ({ href, children, ...r }: { href: string; children: React.ReactNode }) => <a href={href} {...r}>{children}</a> }));
 
 configure({ asyncUtilTimeout: 4000 });
+vi.setConfig({ testTimeout: 20000 }); // these walk whole conversations with real typing, which is slow when the machine is busy
 
 beforeEach(() => {
   window.localStorage.clear();
@@ -24,12 +25,63 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-async function typeAndSend(user: ReturnType<typeof userEvent.setup>, text: string) {
+type User = ReturnType<typeof userEvent.setup>;
+
+async function typeAndSend(user: User, text: string) {
   await user.type(await screen.findByLabelText(/type your problem|your answer/i), `${text}{Enter}`);
 }
 const line = () => screen.getByTestId("jv-line");
+const openMenu = async (user: User) => {
+  const more = screen.getByRole("button", { name: "More" });
+  if (more.getAttribute("aria-expanded") !== "true") await user.click(more);
+};
+const yes = (user: User) => screen.findByRole("button", { name: "Yes, that is right" }).then((b) => user.click(b));
 
-describe("JarvisApp", () => {
+// ---- fake browser speech ----
+class FakeRec {
+  static all: FakeRec[] = [];
+  lang = "";
+  interimResults = false;
+  onresult: ((e: unknown) => void) | null = null;
+  onerror: ((e: unknown) => void) | null = null;
+  onend: (() => void) | null = null;
+  started = false;
+  constructor() {
+    FakeRec.all.push(this);
+  }
+  start() {
+    this.started = true;
+  }
+  stop() {
+    this.onend?.();
+  }
+  abort() {}
+}
+const heard = (text: string, isFinal = true) => ({ resultIndex: 0, results: [Object.assign([{ transcript: text }], { isFinal })] });
+const latestRec = () => FakeRec.all[FakeRec.all.length - 1];
+
+type Utt = { text: string; lang: string; onend: (() => void) | null; onerror: (() => void) | null };
+function stubSpeech(): Utt[] {
+  const spoken: Utt[] = [];
+  vi.stubGlobal("speechSynthesis", { speak: (u: Utt) => spoken.push(u), cancel: vi.fn() });
+  vi.stubGlobal(
+    "SpeechSynthesisUtterance",
+    class {
+      lang = "";
+      onend: (() => void) | null = null;
+      onerror: (() => void) | null = null;
+      constructor(public text: string) {}
+    },
+  );
+  return spoken;
+}
+function stubMic() {
+  FakeRec.all = [];
+  vi.stubEnv("NEXT_PUBLIC_JARVIS_LISTEN", "true");
+  vi.stubGlobal("SpeechRecognition", FakeRec);
+}
+
+describe("conversation thread", () => {
   it("starts blank, reads the problem back, and plays the lesson", async () => {
     const user = userEvent.setup();
     const deps = fakeDeps();
@@ -44,22 +96,52 @@ describe("JarvisApp", () => {
 
     await user.click(screen.getByRole("button", { name: "Yes, that is right" }));
     expect(line()).toHaveTextContent("Where will it form?");
-    // zones act as the choices and work from the keyboard
     const zone = within(screen.getByTestId("jv-figure")).getByRole("button", { name: "Zone A" });
     zone.focus();
     await user.keyboard("{Enter}");
     expect(line()).toHaveTextContent("Here is why");
     expect(screen.getByText("Parallel rays meet at F")).toBeInTheDocument();
-    expect(within(screen.getByLabelText("Numbers")).getByText("30 cm")).toBeInTheDocument(); // readouts after the cue
+    expect(within(screen.getByLabelText("Numbers")).getByText("30 cm")).toBeInTheDocument();
     await waitFor(() => expect(line()).toHaveTextContent("Move the candle"));
     expect(deps.learnerFake.saved.length).toBeGreaterThan(0);
+  });
+
+  it("keeps every turn on screen as messages, in a log that screen readers hear once", async () => {
+    const user = userEvent.setup();
+    render(<JarvisApp deps={fakeDeps()} />);
+    const log = screen.getByRole("log", { name: "Conversation" });
+    expect(log).toHaveAttribute("aria-live", "polite");
+    expect(log).toHaveAttribute("aria-relevant", "additions");
+    await typeAndSend(user, "a candle");
+    await yes(user);
+    await user.click(within(screen.getByTestId("jv-figure")).getByRole("button", { name: "Zone A" }));
+    await waitFor(() => expect(line()).toHaveTextContent("Move the candle"));
+    const text = log.textContent ?? "";
+    for (const part of ["Hi, I am Brownie", "I read: a candle", "Where will it form?", "Here is why", "Move the candle"]) expect(text).toContain(part);
+    expect(within(log).getByTestId("jv-you")).toHaveTextContent("a candle");
+    // only the newest Brownie line carries the test id
+    expect(screen.getAllByTestId("jv-line")).toHaveLength(1);
+  });
+
+  it("turns used quick replies into a short echo", async () => {
+    const user = userEvent.setup();
+    render(<JarvisApp deps={fakeDeps()} />);
+    await typeAndSend(user, "x");
+    const quick = await screen.findByTestId("jv-quick");
+    expect(within(quick).getByRole("button", { name: "Yes, that is right" })).toBeInTheDocument();
+    await user.click(within(quick).getByRole("button", { name: "Yes, that is right" }));
+    expect(screen.queryByRole("button", { name: "Yes, that is right" })).toBeNull();
+    expect(screen.getByTestId("jv-thread")).toHaveTextContent("You chose: Yes, that is right");
+    // tapping a zone in the figure is a quick reply too
+    await user.click(within(screen.getByTestId("jv-figure")).getByRole("button", { name: "Zone B" }));
+    expect(screen.getAllByTestId("jv-echo").map((e) => e.textContent)).toEqual(["You chose: Yes, that is right", "You chose: Zone B"]);
   });
 
   it("drags the candle with the keyboard, shows hints, the band, and the win", async () => {
     const user = userEvent.setup();
     render(<JarvisApp deps={fakeDeps()} />);
     await typeAndSend(user, "x");
-    await user.click(await screen.findByRole("button", { name: "Yes, that is right" }));
+    await yes(user);
     await user.click(within(screen.getByTestId("jv-figure")).getByRole("button", { name: "Zone B" }));
     await waitFor(() => expect(line()).toHaveTextContent("Move the candle"));
     const handle = screen.getByRole("slider", { name: "Candle position" });
@@ -88,7 +170,7 @@ describe("JarvisApp", () => {
     const user = userEvent.setup();
     render(<JarvisApp deps={fakeDeps()} />);
     await typeAndSend(user, "x");
-    await user.click(await screen.findByRole("button", { name: "Yes, that is right" }));
+    await yes(user);
     expect(screen.queryByRole("slider")).toBeNull();
     await user.click(within(screen.getByTestId("jv-figure")).getByRole("button", { name: "Zone B" }));
     await waitFor(() => expect(line()).toHaveTextContent("Move the candle"));
@@ -97,22 +179,11 @@ describe("JarvisApp", () => {
     expect(screen.getByRole("slider", { name: "Candle position" })).toBeInTheDocument();
   });
 
-  it("first render matches the server: Voice and saved switches appear only after mount", () => {
-    vi.stubGlobal("speechSynthesis", { speak: vi.fn(), cancel: vi.fn() });
-    window.localStorage.setItem("yt_jarvis_captions", "0");
-    const html = renderToString(<JarvisApp deps={fakeDeps()} />);
-    expect(html).not.toContain("Voice");
-    expect(html).toContain('aria-pressed="true"');
-    render(<JarvisApp deps={fakeDeps()} />);
-    expect(screen.getByRole("button", { name: "Voice" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Captions" })).toHaveAttribute("aria-pressed", "false");
-  });
-
   it("offers the stuck path and the words panel with the code checks", async () => {
     const user = userEvent.setup();
     render(<JarvisApp deps={fakeDeps()} />);
     await typeAndSend(user, "x");
-    await user.click(await screen.findByRole("button", { name: "Yes, that is right" }));
+    await yes(user);
     await user.click(screen.getByRole("button", { name: "I am still stuck" }));
     expect(screen.getByText(/short video for this is not ready/)).toBeInTheDocument();
     const panel = screen.getByTestId("jv-words");
@@ -127,8 +198,7 @@ describe("JarvisApp", () => {
 
   it("asks for a missing number in the unit shown and then confirms", async () => {
     const user = userEvent.setup();
-    const deps = fakeDeps();
-    render(<JarvisApp deps={deps} />);
+    render(<JarvisApp deps={fakeDeps()} />);
     await typeAndSend(user, "missing number");
     await waitFor(() => expect(line()).toHaveTextContent("How far is the candle, in cm?"));
     await user.type(screen.getByLabelText("Your answer"), "words{Enter}");
@@ -145,16 +215,17 @@ describe("JarvisApp", () => {
     await user.click(await screen.findByRole("button", { name: "A lens" }));
     await waitFor(() => expect(line()).toHaveTextContent("I read:"));
     expect(deps.routed).toEqual(["ambiguous one", "ambiguous one|lens"]);
+    expect(screen.getByTestId("jv-thread")).toHaveTextContent("You chose: A lens");
   });
 
-  it("answers greetings and distress with the fixed reply and no lesson", async () => {
+  it("answers greetings and distress with the fixed reply and no lesson, keeping the history", async () => {
     const user = userEvent.setup();
     render(<JarvisApp deps={fakeDeps()} />);
     await typeAndSend(user, "hi there");
     await waitFor(() => expect(line()).toHaveTextContent("Hello there."));
-    await user.click(screen.getByRole("button", { name: "New problem" }));
     await typeAndSend(user, "i will kill myself");
     await waitFor(() => expect(line()).toHaveTextContent("Please talk to someone you trust"));
+    expect(screen.getByTestId("jv-thread")).toHaveTextContent("Hello there.");
     expect(screen.queryByTestId("jv-figure")).toBeNull();
   });
 
@@ -163,7 +234,7 @@ describe("JarvisApp", () => {
     const deps = fakeDeps({}, "attempt");
     render(<JarvisApp deps={deps} />);
     await typeAndSend(user, "x");
-    await user.click(await screen.findByRole("button", { name: "Yes, that is right" }));
+    await yes(user);
     expect(line()).toHaveTextContent("How far is the image?");
     await user.type(screen.getByLabelText("Your answer in cm"), "abc{Enter}");
     expect(screen.getByRole("alert")).toHaveTextContent(/could not read/);
@@ -173,13 +244,39 @@ describe("JarvisApp", () => {
     expect(deps.learnerFake.saved).toHaveLength(1);
   });
 
+  it("starts a new lesson when a new problem is typed, and the old one stays in the history", async () => {
+    const user = userEvent.setup();
+    render(<JarvisApp deps={fakeDeps()} />);
+    await typeAndSend(user, "first problem");
+    await yes(user);
+    expect(screen.getByTestId("jv-figure")).toBeInTheDocument();
+    await typeAndSend(user, "second problem");
+    await waitFor(() => expect(screen.queryByTestId("jv-figure")).toBeNull());
+    await yes(user);
+    expect(screen.getByTestId("jv-figure")).toBeInTheDocument();
+    const log = screen.getByTestId("jv-thread");
+    expect(within(log).getAllByTestId("jv-you")).toHaveLength(2);
+    expect(log.textContent?.match(/I read: a candle/g)).toHaveLength(2);
+  });
+
+  it("lets the learner hide and show the picture", async () => {
+    const user = userEvent.setup();
+    render(<JarvisApp deps={fakeDeps()} />);
+    await typeAndSend(user, "x");
+    await yes(user);
+    const hide = screen.getByRole("button", { name: "Hide picture" });
+    expect(hide).toHaveAttribute("aria-expanded", "true");
+    await user.click(hide);
+    expect(screen.getByRole("button", { name: "Show picture" })).toHaveAttribute("aria-expanded", "false");
+  });
+
   it("shows what was learned and forgets everything on request", async () => {
     const user = userEvent.setup();
     const deps = fakeDeps();
     render(<JarvisApp deps={deps} />);
     await typeAndSend(user, "x");
-    await user.click(await screen.findByRole("button", { name: "Yes, that is right" }));
-    await user.click(within(screen.getByTestId("jv-figure")).getByRole("button", { name: "Zone B" })); // wrong: a mistake is recorded
+    await yes(user);
+    await user.click(within(screen.getByTestId("jv-figure")).getByRole("button", { name: "Zone B" }));
     const panel = screen.getByTestId("jv-learner");
     await user.click(within(panel).getByText("What I have learned about you"));
     expect(within(panel).getByText("Skills")).toBeInTheDocument();
@@ -197,80 +294,66 @@ describe("JarvisApp", () => {
     vi.stubGlobal("fetch", fetchSpy);
     render(<JarvisApp deps={fakeDeps()} />);
     await typeAndSend(user, "my secret sentence 20 cm");
-    await user.click(await screen.findByRole("button", { name: "Yes, that is right" }));
+    await yes(user);
     expect(fetchSpy).not.toHaveBeenCalled();
-    for (const s of spies) expect(JSON.stringify(s.mock.calls)).not.toContain("secret");
+    for (const sp of spies) expect(JSON.stringify(sp.mock.calls)).not.toContain("secret");
     expect(JSON.stringify({ ...window.localStorage })).not.toContain("secret");
     expect(window.location.href).not.toContain("secret");
   });
+});
 
-  it("has a Captions toggle that hides the drawn line but keeps the live region", async () => {
+describe("header and menu", () => {
+  it("has no always-visible Voice, Captions or New problem buttons, and one More menu with the right items", async () => {
     const user = userEvent.setup();
+    stubSpeech();
     render(<JarvisApp deps={fakeDeps()} />);
-    const caps = screen.getByRole("button", { name: "Captions" });
-    expect(caps).toHaveAttribute("aria-pressed", "true");
-    await user.click(caps);
-    expect(caps).toHaveAttribute("aria-pressed", "false");
-    expect(line()).toHaveAttribute("aria-live", "polite");
-    expect(line()).toHaveStyle({ visibility: "hidden" });
-    expect(window.localStorage.getItem("yt_jarvis_captions")).toBe("0");
+    for (const name of ["Voice", "Captions", "New problem"]) expect(screen.queryByRole("button", { name })).toBeNull();
+    const more = screen.getByRole("button", { name: "More" });
+    expect(more).toHaveAttribute("aria-expanded", "false");
+    await user.click(more);
+    const menu = screen.getByTestId("jv-menu");
+    expect(more).toHaveAttribute("aria-expanded", "true");
+    expect(within(menu).getByRole("button", { name: "New conversation" })).toBeInTheDocument();
+    expect(await within(menu).findByRole("checkbox", { name: "Voice replies" })).not.toBeChecked();
+    expect(within(menu).getByRole("checkbox", { name: "Use the guided tutor" })).toBeChecked();
+    await user.keyboard("{Escape}");
+    expect(screen.queryByTestId("jv-menu")).toBeNull();
+    expect(more).toHaveFocus();
   });
 
-  it("keeps Voice off until tapped, then speaks through the browser voice", async () => {
+  it("first render matches the server: voice items appear only after mount", async () => {
     const user = userEvent.setup();
-    const speak = vi.fn();
-    vi.stubGlobal("speechSynthesis", { speak, cancel: vi.fn() });
-    vi.stubGlobal("SpeechSynthesisUtterance", class { constructor(public text: string) {} });
+    stubSpeech();
+    const html = renderToString(<JarvisApp deps={fakeDeps()} />);
+    expect(html).not.toContain("Voice replies");
+    expect(html).not.toContain("Stop speaking");
+    expect(html).not.toContain('data-testid="jv-mic"');
     render(<JarvisApp deps={fakeDeps()} />);
-    const voice = screen.getByRole("button", { name: "Voice" });
-    expect(voice).toHaveAttribute("aria-pressed", "false");
-    await typeAndSend(user, "x");
-    await screen.findByRole("button", { name: "Yes, that is right" });
-    expect(speak).not.toHaveBeenCalled();
-    await user.click(voice);
-    expect(voice).toHaveAttribute("aria-pressed", "true");
-    expect(speak).toHaveBeenCalled();
+    await openMenu(user);
+    expect(await screen.findByRole("checkbox", { name: "Voice replies" })).toBeInTheDocument();
   });
 
-  it("hides Voice when the voice switch is off", () => {
-    vi.stubEnv("NEXT_PUBLIC_JARVIS_VOICE", "false");
-    vi.stubGlobal("speechSynthesis", { speak: vi.fn(), cancel: vi.fn() });
-    render(<JarvisApp deps={fakeDeps()} />);
-    expect(screen.queryByRole("button", { name: "Voice" })).toBeNull();
-  });
-
-  it("renders the microphone only when listening is switched on and supported", () => {
-    class Rec { start() {} stop() {} }
-    vi.stubGlobal("webkitSpeechRecognition", Rec);
-    const { unmount } = render(<JarvisApp deps={fakeDeps()} />);
-    expect(screen.queryByRole("button", { name: "Speak your problem" })).toBeNull();
-    unmount();
-    vi.stubEnv("NEXT_PUBLIC_JARVIS_LISTEN", "true");
-    render(<JarvisApp deps={fakeDeps()} />);
-    expect(screen.getByRole("button", { name: "Speak your problem" })).toBeInTheDocument();
-  });
-
-  it("fills the text box from the transcript only", async () => {
-    vi.stubEnv("NEXT_PUBLIC_JARVIS_LISTEN", "true");
-    let inst: { onresult: (e: unknown) => void } | null = null;
-    class Rec {
-      onresult: (e: unknown) => void = () => {};
-      start() { inst = this; }
-      stop() {}
-    }
-    vi.stubGlobal("SpeechRecognition", Rec);
+  it("New conversation clears the thread but keeps what was learned", async () => {
     const user = userEvent.setup();
     const deps = fakeDeps();
     render(<JarvisApp deps={deps} />);
-    await user.click(screen.getByRole("button", { name: "Speak your problem" }));
-    inst!.onresult({ results: [[{ transcript: "a candle at 20 cm" }]] });
-    await waitFor(() => expect(screen.getByLabelText(/type your problem/i)).toHaveValue("a candle at 20 cm"));
-    expect(deps.routed).toEqual([]);
+    await typeAndSend(user, "x");
+    await yes(user);
+    await user.click(within(screen.getByTestId("jv-figure")).getByRole("button", { name: "Zone B" }));
+    expect(Object.keys(deps.learnerFake.load().skills).length).toBeGreaterThan(0);
+    await openMenu(user);
+    await user.click(screen.getByRole("button", { name: "New conversation" }));
+    expect(line()).toHaveTextContent(/Hi, I am Brownie/);
+    expect(screen.queryByTestId("jv-you")).toBeNull();
+    expect(screen.queryByTestId("jv-figure")).toBeNull();
+    expect(screen.queryByTestId("jv-echo")).toBeNull();
+    expect(Object.keys(deps.learnerFake.load().skills).length).toBeGreaterThan(0);
   });
 
-  it("switches off, remembers it, and links to the normal chat", async () => {
+  it("switches the guided tutor off, remembers it, and links to the normal chat", async () => {
     const user = userEvent.setup();
     const { unmount } = render(<JarvisApp deps={fakeDeps()} />);
+    await openMenu(user);
     const sw = screen.getByRole("checkbox", { name: "Use the guided tutor" });
     expect(sw).toBeChecked();
     await user.click(sw);
@@ -280,18 +363,316 @@ describe("JarvisApp", () => {
     unmount();
     render(<JarvisApp deps={fakeDeps()} />);
     await waitFor(() => expect(screen.getByTestId("jv-off")).toBeInTheDocument());
+    await openMenu(user);
     await user.click(screen.getByRole("checkbox", { name: "Use the guided tutor" }));
     expect(await screen.findByLabelText(/type your problem/i)).toBeInTheDocument();
   });
+});
 
-  it("returns to a blank screen from New problem", async () => {
+describe("voice replies", () => {
+  it("keeps voice off until switched on, then speaks each new line and offers Stop speaking", async () => {
+    const user = userEvent.setup();
+    const spoken = stubSpeech();
+    render(<JarvisApp deps={fakeDeps()} />);
+    await typeAndSend(user, "hi there");
+    await waitFor(() => expect(line()).toHaveTextContent("Hello there."));
+    expect(spoken).toHaveLength(0);
+    await openMenu(user);
+    await user.click(await screen.findByRole("checkbox", { name: "Voice replies" })); // this tap is the gesture
+    expect(spoken.map((u) => u.text)).toEqual(["Hello there."]);
+    const stop = await screen.findByRole("button", { name: "Stop speaking" });
+    await typeAndSend(user, "hi again");
+    await waitFor(() => expect(spoken).toHaveLength(2));
+    await user.click(stop);
+    expect(screen.queryByRole("button", { name: "Stop speaking" })).toBeNull();
+    // a line that ends on its own also clears the control
+    await typeAndSend(user, "hi once more");
+    await waitFor(() => expect(spoken).toHaveLength(3));
+    expect(await screen.findByRole("button", { name: "Stop speaking" })).toBeInTheDocument();
+    act(() => spoken[2].onend?.());
+    expect(screen.queryByRole("button", { name: "Stop speaking" })).toBeNull();
+  });
+
+  it("shows no speaker, no microphone and no voice menu item when the voice switch is off", async () => {
+    const user = userEvent.setup();
+    vi.stubEnv("NEXT_PUBLIC_JARVIS_VOICE", "false");
+    stubSpeech();
+    stubMic();
+    render(<JarvisApp deps={fakeDeps()} />);
+    await typeAndSend(user, "hi there");
+    await waitFor(() => expect(line()).toHaveTextContent("Hello there."));
+    await openMenu(user);
+    expect(screen.queryByRole("checkbox", { name: "Voice replies" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Stop speaking" })).toBeNull();
+    expect(screen.queryByRole("button", { name: /talk to brownie|stop listening/i })).toBeNull();
+    expect(screen.queryByTestId("jv-mic")).toBeNull();
+    expect(screen.queryByText(/voice|captions|microphone/i)).toBeNull();
+  });
+});
+
+describe("microphone", () => {
+  it("is hidden without browser support and when listening is switched off", () => {
+    vi.stubEnv("NEXT_PUBLIC_JARVIS_LISTEN", "true");
+    const first = render(<JarvisApp deps={fakeDeps()} />); // no SpeechRecognition in this browser
+    expect(screen.queryByTestId("jv-mic")).toBeNull();
+    first.unmount();
+    vi.stubGlobal("webkitSpeechRecognition", FakeRec);
+    vi.stubEnv("NEXT_PUBLIC_JARVIS_LISTEN", "false");
+    render(<JarvisApp deps={fakeDeps()} />);
+    expect(screen.queryByTestId("jv-mic")).toBeNull();
+  });
+
+  it("shows a notice on first use, and after Continue listens and sends the final words after a short beat", async () => {
+    stubMic();
+    const user = userEvent.setup();
+    const deps = fakeDeps();
+    render(<JarvisApp deps={deps} />);
+    await user.click(screen.getByRole("button", { name: "Talk to Brownie" }));
+    const notice = screen.getByTestId("jv-mic-notice");
+    expect(notice).toHaveTextContent("Your browser may send what you say to its maker to turn it into text. Brownie reads the text on this device like anything you type.");
+    expect(FakeRec.all).toHaveLength(0); // nothing listens before Continue
+    await user.click(within(notice).getByRole("button", { name: "Continue" }));
+    expect(window.localStorage.getItem("yt_jarvis_mic_ok")).toBe("1");
+    expect(screen.queryByTestId("jv-mic-notice")).toBeNull();
+    expect(FakeRec.all).toHaveLength(1);
+    expect(latestRec().started).toBe(true);
+    expect(screen.getByTestId("jv-listening")).toHaveTextContent("Listening...");
+    expect(screen.getByRole("button", { name: "Stop listening" })).toBeInTheDocument();
+
+    act(() => latestRec().onresult?.(heard("a candle", false)));
+    expect(screen.getByLabelText(/type your problem/i)).toHaveValue("a candle"); // live words
+    act(() => latestRec().onresult?.(heard("a candle at 20 cm")));
+    act(() => latestRec().onend?.());
+    expect(screen.getByLabelText(/type your problem/i)).toHaveValue("a candle at 20 cm");
+    expect(deps.routed).toEqual([]); // a visible beat first
+    await waitFor(() => expect(deps.routed).toEqual(["a candle at 20 cm"]));
+    expect(screen.getByLabelText(/type your problem/i)).toHaveValue("");
+    await waitFor(() => expect(line()).toHaveTextContent("I read:"));
+  });
+
+  it("remembers Continue and does not ask again", async () => {
+    stubMic();
+    window.localStorage.setItem("yt_jarvis_mic_ok", "1");
     const user = userEvent.setup();
     render(<JarvisApp deps={fakeDeps()} />);
-    await typeAndSend(user, "x");
-    await user.click(await screen.findByRole("button", { name: "Yes, that is right" }));
-    await user.click(screen.getByRole("button", { name: "New problem" }));
-    expect(line()).toHaveTextContent(/Hi, I am Brownie/);
-    expect(screen.queryByTestId("jv-you")).toBeNull();
-    expect(screen.queryByTestId("jv-figure")).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Talk to Brownie" }));
+    expect(screen.queryByTestId("jv-mic-notice")).toBeNull();
+    expect(FakeRec.all).toHaveLength(1);
+  });
+
+  it("Not now keeps the microphone closed and the learner can still type", async () => {
+    stubMic();
+    const user = userEvent.setup();
+    render(<JarvisApp deps={fakeDeps()} />);
+    await user.click(screen.getByRole("button", { name: "Talk to Brownie" }));
+    await user.click(screen.getByRole("button", { name: "Not now" }));
+    expect(window.localStorage.getItem("yt_jarvis_mic_ok")).toBe("0");
+    expect(FakeRec.all).toHaveLength(0);
+    expect(screen.queryByTestId("jv-mic-notice")).toBeNull();
+    expect(screen.getByLabelText(/type your problem/i)).toBeInTheDocument();
+  });
+
+  it("does not auto-send when the learner types during the beat", async () => {
+    stubMic();
+    window.localStorage.setItem("yt_jarvis_mic_ok", "1");
+    const user = userEvent.setup();
+    const deps = fakeDeps();
+    render(<JarvisApp deps={deps} />);
+    await user.click(screen.getByRole("button", { name: "Talk to Brownie" }));
+    act(() => latestRec().onresult?.(heard("a candle")));
+    await user.type(screen.getByLabelText(/type your problem/i), " please");
+    await new Promise((r) => setTimeout(r, 900));
+    expect(deps.routed).toEqual([]);
+    expect(screen.getByLabelText(/type your problem/i)).toHaveValue("a candle please");
+  });
+
+  it("tapping again stops listening", async () => {
+    stubMic();
+    window.localStorage.setItem("yt_jarvis_mic_ok", "1");
+    const user = userEvent.setup();
+    render(<JarvisApp deps={fakeDeps()} />);
+    await user.click(screen.getByRole("button", { name: "Talk to Brownie" }));
+    await user.click(screen.getByRole("button", { name: "Stop listening" }));
+    expect(screen.queryByTestId("jv-listening")).toBeNull();
+    expect(screen.getByRole("button", { name: "Talk to Brownie" })).toBeInTheDocument();
+  });
+
+  it.each([
+    ["not-allowed", /cannot use the microphone/],
+    ["no-speech", /did not hear anything/],
+    ["network", /listening service did not answer/],
+    ["audio-capture", /could not hear that/],
+  ])("says what went wrong in plain words for %s", async (code, expected) => {
+    stubMic();
+    window.localStorage.setItem("yt_jarvis_mic_ok", "1");
+    const user = userEvent.setup();
+    render(<JarvisApp deps={fakeDeps()} />);
+    await user.click(screen.getByRole("button", { name: "Talk to Brownie" }));
+    act(() => {
+      latestRec().onerror?.({ error: code });
+      latestRec().onend?.();
+    });
+    expect(line()).toHaveTextContent(expected);
+    expect(screen.queryByTestId("jv-listening")).toBeNull();
+  });
+
+  it("Talk mode reopens the mic after Brownie finishes speaking, and stops after two silences", async () => {
+    stubMic();
+    const spoken = stubSpeech();
+    window.localStorage.setItem("yt_jarvis_mic_ok", "1");
+    const user = userEvent.setup();
+    const deps = fakeDeps();
+    render(<JarvisApp deps={deps} />);
+    await openMenu(user);
+    await user.click(await screen.findByRole("checkbox", { name: "Voice replies" }));
+    await user.keyboard("{Escape}");
+    await user.click(screen.getByRole("button", { name: "Talk to Brownie" }));
+    expect(FakeRec.all).toHaveLength(1);
+    act(() => latestRec().onresult?.(heard("hi there")));
+    act(() => latestRec().onend?.());
+    await waitFor(() => expect(line()).toHaveTextContent("Hello there."));
+    await waitFor(() => expect(spoken.map((u) => u.text)).toContain("Hello there."));
+    expect(FakeRec.all).toHaveLength(1); // not while Brownie is talking
+    act(() => spoken[spoken.length - 1].onend?.());
+    await waitFor(() => expect(FakeRec.all).toHaveLength(2));
+    expect(latestRec().started).toBe(true);
+    expect(screen.getByTestId("jv-listening")).toBeInTheDocument();
+
+    // silence once: it listens again; silence twice: it stops and says so
+    act(() => latestRec().onend?.());
+    await waitFor(() => expect(FakeRec.all).toHaveLength(3));
+    act(() => latestRec().onend?.());
+    await waitFor(() => expect(line()).toHaveTextContent(/stop listening/));
+    await new Promise((r) => setTimeout(r, 400));
+    expect(FakeRec.all).toHaveLength(3);
+  });
+
+  it("a tap on the mic stops Brownie's speech at once", async () => {
+    stubMic();
+    const spoken = stubSpeech();
+    const cancel = (globalThis as unknown as { speechSynthesis: { cancel: ReturnType<typeof vi.fn> } }).speechSynthesis.cancel;
+    window.localStorage.setItem("yt_jarvis_mic_ok", "1");
+    const user = userEvent.setup();
+    render(<JarvisApp deps={fakeDeps()} />);
+    await openMenu(user);
+    await user.click(await screen.findByRole("checkbox", { name: "Voice replies" }));
+    await user.keyboard("{Escape}");
+    expect(spoken).toHaveLength(1);
+    cancel.mockClear();
+    await user.click(screen.getByRole("button", { name: "Talk to Brownie" }));
+    expect(cancel).toHaveBeenCalled();
+    expect(screen.queryByRole("button", { name: "Stop speaking" })).toBeNull();
+  });
+});
+
+describe("idea questions", () => {
+  const concept = { kind: "concept" as const, reason: "no_family", say: s("t.hello") };
+  const label = "Brownie's AI wrote this in words. Your device did not check it, so check anything important with your teacher or your book.";
+
+  it("offers an explicit Ask Brownie button with the notice, and never sends on its own", async () => {
+    vi.stubEnv("NEXT_PUBLIC_JARVIS_MODEL", "true");
+    const { fakeAsk } = await import("@/lib/jarvis/askFake");
+    const ask = fakeAsk();
+    const user = userEvent.setup();
+    render(<JarvisApp deps={fakeDeps({ route: () => concept, ask })} />);
+    await typeAndSend(user, "what is organic chemistry");
+    const button = await screen.findByRole("button", { name: "Ask Brownie" });
+    expect(screen.getByTestId("jv-thread")).toHaveTextContent("This sends your question to Brownie's AI on our server. Numbers and drawings on this screen still come from code.");
+    expect(ask.calls).toEqual([]);
+    await user.click(button);
+    expect(await screen.findByText("A fake answer in words.")).toBeInTheDocument();
+    expect(screen.getByText(label)).toBeInTheDocument();
+    expect(ask.calls).toEqual(["what is organic chemistry"]);
+    expect(screen.queryByRole("button", { name: "Ask Brownie" })).toBeNull();
+    expect(screen.getByTestId("jv-thread")).toHaveTextContent("You chose: Ask Brownie");
+    // follow-ups
+    await user.click(screen.getByRole("button", { name: "Show me with numbers" }));
+    expect(line()).toHaveTextContent(/Type a problem with numbers/);
+    expect(ask.calls).toHaveLength(1);
+  });
+
+  it("offers Ask another after an answer", async () => {
+    vi.stubEnv("NEXT_PUBLIC_JARVIS_MODEL", "true");
+    const { fakeAsk } = await import("@/lib/jarvis/askFake");
+    const user = userEvent.setup();
+    render(<JarvisApp deps={fakeDeps({ route: () => concept, ask: fakeAsk() })} />);
+    await typeAndSend(user, "why is the sky blue");
+    await user.click(await screen.findByRole("button", { name: "Ask Brownie" }));
+    await user.click(await screen.findByRole("button", { name: "Ask another" }));
+    expect(line()).toHaveTextContent(/next question/);
+    expect(screen.queryByRole("button", { name: "Ask another" })).toBeNull();
+  });
+
+  it("shows a thinking indicator while waiting for the answer", async () => {
+    vi.stubEnv("NEXT_PUBLIC_JARVIS_MODEL", "true");
+    let finish: (v: { ok: true; text: string; label: string }) => void = () => undefined;
+    const ask = () => new Promise<{ ok: true; text: string; label: string }>((r) => (finish = r));
+    const user = userEvent.setup();
+    render(<JarvisApp deps={fakeDeps({ route: () => concept, ask })} />);
+    await typeAndSend(user, "what is a noun");
+    await user.click(await screen.findByRole("button", { name: "Ask Brownie" }));
+    expect(screen.getByTestId("jv-thinking")).toHaveTextContent("Brownie is thinking...");
+    await act(async () => finish({ ok: true, text: "A noun names something.", label }));
+    expect(screen.queryByTestId("jv-thinking")).toBeNull();
+    expect(screen.getByText("A noun names something.")).toBeInTheDocument();
+  });
+
+  it("shows no button, only an honest line, when the model switch is off", async () => {
+    const { fakeAsk } = await import("@/lib/jarvis/askFake");
+    const ask = fakeAsk();
+    const user = userEvent.setup();
+    render(<JarvisApp deps={fakeDeps({ route: () => concept, ask })} />);
+    await typeAndSend(user, "what is organic chemistry");
+    await waitFor(() => expect(line()).toHaveTextContent(/cannot answer those here yet/));
+    expect(screen.queryByRole("button", { name: "Ask Brownie" })).toBeNull();
+    expect(screen.getByRole("link", { name: "Go to the Brownie chat" })).toHaveAttribute("href", "/brownie-chat");
+    expect(ask.calls).toEqual([]);
+  });
+
+  it("shows no button when no ask function is wired, even with the model switch on", async () => {
+    vi.stubEnv("NEXT_PUBLIC_JARVIS_MODEL", "true");
+    const user = userEvent.setup();
+    render(<JarvisApp deps={fakeDeps({ route: () => concept })} />);
+    await typeAndSend(user, "what is organic chemistry");
+    await waitFor(() => expect(line()).toHaveTextContent(/cannot answer those here yet/));
+    expect(screen.queryByRole("button", { name: "Ask Brownie" })).toBeNull();
+  });
+
+  it.each([
+    ["disabled", /switched off here/, true],
+    ["consent", /guardian's consent/, false],
+    ["limit", /try again a little later/, false],
+  ] as const)("maps the %s reason to a friendly Brownie message", async (reason, expected, link) => {
+    vi.stubEnv("NEXT_PUBLIC_JARVIS_MODEL", "true");
+    const { fakeAsk } = await import("@/lib/jarvis/askFake");
+    const user = userEvent.setup();
+    render(<JarvisApp deps={fakeDeps({ route: () => concept, ask: fakeAsk({ ok: false, reason }) })} />);
+    await typeAndSend(user, "what is organic chemistry");
+    await user.click(await screen.findByRole("button", { name: "Ask Brownie" }));
+    await waitFor(() => expect(line()).toHaveTextContent(expected));
+    expect(screen.queryByRole("link", { name: "Go to the Brownie chat" }) !== null).toBe(link);
+    expect(screen.queryByRole("button", { name: "Ask Brownie" })).toBeNull();
+  });
+
+  it("maps the error reason to try again, and the retry asks again", async () => {
+    vi.stubEnv("NEXT_PUBLIC_JARVIS_MODEL", "true");
+    const { fakeAsk } = await import("@/lib/jarvis/askFake");
+    const ask = fakeAsk({ ok: false, reason: "error" });
+    const user = userEvent.setup();
+    render(<JarvisApp deps={fakeDeps({ route: () => concept, ask })} />);
+    await typeAndSend(user, "what is organic chemistry");
+    await user.click(await screen.findByRole("button", { name: "Ask Brownie" }));
+    await waitFor(() => expect(line()).toHaveTextContent(/could not answer that just now/));
+    await user.click(screen.getByRole("button", { name: "Try again" }));
+    await waitFor(() => expect(ask.calls).toHaveLength(2));
+  });
+
+  it("treats a thrown ask as the error reason", async () => {
+    vi.stubEnv("NEXT_PUBLIC_JARVIS_MODEL", "true");
+    const user = userEvent.setup();
+    render(<JarvisApp deps={fakeDeps({ route: () => concept, ask: () => Promise.reject(new Error("boom")) })} />);
+    await typeAndSend(user, "what is organic chemistry");
+    await user.click(await screen.findByRole("button", { name: "Ask Brownie" }));
+    await waitFor(() => expect(line()).toHaveTextContent(/could not answer that just now/));
   });
 });

@@ -3,66 +3,127 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { copy } from "@/lib/jarvis/copy";
-import { jarvisVoiceEnabled } from "@/lib/flags";
+import { jarvisListenEnabled, jarvisModelEnabled, jarvisVoiceEnabled } from "@/lib/flags";
 import { currentLocale } from "@/lib/locale";
 import { JARVIS_CSS } from "@/lib/jarvis/ui/css";
 import { parseAttempt } from "@/lib/jarvis/ui/attempt";
 import { buildDragMap } from "@/lib/jarvis/ui/drag";
-import { CAPTIONS_KEY, readFlag, TUTOR_ON_KEY, writeFlag } from "@/lib/jarvis/ui/prefs";
+import { Listener, listenSupported, type ListenError } from "@/lib/jarvis/ui/listen";
+import { MIC_OK_KEY, readChoice, readFlag, TUTOR_ON_KEY, writeFlag } from "@/lib/jarvis/ui/prefs";
 import { LessonRunner } from "@/lib/jarvis/ui/runner";
 import { Speaker } from "@/lib/jarvis/ui/speech";
 import type { JarvisDeps } from "@/lib/jarvis/ui/deps";
 import type { ScreenFn } from "@/lib/jarvis/ui/screen";
 import type { Choice, FigureView, LearnerState, Lesson, ParsedProblem, Say } from "@/lib/jarvis/types";
 import type { Session, SessionEvent } from "@/lib/jarvis/session-types";
+import type { AskResult } from "@/lib/jarvis/ask-types";
 import ActionBar, { type BarAction } from "./ActionBar";
 import Composer, { type ComposerMode } from "./Composer";
 import FigureCanvas from "./FigureCanvas";
+import HeaderMenu from "./HeaderMenu";
 import HintBar from "./HintBar";
 import LearnerPanel from "./LearnerPanel";
-import ToggleBar from "./ToggleBar";
 import WordsPanel from "./WordsPanel";
-import { BrownieLine, Chips, YouBubble } from "./Thread";
+import { Chips, Thread, type Msg } from "./Thread";
 
-type View =
-  | { k: "blank" }
+/** Where the conversation is. The lesson itself (when there is one) is kept beside this, so an old lesson never leaks into a new turn. */
+type Stage =
+  | { k: "idle" }
   | { k: "busy" }
-  | { k: "message"; say: Say }
   | { k: "missing"; problem: ParsedProblem }
   | { k: "confirm"; problem: ParsedProblem }
   | { k: "choose"; choices: Choice[] }
-  | { k: "lesson"; lesson: Lesson };
+  | { k: "lesson" }
+  | { k: "concept"; retry: boolean } // an idea question is waiting for the explicit "Ask Brownie" tap
+  | { k: "asking" }
+  | { k: "answered" };
 
 const say = (key: string, params?: Record<string, string | number>): Say => (params ? { key, params } : { key });
+const SEND_BEAT_MS = 600; // the visible pause between a spoken message and sending it, so the learner can still change it
+const HELP_PHASES = ["predict", "test", "attempt", "explore"];
+
+function reducedMotion(): boolean {
+  try {
+    return document.documentElement.dataset.motion === "reduce" || !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  } catch {
+    return false;
+  }
+}
+function coarsePointer(): boolean {
+  try {
+    return !!window.matchMedia?.("(pointer: coarse)").matches;
+  } catch {
+    return false;
+  }
+}
 
 export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
   const [on, setOn] = useState(true);
-  const [captions, setCaptions] = useState(true);
   const [voice, setVoice] = useState(false);
   const [voiceReady, setVoiceReady] = useState(false); // read after mount so the first render matches the server
-  const [view, setView] = useState<View>({ k: "blank" });
-  const [typed, setTyped] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [micReady, setMicReady] = useState(false);
+  const [speaking, setSpeaking] = useState(false);
+  const [listening, setListening] = useState(false);
+  const [micNotice, setMicNotice] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [draft, setDraft] = useState("");
+  const [msgs, setMsgs] = useState<Msg[]>(() => [{ id: 1, who: "brownie", text: copy(say("ui.hello")) }]);
+  const [stage, setStage] = useState<Stage>({ k: "idle" });
+  const [lesson, setLesson] = useState<Lesson | null>(null);
   const [session, setSession] = useState<Session | null>(null);
+  const [error, setError] = useState<string | null>(null);
   const [learner, setLearner] = useState<LearnerState | null>(null);
+  const [picHidden, setPicHidden] = useState(false);
 
   const screenRef = useRef<ScreenFn | null>(null);
-  const typedRef = useRef("");
+  const typedRef = useRef(""); // the last typed message, in memory only; it goes nowhere unless the learner taps "Ask Brownie"
   const runnerRef = useRef<LessonRunner | null>(null);
   const learnerRef = useRef<LearnerState | null>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
-  const actionsRef = useRef<HTMLDivElement>(null);
+  const quickRef = useRef<HTMLDivElement>(null);
+  const dockRef = useRef<HTMLDivElement>(null);
+  const endRef = useRef<HTMLDivElement>(null);
+  const idRef = useRef(1);
+  const epochRef = useRef(0); // bumps on every new conversation so a late answer cannot land in the wrong one
+  const askRef = useRef(0);
+  const lastLineRef = useRef<Say | null>(null);
+  const stageRef = useRef<Stage>(stage);
+  const sessionRef = useRef<Session | null>(null);
+  const voiceRef = useRef(false);
+  const micRef = useRef(false);
+  const draftRef = useRef("");
+  const sendTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const listenerRef = useRef<Listener | null>(null);
+  const talkRef = useRef(false); // Talk mode: the mic reopens after Brownie finishes speaking
+  const silentRef = useRef(0);
+  const reopenWaitRef = useRef(false);
+  const alive = useRef(true);
+  const submitRef = useRef<(text: string) => void>(() => undefined);
+  const reopenRef = useRef<() => void>(() => undefined);
+  const lastScrolled = useRef(1);
   const speaker = useMemo(() => new Speaker(typeof window === "undefined" ? undefined : window.speechSynthesis, currentLocale()), []);
 
+  stageRef.current = stage;
+  sessionRef.current = session;
+
   useEffect(() => {
+    alive.current = true;
     setOn(readFlag(TUTOR_ON_KEY, true));
-    setCaptions(readFlag(CAPTIONS_KEY, true));
-    setVoiceReady(jarvisVoiceEnabled() && speaker.available);
+    const canSpeak = jarvisVoiceEnabled() && speaker.available;
+    setVoiceReady(canSpeak);
+    const canListen = jarvisListenEnabled() && listenSupported();
+    micRef.current = canListen;
+    setMicReady(canListen);
+    speaker.subscribe({ onSpeaking: setSpeaking, onIdle: () => reopenRef.current() });
     const l = deps.learner.load();
     learnerRef.current = l;
     setLearner(l);
     return () => {
+      alive.current = false;
       runnerRef.current?.dispose();
+      listenerRef.current?.abort();
+      if (sendTimer.current) clearTimeout(sendTimer.current);
+      speaker.subscribe({});
       speaker.stop();
     };
   }, [deps, speaker]);
@@ -72,34 +133,95 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
     return screenRef.current;
   }, [deps]);
 
-  function reset() {
+  // ---- the thread ----
+  function push(m: Omit<Msg, "id">) {
+    const id = ++idRef.current;
+    setMsgs((cur) => [...cur, { ...m, id }]);
+  }
+  /** Speaks a line when voice replies are on. A line that arrives while the mic is open closes the mic first, so Brownie never hears itself. */
+  function speakLine(text: string) {
+    if (!speaker.enabled) return;
+    if (listenerRef.current?.active) {
+      listenerRef.current.abort();
+      setListening(false);
+      reopenWaitRef.current = talkRef.current;
+    }
+    speaker.say(text);
+  }
+  /** One of Brownie's lines: it joins the thread and is spoken if voice replies are on. */
+  function tell(content: Say | string, extra: Partial<Omit<Msg, "id" | "who" | "text">> = {}) {
+    const text = typeof content === "string" ? content : copy(content);
+    push({ who: "brownie", text, ...extra });
+    speakLine(text);
+  }
+  function echo(label: string) {
+    push({ who: "echo", text: copy(say("ui.echo", { choice: label })) });
+  }
+
+  // Lesson lines come from the session; each new one is a new message (spoken by the runner's own speak effects).
+  const epochAtRender = epochRef.current;
+  useEffect(() => {
+    const line = session?.line ?? null;
+    if (epochAtRender !== epochRef.current) return; // a new conversation started after this render: this line belongs to the old one
+    if (!line || line === lastLineRef.current) return;
+    lastLineRef.current = line;
+    const text = copy(line);
+    setMsgs((cur) => {
+      const last = cur[cur.length - 1];
+      if (last && last.who === "brownie" && last.text === text) return cur;
+      return [...cur, { id: ++idRef.current, who: "brownie", text }];
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [session]);
+
+  // ---- the lesson ----
+  function endLesson() {
     runnerRef.current?.dispose();
     runnerRef.current = null;
-    speaker.stop();
-    typedRef.current = "";
-    setTyped(null);
+    setLesson(null);
     setSession(null);
+  }
+
+  function reset() {
+    epochRef.current++;
+    askRef.current++;
+    endLesson();
+    speaker.stop();
+    listenerRef.current?.abort();
+    listenerRef.current = null;
+    talkRef.current = false;
+    reopenWaitRef.current = false;
+    cancelSend();
+    typedRef.current = "";
+    lastLineRef.current = null;
+    draftRef.current = "";
+    setDraft("");
+    setListening(false);
+    setMicNotice(false);
     setError(null);
-    setView({ k: "blank" });
+    setStage({ k: "idle" });
+    setMsgs([{ id: ++idRef.current, who: "brownie", text: copy(say("ui.hello")) }]);
+    lastScrolled.current = 1;
   }
 
   function startLesson(problem: ParsedProblem) {
-    let lesson: Lesson;
+    let built: Lesson;
     try {
-      lesson = deps.buildLesson(problem);
+      built = deps.buildLesson(problem);
     } catch {
-      setView({ k: "message", say: say("ui.error.lesson") });
+      setStage({ k: "idle" });
+      tell(say("ui.error.lesson"));
       return;
     }
     runnerRef.current?.dispose();
     const runner = new LessonRunner({
-      lesson,
+      lesson: built,
       start: deps.startSession,
       step: deps.step,
       diagnose: deps.diagnose,
       onChange: setSession,
       io: {
-        speak: (t) => speaker.say(t),
+        speak: (t) => speakLine(t),
         learn: (effect) => {
           const next = deps.learner.apply(learnerRef.current ?? deps.learner.load(), effect);
           learnerRef.current = next;
@@ -109,42 +231,115 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
       },
     });
     runnerRef.current = runner;
+    lastLineRef.current = null;
+    setLesson(built);
     setSession(runner.session);
     setError(null);
-    setView({ k: "lesson", lesson });
+    setStage({ k: "lesson" });
   }
 
   function afterProblem(problem: ParsedProblem) {
     setError(null);
-    setView(problem.missing.length ? { k: "missing", problem } : { k: "confirm", problem });
+    if (problem.missing.length) {
+      setStage({ k: "missing", problem });
+      tell(problem.missing[0].label);
+    } else {
+      setStage({ k: "confirm", problem });
+      tell(deps.readBack(problem), { notes: problem.notes.length ? problem.notes : undefined });
+    }
   }
 
   async function route(text: string, prefer?: string) {
-    setView({ k: "busy" });
+    const epoch = epochRef.current;
+    setStage({ k: "busy" });
     try {
       const r = await deps.route(text, { screen: await screen(), prefer });
+      if (epoch !== epochRef.current || !alive.current) return;
       if (r.kind === "solve" && r.problem) afterProblem(r.problem);
-      else if (r.kind === "ambiguous" && r.choices?.length) setView({ k: "choose", choices: r.choices });
-      else setView({ k: "message", say: r.say ?? say("ui.error.generic") });
+      else if (r.kind === "ambiguous" && r.choices?.length) {
+        setStage({ k: "choose", choices: r.choices });
+        tell(say("ui.choose.prompt"));
+      } else if (r.kind === "concept") offerAsk();
+      else {
+        setStage({ k: "idle" });
+        tell(r.say ?? say("ui.error.generic"));
+      }
     } catch {
-      setView({ k: "message", say: say("ui.error.generic") }); // never echoes the typed text
+      if (epoch !== epochRef.current || !alive.current) return;
+      setStage({ k: "idle" });
+      tell(say("ui.error.generic")); // never echoes the typed text
     }
   }
 
+  // ---- idea questions: one explicit tap sends the question to Brownie's AI ----
+  const canAsk = !!deps.ask && jarvisModelEnabled();
+
+  function offerAsk() {
+    if (canAsk) {
+      setStage({ k: "concept", retry: false });
+      tell(say("ui.concept.offer"), { note: copy(say("ui.concept.notice")) });
+    } else {
+      setStage({ k: "idle" });
+      tell(say("ui.concept.unavailable"), { link: { href: "/brownie-chat", label: copy(say("ui.concept.link")) } });
+    }
+  }
+
+  async function askNow() {
+    if (!deps.ask) return;
+    const epoch = epochRef.current;
+    const mine = ++askRef.current;
+    setStage({ k: "asking" });
+    let result: AskResult;
+    try {
+      result = await deps.ask(typedRef.current);
+    } catch {
+      result = { ok: false, reason: "error" };
+    }
+    if (epoch !== epochRef.current || mine !== askRef.current || !alive.current) return;
+    if (result.ok) {
+      setStage({ k: "answered" });
+      tell(result.text, { note: result.label });
+      return;
+    }
+    if (result.reason === "error") {
+      setStage({ k: "concept", retry: true });
+      tell(say("ui.ask.error"));
+      return;
+    }
+    setStage({ k: "idle" });
+    if (result.reason === "disabled") tell(say("ui.ask.disabled"), { link: { href: "/brownie-chat", label: copy(say("ui.concept.link")) } });
+    else tell(say(result.reason === "consent" ? "ui.ask.consent" : "ui.ask.limit"));
+  }
+
+  // ---- what the learner sends ----
+  function cancelSend() {
+    if (sendTimer.current) clearTimeout(sendTimer.current);
+    sendTimer.current = null;
+    setSending(false);
+  }
+
   function submit(text: string) {
-    if (view.k === "missing") {
-      const m = view.problem.missing[0];
+    cancelSend();
+    askRef.current++;
+    draftRef.current = "";
+    setDraft("");
+    push({ who: "you", text });
+    const st = stageRef.current;
+    const ses = sessionRef.current;
+    if (st.k === "missing") {
+      const m = st.problem.missing[0];
       const value = parseAttempt(text, { unit: m.unit, displayUnit: m.displayUnit, scale: m.scale });
       if (value === null) return setError(copy(say("ui.missing.unreadable")));
       try {
-        afterProblem(deps.complete(view.problem, m.key, value));
+        afterProblem(deps.complete(st.problem, m.key, value));
       } catch {
-        setView({ k: "message", say: say("ui.error.generic") });
+        setStage({ k: "idle" });
+        tell(say("ui.error.generic"));
       }
       return;
     }
-    if (view.k === "lesson" && session?.phase === "attempt" && session.attemptSpec) {
-      const value = parseAttempt(text, session.attemptSpec);
+    if (st.k === "lesson" && ses?.phase === "attempt" && ses.attemptSpec) {
+      const value = parseAttempt(text, ses.attemptSpec);
       if (value === null) {
         setError(copy(say("ui.attempt.unreadable")));
         runnerRef.current?.dispatch({ t: "attempt_unreadable" });
@@ -154,45 +349,221 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
       }
       return;
     }
+    // Anything else is a new message: the old lesson stays in the thread as history and a new one can start.
+    endLesson();
     typedRef.current = text;
-    setTyped(text);
     setError(null);
     void route(text);
+  }
+  submitRef.current = submit;
+
+  function onDraft(text: string) {
+    cancelSend();
+    if (listenerRef.current?.active) {
+      listenerRef.current.abort();
+      setListening(false);
+    }
+    talkRef.current = false;
+    draftRef.current = text;
+    setDraft(text);
+  }
+
+  // ---- the microphone ----
+  function scheduleSend() {
+    cancelSend();
+    setSending(true);
+    sendTimer.current = setTimeout(() => {
+      sendTimer.current = null;
+      setSending(false);
+      const text = draftRef.current;
+      if (alive.current && text.trim()) submitRef.current(text);
+    }, SEND_BEAT_MS);
+  }
+
+  function micFailed(kind: ListenError, l: Listener) {
+    if (listenerRef.current !== l || !alive.current) return;
+    setListening(false);
+    if (kind === "silent") {
+      if (talkRef.current) {
+        silentRef.current += 1;
+        if (silentRef.current < 2) {
+          setTimeout(() => reopenRef.current(), 250); // after the browser has closed this round
+          return;
+        }
+        talkRef.current = false;
+        tell(say("ui.mic.silent.talk"));
+        return;
+      }
+      tell(say("ui.mic.silent"));
+      return;
+    }
+    talkRef.current = false;
+    tell(say(kind === "denied" ? "ui.mic.denied" : kind === "network" ? "ui.mic.network" : "ui.mic.error"));
+  }
+
+  function beginListening(fromTap: boolean) {
+    if (!micRef.current) return;
+    if (readChoice(MIC_OK_KEY) !== true) {
+      if (fromTap) setMicNotice(true); // the first time, the notice comes before the microphone
+      return;
+    }
+    speaker.stop(); // the mic stops speech at once
+    cancelSend();
+    listenerRef.current?.abort();
+    const l = new Listener(currentLocale());
+    listenerRef.current = l;
+    reopenWaitRef.current = false;
+    if (fromTap) {
+      talkRef.current = voiceRef.current && speaker.available; // started by mic with voice replies on: Talk mode
+      silentRef.current = 0;
+    }
+    setMicNotice(false);
+    setListening(true);
+    l.start({
+      onInterim: (t) => {
+        if (listenerRef.current === l) {
+          draftRef.current = t;
+          setDraft(t);
+        }
+      },
+      onFinal: (t) => {
+        if (listenerRef.current !== l) return;
+        silentRef.current = 0;
+        draftRef.current = t;
+        setDraft(t);
+        scheduleSend();
+      },
+      onError: (kind) => micFailed(kind, l),
+      onEnd: () => {
+        if (listenerRef.current === l) setListening(false);
+      },
+    });
+  }
+
+  function toggleMic() {
+    if (listenerRef.current?.active) {
+      talkRef.current = false;
+      listenerRef.current.stop();
+      return;
+    }
+    beginListening(true);
+  }
+
+  /** Talk mode: after Brownie finishes speaking, the mic opens again when an answer is expected. */
+  function reopen() {
+    if (!talkRef.current || !alive.current || listenerRef.current?.active || speaker.speaking) return;
+    const st = stageRef.current;
+    const ses = sessionRef.current;
+    const waiting = st.k === "busy" || st.k === "asking" || (st.k === "lesson" && ses?.phase === "reveal");
+    if (waiting) {
+      reopenWaitRef.current = true;
+      return;
+    }
+    reopenWaitRef.current = false;
+    beginListening(false);
+  }
+  reopenRef.current = reopen;
+
+  useEffect(() => {
+    if (reopenWaitRef.current && talkRef.current && !speaker.speaking) reopen();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stage, session?.phase]);
+
+  function consent(ok: boolean) {
+    writeFlag(MIC_OK_KEY, ok);
+    setMicNotice(false);
+    if (ok) beginListening(true); // this tap is the gesture the browser needs
+    else inputRef.current?.focus();
+  }
+
+  // ---- voice replies ----
+  function setVoiceReplies(next: boolean) {
+    voiceRef.current = next;
+    setVoice(next);
+    speaker.set(next);
+    if (!next) {
+      talkRef.current = false;
+      reopenWaitRef.current = false;
+      return;
+    }
+    const last = [...msgs].reverse().find((m) => m.who === "brownie");
+    if (last) speaker.say(last.text); // this tap is the gesture browsers need
+  }
+
+  function toggleOn(next: boolean) {
+    setOn(next);
+    writeFlag(TUTOR_ON_KEY, next);
+    if (!next) {
+      runnerRef.current?.dispose();
+      listenerRef.current?.abort();
+      listenerRef.current = null;
+      setListening(false);
+      talkRef.current = false;
+      speaker.stop();
+    }
   }
 
   const dispatch = (e: SessionEvent) => runnerRef.current?.dispatch(e);
 
-  // ---- what Brownie says and which buttons sit under it (outside a lesson) ----
-  let line: Say | null = null;
+  // ---- quick replies under Brownie's newest message ----
+  const withEcho = (a: BarAction): BarAction => ({
+    ...a,
+    onPick: () => {
+      echo(copy(a.label));
+      a.onPick();
+    },
+  });
   let actions: BarAction[] = [];
-  let mode: ComposerMode | null = "problem";
-  if (view.k === "blank") line = say("ui.hello");
-  else if (view.k === "busy") line = say("ui.loading");
-  else if (view.k === "message") line = view.say;
-  else if (view.k === "missing") {
-    line = view.problem.missing[0].label;
-    mode = "missing";
-  } else if (view.k === "confirm") {
-    line = deps.readBack(view.problem);
-    mode = null;
+  if (stage.k === "confirm") {
+    const problem = stage.problem;
     actions = [
-      { id: "yes", kind: "primary", label: say("ui.confirm.yes"), onPick: () => startLesson((view as { problem: ParsedProblem }).problem) },
-      { id: "no", kind: "secondary", label: say("ui.confirm.no"), onPick: reset },
+      { id: "yes", kind: "primary", label: say("ui.confirm.yes"), onPick: () => startLesson(problem) },
+      {
+        id: "no",
+        kind: "secondary",
+        label: say("ui.confirm.no"),
+        onPick: () => {
+          setStage({ k: "idle" });
+          tell(say("ui.confirm.retype"));
+        },
+      },
     ];
-  } else if (view.k === "choose") {
-    line = say("ui.choose.prompt");
-    mode = null;
-    actions = view.choices.map((c) => ({ id: c.id, kind: "choice", label: c.label, onPick: () => void route(typedRef.current, c.id) }));
-  } else if (view.k === "lesson" && session) {
-    line = session.line;
-    mode = session.phase === "attempt" && session.attemptSpec ? "attempt" : null;
-    // hint and stuck live in the HintBar, so each shows once
-    const inHintBar = ["predict", "test", "attempt", "explore"].includes(session.phase);
+  } else if (stage.k === "choose") {
+    actions = stage.choices.map((c) => ({ id: c.id, kind: "choice", label: c.label, onPick: () => void route(typedRef.current, c.id) }));
+  } else if (stage.k === "lesson" && session) {
+    // hint and stuck live above the message box, so each shows once
+    const inHintBar = HELP_PHASES.includes(session.phase);
     actions = session.actions.filter((a) => !(inHintBar && (a.id === "hint" || a.id === "stuck"))).map((a) => ({ id: a.id, kind: a.kind, label: a.label, onPick: () => dispatch(a.event) }));
+  } else if (stage.k === "concept" && canAsk) {
+    actions = [{ id: "ask", kind: "primary", label: say(stage.retry ? "ui.ask.retry" : "ui.concept.button"), onPick: () => void askNow() }];
+  } else if (stage.k === "answered") {
+    actions = [
+      {
+        id: "numbers",
+        kind: "choice",
+        label: say("ui.ask.numbers"),
+        onPick: () => {
+          setStage({ k: "idle" });
+          tell(say("ui.ask.numbers.reply"));
+        },
+      },
+      {
+        id: "another",
+        kind: "choice",
+        label: say("ui.ask.another"),
+        onPick: () => {
+          setStage({ k: "idle" });
+          tell(say("ui.ask.another.reply"));
+        },
+      },
+    ];
   }
+  actions = actions.map(withEcho);
+
+  const thinking = stage.k === "busy" ? copy(say("ui.loading")) : stage.k === "asking" ? copy(say("ui.ask.thinking")) : null;
+  const mode: ComposerMode = stage.k === "missing" ? "missing" : stage.k === "lesson" && session?.phase === "attempt" && session.attemptSpec ? "attempt" : "problem";
 
   // ---- figure ----
-  const lesson = view.k === "lesson" ? view.lesson : null;
   const figure = useMemo((): { view: FigureView; map: ReturnType<typeof buildDragMap> } | null => {
     if (!lesson?.figure || !session) return null;
     try {
@@ -203,41 +574,35 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
     // the drag map only depends on the spec and the cues, but recomputing it is cheap and keeps it correct
   }, [deps, lesson, session]);
 
-  // Non-lesson lines are spoken here; lesson lines come through the session's speak effects.
-  const plainLine = view.k === "lesson" ? null : line ? copy(line) : null;
+  // The newest message scrolls into view (the page, not a box inside it), gently unless the learner asked for less motion.
   useEffect(() => {
-    if (plainLine) speaker.say(plainLine);
-  }, [plainLine, speaker]);
+    if (!on || msgs.length === lastScrolled.current) return;
+    lastScrolled.current = msgs.length;
+    // Scroll to a marker just above the pinned message box (the box itself is sticky, so it is always "in view"), leaving room for it.
+    const end = endRef.current;
+    if (!end) return;
+    end.style.scrollMarginBottom = `${(dockRef.current?.offsetHeight ?? 0) + 8}px`;
+    end.scrollIntoView?.({ block: "end", behavior: reducedMotion() ? "auto" : "smooth" });
+  }, [msgs.length, on]);
 
-  // Focus follows the step: the next thing to do gets focus, never the page body.
-  const focusKey = `${view.k}:${session?.stepIndex ?? ""}:${session?.phase ?? ""}`;
+  // Focus follows the step: the quick replies if there are any, otherwise the message box (not on touch screens, where it would pop the keyboard).
+  const quickKey = actions.map((a) => a.id).join(",");
   useEffect(() => {
-    if (!on) return;
-    const t = mode ? inputRef.current : actionsRef.current?.querySelector<HTMLElement>("button");
-    t?.focus();
+    if (!on || stage.k === "busy" || stage.k === "asking") return;
+    const first = quickRef.current?.querySelector<HTMLElement>("button");
+    if (first) first.focus();
+    else if (!coarsePointer() || mode !== "problem") inputRef.current?.focus();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [focusKey, on]);
-
-  function toggleOn(next: boolean) {
-    setOn(next);
-    writeFlag(TUTOR_ON_KEY, next);
-    if (!next) {
-      runnerRef.current?.dispose();
-      speaker.stop();
-    }
-  }
+  }, [quickKey, mode, stage.k, on]);
 
   const head = (
-    <div className="jv-head">
+    <header className="jv-head">
       <div>
         <h1>{copy(say("ui.title"))}</h1>
         <p className="jv-sub">{copy(say("ui.subtitle"))}</p>
       </div>
-      <label className="jv-switch">
-        <input type="checkbox" className="jv-sw" checked={on} onChange={(e) => toggleOn(e.target.checked)} />
-        {copy(say("ui.switch.label"))}
-      </label>
-    </div>
+      <HeaderMenu tutorOn={on} onTutor={toggleOn} voice={voiceReady ? { on: voice } : null} onVoice={setVoiceReplies} onNew={reset} />
+    </header>
   );
 
   if (!on) {
@@ -255,104 +620,125 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
   }
 
   const phase = session?.phase;
-  const canHelp = view.k === "lesson" && !!phase && ["predict", "test", "attempt", "explore"].includes(phase);
+  const canHelp = stage.k === "lesson" && !!phase && HELP_PHASES.includes(phase);
   const drag = lesson?.figure?.drag;
   const readoutsOn = !!session?.figureState.cues.includes("readouts") && !!figure?.view.readouts.length;
+  const hasVis = !!(figure && lesson?.figure && session);
+  const zoneEcho = (id: string) => {
+    const label = session?.actions.find((a) => a.id === id)?.label;
+    if (label) echo(copy(label));
+    dispatch({ t: "choose", id });
+  };
 
   return (
     <main className="jv">
       <style>{JARVIS_CSS}</style>
       {head}
-      <ToggleBar
-        voiceAvailable={voiceReady}
-        voice={voice}
-        captions={captions}
-        onVoice={() => {
-          const next = !voice;
-          speaker.set(next);
-          setVoice(next);
-          if (next && line) speaker.say(copy(line)); // this tap is the gesture browsers need
-        }}
-        onCaptions={() => {
-          setCaptions(!captions);
-          writeFlag(CAPTIONS_KEY, !captions);
-        }}
-        onNew={reset}
-      />
-      <section className={`jv-card${figure && lesson?.figure && session ? " jv-has-vis" : ""}`} aria-label={copy(say("ui.lesson.region"))}>
-        {typed ? <div className="jv-ask"><YouBubble text={typed} /></div> : null}
-        <div className="jv-vis">
-        {figure && lesson?.figure && session ? (
-          <div className="jv-stage">
-            <FigureCanvas
-              view={figure.view}
-              cues={session.figureState.cues}
-              zonesLive={session.tapZones}
-              onZone={(id) => dispatch({ t: "choose", id })}
-              band={session.band}
-              drag={
-                drag
-                  ? {
-                      spec: drag,
-                      value: session.figureState.params[drag.param] ?? drag.min,
-                      live: session.phase === "explore",
-                      map: figure.map,
-                      onChange: (value) => dispatch({ t: "drag", param: drag.param, value }),
-                    }
-                  : undefined
-              }
-            />
+      <div className={`jv-layout${hasVis ? " jv-has-vis" : ""}`}>
+        {hasVis && figure && lesson?.figure && session ? (
+          <div className={`jv-vis${picHidden ? " is-hidden" : ""}`}>
+            <button type="button" className="jv-picbtn" aria-expanded={!picHidden} aria-controls="jv-board" onClick={() => setPicHidden(!picHidden)}>
+              {copy(say(picHidden ? "ui.pic.show" : "ui.pic.hide"))}
+            </button>
+            <div id="jv-board" className="jv-board">
+              <div className="jv-stage">
+                <FigureCanvas
+                  view={figure.view}
+                  cues={session.figureState.cues}
+                  zonesLive={session.tapZones}
+                  onZone={zoneEcho}
+                  band={session.band}
+                  drag={
+                    drag
+                      ? {
+                          spec: drag,
+                          value: session.figureState.params[drag.param] ?? drag.min,
+                          live: session.phase === "explore",
+                          map: figure.map,
+                          onChange: (value) => dispatch({ t: "drag", param: drag.param, value }),
+                        }
+                      : undefined
+                  }
+                />
+              </div>
+              {readoutsOn ? (
+                <dl className="jv-read" aria-label={copy(say("ui.figure.readouts"))}>
+                  {figure.view.readouts.map((r, i) => (
+                    <div key={i}>
+                      <dt>{copy(r.label)}</dt>
+                      <dd>{copy(r.value)}</dd>
+                    </div>
+                  ))}
+                </dl>
+              ) : null}
+            </div>
           </div>
         ) : null}
-        {readoutsOn && figure ? (
-          <dl className="jv-read" aria-label={copy(say("ui.figure.readouts"))}>
-            {figure.view.readouts.map((r, i) => (
-              <div key={i}>
-                <dt>{copy(r.label)}</dt>
-                <dd>{copy(r.value)}</dd>
+        <section className="jv-chat" aria-label={copy(say("ui.lesson.region"))}>
+          <Thread msgs={msgs} thinking={thinking} />
+          {stage.k === "lesson" && session?.chips.length ? <Chips chips={session.chips} /> : null}
+          <ActionBar ref={quickRef} actions={actions} />
+          <div className="jv-end" ref={endRef} aria-hidden="true" />
+          <div className="jv-dock" ref={dockRef}>
+            {voiceReady && speaking ? (
+              <button
+                type="button"
+                className="jv-btn sec jv-stop"
+                onClick={() => {
+                  talkRef.current = false;
+                  speaker.stop();
+                }}
+              >
+                {copy(say("ui.voice.stop"))}
+              </button>
+            ) : null}
+            {micNotice ? (
+              <div className="jv-notice" role="group" aria-label={copy(say("ui.mic.notice.label"))} data-testid="jv-mic-notice">
+                <p>{copy(say("ui.mic.notice"))}</p>
+                <div className="jv-acts">
+                  <button type="button" className="jv-btn pri" onClick={() => consent(true)}>
+                    {copy(say("ui.mic.continue"))}
+                  </button>
+                  <button type="button" className="jv-btn sec" onClick={() => consent(false)}>
+                    {copy(say("ui.mic.notnow"))}
+                  </button>
+                </div>
               </div>
-            ))}
-          </dl>
-        ) : null}
-        </div>
-        <div className="jv-talk">
-        <BrownieLine line={line} captions={captions} />
-        {view.k === "lesson" && session ? <Chips chips={session.chips} /> : null}
-        {view.k === "confirm" && view.problem.notes.length ? (
-          <details style={{ margin: "4px 14px" }}>
-            <summary>{copy(say("ui.confirm.notes"))}</summary>
-            <ul>
-              {view.problem.notes.map((n, i) => (
-                <li key={i}>{n}</li>
-              ))}
-            </ul>
-          </details>
-        ) : null}
-        <ActionBar ref={actionsRef} actions={actions} />
-        {canHelp && session ? (
-          <HintBar
-            showHint={phase === "explore" && !session.won}
-            hintsUsed={session.hintsUsed}
-            onHint={() => dispatch({ t: "hint" })}
-            onStuck={() => dispatch({ t: "stuck" })}
-            videoOffered={session.videoOffered}
+            ) : null}
+            {canHelp && session ? (
+              <HintBar
+                showHint={phase === "explore" && !session.won}
+                hintsUsed={session.hintsUsed}
+                onHint={() => dispatch({ t: "hint" })}
+                onStuck={() => dispatch({ t: "stuck" })}
+                videoOffered={session.videoOffered}
+              />
+            ) : null}
+            <Composer
+              ref={inputRef}
+              mode={mode}
+              unit={session?.attemptSpec?.displayUnit}
+              error={error}
+              value={draft}
+              onChange={onDraft}
+              onSubmit={submit}
+              mic={micReady ? { listening, sending, onToggle: toggleMic } : null}
+            />
+          </div>
+        </section>
+      </div>
+      <div className="jv-panels">
+        {lesson ? <WordsPanel solution={lesson.solution} /> : null}
+        {learner ? (
+          <LearnerPanel
+            state={learner}
+            onForget={() => {
+              const fresh = deps.learner.reset();
+              learnerRef.current = fresh;
+              setLearner(fresh);
+            }}
           />
         ) : null}
-        {mode ? <Composer ref={inputRef} mode={mode} unit={session?.attemptSpec?.displayUnit} error={error} lang={currentLocale()} onSubmit={submit} /> : null}
-        </div>
-      </section>
-      <div className="jv-panels">
-      {lesson ? <WordsPanel solution={lesson.solution} /> : null}
-      {learner ? (
-        <LearnerPanel
-          state={learner}
-          onForget={() => {
-            const fresh = deps.learner.reset();
-            learnerRef.current = fresh;
-            setLearner(fresh);
-          }}
-        />
-      ) : null}
       </div>
     </main>
   );

@@ -72,18 +72,26 @@ export function jarvisEnabled(): boolean {
   return process.env.NODE_ENV === "development";
 }
 
-/** Spoken lines in the guided tutor (the browser's own voice). On with the master switch unless exactly "false". */
+/**
+ * THE VOICE SWITCH: spoken lines (the browser's own voice) AND the microphone. Set NEXT_PUBLIC_JARVIS_VOICE to exactly "false" and
+ * every voice control disappears from the guided tutor (no speaker, no microphone, no captions toggle); the conversation is text only.
+ * On with the master switch otherwise.
+ */
 export function jarvisVoiceEnabled(): boolean {
   return jarvisEnabled() && process.env.NEXT_PUBLIC_JARVIS_VOICE !== "false";
 }
 
 /**
- * Speaking to the guided tutor with the browser's speech recognition. Off unless exactly "true": the browser may send the
- * audio to its maker, so it needs the family's consent first. The transcript only fills the text box; it is read on the
- * device like typed text.
+ * Speaking to the guided tutor with the browser's speech recognition (the microphone). On in `next dev`; in production off
+ * unless exactly "true", and "false" always wins. The browser may send the audio to its maker, so the screen asks once
+ * before the first use. The transcript only fills the message box; it is read on the device like typed text.
  */
 export function jarvisListenEnabled(): boolean {
-  return jarvisEnabled() && process.env.NEXT_PUBLIC_JARVIS_LISTEN === "true";
+  if (!jarvisVoiceEnabled()) return false;
+  const v = process.env.NEXT_PUBLIC_JARVIS_LISTEN;
+  if (v === "true") return true;
+  if (v === "false") return false;
+  return process.env.NODE_ENV === "development";
 }
 
 /** A model that words explanations for problems the device cannot solve. Off unless exactly "true". Not built yet: this only reserves the switch. */

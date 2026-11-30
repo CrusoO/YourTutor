@@ -1,5 +1,6 @@
 import type { FigureSpec, FigureState, FigureView, LearnerState, Lesson, ParsedProblem, Route, Say } from "../types";
 import type { Session, SessionEvent, StepResult } from "../session-types";
+import type { AskFn } from "../ask-types";
 import type { Diagnose } from "./runner";
 import type { ScreenFn } from "./screen";
 
@@ -29,4 +30,6 @@ export interface JarvisDeps {
     reset(): LearnerState;
   };
   loadScreen(): Promise<ScreenFn>;
+  /** Idea questions, answered by Brownie's model. Only ever called after the learner taps "Ask Brownie". Absent: no button is shown. */
+  ask?: AskFn;
 }

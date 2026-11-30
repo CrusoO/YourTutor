@@ -1,0 +1,131 @@
+/**
+ * Speaking to Brownie with the browser's own speech recognition. The browser may send the audio to its maker, which is why the
+ * screen asks once first. Only the transcript comes back here; it fills the message box and is read on the device.
+ */
+type RecEvent = { resultIndex?: number; results: ArrayLike<ArrayLike<{ transcript: string }> & { isFinal?: boolean }> };
+type Recognition = {
+  lang: string;
+  interimResults: boolean;
+  continuous?: boolean;
+  onresult: ((e: RecEvent) => void) | null;
+  onerror: ((e: { error?: string }) => void) | null;
+  onend: (() => void) | null;
+  start(): void;
+  stop(): void;
+  abort?(): void;
+};
+
+export type ListenError = "denied" | "silent" | "network" | "other";
+
+export interface ListenHandlers {
+  /** Words heard so far, before the browser is sure. */
+  onInterim(text: string): void;
+  /** The browser's final text for what was said. */
+  onFinal(text: string): void;
+  onError(kind: ListenError): void;
+  /** Always the last call: the microphone is closed. */
+  onEnd(): void;
+}
+
+function ctor(): (new () => Recognition) | null {
+  if (typeof window === "undefined") return null;
+  const w = window as unknown as { SpeechRecognition?: new () => Recognition; webkitSpeechRecognition?: new () => Recognition };
+  return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null;
+}
+
+export function listenSupported(): boolean {
+  return !!ctor();
+}
+
+function errorKind(code: string | undefined): ListenError | null {
+  if (code === "aborted") return null; // we stopped it ourselves
+  if (code === "not-allowed" || code === "service-not-allowed") return "denied";
+  if (code === "no-speech") return "silent";
+  if (code === "network") return "network";
+  return "other";
+}
+
+export class Listener {
+  private rec: Recognition | null = null;
+  private finished = false;
+
+  constructor(private readonly lang: string) {}
+
+  get active(): boolean {
+    return !!this.rec && !this.finished;
+  }
+
+  start(h: ListenHandlers): boolean {
+    const R = ctor();
+    if (!R) return false;
+    let heard = false;
+    let failed = false;
+    const done = () => {
+      if (this.finished) return;
+      this.finished = true;
+      if (!heard && !failed) h.onError("silent"); // closed without a word
+      h.onEnd();
+    };
+    try {
+      const r = new R();
+      r.lang = this.lang;
+      r.interimResults = true;
+      r.continuous = false;
+      r.onresult = (e) => {
+        let interim = "";
+        let final = "";
+        const from = e.resultIndex ?? 0;
+        for (let i = from; i < e.results.length; i++) {
+          const res = e.results[i];
+          const t = res[0]?.transcript ?? "";
+          // a result without the flag is taken as final (older engines)
+          if (res.isFinal === false) interim += `${t} `;
+          else final += `${t} `;
+        }
+        if (final.trim()) {
+          heard = true;
+          h.onFinal(final.trim());
+        } else if (interim.trim()) {
+          heard = true;
+          h.onInterim(interim.trim());
+        }
+      };
+      r.onerror = (e) => {
+        const kind = errorKind(e?.error);
+        if (kind && !failed) {
+          failed = true;
+          h.onError(kind);
+        }
+      };
+      r.onend = done;
+      this.rec = r;
+      r.start();
+      return true;
+    } catch {
+      this.finished = true;
+      h.onError("other");
+      h.onEnd();
+      return false;
+    }
+  }
+
+  /** Stop and keep whatever was heard. */
+  stop(): void {
+    try {
+      this.rec?.stop();
+    } catch {
+      /* already closed */
+    }
+  }
+
+  /** Stop without waiting for a result and without telling the screen. */
+  abort(): void {
+    this.finished = true;
+    try {
+      (this.rec?.abort ?? this.rec?.stop)?.call(this.rec);
+    } catch {
+      /* already closed */
+    }
+    this.rec = null;
+  }
+}

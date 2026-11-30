@@ -1,6 +1,7 @@
 /** Per-device switches only (never anything typed). Storage can be blocked: every call is guarded. */
 export const TUTOR_ON_KEY = "yt_jarvis_on";
-export const CAPTIONS_KEY = "yt_jarvis_captions";
+/** The learner's answer to the microphone notice: "1" Continue, "0" Not now. Unset until they choose. */
+export const MIC_OK_KEY = "yt_jarvis_mic_ok";
 
 export function readFlag(key: string, fallback: boolean): boolean {
   try {
@@ -16,5 +17,15 @@ export function writeFlag(key: string, on: boolean): void {
     window.localStorage.setItem(key, on ? "1" : "0");
   } catch {
     /* blocked: the choice lasts until the page closes */
+  }
+}
+
+/** True / false once chosen, null while the learner has not chosen yet. */
+export function readChoice(key: string): boolean | null {
+  try {
+    const v = window.localStorage.getItem(key);
+    return v === null ? null : v === "1";
+  } catch {
+    return null;
   }
 }

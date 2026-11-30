@@ -34,6 +34,18 @@ describe("ui copy", () => {
     expect(copyTables()["ui.title"]).toBe("Ask Brownie");
   });
 
+  it("has the words for the conversation, the menu, the microphone and idea questions", () => {
+    const keys = [
+      "ui.menu.button", "ui.menu.new", "ui.menu.voice", "ui.voice.stop", "ui.pic.hide", "ui.pic.show", "ui.echo",
+      "ui.mic.start", "ui.mic.stop", "ui.mic.listening", "ui.mic.notice", "ui.mic.continue", "ui.mic.notnow", "ui.mic.denied", "ui.mic.silent", "ui.mic.network", "ui.mic.error",
+      "ui.concept.offer", "ui.concept.notice", "ui.concept.button", "ui.concept.unavailable",
+      "ui.ask.thinking", "ui.ask.disabled", "ui.ask.consent", "ui.ask.limit", "ui.ask.error", "ui.ask.retry", "ui.ask.numbers", "ui.ask.another",
+    ];
+    for (const k of keys) expect(copy({ key: k, params: { choice: "x" } }), k).not.toBe(k);
+    expect(copy({ key: "ui.echo", params: { choice: "Yes" } })).toBe("You chose: Yes");
+    expect(copy({ key: "ui.concept.notice" })).toBe("This sends your question to Brownie's AI on our server. Numbers and drawings on this screen still come from code.");
+  });
+
   it("names no country, board, exam or class level", () => {
     const text = Object.values(uiCopy).join(" ").toLowerCase();
     for (const w of ["india", "nepal", "cbse", "ncert", "jee", "neet", "class 8", "class 9", "grade", "board exam"]) expect(text).not.toContain(w);

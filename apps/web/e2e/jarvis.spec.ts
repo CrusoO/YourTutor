@@ -69,7 +69,10 @@ test("type a problem, confirm, and walk the guided lesson", async ({ page }) => 
   // The typed words went nowhere: no request other than GETs left the page.
   expect(posts).toEqual([]);
 
-  await page.getByRole("button", { name: "New problem" }).first().click();
+  // New conversation lives in the More menu and clears the thread.
+  await page.getByRole("button", { name: "More" }).click();
+  await page.getByRole("button", { name: "New conversation" }).click();
+  await expect(page.getByTestId("jv-you")).toHaveCount(0);
   await expect(page.getByLabel("Type your problem")).toBeVisible();
 });
 
@@ -85,20 +88,44 @@ test("a distress message gets the fixed safe reply and no lesson", async ({ page
 
 test("the off switch is remembered and points to the normal chat", async ({ page }) => {
   await page.goto("/ask");
+  await page.getByRole("button", { name: "More" }).click();
   await page.getByLabel("Use the guided tutor").uncheck();
   await expect(page.getByTestId("jv-off")).toBeVisible();
   await expect(page.getByRole("link", { name: "Go to the Brownie chat" })).toHaveAttribute("href", "/brownie-chat");
   await page.reload();
   await expect(page.getByTestId("jv-off")).toBeVisible();
+  await page.getByRole("button", { name: "More" }).click();
   await page.getByLabel("Use the guided tutor").check();
   await expect(page.getByLabel("Type your problem")).toBeVisible();
 });
 
-test("voice starts off and the captions toggle is on", async ({ page }) => {
+test("no always-visible Voice, Captions or New problem buttons; the More menu holds the rest", async ({ page }) => {
   await page.goto("/ask");
-  const voice = page.getByRole("button", { name: "Voice" });
-  if (await voice.count()) await expect(voice).toHaveAttribute("aria-pressed", "false");
-  await expect(page.getByRole("button", { name: "Captions" })).toHaveAttribute("aria-pressed", "true");
+  for (const name of ["Voice", "Captions", "New problem"]) await expect(page.getByRole("button", { name, exact: true })).toHaveCount(0);
+  await page.getByRole("button", { name: "More" }).click();
+  await expect(page.getByRole("button", { name: "New conversation" })).toBeVisible();
+  await expect(page.getByLabel("Use the guided tutor")).toBeChecked();
+  // Voice replies only exist when the voice switch is on and the browser can speak; they start off.
+  const voice = page.getByLabel("Voice replies");
+  if (await voice.count()) await expect(voice).not.toBeChecked();
+  await page.keyboard.press("Escape");
+  await expect(page.getByTestId("jv-menu")).toHaveCount(0);
+});
+
+test("the conversation keeps every turn and the composer stays at the bottom of the screen", async ({ page }) => {
+  await page.goto("/ask");
+  const box = page.getByLabel("Type your problem");
+  await box.fill(PROBLEM);
+  await box.press("Enter");
+  await page.getByRole("button", { name: "Yes, that is right" }).click();
+  await expect(page.getByTestId("jv-echo").first()).toContainText("You chose");
+  await expect(page.getByTestId("jv-you")).toHaveCount(1);
+  const thread = page.getByRole("log", { name: "Conversation" });
+  await expect(thread).toContainText("Hi, I am Brownie");
+  // the composer is pinned inside the viewport
+  const composer = await page.getByTestId("jv-composer").boundingBox();
+  const vh = page.viewportSize()!.height;
+  expect(composer!.y + composer!.height).toBeLessThanOrEqual(vh + 1);
 });
 
 const SIZES: [string, number, number][] = [
@@ -123,12 +150,18 @@ for (const [name, w, h] of SIZES) {
     const line = await page.getByTestId("jv-line").boundingBox();
     expect(fig && line).toBeTruthy();
     if (w >= 960) {
-      // Wide screens: the figure sits beside Brownie, not above.
+      // Wide screens: the figure (the shared board) sits on the left, beside the conversation.
       expect(line!.x).toBeGreaterThan(fig!.x + fig!.width - 4);
     } else {
-      // Narrow screens: one column, the figure above Brownie.
+      // Narrow screens: one column, the figure at the top of the conversation and still in view.
       expect(line!.y).toBeGreaterThan(fig!.y);
       expect(fig!.width).toBeLessThanOrEqual(w);
+      await page.getByRole("button", { name: "Hide picture" }).click();
+      await expect(page.getByRole("button", { name: "Show picture" })).toBeVisible();
+      await page.getByRole("button", { name: "Show picture" }).click();
     }
+    // The message box is always reachable and no smaller than a finger.
+    const input = await page.getByLabel("Type your problem").boundingBox();
+    expect(input!.height).toBeGreaterThanOrEqual(44);
   });
 }

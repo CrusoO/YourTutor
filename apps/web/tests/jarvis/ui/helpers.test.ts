@@ -148,6 +148,6 @@ describe("responsive styles", () => {
     expect(JARVIS_CSS).toMatch(/@media \(max-width:380px\)/);
     expect(JARVIS_CSS).toMatch(/@media \(min-width:640px\)/);
     expect(JARVIS_CSS).toMatch(/@media \(min-width:960px\)/);
-    expect(JARVIS_CSS).toMatch(/jv-card\.jv-has-vis\{display:grid;grid-template-columns/);
+    expect(JARVIS_CSS).toMatch(/jv-layout\.jv-has-vis\{grid-template-columns/);
   });
 });

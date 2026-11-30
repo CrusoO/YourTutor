@@ -1,4 +1,5 @@
 import type { Say } from "./types";
+import { askCopy } from "./copy.ask.en";
 import { coreCopy } from "./copy.core.en";
 import { opticsCopy } from "./copy.optics.en";
 import { uiCopy } from "./copy.ui.en";
@@ -9,7 +10,7 @@ import { uiCopy } from "./copy.ui.en";
  * Another language is added by shipping another set of tables and choosing it here; nothing in code names a language.
  * A missing key returns the key itself, and a test fails on any key that is used but missing.
  */
-const EN: Record<string, string> = { ...coreCopy, ...opticsCopy, ...uiCopy };
+const EN: Record<string, string> = { ...coreCopy, ...opticsCopy, ...uiCopy, ...askCopy };
 
 export function copyTables(): Record<string, string> {
   return EN;
