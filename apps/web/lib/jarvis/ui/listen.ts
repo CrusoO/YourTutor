@@ -45,6 +45,12 @@ export function listenBlockedHere(): boolean {
   return !!(navigator as unknown as { brave?: unknown }).brave;
 }
 
+/** What the microphone depends on in this browser, for the test page. Reads only the browser; sends nothing. */
+export function listenReport(): { api: boolean; blocked: boolean; secure: boolean; agent: string } {
+  const w = typeof window === "undefined" ? undefined : window;
+  return { api: !!ctor(), blocked: listenBlockedHere(), secure: !!w?.isSecureContext, agent: typeof navigator === "undefined" ? "" : navigator.userAgent };
+}
+
 export function listenSupported(): boolean {
   return !!ctor() && !listenBlockedHere();
 }

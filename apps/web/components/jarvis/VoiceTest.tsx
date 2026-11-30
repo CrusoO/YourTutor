@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { currentLocale } from "@/lib/locale";
 import { applyLexicon } from "@/lib/jarvis/ui/lexicon";
+import { Listener, listenReport, type ListenError } from "@/lib/jarvis/ui/listen";
 import { DOWNLOAD_MB, NeuralVoice, WebAudioPlayer, type NeuralState } from "@/lib/jarvis/ui/neural";
 import { pickVoice, sentences, speakable, voiceScore } from "@/lib/jarvis/ui/voice";
 
@@ -75,6 +76,46 @@ export default function VoiceTest() {
     };
   }, []);
 
+  // ---- microphone check ----
+  const [mic, setMic] = useState<{ api: boolean; blocked: boolean; secure: boolean; agent: string; perm: string } | null>(null);
+  const [micLog, setMicLog] = useState<string[]>([]);
+  const [micListening, setMicListening] = useState(false);
+
+  useEffect(() => {
+    const r = listenReport();
+    setMic({ ...r, perm: "unknown" });
+    const q = (navigator as unknown as { permissions?: { query(d: { name: string }): Promise<{ state: string }> } }).permissions;
+    q?.query({ name: "microphone" })
+      .then((p) => setMic((m) => (m ? { ...m, perm: p.state } : m)))
+      .catch(() => undefined);
+  }, []);
+
+  function testMic() {
+    setMicLog([]);
+    const say = (line: string) => setMicLog((l) => [...l, line]);
+    const l = new Listener(lang);
+    setMicListening(true);
+    say("Listening... say a short sentence now.");
+    l.start({
+      onInterim: (t) => say(`Heard (not final yet): ${t}`),
+      onFinal: (t) => say(`Heard: "${t}"`),
+      onError: (k: ListenError) =>
+        say(
+          k === "denied"
+            ? "Error: the browser refused the microphone (permission blocked, or this browser has no way to ask)."
+            : k === "network"
+              ? "Error: the browser's speech service could not be reached (offline, blocked, or this browser has no speech service)."
+              : k === "silent"
+                ? "Nothing was heard. Check the right microphone is selected and try again."
+                : "Error: the browser could not listen.",
+        ),
+      onEnd: () => {
+        setMicListening(false);
+        say("The microphone is closed.");
+      },
+    });
+  }
+
   const best = useMemo(() => pickVoice(voices, lang), [voices, lang]);
   const spoken = useMemo(() => applyLexicon(speakable(text), lang), [text, lang]);
   const ranked = useMemo(() => [...voices].map((v) => ({ v, score: voiceScore(v, lang) })).sort((a, b) => b.score - a.score), [voices, lang]);
@@ -116,6 +157,26 @@ export default function VoiceTest() {
         </label>
         <span data-testid="vt-best">{best ? `Brownie's pick: ${best.name} (${best.lang})` : "No voice found for this language; the browser default is used."}</span>
       </p>
+      <section aria-label="Microphone check" data-testid="vt-mic" style={{ margin: "0 0 20px", padding: 14, border: "1px solid var(--c-line)", borderRadius: 14, background: "var(--c-surface)" }}>
+        <h2 style={{ fontSize: "1rem", margin: "0 0 6px" }}>Microphone check</h2>
+        {mic ? (
+          <ul style={{ margin: "0 0 10px", paddingLeft: 18 }}>
+            <li>Speech recognition in this browser: <strong>{mic.api ? "yes" : "NO (use Chrome or Edge)"}</strong></li>
+            <li>Blocked here (embedded browser such as a code editor's preview, or Brave): <strong>{mic.blocked ? "YES, the mic is hidden on purpose" : "no"}</strong></li>
+            <li>Secure page (needed for the microphone): <strong>{mic.secure ? "yes" : "NO"}</strong></li>
+            <li>Microphone permission: <strong>{mic.perm}</strong> (needs to be "granted" or "prompt")</li>
+            <li style={{ color: "var(--c-muted)", wordBreak: "break-all" }}>Browser: {mic.agent}</li>
+          </ul>
+        ) : null}
+        <button type="button" onClick={testMic} disabled={micListening} data-testid="vt-mic-test" style={{ padding: "8px 16px", borderRadius: 999, border: "1px solid var(--c-line)", background: "transparent", color: "var(--c-text)", font: "inherit", cursor: "pointer" }}>
+          {micListening ? "Listening..." : "Test the microphone"}
+        </button>
+        <ul data-testid="vt-mic-log" style={{ margin: "10px 0 0", paddingLeft: 18 }}>
+          {micLog.map((l, i) => (
+            <li key={i}>{l}</li>
+          ))}
+        </ul>
+      </section>
       <section aria-label="Natural voice" style={{ margin: "0 0 20px", padding: 14, border: "1px solid var(--c-line)", borderRadius: 14, background: "var(--c-surface)" }}>
         <h2 style={{ fontSize: "1rem", margin: "0 0 6px" }}>Natural voice (on this device, English)</h2>
         <p style={{ margin: "0 0 10px", color: "var(--c-muted)" }}>
