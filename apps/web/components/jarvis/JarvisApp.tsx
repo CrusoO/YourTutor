@@ -8,6 +8,7 @@ import { currentLocale } from "@/lib/locale";
 import { JARVIS_CSS } from "@/lib/jarvis/ui/css";
 import { parseAttempt } from "@/lib/jarvis/ui/attempt";
 import { isAskable, partSay } from "@/lib/jarvis/parts";
+import { CLASSES, matchSubject, matchTopic, subjectById, SUBJECTS, topicById, type SubjectId, type Topic, type TopicId } from "@/lib/jarvis/ui/curriculum";
 import { screenCommand, type ScreenCommand } from "@/lib/jarvis/ui/commands";
 import { buildDragMap } from "@/lib/jarvis/ui/drag";
 import { Listener, listenSupported, type ListenError } from "@/lib/jarvis/ui/listen";
@@ -32,6 +33,10 @@ import { Chips, Thread, type Msg } from "./Thread";
 
 /** Where the conversation is. The lesson itself (when there is one) is kept beside this, so an old lesson never leaks into a new turn. */
 type Stage =
+  | { k: "welcome" } // the warm start: which subject today?
+  | { k: "topic"; subject: SubjectId }
+  | { k: "focus"; topic: TopicId } // a problem I am stuck on, or my class flow?
+  | { k: "class"; topic: TopicId }
   | { k: "idle" }
   | { k: "busy" }
   | { k: "missing"; problem: ParsedProblem }
@@ -71,8 +76,10 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
   const [micNotice, setMicNotice] = useState(false);
   const [sending, setSending] = useState(false);
   const [draft, setDraft] = useState("");
-  const [msgs, setMsgs] = useState<Msg[]>(() => [{ id: 1, who: "brownie", text: copy(say("ui.hello")), note: copy(say("ui.hint.commands")) }]);
-  const [stage, setStage] = useState<Stage>({ k: "idle" });
+  const [msgs, setMsgs] = useState<Msg[]>(() => [{ id: 1, who: "brownie", text: copy(say("ui.hello")) }]);
+  const [stage, setStage] = useState<Stage>({ k: "welcome" });
+  const [showExamples, setShowExamples] = useState(false);
+  const [prep, setPrep] = useState<{ done: number; total: number; ready: boolean } | null>(null);
   const [lesson, setLesson] = useState<Lesson | null>(null);
   const [session, setSession] = useState<Session | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -108,6 +115,8 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
   const reopenWaitRef = useRef(false);
   const lastProblemRef = useRef<ParsedProblem | null>(null); // the last problem the lesson was built from, for practice
   const practiceRef = useRef(0);
+  const planRef = useRef<{ topic: TopicId; index: number; cls: string } | null>(null); // the learner's class flow, in memory only
+  const queueRef = useRef<ParsedProblem[]>([]); // practice problems made ahead, in the background
   const alive = useRef(true);
   const submitRef = useRef<(text: string) => void>(() => undefined);
   const reopenRef = useRef<() => void>(() => undefined);
@@ -223,8 +232,12 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
     practiceRef.current = 0;
     setShowWords(false);
     setShowLearner(false);
-    setStage({ k: "idle" });
-    setMsgs([{ id: ++idRef.current, who: "brownie", text: copy(say("ui.hello")), note: copy(say("ui.hint.commands")) }]);
+    setStage({ k: "welcome" });
+    setShowExamples(false);
+    setPrep(null);
+    planRef.current = null;
+    queueRef.current = [];
+    setMsgs([{ id: ++idRef.current, who: "brownie", text: copy(say("ui.hello")) }]);
     lastScrolled.current = 1;
   }
 
@@ -296,6 +309,104 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
       setStage({ k: "idle" });
       tell(say("ui.error.generic")); // never echoes the typed text
     }
+  }
+
+  // ---- the warm start: subject, topic, then "a problem I am stuck on" or "my class flow" ----
+  const topicName = (id: string) => copy(say(`ui.topic.${id}`));
+
+  function pickSubject(id: SubjectId) {
+    const sub = subjectById(id);
+    if (!sub) return;
+    const label = copy(say(`ui.subject.${id}`));
+    if (!sub.ready) {
+      tell(say("ui.subject.soon", { subject: label })); // honest: no lessons yet; the stage stays so the learner can pick another
+      return;
+    }
+    setStage({ k: "topic", subject: id });
+    tell(say("ui.topic.ask", { subject: label }));
+  }
+
+  function pickTopic(id: TopicId) {
+    const t = topicById(id);
+    if (!t) return;
+    planRef.current = { topic: id, index: 0, cls: "" };
+    setStage({ k: "focus", topic: id });
+    tell(say("ui.focus.ask", { topic: topicName(id) }));
+    void startPrep(t);
+  }
+
+  function chooseProblemHelp() {
+    setStage({ k: "idle" });
+    setShowExamples(true);
+    tell(say("ui.focus.problem.reply"));
+  }
+
+  /** While the learner talks, practice problems for the topic are made in the background, checked by the same code as any lesson. */
+  async function startPrep(t: Topic) {
+    const epoch = epochRef.current;
+    queueRef.current = [];
+    if (!deps.practice) return;
+    const total = t.plan.length * 2;
+    let done = 0;
+    setPrep({ done, total, ready: false });
+    try {
+      const sc = await screen();
+      for (const step of t.plan) {
+        const r = await deps.route(copy(say(step.seedKey)), { screen: sc });
+        if (epoch !== epochRef.current || !alive.current) return;
+        for (let k = 0; k < 2; k++) {
+          if (r.kind === "solve" && r.problem && !r.problem.missing.length) {
+            const v = deps.practice(r.problem, k);
+            if (v) queueRef.current.push(v);
+          }
+          done++;
+          setPrep({ done, total, ready: false });
+          await new Promise((res) => setTimeout(res, 60)); // let the screen breathe between items
+          if (epoch !== epochRef.current || !alive.current) return;
+        }
+      }
+    } catch {
+      /* the set is a bonus: lessons still work without it */
+    }
+    if (epoch !== epochRef.current || !alive.current) return;
+    const n = queueRef.current.length;
+    setPrep(n ? { done: n, total: n, ready: true } : null);
+  }
+
+  async function beginPlanStep(topic: TopicId, index: number) {
+    const t = topicById(topic);
+    const step = t?.plan[index];
+    if (!t || !step) {
+      setStage({ k: "idle" });
+      tell(say("ui.plan.done", { topic: topicName(topic) }));
+      return;
+    }
+    const epoch = epochRef.current;
+    setStage({ k: "busy" });
+    try {
+      const r = await deps.route(copy(say(step.seedKey)), { screen: await screen() });
+      if (epoch !== epochRef.current || !alive.current) return;
+      if (r.kind === "solve" && r.problem && !r.problem.missing.length) {
+        planRef.current = { topic, index, cls: planRef.current?.cls ?? "" };
+        practiceRef.current = 0;
+        tell(say("ui.plan.start", { step: copy(say(`ui.plan.step.${step.id}`)) }));
+        startLesson(r.problem);
+        return;
+      }
+    } catch {
+      if (epoch !== epochRef.current || !alive.current) return;
+    }
+    setStage({ k: "idle" });
+    tell(say("ui.plan.failed", { topic: topicName(topic) }));
+  }
+
+  function startPlan(topic: TopicId, cls: string) {
+    const t = topicById(topic);
+    if (!t) return;
+    planRef.current = { topic, index: 0, cls };
+    const steps = t.plan.map((s) => copy(say(`ui.plan.step.${s.id}`))).join(", ");
+    tell(say("ui.plan.intro", { topic: topicName(topic), steps }));
+    void beginPlanStep(topic, 0);
   }
 
   // ---- idea questions: one explicit tap sends the question to Brownie's AI ----
@@ -381,6 +492,18 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
         runnerRef.current?.dispatch({ t: "attempt", value });
       }
       return;
+    }
+    // At the start, a short "maths" or "I want to learn light" picks the subject or the topic.
+    if (st.k === "welcome") {
+      const top = matchTopic(text);
+      if (top) return pickTopic(top.id);
+      const sub = matchSubject(text);
+      if (sub) return pickSubject(sub);
+    }
+    if (st.k === "topic") {
+      const top = matchTopic(text, st.subject);
+      if (top) return pickTopic(top.id);
+      if (!/\d/.test(text) && text.trim().split(/\s+/).length <= 3) return tell(say("ui.topic.unknown"));
     }
     // Anything else is a new message: the old lesson stays in the thread as history and a new one can start.
     endLesson();
@@ -602,9 +725,34 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
       a.onPick();
     },
   });
-  const practiceOffer = stage.k === "lesson" && session?.phase === "done" && !!deps.practice && !!lastProblemRef.current;
+  const planNow = planRef.current;
+  const planNext = planNow ? topicById(planNow.topic)?.plan[planNow.index + 1] : undefined;
+  const practiceOffer = stage.k === "lesson" && session?.phase === "done" && (!!deps.practice || !!planNext) && !!lastProblemRef.current;
   let actions: BarAction[] = [];
-  if (stage.k === "confirm") {
+  if (stage.k === "welcome") {
+    actions = SUBJECTS.map((s) => ({ id: s.id, kind: "choice", label: say(`ui.subject.${s.id}`), onPick: () => pickSubject(s.id) }));
+  } else if (stage.k === "topic") {
+    const sub = subjectById(stage.subject);
+    actions = [
+      ...(sub?.topics ?? []).map((id): BarAction => ({ id, kind: "choice", label: say(`ui.topic.${id}`), onPick: () => pickTopic(id) })),
+      { id: "problem", kind: "secondary", label: say("ui.topic.problem"), onPick: chooseProblemHelp },
+    ];
+  } else if (stage.k === "focus") {
+    const topic = stage.topic;
+    actions = [
+      { id: "problem", kind: "choice", label: say("ui.focus.problem"), onPick: chooseProblemHelp },
+      { id: "flow", kind: "primary", label: say("ui.focus.flow"), onPick: () => {
+        setStage({ k: "class", topic });
+        tell(say("ui.class.ask"));
+      } },
+    ];
+  } else if (stage.k === "class") {
+    const topic = stage.topic;
+    actions = [
+      ...CLASSES.map((n): BarAction => ({ id: `c${n}`, kind: "choice", label: say("ui.class.n", { n }), onPick: () => startPlan(topic, n) })),
+      { id: "unsure", kind: "secondary", label: say("ui.class.unsure"), onPick: () => startPlan(topic, "") },
+    ];
+  } else if (stage.k === "confirm") {
     const problem = stage.problem;
     actions = [
       { id: "yes", kind: "primary", label: say("ui.confirm.yes"), onPick: () => startLesson(problem) },
@@ -627,12 +775,25 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
   } else if (practiceOffer) {
     const base = lastProblemRef.current as ParsedProblem;
     actions = [
+      ...(planNext && planNow
+        ? [
+            {
+              id: "plannext",
+              kind: "primary" as const,
+              label: say("ui.plan.next", { step: copy(say(`ui.plan.step.${planNext.id}`)) }),
+              onPick: () => void beginPlanStep(planNow.topic, planNow.index + 1),
+            },
+          ]
+        : []),
       {
         id: "practice",
-        kind: "primary",
+        kind: planNext ? "choice" : "primary",
         label: say("ui.practice.another"),
         onPick: () => {
-          const next = deps.practice?.(base, practiceRef.current);
+          // a problem made ahead in the background comes first; otherwise one is made now
+          const q = queueRef.current;
+          const qi = q.findIndex((p) => p.family === base.family && String(p.extra?.kind ?? "") === String(base.extra?.kind ?? ""));
+          const next = qi >= 0 ? q.splice(qi, 1)[0] : deps.practice?.(base, practiceRef.current);
           if (!next) return tell(say("ui.practice.none"));
           practiceRef.current += 1;
           tell(say("ui.practice.intro", { n: practiceRef.current }));
@@ -704,7 +865,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
   // Focus follows the step: the quick replies if there are any, otherwise the message box (not on touch screens, where it would pop the keyboard).
   const quickKey = actions.map((a) => a.id).join(",");
   useEffect(() => {
-    if (!on || stage.k === "busy" || stage.k === "asking") return;
+    if (!on || stage.k === "busy" || stage.k === "asking" || (stage.k === "welcome" && msgs.length === 1)) return; // the first hello waits: no ring on a button nobody chose
     const first = quickRef.current?.querySelector<HTMLElement>("button");
     if (first) first.focus();
     else if (!coarsePointer() || mode !== "problem") inputRef.current?.focus();
@@ -828,12 +989,12 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
             </div>
           </div>
         ) : null}
-        <section className="jv-chat" aria-label={copy(say("ui.lesson.region"))}>
+        <section className={`jv-chat${stage.k === "welcome" && msgs.length === 1 ? " welcome" : ""}`} aria-label={copy(say("ui.lesson.region"))}>
           {stage.k === "lesson" && lesson && session ? <ProgressTrack lesson={lesson} phase={session.phase} /> : null}
           <Thread msgs={msgs} thinking={thinking} speaking={speaking} />
           {stage.k === "lesson" && session?.chips.length ? <Chips chips={session.chips} /> : null}
           <ActionBar ref={quickRef} actions={actions} />
-          {stage.k === "idle" && !lesson && msgs.length === 1 ? <Starters onPick={submit} /> : null}
+          {stage.k === "idle" && !lesson && showExamples ? <Starters onPick={submit} /> : null}
           <div className="jv-end" ref={endRef} aria-hidden="true" />
           <div className="jv-dock" ref={dockRef}>
             {voiceReady && speaking ? (
@@ -860,6 +1021,11 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
                   </button>
                 </div>
               </div>
+            ) : null}
+            {prep ? (
+              <p className="jv-prep" role="status" data-testid="jv-prep">
+                {copy(say(prep.ready ? "ui.prep.ready" : "ui.prep.working", { done: prep.done, total: prep.total }))}
+              </p>
             ) : null}
             {canHelp && session ? (
               <HintBar

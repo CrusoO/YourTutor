@@ -19,6 +19,7 @@ export interface Msg {
 /** The whole conversation, oldest first. It is a log, so a screen reader hears each new line once. Quick replies sit outside it.
  * Brownie's newest line is the big card with the avatar peeking over it; earlier lines are quiet history above it. */
 export function Thread({ msgs, thinking, speaking = false }: { msgs: Msg[]; thinking: string | null; speaking?: boolean }) {
+  const first = msgs.length === 1; // the very first hello comes with a wave
   let lastBrownie = -1;
   msgs.forEach((m, i) => {
     if (m.who === "brownie") lastBrownie = i;
@@ -78,7 +79,7 @@ export function Thread({ msgs, thinking, speaking = false }: { msgs: Msg[]; thin
         }
         return (
           <div key={m.id} className="jv-hero jv-pop">
-            <BrownieAvatar speaking={speaking} />
+            <BrownieAvatar speaking={speaking} wave={first} />
             <div className="jv-card2">
               <p className="jv-who">{copy({ key: "ui.brownie" })}</p>
               <div className="jv-herotext">{body}</div>

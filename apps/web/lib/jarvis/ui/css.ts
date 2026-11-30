@@ -81,8 +81,8 @@ export const JARVIS_CSS = `
 .jv button.jv-item:hover,.jv label.jv-item:hover{background:var(--c-surface-2,var(--c-line))}
 /* The conversation: Brownie's newest line is a big card with the avatar peeking over it; older lines are quiet history */
 .jv-layout{display:grid;gap:10px;min-width:0}
-.jv-chat{display:flex;flex-direction:column;min-width:0}
-.jv-thread{display:flex;flex-direction:column;gap:10px;padding:6px 0 6px;min-height:140px}
+.jv-chat{display:flex;flex-direction:column;min-width:0;min-height:calc(100dvh - 110px)}
+.jv-thread{display:flex;flex-direction:column;gap:10px;padding:6px 0 6px;min-height:140px;flex:1;justify-content:flex-end}
 .jv-msg{display:flex;max-width:100%}
 .jv-msg.you{justify-content:flex-end}
 .jv-bub{overflow-wrap:anywhere}
@@ -95,7 +95,7 @@ export const JARVIS_CSS = `
 .jv-hero{position:relative;margin-top:88px;min-width:0}
 .jv-card2{position:relative;z-index:1;background:var(--c-surface);border:1px solid var(--c-line);border-radius:26px;padding:20px 22px 22px;box-shadow:0 18px 40px -22px rgba(0,0,0,.5),0 1px 0 rgba(255,255,255,.04) inset}
 .jv-who{margin:0 0 8px;font-size:.78rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--c-muted)}
-.jv-herotext{font-family:var(--ff-body,inherit);font-size:clamp(1.2rem,.95rem + 1.1vw,1.6rem);font-weight:640;line-height:1.32;letter-spacing:-.012em;color:var(--c-text);overflow-wrap:anywhere}
+.jv-herotext{font-family:var(--ff-body,inherit);font-size:clamp(1.05rem,.95rem + .5vw,1.3rem);font-weight:600;line-height:1.32;letter-spacing:-.012em;color:var(--c-text);overflow-wrap:anywhere}
 .jv-herotext p{margin:0}
 .jv-herotext .jv-mnote{margin:10px 0 0;font-family:var(--ff-body,inherit);font-size:.84rem;font-weight:500;letter-spacing:0;line-height:1.4;color:var(--c-muted)}
 .jv-herotext .jv-mnote a{color:var(--c-accent);font-weight:700}
@@ -145,12 +145,21 @@ export const JARVIS_CSS = `
 .jv-track li.now i{background:var(--c-accent)}
 .jv-track span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (prefers-reduced-motion:reduce){.jv .jv-starter.jv-starter{transition:none}}
+.jv-prep{margin:0 0 6px;padding:0 8px;font-size:.8rem;color:var(--c-muted)}
+.jv-avatar .av-arm{transform-origin:109px 84px}
+.jv-avatar.waving .av-arm{animation:jv-wave 1.1s ease-in-out 3}
+@keyframes jv-wave{0%,100%{transform:rotate(0)}25%{transform:rotate(-24deg)}75%{transform:rotate(20deg)}}
+@media (prefers-reduced-motion:reduce){.jv-avatar.waving .av-arm{animation:none}}
+:root[data-motion="reduce"] .jv-avatar.waving .av-arm{animation:none}
+.jv-avatar:not(.waving) .av-arm{display:none}
 .jv-end{height:0}
 .jv-chips{display:flex;flex-wrap:wrap;gap:6px;padding:2px 4px 4px}
 .jv-chip{border:1px solid var(--c-line);border-radius:999px;padding:2px 10px;font-size:.8rem;font-weight:600;background:var(--c-surface-2,var(--c-surface))}
 .jv-chip.rule{background:var(--c-warning);color:var(--c-bg);border-color:transparent}
 .jv-acts{display:flex;flex-wrap:wrap;gap:10px;padding:8px 0 4px}
-.jv-quick{padding:14px 2px 8px;justify-content:flex-start}
+.jv-quick{padding:14px 2px 18px;justify-content:flex-start}
+.jv-chat.welcome .jv-thread{justify-content:center}
+.jv-chat.welcome .jv-quick{padding-bottom:28px}
 .jv .jv-quick .jv-btn.jv-btn{font-size:1rem;padding:10px 22px;min-height:48px;background:var(--c-surface);border:1px solid var(--c-line);color:var(--c-text);box-shadow:0 6px 16px -10px rgba(0,0,0,.45)}
 .jv .jv-quick .jv-btn.jv-btn.pri{background:var(--c-accent);border-color:var(--c-accent);color:var(--c-accent-fg,#fff)}
 .jv .jv-quick .jv-btn.jv-btn.sec{background:var(--c-surface)}
@@ -210,11 +219,11 @@ export const JARVIS_CSS = `
 }
 /* Desktop: the picture is the shared board on the left, sticky, while the conversation runs on the right */
 @media (min-width:960px){
-  .jv{max-width:1120px;gap:18px;padding-top:32px}
+  .jv{max-width:1600px;padding-left:max(48px,env(safe-area-inset-left,0px));padding-right:max(48px,env(safe-area-inset-right,0px));gap:18px;padding-top:32px}
   .jv-stage svg{max-height:70vh}
   .jv-layout.jv-has-vis{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px;align-items:start}
   .jv-layout.jv-has-vis .jv-vis{top:16px;padding:0;background:transparent}
-  .jv-layout:not(.jv-has-vis){max-width:760px;width:100%;margin:0 auto}
+  .jv-layout:not(.jv-has-vis){max-width:1040px;width:100%;margin:0 auto}
   .jv-s-label{font-size:12px}
   .jv-zone text{font-size:11px}
   .jv-fnote{font-size:11px}

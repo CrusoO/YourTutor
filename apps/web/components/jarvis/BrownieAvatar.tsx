@@ -11,7 +11,7 @@ export interface AvatarLook {
   eye?: string;
 }
 
-export default function BrownieAvatar({ look, speaking = false }: { look?: AvatarLook; speaking?: boolean }) {
+export default function BrownieAvatar({ look, speaking = false, wave = false }: { look?: AvatarLook; speaking?: boolean; wave?: boolean }) {
   const style = {
     ...(look?.body ? { "--av-body": look.body } : null),
     ...(look?.glaze ? { "--av-glaze": look.glaze } : null),
@@ -19,10 +19,15 @@ export default function BrownieAvatar({ look, speaking = false }: { look?: Avata
     ...(look?.eye ? { "--av-eye": look.eye } : null),
   } as React.CSSProperties;
   return (
-    <div className={`jv-avatar${speaking ? " talking" : ""}`} style={style} aria-hidden="true">
+    <div className={`jv-avatar${speaking ? " talking" : ""}${wave ? " waving" : ""}`} style={style} aria-hidden="true">
       <svg viewBox="0 0 120 92" focusable="false">
         {/* a little spark that bobs above the head */}
         <path className="av-spark" d="M60 2 L63 10 L71 13 L63 16 L60 24 L57 16 L49 13 L57 10 Z" />
+        {/* a little arm that waves hello */}
+        <g className="av-arm">
+          <rect className="av-body" x="104" y="48" width="11" height="34" rx="5.5" />
+          <circle className="av-body" cx="109.5" cy="46" r="8" />
+        </g>
         {/* the brownie: a soft square with a glossy glaze on top */}
         <rect className="av-body" x="10" y="26" width="100" height="70" rx="24" />
         <path className="av-glaze" d="M10 50 V50 Q10 26 34 26 H86 Q110 26 110 50 V52 Q104 58 98 52 Q92 46 86 54 Q80 62 72 53 Q64 46 56 55 Q48 63 40 53 Q32 46 24 54 Q17 59 10 52 Z" />

@@ -87,7 +87,7 @@ describe("conversation thread", () => {
     const deps = fakeDeps();
     render(<JarvisApp deps={deps} />);
     expect(line()).toHaveTextContent(/Hi, I am Brownie/);
-    expect(screen.getByLabelText(/type your problem/i)).toHaveFocus();
+    expect(screen.getByRole("button", { name: "Maths" })).not.toHaveFocus(); // nothing is pre-selected on the first hello
     await typeAndSend(user, "a candle 20 cm from a mirror");
     await waitFor(() => expect(line()).toHaveTextContent("I read: a candle 20 cm from a mirror."));
     expect(screen.getByTestId("jv-you")).toHaveTextContent("a candle 20 cm from a mirror");
@@ -392,10 +392,70 @@ describe("header and menu", () => {
   });
 });
 
+describe("the warm start", () => {
+  it("opens with a short hello and the subjects to pick, not a wall of text", async () => {
+    render(<JarvisApp deps={fakeDeps()} />);
+    const hello = line().textContent ?? "";
+    expect(hello.length).toBeLessThan(90);
+    const quick = screen.getByTestId("jv-quick");
+    for (const name of ["Maths", "Physics", "Chemistry", "Biology", "Something else"]) expect(within(quick).getByRole("button", { name })).toBeInTheDocument();
+    expect(screen.getByLabelText(/type your problem/i)).toBeInTheDocument(); // typing a problem is always allowed
+  });
+
+  it("walks subject, topic, then the class flow, and starts the first lesson of the plan", async () => {
+    const user = userEvent.setup();
+    const deps = fakeDeps();
+    render(<JarvisApp deps={deps} />);
+    await user.click(screen.getByRole("button", { name: "Physics" }));
+    await waitFor(() => expect(line()).toHaveTextContent(/Which topic/));
+    await user.click(screen.getByRole("button", { name: "Light" }));
+    await waitFor(() => expect(line()).toHaveTextContent(/problem you get stuck on, or shall we follow your class flow/));
+    await user.click(screen.getByRole("button", { name: "Follow my class flow" }));
+    await waitFor(() => expect(line()).toHaveTextContent("Which class are you in?"));
+    await user.click(screen.getByRole("button", { name: "Class 10" }));
+    await waitFor(() => expect(screen.getByTestId("jv-thread")).toHaveTextContent("Here is the plan for Light: Mirrors, Lenses."));
+    await waitFor(() => expect(screen.getByTestId("jv-figure")).toBeInTheDocument()); // the first step of the plan is running
+    expect(deps.routed[0]).toMatch(/concave mirror/); // the plan step is read by the same code as anything typed
+  });
+
+  it("is honest about a subject without lessons and lets the learner pick another", async () => {
+    const user = userEvent.setup();
+    render(<JarvisApp deps={fakeDeps()} />);
+    await user.click(screen.getByRole("button", { name: "Chemistry" }));
+    await waitFor(() => expect(line()).toHaveTextContent(/do not have Chemistry lessons ready yet/));
+    expect(screen.getByRole("button", { name: "Maths" })).toBeInTheDocument();
+  });
+
+  it("takes a typed subject or topic, and a problem can be typed at any point", async () => {
+    const user = userEvent.setup();
+    const deps = fakeDeps();
+    render(<JarvisApp deps={deps} />);
+    await typeAndSend(user, "maths");
+    await waitFor(() => expect(line()).toHaveTextContent(/Maths, good/));
+    await typeAndSend(user, "I want to learn about equations");
+    await waitFor(() => expect(line()).toHaveTextContent(/Equations\./));
+    await typeAndSend(user, "a candle 20 cm from a mirror"); // a problem, typed mid-flow, is just solved
+    await waitFor(() => expect(line()).toHaveTextContent("I read: a candle 20 cm from a mirror."));
+  });
+
+  it("makes practice ready in the background while the learner answers", async () => {
+    const user = userEvent.setup();
+    const practice = vi.fn((p: import("@/lib/jarvis/types").ParsedProblem, n: number) => ({ ...p, notes: [`v${n}`] }));
+    render(<JarvisApp deps={fakeDeps({ practice })} />);
+    await user.click(screen.getByRole("button", { name: "Physics" }));
+    await user.click(await screen.findByRole("button", { name: "Light" }));
+    await waitFor(() => expect(screen.getByTestId("jv-prep")).toHaveTextContent("Your practice set is ready: 4 problems."), { timeout: 4000 });
+    expect(practice).toHaveBeenCalledTimes(4);
+  });
+});
+
 describe("example cards and lesson tracker", () => {
   it("shows example problems on the blank screen, sends one on tap, and then hides them", async () => {
     const user = userEvent.setup();
     render(<JarvisApp deps={fakeDeps()} />);
+    expect(screen.queryByTestId("jv-starters")).toBeNull(); // not on the warm start
+    await user.click(screen.getByRole("button", { name: "Physics" }));
+    await user.click(await screen.findByRole("button", { name: "I have a problem" }));
     const cards = screen.getByTestId("jv-starters");
     expect(within(cards).getAllByRole("button")).toHaveLength(5);
     await user.click(within(cards).getByRole("button", { name: /Solve for x/ }));
