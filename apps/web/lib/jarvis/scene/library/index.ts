@@ -295,8 +295,186 @@ const jetengine3d = (): Scene => {
   };
 };
 
+
+const earth3d = (): Scene => {
+  const t = sceneText("earth3d");
+  return {
+    id: "earth3d",
+    subject: "other",
+    topic: "earth3d",
+    concept: "object3d",
+    objectId: "earth",
+    provenance: "unreviewed",
+    title: t("Layers of the Earth"),
+    parts: [
+      { id: "crust", label: t("Crust"), meaning: t("The thin, rocky outer layer where we live. It is thinnest under the oceans.") },
+      { id: "mantle", label: t("Mantle"), meaning: t("A thick layer of hot rock under the crust. It is solid, but it can flow very slowly.") },
+      { id: "outer", label: t("Outer core"), meaning: t("A layer of liquid metal, mostly iron and nickel, that is extremely hot.") },
+      { id: "inner", label: t("Inner core"), meaning: t("A solid ball of iron and nickel at the centre. The pressure is so huge that it stays solid even though it is very hot.") },
+    ],
+    beats: [
+      { say: t("The Earth is made of layers. On the outside is the crust, the thin rocky skin we live on."), reveals: ["crust"] },
+      { say: t("Below it is the mantle, a thick layer of hot rock that flows very slowly."), reveals: ["mantle"] },
+      { say: t("Next comes the outer core, made of liquid metal."), reveals: ["outer"] },
+      { say: t("And at the very centre is the inner core, a solid ball of iron and nickel."), reveals: ["inner"] },
+    ],
+  };
+};
+
+const atom3d = (): Scene => {
+  const t = sceneText("atom3d");
+  return {
+    id: "atom3d",
+    subject: "chemistry",
+    topic: "atom3d",
+    concept: "object3d",
+    objectId: "atom",
+    provenance: "unreviewed",
+    title: t("A carbon atom"),
+    parts: [
+      { id: "protons", label: t("Protons"), meaning: t("Protons have a positive charge. The number of protons decides which element an atom is. Carbon has 6.") },
+      { id: "neutrons", label: t("Neutrons"), meaning: t("Neutrons have no charge. They share the nucleus with the protons.") },
+      { id: "shells", label: t("Electron shells"), meaning: t("Electrons move around the nucleus in layers called shells. The first shell holds up to 2 electrons and the second up to 8.") },
+      { id: "electrons", label: t("Electrons"), meaning: t("Electrons have a negative charge. A carbon atom has 6: 2 in the first shell and 4 in the second.") },
+    ],
+    beats: [
+      { say: t("At the centre of an atom is the nucleus. It holds positive particles called protons. Carbon has 6."), reveals: ["protons"] },
+      { say: t("Next to them are neutrons, which have no charge."), reveals: ["neutrons"] },
+      { say: t("Around the nucleus are layers called shells."), reveals: ["shells"] },
+      { say: t("Negative electrons move in those shells. Carbon has 6: 2 in the first shell and 4 in the second."), reveals: ["electrons"] },
+    ],
+  };
+};
+
+const water3d = (): Scene => {
+  const t = sceneText("water3d");
+  return {
+    id: "water3d",
+    subject: "chemistry",
+    topic: "water3d",
+    concept: "object3d",
+    objectId: "water",
+    provenance: "unreviewed",
+    title: t("A water molecule"),
+    parts: [
+      { id: "oxygen", label: t("Oxygen atom"), meaning: t("The larger atom in the middle. It pulls the shared electrons a little towards itself.") },
+      { id: "hydrogen", label: t("Hydrogen atoms"), meaning: t("Two small atoms. Each one shares a pair of electrons with the oxygen.") },
+      { id: "bonds", label: t("Bonds"), meaning: t("The bonds hold the atoms together. The angle between them is about 104.5 degrees, so the molecule is bent, not straight.") },
+    ],
+    beats: [
+      { say: t("Water is H2O: one oxygen atom and two hydrogen atoms. Here is the oxygen."), reveals: ["oxygen"] },
+      { say: t("And here are the two hydrogen atoms."), reveals: ["hydrogen"] },
+      { say: t("Bonds join them, at an angle of about 104.5 degrees, so the molecule is bent."), reveals: ["bonds"] },
+    ],
+  };
+};
+
+const flower3d = (): Scene => {
+  const t = sceneText("flower3d");
+  return {
+    id: "flower3d",
+    subject: "biology",
+    topic: "flower3d",
+    concept: "object3d",
+    objectId: "flower",
+    provenance: "unreviewed",
+    title: t("Parts of a flower"),
+    parts: [
+      { id: "stem", label: t("Stem"), meaning: t("The stem holds the flower up. It carries water and food between the roots and the leaves.") },
+      { id: "leaf", label: t("Leaf"), meaning: t("Leaves make food for the plant, using sunlight.") },
+      { id: "sepals", label: t("Sepals"), meaning: t("Small green parts under the petals. They protect the flower while it is still a bud.") },
+      { id: "petals", label: t("Petals"), meaning: t("The colourful petals attract insects such as bees to the flower.") },
+      { id: "stamens", label: t("Stamens"), meaning: t("The male parts. Each stamen has an anther that makes pollen.") },
+      { id: "carpel", label: t("Carpel"), meaning: t("The female part. Pollen lands on the stigma at the top. The ovary at the bottom holds ovules that can become seeds.") },
+    ],
+    beats: [
+      { say: t("A flower grows on a stem, which holds it up and carries water and food."), reveals: ["stem"] },
+      { say: t("Leaves make food for the plant."), reveals: ["leaf"] },
+      { say: t("Small green sepals protect the flower when it is a bud."), reveals: ["sepals"] },
+      { say: t("Colourful petals attract insects."), reveals: ["petals"] },
+      { say: t("The stamens are the male parts. Their anthers make pollen."), reveals: ["stamens"] },
+      { say: t("In the middle is the carpel, the female part. Pollen lands on its stigma, and seeds can grow in the ovary."), reveals: ["carpel"] },
+    ],
+  };
+};
+
+const solar3d = (): Scene => {
+  const t = sceneText("solar3d");
+  return {
+    id: "solar3d",
+    subject: "physics",
+    topic: "solar3d",
+    concept: "object3d",
+    objectId: "solar",
+    provenance: "unreviewed",
+    title: t("Earth, Moon and Sun"),
+    parts: [
+      { id: "sun", label: t("Sun"), meaning: t("A star at the centre of our solar system. It gives us light and heat.") },
+      { id: "orbit", label: t("Earth's orbit"), meaning: t("Earth travels around the Sun along this path. One trip takes about a year.") },
+      { id: "earth", label: t("Earth"), meaning: t("Our planet. It spins once about every 24 hours, which gives us day and night.") },
+      { id: "axis", label: t("Earth's tilt"), meaning: t("Earth's axis is tilted by about 23.5 degrees. This tilt is why we have seasons.") },
+      { id: "moon", label: t("Moon"), meaning: t("The Moon travels around the Earth about once a month.") },
+    ],
+    beats: [
+      { say: t("This picture is not to scale. In the middle is the Sun, a star that gives us light and heat."), reveals: ["sun"] },
+      { say: t("Earth travels around the Sun along this path. One trip takes about a year."), reveals: ["orbit"] },
+      { say: t("As it goes, Earth spins once about every 24 hours, which gives us day and night."), reveals: ["earth"] },
+      { say: t("Its axis is tilted by about 23.5 degrees, and that tilt gives us the seasons."), reveals: ["axis"] },
+      { say: t("And the Moon travels around the Earth about once a month."), reveals: ["moon"] },
+    ],
+  };
+};
+
+const lever3d = (): Scene => {
+  const t = sceneText("lever3d");
+  return {
+    id: "lever3d",
+    subject: "physics",
+    topic: "lever3d",
+    concept: "object3d",
+    objectId: "lever",
+    provenance: "unreviewed",
+    title: t("A lever"),
+    parts: [
+      { id: "beam", label: t("Beam"), meaning: t("The stiff bar that turns around the fulcrum.") },
+      { id: "fulcrum", label: t("Fulcrum"), meaning: t("The pivot the beam turns on.") },
+      { id: "load", label: t("Load"), meaning: t("The weight you want to move.") },
+      { id: "effort", label: t("Effort"), meaning: t("The force you push with. The further the effort is from the fulcrum, the less force you need.") },
+    ],
+    beats: [
+      { say: t("A lever is a stiff bar that can turn."), reveals: ["beam"] },
+      { say: t("It turns around a pivot called the fulcrum."), reveals: ["fulcrum"] },
+      { say: t("On one side is the load, the weight you want to move."), reveals: ["load"] },
+      { say: t("On the other side you push with the effort. The further you push from the fulcrum, the less force you need."), reveals: ["effort"] },
+    ],
+  };
+};
+
+const dna3d = (): Scene => {
+  const t = sceneText("dna3d");
+  return {
+    id: "dna3d",
+    subject: "biology",
+    topic: "dna3d",
+    concept: "object3d",
+    objectId: "dna",
+    provenance: "unreviewed",
+    title: t("DNA double helix"),
+    parts: [
+      { id: "strand1", label: t("First strand"), meaning: t("One of the two long strands. Each strand is a backbone made of sugar and phosphate.") },
+      { id: "strand2", label: t("Second strand"), meaning: t("The other strand winds round the first. Together they make a twisted ladder called a double helix.") },
+      { id: "pairs", label: t("Base pairs"), meaning: t("The rungs of the ladder are pairs of bases. A always pairs with T, and C always pairs with G.") },
+    ],
+    beats: [
+      { say: t("DNA is made of two long strands. Here is the first."), reveals: ["strand1"] },
+      { say: t("The second winds round it, making a twisted ladder called a double helix."), reveals: ["strand2"] },
+      { say: t("The rungs are pairs of bases. A always pairs with T, and C always pairs with G."), reveals: ["pairs"] },
+    ],
+  };
+};
+
 /** Built once so each scene's text keys are registered exactly once. */
-export const SCENES: Scene[] = [cell(), photosynthesis(), butterfly(), acids(), watercycle(), inventions(), solving(), circuits(), circuit3d(), plantcell3d(), jetengine3d()];
+export const SCENES: Scene[] = [cell(), photosynthesis(), butterfly(), acids(), watercycle(), inventions(), solving(), circuits(), circuit3d(), plantcell3d(), jetengine3d(), earth3d(), atom3d(), water3d(), flower3d(), solar3d(), lever3d(), dna3d()];
 
 export function sceneById(id: string): Scene | undefined {
   return SCENES.find((s) => s.id === id) ?? dynamicScene(id);

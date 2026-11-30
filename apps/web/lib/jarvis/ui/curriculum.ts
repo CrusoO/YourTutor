@@ -5,7 +5,7 @@
  * Nothing here is sent anywhere. The learner's choices live in memory for the visit.
  */
 export type SubjectId = "maths" | "physics" | "chemistry" | "biology" | "other";
-export type TopicId = "light" | "electricity" | "motion" | "force" | "equations" | "circuits" | "solving" | "cell" | "photosynthesis" | "butterfly" | "acids" | "watercycle" | "inventions" | "circuit3d" | "plantcell3d" | "jetengine3d";
+export type TopicId = "light" | "electricity" | "motion" | "force" | "equations" | "circuits" | "solving" | "cell" | "photosynthesis" | "butterfly" | "acids" | "watercycle" | "inventions" | "circuit3d" | "plantcell3d" | "jetengine3d" | "earth3d" | "atom3d" | "water3d" | "flower3d" | "solar3d" | "lever3d" | "dna3d";
 
 export interface Subject {
   id: SubjectId;
@@ -33,10 +33,10 @@ export interface Topic {
 
 export const SUBJECTS: Subject[] = [
   { id: "maths", ready: true, topics: ["equations", "solving"] },
-  { id: "physics", ready: true, topics: ["light", "electricity", "motion", "force", "circuits", "circuit3d", "jetengine3d"] },
-  { id: "chemistry", ready: true, topics: ["acids"] },
-  { id: "biology", ready: true, topics: ["cell", "photosynthesis", "butterfly", "plantcell3d"] },
-  { id: "other", ready: true, topics: ["watercycle", "inventions"] },
+  { id: "physics", ready: true, topics: ["light", "electricity", "motion", "force", "circuits", "circuit3d", "jetengine3d", "solar3d", "lever3d"] },
+  { id: "chemistry", ready: true, topics: ["acids", "atom3d", "water3d"] },
+  { id: "biology", ready: true, topics: ["cell", "photosynthesis", "butterfly", "plantcell3d", "flower3d", "dna3d"] },
+  { id: "other", ready: true, topics: ["watercycle", "inventions", "earth3d"] },
 ];
 
 export const TOPICS: Topic[] = [
@@ -100,6 +100,13 @@ TOPICS.push(
   explainer("inventions", "other", ["inventions", "invention", "timeline", "history", "inventors"]),
   explainer("circuit3d", "physics", ["bulb", "battery", "switch", "wires"]),
   explainer("plantcell3d", "biology", ["chloroplast", "chloroplasts", "vacuole", "plant", "cell", "wall"]),
+  explainer("earth3d", "other", ["earth", "crust", "mantle", "core", "layers", "planet"]),
+  explainer("atom3d", "chemistry", ["atom", "atoms", "proton", "protons", "neutron", "neutrons", "electron", "electrons", "nucleus"]),
+  explainer("water3d", "chemistry", ["molecule", "molecules", "h2o", "oxygen", "hydrogen"]),
+  explainer("flower3d", "biology", ["flower", "flowers", "petal", "petals", "stamen", "pollen", "sepal"]),
+  explainer("solar3d", "physics", ["moon", "sun", "seasons", "orbit", "tilt", "solar", "day", "night"]),
+  explainer("lever3d", "physics", ["lever", "levers", "fulcrum", "pivot", "machine", "machines"]),
+  explainer("dna3d", "biology", ["dna", "helix", "gene", "genes", "genetic"]),
   explainer("jetengine3d", "physics", ["jet", "engine", "engines", "turbine", "thrust", "aeroplane", "airplane"]),
 );
 

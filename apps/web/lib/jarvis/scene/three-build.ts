@@ -46,7 +46,8 @@ export function geometryFor(three: typeof T, p: Prim): T.BufferGeometry {
     case "cone":
       return new three.CylinderGeometry(a * 0.6, a, b, 40); // a truncated cone: wide at the base
     case "sphere":
-      return new three.SphereGeometry(1, 36, 24); // scaled to an ellipsoid by the mesh
+      // scaled to an ellipsoid by the mesh; a wedge is left out when asked, so nested spheres show their layers
+      return p.wedge ? new three.SphereGeometry(1, 36, 24, 0, ((360 - p.wedge) * Math.PI) / 180) : new three.SphereGeometry(1, 36, 24);
     case "torus":
       return new three.TorusGeometry(a, b, 16, 48);
   }
@@ -61,7 +62,7 @@ export function materialFor(three: typeof T, p: Prim, palette: Palette, planes: 
     metalness: p.tone === "metal" ? 0.8 : 0.08,
     transparent: opacity < 1,
     opacity,
-    side: opacity < 1 ? three.DoubleSide : three.FrontSide,
+    side: opacity < 1 || p.wedge ? three.DoubleSide : three.FrontSide,
     depthWrite: opacity >= 0.6,
     clippingPlanes: planes,
   });

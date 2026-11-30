@@ -5,6 +5,8 @@
  *
  * Units are arbitrary; the camera frames whatever the shapes occupy. Angles are degrees.
  */
+import { MORE_OBJECTS } from "./objects-more";
+
 export type PrimKind = "box" | "cylinder" | "sphere" | "cone" | "torus";
 export type Tone = "accent" | "warning" | "teal" | "info" | "danger" | "neutral" | "metal" | "glass";
 type V3 = [number, number, number];
@@ -19,6 +21,8 @@ export interface Prim {
   opacity?: number;
   /** Glows a little, for something hot or lit. */
   glow?: boolean;
+  /** Sphere only: degrees of a wedge taken out, so nested spheres show their layers. */
+  wedge?: number;
 }
 
 export interface ObjectPart {
@@ -174,7 +178,7 @@ const jetEngine: ObjectDef = {
   ],
 };
 
-export const OBJECTS: Record<string, ObjectDef> = { circuit, plantcell: plantCell, jetengine: jetEngine };
+export const OBJECTS: Record<string, ObjectDef> = { circuit, plantcell: plantCell, jetengine: jetEngine, ...MORE_OBJECTS };
 
 export function objectById(id: string): ObjectDef | undefined {
   return OBJECTS[id];

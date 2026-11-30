@@ -88,13 +88,18 @@ export default function Scene3D({ scene, cues, ask, fallback }: Props) {
       const sun = new three.DirectionalLight(0xffffff, 1.7);
       sun.position.set(4, 6, 5);
       sceneT.add(sun);
-      sceneT.add(built.root);
-      built.root.rotation.set((def.view[1] * Math.PI) / 180, (def.view[0] * Math.PI) / 180, 0);
+      // The object turns about its own middle, and the camera looks at that middle, so a tall or off-centre object is framed properly.
+      const box = new three.Box3().setFromObject(built.root);
+      const centre = box.getCenter(new three.Vector3());
+      const radius = box.getBoundingSphere(new three.Sphere()).radius || 3;
+      built.root.position.copy(centre).negate();
+      const pivot = new three.Group();
+      pivot.add(built.root);
+      pivot.rotation.set((def.view[1] * Math.PI) / 180, (def.view[0] * Math.PI) / 180, 0);
+      sceneT.add(pivot);
 
       const camera = new three.PerspectiveCamera(40, 1, 0.1, 200);
-      const box = new three.Box3().setFromObject(built.root);
-      const radius = box.getBoundingSphere(new three.Sphere()).radius || 3;
-      camera.position.set(0, 0, (radius / Math.sin((camera.fov * Math.PI) / 360)) * 0.78); // close enough to fill the frame
+      camera.position.set(0, 0, (radius / Math.sin((camera.fov * Math.PI) / 360)) * 0.85); // close enough to fill the frame
       camera.lookAt(0, 0, 0);
 
       const cueFor = cueMap(scene);
@@ -148,8 +153,8 @@ export default function Scene3D({ scene, cues, ask, fallback }: Props) {
         down.moved += Math.abs(dx) + Math.abs(dy);
         down.x = e.clientX;
         down.y = e.clientY;
-        built.root.rotation.y += dx * 0.01;
-        built.root.rotation.x = Math.max(-1.1, Math.min(1.1, built.root.rotation.x + dy * 0.01));
+        pivot.rotation.y += dx * 0.01;
+        pivot.rotation.x = Math.max(-1.1, Math.min(1.1, pivot.rotation.x + dy * 0.01));
         lastDrag = performance.now();
       };
       const onUp = (e: PointerEvent) => {
@@ -207,7 +212,7 @@ export default function Scene3D({ scene, cues, ask, fallback }: Props) {
 
         // a slow turn once everything has appeared (never while it is being built, dragged, asked about, or when motion is reduced)
         const allIn = [...built.parts.keys()].every((id) => (shown.get(id) ?? 0) >= 1);
-        if (allIn && !down && !reduced && !askRef.current.on && now - lastDrag > 4000) built.root.rotation.y += dt * 0.18;
+        if (allIn && !down && !reduced && !askRef.current.on && now - lastDrag > 4000) pivot.rotation.y += dt * 0.18;
 
         for (const [id, p] of built.parts) {
           const want = now3.includes(cueFor[id]) ? 1 : 0;
@@ -231,7 +236,7 @@ export default function Scene3D({ scene, cues, ask, fallback }: Props) {
             }
           });
         }
-        built.root.updateMatrixWorld(true);
+        pivot.updateMatrixWorld(true);
 
         for (const [id, pin] of pins) {
           const part = built.parts.get(id);
