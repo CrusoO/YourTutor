@@ -2,6 +2,7 @@ import type { FigureSpec, FigureState, FigureView, LearnerState, Lesson, ParsedP
 import type { Session, SessionEvent, StepResult } from "../session-types";
 import type { AskFn } from "../ask-types";
 import type { DrawFn } from "../draw";
+import type { NeuralVoice } from "./neural";
 import type { Diagnose } from "./runner";
 import type { ScreenFn } from "./screen";
 
@@ -37,4 +38,6 @@ export interface JarvisDeps {
   ask?: AskFn;
   /** "Draw it for me": the same idea question drawn as a diagram. Same tap, same notice, same limits. Absent: no button. */
   draw?: DrawFn;
+  /** The on-device natural voice, not loaded until the learner agrees to the download. Absent: no offer. */
+  neural?: NeuralVoice;
 }

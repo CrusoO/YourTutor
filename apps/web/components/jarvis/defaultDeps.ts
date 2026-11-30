@@ -8,6 +8,7 @@ import { resolveChoice, routeText } from "@/lib/jarvis/router";
 import { startSession, step } from "@/lib/jarvis/session";
 import type { Family, ParsedProblem } from "@/lib/jarvis/types";
 import type { JarvisDeps } from "@/lib/jarvis/ui/deps";
+import { NeuralVoice } from "@/lib/jarvis/ui/neural";
 import { loadScreen } from "@/lib/jarvis/ui/screen";
 
 /** The real wiring. Assumes FAMILIES is a record or list of Family; see the report for the other signatures assumed. */
@@ -56,5 +57,6 @@ export function defaultDeps(): JarvisDeps {
     },
     ask: askBrownie,
     draw: drawBrownie,
+    neural: new NeuralVoice(),
   };
 }

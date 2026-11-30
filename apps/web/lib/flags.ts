@@ -94,6 +94,19 @@ export function jarvisListenEnabled(): boolean {
   return process.env.NODE_ENV === "development";
 }
 
+/**
+ * Brownie's natural on-device voice (English). Needs the voice switch. On in `next dev`; in production off unless exactly "true",
+ * and "false" always wins. It is offered only on devices likely to run it (see `neuralCapable`), after the learner agrees to a
+ * one-time download, and only used when a speed check shows it is fast enough. Otherwise the browser voice speaks.
+ */
+export function jarvisNeuralVoiceEnabled(): boolean {
+  if (!jarvisVoiceEnabled()) return false;
+  const v = process.env.NEXT_PUBLIC_JARVIS_NEURAL_VOICE;
+  if (v === "true") return true;
+  if (v === "false") return false;
+  return process.env.NODE_ENV === "development";
+}
+
 /** A model that words explanations for problems the device cannot solve. Off unless exactly "true". Not built yet: this only reserves the switch. */
 export function jarvisModelEnabled(): boolean {
   return jarvisEnabled() && process.env.NEXT_PUBLIC_JARVIS_MODEL === "true";

@@ -3,6 +3,8 @@ export const TUTOR_ON_KEY = "yt_jarvis_on";
 /** The learner's answer to the microphone notice: "1" Continue, "0" Not now. Unset until they choose. */
 /** Voice replies are on by default. This holds the learner's choice only once they say "turn off the voice" (or turn it back on). */
 export const VOICE_KEY = "yt_jarvis_voice";
+/** The learner's answer to the natural-voice download offer: "1" Download, "0" Not now. Unset until they choose. */
+export const NEURAL_KEY = "yt_jarvis_neural";
 export const MIC_OK_KEY = "yt_jarvis_mic_ok";
 
 export function readFlag(key: string, fallback: boolean): boolean {

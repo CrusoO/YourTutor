@@ -1,10 +1,14 @@
 /**
- * The browser's own voice, with the best installed voice chosen and text said the way people say it (see voice.ts).
- * Voice replies are on by themselves; the learner can say "turn off the voice" (browsers need a tap or a key first). Nothing is recorded or sent.
+ * Brownie's voice. Two engines behind one control:
+ *  - the on-device natural voice (see neural.ts) once the learner has downloaded it, English only;
+ *  - otherwise the browser's own voice, with the best installed voice chosen (see voice.ts).
+ * Either way text is said the way people say it, one sentence at a time. Voice replies are on by themselves; the learner can
+ * say "turn off the voice" (browsers need a tap or a key first). Nothing is recorded or sent.
  * It also reports when it starts and finishes talking, which the stop control and "Talk mode" (mic reopens) use. Every
  * browser feature is guarded, so a browser without speech simply stays silent.
  */
 import { applyLexicon } from "./lexicon";
+import { WebAudioPlayer, type NeuralVoice, type Player } from "./neural";
 import { pickVoice, sentences, speakable } from "./voice";
 
 export class Speaker {
@@ -13,11 +17,17 @@ export class Speaker {
   private gen = 0; // a new line cancels the old one; only the newest utterance's events count
   private onSpeaking: ((speaking: boolean) => void) | null = null;
   private onIdle: (() => void) | null = null;
+  private neural: NeuralVoice | null = null;
+  private player: Player | null = null;
+  private readonly makePlayer: () => Player;
 
   constructor(
     private readonly synth: SpeechSynthesis | undefined,
     private readonly lang: string,
-  ) {}
+    makePlayer: () => Player = () => new WebAudioPlayer(),
+  ) {
+    this.makePlayer = makePlayer;
+  }
 
   get available(): boolean {
     return !!this.synth;
@@ -27,6 +37,10 @@ export class Speaker {
   }
   get speaking(): boolean {
     return this.active;
+  }
+  /** True when the next line will be said by the on-device natural voice. */
+  get natural(): boolean {
+    return this.usesNeural();
   }
 
   /** `onSpeaking` fires when talking starts or stops; `onIdle` only when a line ends naturally (not when it is cut off). */
@@ -40,13 +54,58 @@ export class Speaker {
     if (!on) this.stop();
   }
 
+  /** Gives the speaker the natural voice. It is used for English once it is ready; until then the browser voice speaks. */
+  useNeural(voice: NeuralVoice | null): void {
+    this.neural = voice;
+  }
+
+  private usesNeural(): boolean {
+    return !!this.neural?.ready && this.lang.toLowerCase().split("-")[0] === "en";
+  }
+
   say(text: string): void {
-    if (!this.on || !this.synth || !text.trim() || typeof SpeechSynthesisUtterance === "undefined") return;
+    if (!this.on || !text.trim()) return;
+    const neural = this.usesNeural();
+    if (!neural && (!this.synth || typeof SpeechSynthesisUtterance === "undefined")) return;
     const mine = ++this.gen;
     const parts = sentences(applyLexicon(speakable(text), this.lang));
+    this.cancelAll();
+    this.setActive(true);
+    if (neural) void this.sayNeural(parts, mine);
+    else this.sayBrowser(parts, mine, 0);
+  }
+
+  /** The natural voice: the next sentence is made while the current one plays, so there is no gap between them. */
+  private async sayNeural(parts: string[], mine: number): Promise<void> {
+    const voice = this.neural;
+    if (!voice) return;
+    this.player ??= this.makePlayer();
+    let pending = voice.generate(parts[0]);
+    for (let i = 0; i < parts.length; i++) {
+      let clip;
+      try {
+        clip = await pending;
+      } catch {
+        // The natural voice failed: the browser voice finishes the line, so Brownie is never silent.
+        if (mine === this.gen) this.sayBrowser(parts, mine, i);
+        return;
+      }
+      if (mine !== this.gen) return;
+      if (i + 1 < parts.length) pending = voice.generate(parts[i + 1]);
+      pending.catch(() => undefined); // handled when it is awaited
+      await this.player.play(clip);
+      if (mine !== this.gen) return;
+    }
+    this.setActive(false);
+    this.onIdle?.();
+  }
+
+  private sayBrowser(parts: string[], mine: number, from: number): void {
+    if (!this.synth || typeof SpeechSynthesisUtterance === "undefined") {
+      this.setActive(false);
+      return;
+    }
     try {
-      this.synth.cancel?.();
-      this.setActive(true);
       const voice = this.bestVoice();
       const next = (i: number) => {
         if (mine !== this.gen) return; // a newer line (or Stop) took over
@@ -68,7 +127,7 @@ export class Speaker {
         };
         this.synth?.speak(utterance);
       };
-      next(0);
+      next(from);
     } catch {
       this.setActive(false);
     }
@@ -84,13 +143,18 @@ export class Speaker {
     }
   }
 
-  stop(): void {
-    this.gen++;
+  private cancelAll(): void {
     try {
       this.synth?.cancel?.();
     } catch {
-      /* nothing to stop */
+      /* nothing to cancel */
     }
+    this.player?.stop();
+  }
+
+  stop(): void {
+    this.gen++;
+    this.cancelAll();
     this.setActive(false);
   }
 

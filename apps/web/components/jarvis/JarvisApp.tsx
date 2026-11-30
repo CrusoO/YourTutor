@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { copy } from "@/lib/jarvis/copy";
-import { jarvisListenEnabled, jarvisModelEnabled, jarvisVoiceEnabled } from "@/lib/flags";
+import { jarvisListenEnabled, jarvisModelEnabled, jarvisNeuralVoiceEnabled, jarvisVoiceEnabled } from "@/lib/flags";
 import { currentLocale } from "@/lib/locale";
 import { JARVIS_CSS } from "@/lib/jarvis/ui/css";
 import { parseAttempt } from "@/lib/jarvis/ui/attempt";
@@ -16,7 +16,8 @@ import { CLASSES, matchSubject, matchTopic, subjectById, SUBJECTS, topicById, ty
 import { screenCommand, type ScreenCommand } from "@/lib/jarvis/ui/commands";
 import { buildDragMap } from "@/lib/jarvis/ui/drag";
 import { Listener, listenSupported, type ListenError } from "@/lib/jarvis/ui/listen";
-import { MIC_OK_KEY, readChoice, readFlag, TUTOR_ON_KEY, VOICE_KEY, writeFlag } from "@/lib/jarvis/ui/prefs";
+import { DOWNLOAD_MB, neuralCapable, type NeuralState } from "@/lib/jarvis/ui/neural";
+import { MIC_OK_KEY, NEURAL_KEY, readChoice, readFlag, TUTOR_ON_KEY, VOICE_KEY, writeFlag } from "@/lib/jarvis/ui/prefs";
 import { LessonRunner } from "@/lib/jarvis/ui/runner";
 import { Speaker } from "@/lib/jarvis/ui/speech";
 import type { JarvisDeps } from "@/lib/jarvis/ui/deps";
@@ -78,6 +79,9 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
   const [speaking, setSpeaking] = useState(false);
   const [listening, setListening] = useState(false);
   const [micNotice, setMicNotice] = useState(false);
+  const [neuralOffer, setNeuralOffer] = useState(false); // the one-time offer to download the natural voice
+  const [neuralPct, setNeuralPct] = useState<number | null>(null); // download progress while it loads
+  const neuralWanted = useRef(false); // this device can run it and the switch is on
   const [sending, setSending] = useState(false);
   const [draft, setDraft] = useState("");
   const [msgs, setMsgs] = useState<Msg[]>(() => [{ id: 1, who: "brownie", text: copy(say("ui.hello")) }]);
@@ -130,6 +134,13 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
   stageRef.current = stage;
   sessionRef.current = session;
 
+  // Offer the natural voice once, after the conversation has started (never on the first hello).
+  useEffect(() => {
+    if (!neuralWanted.current || neuralOffer || msgs.length < 3 || !voiceReady) return;
+    if (readChoice(NEURAL_KEY) === null && deps.neural && !deps.neural.ready && deps.neural.state === "idle") setNeuralOffer(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [msgs.length, voiceReady]);
+
   useEffect(() => {
     alive.current = true;
     setOn(readFlag(TUTOR_ON_KEY, true));
@@ -145,6 +156,14 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
     micRef.current = canListen;
     setMicReady(canListen);
     speaker.subscribe({ onSpeaking: setSpeaking, onIdle: () => reopenRef.current() });
+    // The natural voice: only offered where it is likely to run well. A learner who said yes before gets it loaded quietly.
+    const nv = deps.neural;
+    if (nv && canSpeak && jarvisNeuralVoiceEnabled() && neuralCapable()) {
+      neuralWanted.current = true;
+      speaker.useNeural(nv);
+      const choice = readChoice(NEURAL_KEY);
+      if (choice === true) void loadNatural(false);
+    }
     const l = deps.learner.load();
     learnerRef.current = l;
     setLearner(l);
@@ -157,6 +176,25 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
       speaker.stop();
     };
   }, [deps, speaker]);
+
+  /** Downloads and starts the natural voice. `announce` is true when the learner just asked for it (so the result is said aloud). */
+  async function loadNatural(announce: boolean) {
+    const nv = deps.neural;
+    if (!nv) return;
+    nv.subscribe((state: NeuralState, pct: number) => {
+      if (!alive.current) return;
+      setNeuralPct(state === "loading" ? pct : null);
+    });
+    const ok = await nv.start();
+    if (!alive.current) return;
+    nv.subscribe(null);
+    setNeuralPct(null);
+    if (ok) {
+      if (announce) tell(say("ui.neural.ready")); // said in the new voice
+      return;
+    }
+    if (announce) tell(say(nv.state === "slow" ? "ui.neural.slow" : "ui.neural.failed"));
+  }
 
   const screen = useCallback(async (): Promise<ScreenFn> => {
     if (!screenRef.current) screenRef.current = await deps.loadScreen();
@@ -1077,6 +1115,39 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
               >
                 {copy(say("ui.voice.stop"))}
               </button>
+            ) : null}
+            {neuralOffer && neuralPct === null ? (
+              <div className="jv-notice" role="group" aria-label={copy(say("ui.neural.notice.label"))} data-testid="jv-neural-notice">
+                <p>{copy(say("ui.neural.notice", { mb: DOWNLOAD_MB }))}</p>
+                <div className="jv-acts">
+                  <button
+                    type="button"
+                    className="jv-btn pri"
+                    onClick={() => {
+                      writeFlag(NEURAL_KEY, true);
+                      setNeuralOffer(false);
+                      void loadNatural(true);
+                    }}
+                  >
+                    {copy(say("ui.neural.yes"))}
+                  </button>
+                  <button
+                    type="button"
+                    className="jv-btn sec"
+                    onClick={() => {
+                      writeFlag(NEURAL_KEY, false);
+                      setNeuralOffer(false);
+                    }}
+                  >
+                    {copy(say("ui.neural.no"))}
+                  </button>
+                </div>
+              </div>
+            ) : null}
+            {neuralPct !== null ? (
+              <p className="jv-prep" role="status" data-testid="jv-neural-progress">
+                {copy(say("ui.neural.progress", { pct: neuralPct }))}
+              </p>
             ) : null}
             {micNotice ? (
               <div className="jv-notice" role="group" aria-label={copy(say("ui.mic.notice.label"))} data-testid="jv-mic-notice">

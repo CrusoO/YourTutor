@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { currentLocale } from "@/lib/locale";
 import { applyLexicon } from "@/lib/jarvis/ui/lexicon";
+import { DOWNLOAD_MB, NeuralVoice, WebAudioPlayer, type NeuralState } from "@/lib/jarvis/ui/neural";
 import { pickVoice, sentences, speakable, voiceScore } from "@/lib/jarvis/ui/voice";
 
 const SAMPLE = "Water is H2O. A candle is 30 cm from the mirror, so 1/v = 1/f - 1/u. Where do you think the image will form?";
@@ -17,6 +18,50 @@ export default function VoiceTest() {
   const [rate, setRate] = useState(0.97);
   const [supported, setSupported] = useState(true);
   const lang = typeof window === "undefined" ? "en" : currentLocale();
+  const neural = useMemo(() => new NeuralVoice(), []);
+  const [nState, setNState] = useState<NeuralState>("idle");
+  const [nPercent, setNPercent] = useState(0);
+  const [nReport, setNReport] = useState<string>("");
+
+  useEffect(() => {
+    neural.subscribe((s, p) => {
+      setNState(s);
+      setNPercent(p);
+    });
+    return () => neural.subscribe(null);
+  }, [neural]);
+
+  async function loadNatural() {
+    const t0 = performance.now();
+    const ok = await neural.start();
+    setNReport(ok ? `Loaded in ${((performance.now() - t0) / 1000).toFixed(1)} s. Speed check: ${neural.factor.toFixed(2)}x (under 0.9 is fast enough to use live).` : neural.state === "slow" ? `This device is too slow for the natural voice (${neural.factor.toFixed(2)}x real time, it needs under 0.9), so Brownie keeps the browser voice here.` : "Could not load the natural voice here.");
+  }
+
+  /** Says the text with the natural voice and reports what came out: first-audio time, length, loudness. */
+  async function playNatural() {
+    if (!neural.ready) return;
+    const player = new WebAudioPlayer();
+    const parts = sentences(spoken);
+    const t0 = performance.now();
+    let first = 0;
+    let seconds = 0;
+    let sumSq = 0;
+    let count = 0;
+    let next = neural.generate(parts[0]);
+    for (let i = 0; i < parts.length; i++) {
+      const clip = await next;
+      if (!first) first = performance.now() - t0;
+      if (i + 1 < parts.length) next = neural.generate(parts[i + 1]);
+      seconds += clip.samples.length / clip.rate;
+      for (const v of clip.samples) {
+        sumSq += v * v;
+        count += 1;
+      }
+      await player.play(clip);
+    }
+    const total = (performance.now() - t0) / 1000;
+    setNReport(`First sound after ${(first / 1000).toFixed(2)} s. ${seconds.toFixed(1)} s of speech, loudness (RMS) ${Math.sqrt(sumSq / Math.max(1, count)).toFixed(3)}. Whole line took ${total.toFixed(1)} s.`);
+  }
 
   useEffect(() => {
     const synth = typeof window !== "undefined" ? window.speechSynthesis : undefined;
@@ -71,6 +116,22 @@ export default function VoiceTest() {
         </label>
         <span data-testid="vt-best">{best ? `Brownie's pick: ${best.name} (${best.lang})` : "No voice found for this language; the browser default is used."}</span>
       </p>
+      <section aria-label="Natural voice" style={{ margin: "0 0 20px", padding: 14, border: "1px solid var(--c-line)", borderRadius: 14, background: "var(--c-surface)" }}>
+        <h2 style={{ fontSize: "1rem", margin: "0 0 6px" }}>Natural voice (on this device, English)</h2>
+        <p style={{ margin: "0 0 10px", color: "var(--c-muted)" }}>
+          Downloads once (about {DOWNLOAD_MB} MB), then works without internet and sends nothing anywhere.
+        </p>
+        <p style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap", margin: 0 }}>
+          <button type="button" onClick={() => void loadNatural()} disabled={nState === "loading" || nState === "ready" || nState === "slow"} data-testid="vt-load" style={{ padding: "8px 16px", borderRadius: 999, border: "1px solid var(--c-line)", background: "transparent", color: "var(--c-text)", font: "inherit", cursor: "pointer" }}>
+            {nState === "ready" ? "Loaded" : nState === "slow" ? "Too slow here" : nState === "loading" ? `Loading ${nPercent}%` : "Load the natural voice"}
+          </button>
+          <button type="button" onClick={() => void playNatural()} disabled={nState !== "ready"} data-testid="vt-play-natural" style={{ padding: "8px 16px", borderRadius: 999, border: 0, background: "var(--c-accent)", color: "var(--c-accent-fg,#fff)", font: "inherit", fontWeight: 700, cursor: "pointer" }}>
+            Play with the natural voice
+          </button>
+          <span data-testid="vt-neural-state">{nState}</span>
+        </p>
+        <p data-testid="vt-neural-result" style={{ margin: "10px 0 0" }}>{nReport}</p>
+      </section>
       <h2 style={{ fontSize: "1rem", margin: "0 0 8px" }}>All voices ({voices.length})</h2>
       <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: 6 }}>
         {ranked.map(({ v, score }) => (
