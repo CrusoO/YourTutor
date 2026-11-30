@@ -1,6 +1,6 @@
 import * as three from "three";
 import { describe, expect, it } from "vitest";
-import { demoObjectWire } from "@/lib/jarvis/demo-shapes";
+import { DEMO_OBJECTS, demoObjectWire } from "@/lib/jarvis/demo-shapes";
 import { HEART_PARTS, bodyPoint } from "@/lib/jarvis/scene/heart3d";
 import { PROCEDURAL, proceduralById } from "@/lib/jarvis/scene/objects-procedural";
 import { FALLBACK_PALETTE, disposeObject } from "@/lib/jarvis/scene/three-build";
@@ -116,5 +116,39 @@ describe("a scene can name a built-by-maths object, and the new actions are chec
     const bad2 = heartWire();
     bad2.scene.beats[2].acts = [{ kind: "focus", part: "wing" }];
     expect(sceneFromWire(bad2.scene)).toBeNull();
+  });
+});
+
+describe.each(PROCEDURAL.map((d) => [d.id, d] as const))("every built-by-maths object: %s", (_id, def) => {
+  it("builds exactly the parts it declares, each tagged and with real, finite geometry", () => {
+    const built = def.build(three, FALLBACK_PALETTE);
+    expect([...built.parts.keys()].sort()).toEqual([...def.parts].sort());
+    for (const [id, p] of built.parts) {
+      let tris = 0;
+      p.group.traverse((n) => {
+        const m = n as three.Mesh;
+        if (!m.geometry) return;
+        const pos = m.geometry.getAttribute("position");
+        for (let i = 0; i < pos.count; i += 5) expect(Number.isFinite(pos.getX(i) + pos.getY(i) + pos.getZ(i)), `${id} has a non-finite vertex`).toBe(true);
+        tris += m.geometry.index ? m.geometry.index.count / 3 : pos.count / 3;
+        expect(m.userData.partId).toBe(id);
+      });
+      expect(tris, id).toBeGreaterThan(20);
+    }
+    disposeObject(built);
+  });
+
+  it("is deterministic", () => {
+    expect(checksum(def.build(three, FALLBACK_PALETTE).root)).toEqual(checksum(def.build(three, FALLBACK_PALETTE).root));
+  });
+
+  it("its demo explanation passes the same checks as a model scene, names only its own parts, and acts", () => {
+    const d = DEMO_OBJECTS.find((o) => o.object === def.id);
+    expect(d, `a demo for ${def.id}`).toBeDefined();
+    const w = demoObjectWire(`how does the ${def.id} work`) as Wire;
+    expect(w.scene.object).toBe(def.id);
+    expect(sceneFromWire(w.scene)).not.toBeNull();
+    expect(Object.keys(d!.parts).sort()).toEqual([...def.parts].sort());
+    expect(w.scene.beats.some((b) => (b.acts?.length ?? 0) > 0)).toBe(true);
   });
 });

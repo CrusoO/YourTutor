@@ -24,7 +24,7 @@ function vnoise(x: number, y: number, z: number): number {
     w,
   );
 }
-const fbm = (x: number, y: number, z: number) => vnoise(x, y, z) * 0.55 + vnoise(x * 2.1, y * 2.1, z * 2.1) * 0.3 + vnoise(x * 4.3, y * 4.3, z * 4.3) * 0.15;
+export const fbm = (x: number, y: number, z: number) => vnoise(x, y, z) * 0.55 + vnoise(x * 2.1, y * 2.1, z * 2.1) * 0.3 + vnoise(x * 4.3, y * 4.3, z * 4.3) * 0.15;
 const smooth = (a: number, b: number, x: number) => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
   return t * t * (3 - 2 * t);
@@ -109,7 +109,7 @@ function halfGeometry(three: typeof T, grid: Grid, side: "left" | "right"): T.Bu
   return g;
 }
 
-function blob(three: typeof T, rx: number, ry: number, rz: number, base: string, seed: number): T.BufferGeometry {
+export function blob(three: typeof T, rx: number, ry: number, rz: number, base: string, seed: number): T.BufferGeometry {
   const g = new three.SphereGeometry(1, 56, 42);
   const p = g.attributes.position;
   const colors: number[] = [];
@@ -127,12 +127,12 @@ function blob(three: typeof T, rx: number, ry: number, rz: number, base: string,
   return g;
 }
 
-function tube(three: typeof T, pts: Array<[number, number, number]>, radius: number): T.BufferGeometry {
+export function tube(three: typeof T, pts: Array<[number, number, number]>, radius: number): T.BufferGeometry {
   return new three.TubeGeometry(new three.CatmullRomCurve3(pts.map((p) => new three.Vector3(...p))), 48, radius, 20, false);
 }
 
 /** A small tileable noise texture for the surface (skipped when there is no canvas, e.g. in tests). */
-function bumpTexture(three: typeof T): T.Texture | null {
+export function bumpTexture(three: typeof T): T.Texture | null {
   try {
     const s = 128, cv = document.createElement("canvas");
     cv.width = cv.height = s;

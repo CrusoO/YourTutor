@@ -1,5 +1,6 @@
 import type * as T from "three";
 import { buildHeart, HEART_PARTS } from "./heart3d";
+import { buildLungs, LUNG_PARTS } from "./lungs3d";
 import type { BuiltObject, Palette } from "./three-build";
 
 /**
@@ -15,7 +16,10 @@ export interface ProceduralDef {
   build: (three: typeof T, palette: Palette) => BuiltObject;
 }
 
-export const PROCEDURAL: ProceduralDef[] = [{ id: "heart", parts: HEART_PARTS, view: [-14, 6], build: buildHeart }];
+export const PROCEDURAL: ProceduralDef[] = [
+  { id: "heart", parts: HEART_PARTS, view: [-14, 6], build: buildHeart },
+  { id: "lungs", parts: LUNG_PARTS, view: [-10, 4], build: buildLungs },
+];
 
 export function proceduralById(id: string): ProceduralDef | undefined {
   return PROCEDURAL.find((p) => p.id === id);

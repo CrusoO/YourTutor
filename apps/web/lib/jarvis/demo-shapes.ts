@@ -48,15 +48,21 @@ export const DEMO_OBJECTS: DemoObject[] = [
   {
     match: /lung|breath|breathing/i,
     example: "lungs",
+    // realistic lungs built by maths (see scene/lungs3d.ts)
+    object: "lungs",
     title: "How the lungs breathe",
     parts: {
+      trachea: ["Windpipe", "The tube that carries air down from your nose and mouth, then splits into two airways."],
       "right-lung": ["Right lung", "A little larger. It takes in air and passes oxygen into the blood."],
       "left-lung": ["Left lung", "A little smaller, to leave room for the heart."],
+      diaphragm: ["Diaphragm", "The big muscle under the lungs. When it flattens, air is pulled in."],
     },
     beats: [
-      ["You have two lungs. When you breathe in, your chest muscles pull down and the lungs fill with air, a bit like soft sponges. The right lung is slightly larger. Watch it swell.", ["right-lung"], [{ kind: "pulse", part: "right-lung", amount: "large", speed: "slow" }]],
-      ["The left lung is a little smaller to leave room for your heart. Together they move oxygen from the air into your blood, and carry carbon dioxide out of it.", ["left-lung"], [{ kind: "pulse", part: "left-lung", amount: "large", speed: "slow" }]],
-      ["Breathe in, and both lungs swell. Breathe out, and they shrink back. You do this about fifteen times every minute without ever thinking about it.", [], [{ kind: "pulse", part: "right-lung", amount: "large", speed: "slow" }, { kind: "pulse", part: "left-lung", amount: "large", speed: "slow" }]],
+      ["Air comes in through your nose and mouth and goes down the windpipe. Lower down, the windpipe splits into two airways, one for each lung. We have made the lungs see-through so you can follow the air.", ["trachea"], [{ kind: "xray" }, { kind: "flow", via: ["trachea", "right-lung"], tone: "glass" }, { kind: "flow", via: ["trachea", "left-lung"], tone: "glass" }]],
+      ["You have two lungs. The right lung is slightly larger. The airways keep branching inside it, like the branches of a tree, until they are tiny. Watch it swell as the air arrives.", ["right-lung"], [{ kind: "pulse", part: "right-lung", amount: "large", speed: "slow" }, { kind: "glow", part: "right-lung", tone: "info" }]],
+      ["The left lung is a little smaller to leave room for your heart. Together they move oxygen from the air into your blood, and carry carbon dioxide out of it.", ["left-lung"], [{ kind: "pulse", part: "left-lung", amount: "large", speed: "slow" }, { kind: "glow", part: "left-lung", tone: "info" }]],
+      ["Under the lungs is the diaphragm, a big dome-shaped muscle. When it tightens and flattens, it pulls the lungs down and wider, so air rushes in. That is breathing in.", ["diaphragm"], [{ kind: "focus", part: "diaphragm" }, { kind: "slide", part: "diaphragm", dir: "down", amount: "small", speed: "slow" }]],
+      ["Breathe in, and both lungs swell. Breathe out, and they shrink back. You do this about fifteen times every minute without ever thinking about it.", [], [{ kind: "pulse", part: "right-lung", amount: "large", speed: "slow" }, { kind: "pulse", part: "left-lung", amount: "large", speed: "slow" }, { kind: "slide", part: "diaphragm", dir: "down", amount: "small", speed: "slow" }]],
     ],
   },
   {
