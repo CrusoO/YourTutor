@@ -8,6 +8,9 @@ import { currentLocale } from "@/lib/locale";
 import { JARVIS_CSS } from "@/lib/jarvis/ui/css";
 import { parseAttempt } from "@/lib/jarvis/ui/attempt";
 import { isAskable, partSay } from "@/lib/jarvis/parts";
+import { sceneProblem } from "@/lib/jarvis/scene/family";
+import { sceneById } from "@/lib/jarvis/scene/library";
+import { PROVENANCE_NOTE } from "@/lib/jarvis/scene/types";
 import { CLASSES, matchSubject, matchTopic, subjectById, SUBJECTS, topicById, type SubjectId, type Topic, type TopicId } from "@/lib/jarvis/ui/curriculum";
 import { screenCommand, type ScreenCommand } from "@/lib/jarvis/ui/commands";
 import { buildDragMap } from "@/lib/jarvis/ui/drag";
@@ -326,9 +329,20 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
     tell(say("ui.topic.ask", { subject: label }));
   }
 
+  /** An explainer: an authored picture that builds as Brownie speaks. The note says honestly how far it has been checked. */
+  function startScene(sceneId: string) {
+    const scene = sceneById(sceneId);
+    if (!scene) return;
+    planRef.current = null;
+    practiceRef.current = 0;
+    tell(say("ui.scene.intro"), { note: copy(say(PROVENANCE_NOTE[scene.provenance])) });
+    startLesson(sceneProblem(sceneId));
+  }
+
   function pickTopic(id: TopicId) {
     const t = topicById(id);
     if (!t) return;
+    if (t.scene) return startScene(t.scene);
     planRef.current = { topic: id, index: 0, cls: "" };
     setStage({ k: "focus", topic: id });
     tell(say("ui.focus.ask", { topic: topicName(id) }));
@@ -727,7 +741,8 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
   });
   const planNow = planRef.current;
   const planNext = planNow ? topicById(planNow.topic)?.plan[planNow.index + 1] : undefined;
-  const practiceOffer = stage.k === "lesson" && session?.phase === "done" && (!!deps.practice || !!planNext) && !!lastProblemRef.current;
+  const isScene = lastProblemRef.current?.family === "scene";
+  const practiceOffer = stage.k === "lesson" && session?.phase === "done" && (!!deps.practice || !!planNext || isScene) && !!lastProblemRef.current;
   let actions: BarAction[] = [];
   if (stage.k === "welcome") {
     actions = SUBJECTS.map((s) => ({ id: s.id, kind: "choice", label: say(`ui.subject.${s.id}`), onPick: () => pickSubject(s.id) }));
@@ -772,6 +787,21 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
     // hint and stuck live above the message box, so each shows once
     const inHintBar = HELP_PHASES.includes(session.phase);
     actions = session.actions.filter((a) => !(inHintBar && (a.id === "hint" || a.id === "stuck"))).map((a) => ({ id: a.id, kind: a.kind, label: a.label, onPick: () => dispatch(a.event) }));
+  } else if (practiceOffer && isScene) {
+    const sceneId = String((lastProblemRef.current as ParsedProblem).extra?.sceneId ?? "");
+    actions = [
+      { id: "replay", kind: "primary", label: say("ui.scene.replay"), onPick: () => startScene(sceneId) },
+      {
+        id: "another",
+        kind: "secondary",
+        label: say("ui.scene.another"),
+        onPick: () => {
+          endLesson();
+          setStage({ k: "welcome" });
+          tell(say("ui.scene.another.reply"));
+        },
+      },
+    ];
   } else if (practiceOffer) {
     const base = lastProblemRef.current as ParsedProblem;
     actions = [

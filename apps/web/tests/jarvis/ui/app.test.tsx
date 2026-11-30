@@ -418,12 +418,14 @@ describe("the warm start", () => {
     expect(deps.routed[0]).toMatch(/concave mirror/); // the plan step is read by the same code as anything typed
   });
 
-  it("is honest about a subject without lessons and lets the learner pick another", async () => {
+  it("offers the topics of a subject that has explainers, and still lets the learner type a problem", async () => {
     const user = userEvent.setup();
     render(<JarvisApp deps={fakeDeps()} />);
     await user.click(screen.getByRole("button", { name: "Chemistry" }));
-    await waitFor(() => expect(line()).toHaveTextContent(/do not have Chemistry lessons ready yet/));
-    expect(screen.getByRole("button", { name: "Maths" })).toBeInTheDocument();
+    await waitFor(() => expect(line()).toHaveTextContent(/Chemistry, good. Which topic/));
+    expect(screen.getByRole("button", { name: "Acids and bases" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "I have a problem" })).toBeInTheDocument();
+    expect(screen.getByLabelText(/type your problem/i)).toBeInTheDocument();
   });
 
   it("takes a typed subject or topic, and a problem can be typed at any point", async () => {

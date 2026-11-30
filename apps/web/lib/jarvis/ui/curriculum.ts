@@ -5,7 +5,7 @@
  * Nothing here is sent anywhere. The learner's choices live in memory for the visit.
  */
 export type SubjectId = "maths" | "physics" | "chemistry" | "biology" | "other";
-export type TopicId = "light" | "electricity" | "motion" | "force" | "equations";
+export type TopicId = "light" | "electricity" | "motion" | "force" | "equations" | "circuits" | "solving" | "cell" | "photosynthesis" | "butterfly" | "acids" | "watercycle" | "inventions";
 
 export interface Subject {
   id: SubjectId;
@@ -25,15 +25,18 @@ export interface Topic {
   subject: SubjectId;
   /** Lower-case words that mean this topic when the learner types or says it. */
   words: string[];
+  /** Problems the tutor can read and check, in order. Empty for an explainer topic. */
   plan: PlanStep[];
+  /** An explainer topic plays this authored scene instead of a plan (see scene/library). */
+  scene?: string;
 }
 
 export const SUBJECTS: Subject[] = [
-  { id: "maths", ready: true, topics: ["equations"] },
-  { id: "physics", ready: true, topics: ["light", "electricity", "motion", "force"] },
-  { id: "chemistry", ready: false, topics: [] },
-  { id: "biology", ready: false, topics: [] },
-  { id: "other", ready: false, topics: [] },
+  { id: "maths", ready: true, topics: ["equations", "solving"] },
+  { id: "physics", ready: true, topics: ["light", "electricity", "motion", "force", "circuits"] },
+  { id: "chemistry", ready: true, topics: ["acids"] },
+  { id: "biology", ready: true, topics: ["cell", "photosynthesis", "butterfly"] },
+  { id: "other", ready: true, topics: ["watercycle", "inventions"] },
 ];
 
 export const TOPICS: Topic[] = [
@@ -84,6 +87,19 @@ export const TOPICS: Topic[] = [
   },
 ];
 
+const explainer = (id: TopicId, subject: SubjectId, words: string[]): Topic => ({ id, subject, words, plan: [], scene: id });
+
+TOPICS.push(
+  explainer("circuits", "physics", ["series", "parallel"]),
+  explainer("solving", "maths", ["undo", "undoing", "isolate"]),
+  explainer("cell", "biology", ["cell", "cells", "organelle", "organelles", "nucleus", "mitochondria", "membrane", "cytoplasm"]),
+  explainer("photosynthesis", "biology", ["photosynthesis", "chlorophyll", "plant", "plants", "leaf", "leaves"]),
+  explainer("butterfly", "biology", ["butterfly", "butterflies", "caterpillar", "metamorphosis", "lifecycle"]),
+  explainer("acids", "chemistry", ["acid", "acids", "base", "bases", "alkali", "alkalis", "ph", "litmus"]),
+  explainer("watercycle", "other", ["water", "evaporation", "condensation", "precipitation", "rain", "cycle"]),
+  explainer("inventions", "other", ["inventions", "invention", "timeline", "history", "inventors"]),
+);
+
 export const CLASSES = ["6", "7", "8", "9", "10", "11", "12"] as const;
 
 export const subjectById = (id: string): Subject | undefined => SUBJECTS.find((s) => s.id === id);
@@ -92,8 +108,8 @@ export const topicById = (id: string): Topic | undefined => TOPICS.find((t) => t
 const SUBJECT_WORDS: Array<[SubjectId, string[]]> = [
   ["maths", ["maths", "math", "mathematics", "algebra", "arithmetic"]],
   ["physics", ["physics", "science"]],
-  ["chemistry", ["chemistry", "chemical", "chemicals", "atoms", "molecules"]],
-  ["biology", ["biology", "cell", "cells", "plants", "animals"]],
+  ["chemistry", ["chemistry", "chemical", "chemicals", "atoms", "molecules", "acids", "acid"]],
+  ["biology", ["biology", "plants", "animals", "life"]],
 ];
 
 const QUESTION_START = /^(what|why|how|explain|who|when|where|which|is|are|can|does|do|tell|whats)$/;

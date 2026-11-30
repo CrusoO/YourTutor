@@ -22,23 +22,31 @@ export default function WordsPanel({ solution }: { solution: Solution }) {
           </li>
         ))}
       </ol>
-      <h3>{copy({ key: "ui.words.answer" })}</h3>
-      <ul>
-        {solution.answers.map((a, i) => (
-          <li key={i}>
-            <strong>{a.shown}</strong>
-          </li>
-        ))}
-      </ul>
-      <h3>{copy({ key: "ui.words.checks" })}</h3>
-      <ul>
-        {solution.checks.map((c) => (
-          <li key={c.id}>
-            {c.detail} ({copy({ key: c.ok ? "ui.words.pass" : "ui.words.fail" })})
-          </li>
-        ))}
-      </ul>
-      <p>{copy({ key: solution.verified ? "ui.words.verified" : "ui.words.unverified" })}</p>
+      {solution.answers.length ? (
+        <>
+          <h3>{copy({ key: "ui.words.answer" })}</h3>
+          <ul>
+            {solution.answers.map((a, i) => (
+              <li key={i}>
+                <strong>{a.shown}</strong>
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : null}
+      {solution.checks.length ? (
+        <>
+          <h3>{copy({ key: "ui.words.checks" })}</h3>
+          <ul>
+            {solution.checks.map((c) => (
+              <li key={c.id}>
+                {c.detail} ({copy({ key: c.ok ? "ui.words.pass" : "ui.words.fail" })})
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : null}
+      <p>{solution.note ? copy(solution.note) : copy({ key: solution.verified ? "ui.words.verified" : "ui.words.unverified" })}</p>
     </details>
   );
 }

@@ -41,6 +41,10 @@ describe("the plans only promise what the tutor can teach", () => {
   const rc = { screen: () => "ok" as const, families: FAMILIES };
   it("every plan step is a real problem the tutor reads without missing numbers", async () => {
     for (const t of TOPICS) {
+      if (t.scene) {
+        expect(t.plan, t.id).toEqual([]);
+        continue;
+      }
       expect(t.plan.length).toBeGreaterThan(0);
       for (const step of t.plan) {
         const text = uiCopy[step.seedKey];

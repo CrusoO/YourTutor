@@ -1,0 +1,84 @@
+import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import FigureCanvas from "@/components/jarvis/FigureCanvas";
+import JarvisApp from "@/components/jarvis/JarvisApp";
+import { defaultDeps } from "@/components/jarvis/defaultDeps";
+import { renderFigure } from "@/lib/jarvis/figures";
+import { isAskable, partSay } from "@/lib/jarvis/parts";
+import { copy } from "@/lib/jarvis/copy";
+import type { FigureSpec } from "@/lib/jarvis/types";
+
+vi.mock("next/link", () => ({ default: ({ href, children, ...r }: { href: string; children: React.ReactNode }) => <a href={href} {...r}>{children}</a> }));
+
+beforeEach(() => {
+  window.localStorage.clear();
+  vi.unstubAllEnvs();
+  vi.stubEnv("NEXT_PUBLIC_JARVIS_ENABLED", "true");
+});
+afterEach(cleanup);
+
+describe("explainer topics in the conversation (real modules, no fakes)", () => {
+  it("Biology then the animal cell: the picture builds from the first beat, with an honest not-reviewed note", async () => {
+    const user = userEvent.setup();
+    render(<JarvisApp deps={defaultDeps()} />);
+    await user.click(screen.getByRole("button", { name: "Biology" }));
+    await user.click(await screen.findByRole("button", { name: "The animal cell" }));
+    const fig = await screen.findByTestId("jv-figure");
+    expect(fig).toHaveAccessibleName("Diagram: Parts of an animal cell");
+    const thread = screen.getByTestId("jv-thread");
+    expect(thread).toHaveTextContent("Let me show you. Watch the picture build as I explain.");
+    expect(thread).toHaveTextContent("A subject reviewer has not checked it yet");
+    // the title is there at once; parts appear with their beats, so none is drawn before the first beat is spoken
+    expect(within(fig).queryByText("Nucleus")).toBeNull();
+    await waitFor(() => expect(within(fig).getByText("Animal cell")).toBeInTheDocument(), { timeout: 6000 });
+  });
+
+  it("does not offer 'Now you try' for an explainer, and lets the learner tap a part to ask about it", async () => {
+    const user = userEvent.setup();
+    render(<JarvisApp deps={defaultDeps()} />);
+    await user.click(screen.getByRole("button", { name: "Something else" }));
+    await user.click(await screen.findByRole("button", { name: "The water cycle" }));
+    await screen.findByTestId("jv-figure");
+    expect(screen.queryByRole("button", { name: "Now you try" })).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Ask about the picture" }));
+    await waitFor(() => expect(screen.getByTestId("jv-figure").querySelectorAll("[data-part]").length).toBeGreaterThan(0));
+  });
+
+  it("every explainer topic in every ready subject starts a scene", async () => {
+    for (const [subject, topic] of [["Maths", "How to solve one"], ["Physics", "Series and parallel"], ["Chemistry", "Acids and bases"], ["Something else", "Big inventions"]]) {
+      cleanup();
+      const user = userEvent.setup();
+      render(<JarvisApp deps={defaultDeps()} />);
+      await user.click(screen.getByRole("button", { name: subject }));
+      await user.click(await screen.findByRole("button", { name: topic }));
+      expect(await screen.findByTestId("jv-figure"), topic).toBeInTheDocument();
+    }
+  });
+
+  it("a topic typed in words starts the matching scene", async () => {
+    const user = userEvent.setup();
+    render(<JarvisApp deps={defaultDeps()} />);
+    await user.type(await screen.findByLabelText(/type your problem/i), "photosynthesis{Enter}");
+    expect(await screen.findByTestId("jv-figure")).toHaveAccessibleName("Diagram: How a plant makes food");
+  });
+});
+
+describe("the guide cursor", () => {
+  const spec: FigureSpec = { id: "scene", params: {}, data: { sceneId: "butterfly" } };
+  const view = () => renderFigure(spec, { params: {}, cues: [] });
+  const props = { zonesLive: false, onZone: () => undefined, ask: { on: false, askable: (id: string) => isAskable(spec, id), label: (id: string) => copy(partSay(spec, id)!), picked: null, onPart: () => undefined } };
+
+  it("is not there at the start, and flies to the part that just appeared", () => {
+    const v = view();
+    const { rerender } = render(<FigureCanvas view={v} cues={[]} {...props} />);
+    expect(screen.queryByTestId("jv-cursor")).toBeNull();
+    rerender(<FigureCanvas view={v} cues={["b0"]} {...props} />);
+    const c1 = screen.getByTestId("jv-cursor");
+    const first = c1.getAttribute("style");
+    rerender(<FigureCanvas view={v} cues={["b0", "b1"]} {...props} />);
+    expect(screen.getByTestId("jv-cursor").getAttribute("style")).not.toBe(first);
+    rerender(<FigureCanvas view={v} cues={[]} {...props} />); // a new lesson
+    expect(screen.queryByTestId("jv-cursor")).toBeNull();
+  });
+});

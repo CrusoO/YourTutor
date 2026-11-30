@@ -5,6 +5,8 @@
  *  3. split into sentences so Brownie breathes between them and starts talking sooner.
  */
 
+import { speakSymbols } from "./lexicon";
+
 type VoiceLike = { name: string; lang: string; localService?: boolean; default?: boolean };
 
 /** Higher is better. Reads only the voice's name, language and where it runs. */
@@ -67,8 +69,9 @@ export function speakable(text: string): string {
   let t = text;
   t = t.replace(/[*_`#>]+/g, " "); // markdown marks
   t = t.replace(/\p{Extended_Pictographic}/gu, " "); // emoji
-  t = t.replace(/\b1\/(\w)\b/g, "one over $1");
   t = t.replace(/\s×\s*10\^(-?\d+)/g, " times ten to the $1");
+  t = speakSymbols(t); // formulas, ions, fractions, powers, Greek letters and signs
+  t = t.replace(/\b1\/(\w)\b/g, "one over $1");
   for (const [re, to] of UNITS) t = t.replace(re, to);
   t = t.replace(/\s=\s/g, " equals ").replace(/\s\+\s/g, " plus ").replace(/(\w)\s-\s(\w)/g, "$1 minus $2");
   return t.replace(/\s+/g, " ").trim();

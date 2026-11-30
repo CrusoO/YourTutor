@@ -12,7 +12,7 @@
 /** Text to show or speak: a key into the copy tables plus plain parameters (numbers are already formatted strings or numbers). */
 export type Say = { key: string; params?: Record<string, string | number> };
 
-export type FamilyId = "mirror" | "lens" | "formula" | "equation";
+export type FamilyId = "mirror" | "lens" | "formula" | "equation" | "scene";
 
 /** Which way the tutor goes with a typed message. */
 export type RouteKind =
@@ -91,6 +91,8 @@ export interface Solution {
   steps: SolutionStep[];
   checks: CheckResult[];
   verified: boolean; // true only when every check passed and a deterministic path produced the answer
+  /** Replaces the verified / not-verified line in "Show me in words" (scenes use it to say how far they were checked). */
+  note?: Say;
 }
 
 /** A cue is a name that makes part of a figure appear (a ray, a label, the image). The lesson turns cues on in order. */
@@ -116,7 +118,7 @@ export interface FigureState {
   cues: Cue[]; // cues turned on so far
 }
 
-export type ShapeStyle = "axis" | "mirror" | "lens" | "ray1" | "ray2" | "ray3" | "back" | "object" | "image" | "virtualImage" | "point" | "label" | "guide" | "zone" | "bar" | "barAccent" | "handle";
+export type ShapeStyle = "axis" | "mirror" | "lens" | "ray1" | "ray2" | "ray3" | "back" | "object" | "image" | "virtualImage" | "point" | "label" | "guide" | "zone" | "bar" | "barAccent" | "handle" | "node" | "nodeAccent" | "nodeText" | "title" | "caption" | "arrow";
 
 /** Shapes a figure module returns. The canvas draws them; it never computes physics. Coordinates are in the viewBox. */
 export type Shape =
@@ -124,7 +126,7 @@ export type Shape =
   | { t: "poly"; id: string; points: [number, number][]; style: ShapeStyle; cue?: Cue; dashed?: boolean }
   | { t: "path"; id: string; d: string; style: ShapeStyle; cue?: Cue; dashed?: boolean }
   | { t: "circle"; id: string; cx: number; cy: number; r: number; style: ShapeStyle; cue?: Cue }
-  | { t: "rect"; id: string; x: number; y: number; w: number; h: number; style: ShapeStyle; cue?: Cue }
+  | { t: "rect"; id: string; x: number; y: number; w: number; h: number; style: ShapeStyle; cue?: Cue; rx?: number }
   | { t: "text"; id: string; x: number; y: number; text: Say; style: ShapeStyle; anchor?: "start" | "middle" | "end"; cue?: Cue }
   /** A candle-like object: base at (x, y), drawn upward by h (negative h draws it flipped). scaleY lets an image be tall or short. */
   | { t: "object"; id: string; x: number; y: number; h: number; style: ShapeStyle; cue?: Cue; faded?: boolean };

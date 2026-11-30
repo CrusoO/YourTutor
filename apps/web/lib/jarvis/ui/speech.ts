@@ -4,6 +4,7 @@
  * It also reports when it starts and finishes talking, which the stop control and "Talk mode" (mic reopens) use. Every
  * browser feature is guarded, so a browser without speech simply stays silent.
  */
+import { applyLexicon } from "./lexicon";
 import { pickVoice, sentences, speakable } from "./voice";
 
 export class Speaker {
@@ -42,7 +43,7 @@ export class Speaker {
   say(text: string): void {
     if (!this.on || !this.synth || !text.trim() || typeof SpeechSynthesisUtterance === "undefined") return;
     const mine = ++this.gen;
-    const parts = sentences(speakable(text));
+    const parts = sentences(applyLexicon(speakable(text), this.lang));
     try {
       this.synth.cancel?.();
       this.setActive(true);

@@ -189,6 +189,22 @@ export const JARVIS_CSS = `
 .jv-dragtip{fill:var(--c-accent);font:700 12px system-ui,sans-serif;animation:jv-nudge 1.4s ease-in-out infinite}
 @keyframes jv-nudge{0%,100%{opacity:.55}50%{opacity:1}}
 @media (prefers-reduced-motion:reduce){.jv-dragtip{animation:none}}
+.jv-s-node{fill:var(--c-surface-2,var(--c-surface));stroke:var(--c-line);stroke-width:1.5}
+.jv-s-nodeAccent{fill:color-mix(in srgb,var(--c-accent) 12%,var(--c-surface));stroke:var(--c-accent);stroke-width:1.5}
+.jv-s-title{fill:var(--c-text);font:700 17px var(--ff-body,system-ui),sans-serif;stroke:none}
+.jv-s-nodeText{fill:var(--c-text);font:600 14px var(--ff-body,system-ui),sans-serif;stroke:none}
+.jv-s-caption{fill:var(--c-muted);font:500 13px var(--ff-body,system-ui),sans-serif;stroke:none}
+.jv-s-arrow{stroke:var(--c-muted);stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.jv-draw{stroke-dasharray:1;stroke-dashoffset:1;animation:jv-dash .7s ease forwards}
+@keyframes jv-dash{to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.jv-draw{animation:none;stroke-dashoffset:0}}
+:root[data-motion="reduce"] .jv-draw{animation:none;stroke-dashoffset:0}
+.jv-cursor{transition:transform .55s cubic-bezier(.4,0,.2,1),opacity .6s;pointer-events:none}
+.jv-cursor.idle{opacity:0}
+.jv-cursor path{fill:var(--c-warning);stroke:var(--c-bg);stroke-width:1;filter:drop-shadow(0 1px 3px rgba(0,0,0,.35));transform-origin:0 0;animation:jv-twinkle2 1.6s ease-in-out infinite}
+@keyframes jv-twinkle2{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.18) rotate(14deg)}}
+@media (prefers-reduced-motion:reduce){.jv-cursor{transition:none}.jv-cursor path{animation:none}}
+:root[data-motion="reduce"] :is(.jv-cursor,.jv-cursor path){transition:none;animation:none}
 .jv-askhit{fill:transparent;stroke:transparent;cursor:help}
 .jv-askhit.stroke{fill:none;stroke-width:18;stroke-linecap:round}
 .jv-askhit.on{stroke:var(--c-accent);stroke-opacity:.55;fill:var(--c-accent);fill-opacity:.15}

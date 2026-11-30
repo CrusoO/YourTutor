@@ -1,3 +1,4 @@
+import { scenePartSay } from "./scene/render";
 import type { FigureSpec, Say } from "./types";
 
 /**
@@ -11,6 +12,7 @@ const say = (key: string, params?: Record<string, string | number>): Say => (par
 export function partSay(spec: FigureSpec, shapeId: string): Say | null {
   if (spec.id === "mirror" || spec.id === "lens") return opticsPart(spec, shapeId);
   if (spec.id === "relation") return relationPart(shapeId);
+  if (spec.id === "scene") return scenePartSay(spec, shapeId);
   return null;
 }
 

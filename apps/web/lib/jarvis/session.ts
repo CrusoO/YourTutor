@@ -271,7 +271,8 @@ function finishReveal(s: Session, step: Extract<LessonStep, { kind: "reveal" }>)
     line: last?.say ?? s.line,
     chips: last?.chips ?? [],
     figureState: withCues(s.figureState, cues),
-    actions: [act("next", say("session.next"), "primary", { t: "next" })],
+    // "Now you try" only when something to try follows; an explainer simply continues to its recap
+    actions: [act("next", say(s.lesson.steps[s.stepIndex + 1]?.kind === "recap" ? "session.continue" : "session.next"), "primary", { t: "next" })],
   };
 }
 

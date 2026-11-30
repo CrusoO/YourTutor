@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { copy } from "@/lib/jarvis/copy";
 import { keyValue, valueAtX, type DragMap } from "@/lib/jarvis/ui/drag";
 import type { DragSpec, FigureView, Shape } from "@/lib/jarvis/types";
@@ -37,20 +37,59 @@ function Candle({ s }: { s: Extract<Shape, { t: "object" }> }) {
   );
 }
 
-function ShapeEl({ s }: { s: Shape }) {
-  const cls = `jv-s-${s.style} jv-appear`;
-  const dash = "dashed" in s && s.dashed ? "5 4" : undefined;
+/** Where a shape is, as one point: the guide cursor flies there when the shape appears. */
+function shapeCenter(s: Shape): [number, number] | null {
   switch (s.t) {
     case "line":
-      return <line className={cls} x1={s.x1} y1={s.y1} x2={s.x2} y2={s.y2} strokeDasharray={dash} />;
+      return [(s.x1 + s.x2) / 2, (s.y1 + s.y2) / 2];
     case "poly":
-      return <polyline className={cls} points={s.points.map((p) => p.join(",")).join(" ")} strokeDasharray={dash} />;
-    case "path":
-      return <path className={cls} d={s.d} strokeDasharray={dash} />;
+      return s.points.length ? [s.points.reduce((a, p) => a + p[0], 0) / s.points.length, s.points.reduce((a, p) => a + p[1], 0) / s.points.length] : null;
     case "circle":
-      return <circle className={cls} cx={s.cx} cy={s.cy} r={s.r} />;
+      return [s.cx, s.cy];
     case "rect":
-      return <rect className={cls} x={s.x} y={s.y} width={s.w} height={s.h} />;
+      return [s.x + s.w / 2, s.y + s.h / 2];
+    case "text":
+      return [s.x, s.y - 4];
+    case "object":
+      return [s.x, s.y - Math.abs(s.h) / 2];
+    default:
+      return null; // paths are skipped (their centre is not known without measuring)
+  }
+}
+
+/** Where the guide points: the lower-right corner of everything that just appeared, so it never covers the words. */
+function centerOf(shapes: Shape[]): { x: number; y: number } | null {
+  let x2 = -Infinity;
+  let y2 = -Infinity;
+  for (const s of shapes) {
+    if (s.t === "rect") {
+      x2 = Math.max(x2, s.x + s.w - 6);
+      y2 = Math.max(y2, s.y + s.h - 4);
+      continue;
+    }
+    const c = shapeCenter(s);
+    if (!c) continue;
+    x2 = Math.max(x2, c[0] + 10);
+    y2 = Math.max(y2, c[1] + 8);
+  }
+  return Number.isFinite(x2) ? { x: x2, y: y2 } : null;
+}
+
+function ShapeEl({ s }: { s: Shape }) {
+  const dashed = "dashed" in s && s.dashed;
+  const cls = `jv-s-${s.style} jv-appear${dashed ? "" : " jv-draw"}`;
+  const dash = dashed ? "5 4" : undefined;
+  switch (s.t) {
+    case "line":
+      return <line className={cls} pathLength={1} x1={s.x1} y1={s.y1} x2={s.x2} y2={s.y2} strokeDasharray={dash} />;
+    case "poly":
+      return <polyline className={cls} pathLength={1} points={s.points.map((p) => p.join(",")).join(" ")} strokeDasharray={dash} />;
+    case "path":
+      return <path className={cls} pathLength={1} d={s.d} strokeDasharray={dash} />;
+    case "circle":
+      return <circle className={`jv-s-${s.style} jv-appear`} cx={s.cx} cy={s.cy} r={s.r} />;
+    case "rect":
+      return <rect className={`jv-s-${s.style} jv-appear`} x={s.x} y={s.y} width={s.w} height={s.h} rx={s.rx} />;
     case "text":
       return (
         <text className={cls} x={s.x} y={s.y} textAnchor={s.anchor ?? "start"}>
@@ -113,8 +152,32 @@ function AskHit({ s, picked, label, onPick }: { s: Shape; picked: boolean; label
 export default function FigureCanvas({ view, cues, zonesLive, onZone, drag, band, ask }: Props) {
   const svgRef = useRef<SVGSVGElement>(null);
   const dragging = useRef(false);
+  const [cursor, setCursor] = useState<{ x: number; y: number } | null>(null); // the guide: flies to each new part as it appears
+  const [cursorIdle, setCursorIdle] = useState(false); // it fades away a moment after pointing
+  const seenCues = useRef<string[]>(cues);
+  const idleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => {
+    if (idleTimer.current) clearTimeout(idleTimer.current);
+  }, []);
   const [touched, setTouched] = useState(false); // the "drag me" hint goes away after the first move
   const visible = view.shapes.filter((s) => !s.cue || cues.includes(s.cue));
+
+  useEffect(() => {
+    const before = seenCues.current;
+    seenCues.current = cues;
+    if (cues.length < before.length) return setCursor(null); // a new lesson started
+    const added = cues.filter((c) => !before.includes(c));
+    if (!added.length) return;
+    const target = centerOf(view.shapes.filter((s) => s.cue && added.includes(s.cue)));
+    if (target) {
+      setCursor(target);
+      setCursorIdle(false);
+      if (idleTimer.current) clearTimeout(idleTimer.current);
+      idleTimer.current = setTimeout(() => setCursorIdle(true), 3200);
+    }
+    // the guide follows the cues, not every redraw
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cues]);
 
   function xFromPointer(e: PointerEvent): number | null {
     const el = svgRef.current;
@@ -240,6 +303,11 @@ export default function FigureCanvas({ view, cues, zonesLive, onZone, drag, band
         <text className="jv-dragtip" x={h.x + h.w / 2} y={h.y + h.h + 34} textAnchor="middle" aria-hidden="true">
           {copy({ key: "ui.drag.tip" })}
         </text>
+      ) : null}
+      {cursor && !drag?.live ? (
+        <g className={`jv-cursor${cursorIdle ? " idle" : ""}`} style={{ transform: `translate(${cursor.x}px, ${cursor.y}px)` }} aria-hidden="true" data-testid="jv-cursor">
+          <path d="M0 -9 L2.4 -2.6 L9 0 L2.4 2.6 L0 9 L-2.4 2.6 L-9 0 L-2.4 -2.6 Z" />
+        </g>
       ) : null}
       {view.note ? (
         <text className="jv-fnote" x={view.viewBox.w / 2} y={16} textAnchor="middle">
