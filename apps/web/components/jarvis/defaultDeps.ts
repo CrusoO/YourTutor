@@ -10,6 +10,8 @@ import { resolveChoice, routeText } from "@/lib/jarvis/router";
 import { startSession, step } from "@/lib/jarvis/session";
 import type { Family, ParsedProblem } from "@/lib/jarvis/types";
 import type { JarvisDeps } from "@/lib/jarvis/ui/deps";
+import { asrModelFor, LocalAsr } from "@/lib/jarvis/ui/local-listen";
+import { currentLocale } from "@/lib/locale";
 import { NarrationClips } from "@/lib/jarvis/ui/narration";
 import { NeuralVoice } from "@/lib/jarvis/ui/neural";
 import { loadScreen } from "@/lib/jarvis/ui/screen";
@@ -63,5 +65,6 @@ export function defaultDeps(): JarvisDeps {
     draw: jarvisDemoEnabled() ? drawDemo : drawBrownie,
     neural: new NeuralVoice(),
     clips: new NarrationClips(),
+    local: new LocalAsr(asrModelFor(currentLocale())),
   };
 }

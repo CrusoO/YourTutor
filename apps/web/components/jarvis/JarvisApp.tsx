@@ -15,9 +15,10 @@ import { PROVENANCE_NOTE } from "@/lib/jarvis/scene/types";
 import { CLASSES, matchSubject, matchTopic, subjectById, SUBJECTS, topicById, type SubjectId, type Topic, type TopicId } from "@/lib/jarvis/ui/curriculum";
 import { screenCommand, type ScreenCommand } from "@/lib/jarvis/ui/commands";
 import { buildDragMap } from "@/lib/jarvis/ui/drag";
-import { Listener, listenSupported, type ListenError } from "@/lib/jarvis/ui/listen";
+import { Listener, listenSupported, type ListenError, type MicEngine } from "@/lib/jarvis/ui/listen";
+import { DOWNLOAD_MB_ASR, LocalListener, localAsrCapable } from "@/lib/jarvis/ui/local-listen";
 import { DOWNLOAD_MB, neuralCapable, type NeuralState } from "@/lib/jarvis/ui/neural";
-import { MIC_OK_KEY, NEURAL_KEY, readChoice, readFlag, TUTOR_ON_KEY, VOICE_KEY, writeFlag } from "@/lib/jarvis/ui/prefs";
+import { LOCAL_LISTEN_KEY, MIC_OK_KEY, NEURAL_KEY, readChoice, readFlag, TUTOR_ON_KEY, VOICE_KEY, writeFlag } from "@/lib/jarvis/ui/prefs";
 import { LessonRunner } from "@/lib/jarvis/ui/runner";
 import { Speaker } from "@/lib/jarvis/ui/speech";
 import type { JarvisDeps } from "@/lib/jarvis/ui/deps";
@@ -81,6 +82,8 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
   const [speaking, setSpeaking] = useState(false);
   const [listening, setListening] = useState(false);
   const [micNotice, setMicNotice] = useState(false);
+  const [localOffer, setLocalOffer] = useState(false); // the offer to listen on this device
+  const [localPct, setLocalPct] = useState<number | null>(null);
   const [neuralOffer, setNeuralOffer] = useState(false); // the one-time offer to download the natural voice
   const [neuralPct, setNeuralPct] = useState<number | null>(null); // download progress while it loads
   const neuralWanted = useRef(false); // this device can run it and the switch is on
@@ -118,7 +121,8 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
   const micRef = useRef(false);
   const draftRef = useRef("");
   const sendTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const listenerRef = useRef<Listener | null>(null);
+  const listenerRef = useRef<MicEngine | null>(null);
+  const localRef = useRef(false); // listening runs on the device instead of in the browser's service
   const talkRef = useRef(false); // Talk mode: the mic reopens after Brownie finishes speaking
   const silentRef = useRef(0);
   const deniedRef = useRef(0); // how many times the browser refused the microphone this visit
@@ -154,7 +158,10 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
       setVoice(true);
       speaker.set(true);
     }
-    const canListen = jarvisListenEnabled() && listenSupported();
+    // Listening: the browser's own service where it exists, else (or when it fails) a small model on the device.
+    const localOk = !!deps.local && localAsrCapable();
+    const canListen = jarvisListenEnabled() && (listenSupported() || localOk);
+    localRef.current = localOk && (!listenSupported() || readChoice(LOCAL_LISTEN_KEY) === true);
     micRef.current = canListen;
     setMicReady(canListen);
     speaker.subscribe({ onSpeaking: setSpeaking, onIdle: () => reopenRef.current() });
@@ -689,7 +696,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
     }, SEND_BEAT_MS);
   }
 
-  function micFailed(kind: ListenError, l: Listener) {
+  function micFailed(kind: ListenError, l: MicEngine) {
     if (listenerRef.current !== l || !alive.current) return;
     setListening(false);
     if (kind === "silent") {
@@ -709,6 +716,15 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
     talkRef.current = false;
     // A service that cannot be reached will fail the same way every time, so stop offering a mic that only leads to errors.
     if (kind === "network") {
+      // The browser's service cannot be reached: listening on the device is the way forward, if this device can do it.
+      if (deps.local && localAsrCapable() && !localRef.current && readChoice(LOCAL_LISTEN_KEY) !== false) {
+        if (readChoice(LOCAL_LISTEN_KEY) === true) {
+          void loadLocal(true);
+          return;
+        }
+        setLocalOffer(true);
+        return tell(say("ui.mic.network.local"));
+      }
       switchMicOff();
       return tell(say("ui.mic.network"));
     }
@@ -729,16 +745,49 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
     setListening(false);
   }
 
+  /** Downloads the on-device speech model (once), then starts listening with it. */
+  async function loadLocal(startAfter: boolean) {
+    const a = deps.local;
+    if (!a) return;
+    localRef.current = true;
+    a.subscribe((state, pct) => {
+      if (alive.current) setLocalPct(state === "loading" ? pct : null);
+    });
+    const ok = await a.start();
+    a.subscribe(null);
+    if (!alive.current) return;
+    setLocalPct(null);
+    if (ok) {
+      if (startAfter) {
+        push({ who: "brownie", text: copy(say("ui.local.ready")) });
+        beginListening(true);
+      }
+      return;
+    }
+    localRef.current = false;
+    switchMicOff();
+    tell(say("ui.local.failed"));
+  }
+
   function beginListening(fromTap: boolean) {
     if (!micRef.current) return;
-    if (readChoice(MIC_OK_KEY) !== true) {
+    if (localRef.current) {
+      // on-device listening: nothing leaves the device, so no "may be sent to its maker" notice; the model may need fetching first
+      const a = deps.local;
+      if (!a) return;
+      if (!a.ready) {
+        if (readChoice(LOCAL_LISTEN_KEY) === true) void loadLocal(true);
+        else if (fromTap) setLocalOffer(true);
+        return;
+      }
+    } else if (readChoice(MIC_OK_KEY) !== true) {
       if (fromTap) setMicNotice(true); // the first time, the notice comes before the microphone
       return;
     }
     speaker.stop(); // the mic stops speech at once
     cancelSend();
     listenerRef.current?.abort();
-    const l = new Listener(currentLocale());
+    const l: MicEngine = localRef.current && deps.local ? new LocalListener(deps.local, currentLocale(), deps.capture) : new Listener(currentLocale());
     listenerRef.current = l;
     reopenWaitRef.current = false;
     if (fromTap) {
@@ -1208,6 +1257,41 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
               >
                 {copy(say("ui.voice.stop"))}
               </button>
+            ) : null}
+            {localOffer && localPct === null ? (
+              <div className="jv-notice" role="group" aria-label={copy(say("ui.local.notice.label"))} data-testid="jv-local-notice">
+                <p>{copy(say("ui.local.notice", { mb: DOWNLOAD_MB_ASR }))}</p>
+                <div className="jv-acts">
+                  <button
+                    type="button"
+                    className="jv-btn pri"
+                    onClick={() => {
+                      writeFlag(LOCAL_LISTEN_KEY, true);
+                      setLocalOffer(false);
+                      void loadLocal(true);
+                    }}
+                  >
+                    {copy(say("ui.local.yes"))}
+                  </button>
+                  <button
+                    type="button"
+                    className="jv-btn sec"
+                    onClick={() => {
+                      writeFlag(LOCAL_LISTEN_KEY, false);
+                      setLocalOffer(false);
+                      if (!listenSupported() || !localRef.current) switchMicOff();
+                      tell(say("ui.mic.network"));
+                    }}
+                  >
+                    {copy(say("ui.local.no"))}
+                  </button>
+                </div>
+              </div>
+            ) : null}
+            {localPct !== null ? (
+              <p className="jv-prep" role="status" data-testid="jv-local-progress">
+                {copy(say("ui.local.progress", { pct: localPct }))}
+              </p>
             ) : null}
             {neuralOffer && neuralPct === null ? (
               <div className="jv-notice" role="group" aria-label={copy(say("ui.neural.notice.label"))} data-testid="jv-neural-notice">

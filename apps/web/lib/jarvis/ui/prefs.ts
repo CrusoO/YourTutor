@@ -5,6 +5,8 @@ export const TUTOR_ON_KEY = "yt_jarvis_on";
 export const VOICE_KEY = "yt_jarvis_voice";
 /** The learner's answer to the natural-voice download offer: "1" Download, "0" Not now. Unset until they choose. */
 export const NEURAL_KEY = "yt_jarvis_neural";
+/** The learner's answer to the on-device listening offer: "1" Download, "0" Not now. Unset until they choose. */
+export const LOCAL_LISTEN_KEY = "yt_jarvis_local_listen";
 export const MIC_OK_KEY = "yt_jarvis_mic_ok";
 
 export function readFlag(key: string, fallback: boolean): boolean {

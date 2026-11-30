@@ -15,6 +15,14 @@ type Recognition = {
   abort?(): void;
 };
 
+/** What the screen needs from a listener: the browser's speech recognition, or listening on the device. */
+export interface MicEngine {
+  readonly active: boolean;
+  start(h: ListenHandlers): boolean;
+  stop(): void;
+  abort(): void;
+}
+
 export type ListenError = "denied" | "silent" | "network" | "other";
 
 export interface ListenHandlers {

@@ -2,6 +2,7 @@ import type { FigureSpec, FigureState, FigureView, LearnerState, Lesson, ParsedP
 import type { Session, SessionEvent, StepResult } from "../session-types";
 import type { AskFn } from "../ask-types";
 import type { DrawFn } from "../draw";
+import type { Capture, LocalAsr } from "./local-listen";
 import type { NarrationClips } from "./narration";
 import type { NeuralVoice } from "./neural";
 import type { Diagnose } from "./runner";
@@ -43,4 +44,8 @@ export interface JarvisDeps {
   neural?: NeuralVoice;
   /** Pre-recorded lines (the authored scene sentences). Absent: every line is spoken live. */
   clips?: NarrationClips;
+  /** Listening on the device (a small speech model in a worker), for when the browser's own service is missing or unreachable. Absent: no such fallback. */
+  local?: LocalAsr;
+  /** Where on-device listening reads the microphone from. Tests pass a fake; the real one is the default. */
+  capture?: Capture;
 }
