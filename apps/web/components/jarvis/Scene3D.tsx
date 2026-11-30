@@ -6,7 +6,7 @@ import { objectById } from "@/lib/jarvis/scene/objects";
 import { cueMap } from "@/lib/jarvis/scene/render";
 import type { Object3DScene } from "@/lib/jarvis/scene/types";
 import { buildObject, disposeObject, readPalette, type BuiltObject } from "@/lib/jarvis/scene/three-build";
-import { buildShapeObject } from "@/lib/jarvis/scene/three-shape";
+import { buildShapeObject, roleColor } from "@/lib/jarvis/scene/three-shape";
 
 /** True when this browser can make a WebGL context (some cannot, and some low-end devices refuse). */
 export function webglAvailable(): boolean {
@@ -26,6 +26,12 @@ interface Props {
   /** What to show when WebGL is not available or the 3D library could not load: the flat labelled diagram. */
   fallback: ReactNode;
 }
+
+const SPEED = { slow: 0.6, normal: 1, fast: 1.7 } as const;
+const AMOUNT = { small: 0.04, normal: 0.09, large: 0.17 } as const;
+const DIRS = { up: [0, 1, 0], down: [0, -1, 0], left: [-1, 0, 0], right: [1, 0, 0] } as const;
+/** 0 to 1 and back, smooth. */
+const swing = (x: number) => 0.5 - 0.5 * Math.cos(x * Math.PI * 2);
 
 const REDUCED = () => {
   try {
@@ -127,6 +133,41 @@ export default function Scene3D({ scene, cues, ask, fallback }: Props) {
       host.appendChild(spark);
 
       let lastCues: string[] = [];
+      // what the object does while the current beat is spoken (see Action in the scene types)
+      let actBeat = -2;
+      let flows: Array<{ group: import("three").Group; curve: import("three").CatmullRomCurve3; speed: number; via: string[]; n: number }> = [];
+      const clearFlows = () => {
+        for (const f of flows) {
+          built.root.remove(f.group);
+          f.group.traverse((o) => {
+            const m = o as import("three").Mesh;
+            m.geometry?.dispose();
+            (m.material as import("three").Material | undefined)?.dispose();
+          });
+        }
+        flows = [];
+      };
+      const startFlows = (beat: number) => {
+        clearFlows();
+        for (const a of scene.beats[beat]?.acts ?? []) {
+          if (a.kind !== "flow" || !a.via) continue;
+          const pts = a.via.map((id) => built.parts.get(id)?.anchor).filter((v): v is import("three").Vector3 => !!v).map((v) => v.clone());
+          if (pts.length < 2) continue;
+          const group = new three.Group();
+          const n = 12;
+          const colour = new three.Color(roleColor(a.tone ?? "danger", palette));
+          for (let i = 0; i < n; i++) {
+            const dot = new three.Mesh(
+              new three.SphereGeometry(radius * 0.04, 10, 8),
+              new three.MeshBasicMaterial({ color: colour, depthTest: false, transparent: true, opacity: 0.95 }),
+            );
+            dot.renderOrder = 10; // drawn over the surface, so the flow can be seen inside a solid part
+            group.add(dot);
+          }
+          built.root.add(group);
+          flows.push({ group, curve: new three.CatmullRomCurve3(pts), speed: SPEED[a.speed ?? "normal"], via: a.via, n });
+        }
+      };
       let sparkTimer: ReturnType<typeof setTimeout> | null = null;
       let w = 0;
       let h = 0;
@@ -203,6 +244,31 @@ export default function Scene3D({ scene, cues, ask, fallback }: Props) {
         // newly revealed parts: point the spark at the latest
         const now3 = cuesRef.current;
         if (now3.length < lastCues.length) for (const id of shown.keys()) shown.set(id, 0);
+        // the beat being spoken now is the latest cue; its actions run until the next beat starts
+        const beatIdx = now3.reduce((m, c) => (/^b\d+$/.test(c) ? Math.max(m, Number(c.slice(1))) : m), -1);
+        if (beatIdx !== actBeat) {
+          actBeat = beatIdx;
+          startFlows(beatIdx);
+        }
+        const acts = reduced ? [] : (scene.beats[beatIdx]?.acts ?? []);
+        const secs = now / 1000;
+        const grow2 = new Map<string, number>();
+        const lift = new Map<string, import("three").Vector3>();
+        const lit = new Map<string, { k: number; tone: string }>();
+        pivot.position.set(0, 0, 0);
+        for (const a of acts) {
+          const sp = SPEED[a.speed ?? "normal"];
+          const amt = AMOUNT[a.amount ?? "normal"];
+          if (a.kind === "pulse" && a.part) grow2.set(a.part, 1 + amt * swing(secs * 1.1 * sp));
+          else if (a.kind === "glow" && a.part) lit.set(a.part, { k: 0.35 + 0.65 * swing(secs * 0.7 * sp), tone: a.tone ?? "warning" });
+          else if (a.kind === "slide") {
+            const d = DIRS[a.dir ?? "up"];
+            const phase = (secs * 0.3 * sp) % 1;
+            const dist = radius * amt * 5 * (a.repeat === "restart" ? phase * phase * 3.2 : swing(secs * 0.35 * sp)); // a launch speeds up, then starts again
+            if (a.part) lift.set(a.part, new three.Vector3(d[0] * dist, d[1] * dist, d[2] * dist));
+            else pivot.position.set(d[0] * dist, d[1] * dist, d[2] * dist);
+          } else if (a.kind === "spin") pivot.rotation.y += dt * 0.9 * sp;
+        }
         const added = now3.filter((c) => !lastCues.includes(c));
         lastCues = now3;
         const target = [...built.parts.keys()].filter((id) => added.includes(cueFor[id]));
@@ -224,20 +290,32 @@ export default function Scene3D({ scene, cues, ask, fallback }: Props) {
           shown.set(id, t);
           const grow = t <= 0 ? 0.0001 : t >= 1 ? 1 : 1 - Math.pow(1 - t, 3);
           p.group.visible = t > 0.001;
-          p.group.scale.setScalar(Math.max(0.0001, grow));
+          p.group.scale.setScalar(Math.max(0.0001, grow * (grow2.get(id) ?? 1)));
           p.group.position.copy(p.anchor).multiplyScalar(1 - p.group.scale.x);
+          const off = lift.get(id);
+          if (off) p.group.position.add(off);
           const picked = askRef.current.picked === id;
+          const glowNow = lit.get(id);
           p.group.traverse((n) => {
             const m = (n as import("three").Mesh).material as import("three").MeshStandardMaterial | undefined;
             if (!m || !("emissive" in m)) return;
             if (picked) {
               m.emissive.setHex(0x335599);
               m.emissiveIntensity = 0.9;
+            } else if (glowNow) {
+              m.emissive.set(roleColor(glowNow.tone as Parameters<typeof roleColor>[0], palette));
+              m.emissiveIntensity = 0.15 + 0.75 * glowNow.k;
             } else {
               m.emissive.setHex(m.userData.baseEmissive ?? 0);
               m.emissiveIntensity = m.userData.baseEmissiveIntensity ?? 1;
             }
           });
+        }
+        for (const f of flows) {
+          const live = f.via.every((id) => (shown.get(id) ?? 0) >= 0.6);
+          f.group.visible = live;
+          if (!live) continue;
+          f.group.children.forEach((dot, i) => dot.position.copy(f.curve.getPointAt((secs * 0.22 * f.speed + i / f.n) % 1)));
         }
         pivot.updateMatrixWorld(true);
 
@@ -275,6 +353,7 @@ export default function Scene3D({ scene, cues, ask, fallback }: Props) {
         canvas.removeEventListener("pointerdown", onDown);
         canvas.removeEventListener("pointermove", onMove);
         canvas.removeEventListener("pointerup", onUp);
+        clearFlows();
         pins.forEach((p) => p.remove());
         spark.remove();
         disposeObject(built);

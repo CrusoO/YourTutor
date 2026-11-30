@@ -1,54 +1,60 @@
 import { SHAPE_EXAMPLES } from "./scene/shape/examples";
+import type { Action } from "./scene/types";
 
 /**
  * Demo answers for 3D objects: each is what a live planner would send for a question about a thing with parts, built from the shape
- * language's example objects. Fixed text, no model. The words are plain descriptions, marked "written by a model, not checked".
+ * language's example objects. Fixed text, no model. Each beat is a few sentences and the object acts them out (blood flows, the
+ * lungs breathe, the engine fires). The words are plain descriptions, marked "written by a model, not checked".
  */
+type DemoBeat = [say: string, reveals: string[], acts?: Action[]];
+
 interface DemoObject {
   match: RegExp;
   example: string;
   title: string;
   parts: Record<string, [label: string, meaning: string]>;
-  beats: Array<[say: string, reveals: string[]]>;
+  beats: DemoBeat[];
 }
 
 export const DEMO_OBJECTS: DemoObject[] = [
   {
     match: /heart|cardiac/i,
     example: "heart",
-    title: "The heart",
+    title: "How the heart pumps blood",
     parts: {
-      "right-atrium": ["Right atrium", "It receives blood coming back from the body."],
+      "right-atrium": ["Right atrium", "A small chamber that collects blood returning from the body."],
       "right-ventricle": ["Right ventricle", "It pumps that blood to the lungs to pick up oxygen."],
-      "left-atrium": ["Left atrium", "It receives fresh, oxygen-rich blood from the lungs."],
-      "left-ventricle": ["Left ventricle", "The strongest chamber. It pumps blood out to the whole body."],
-      aorta: ["Aorta", "The big artery that carries blood from the heart to the body."],
+      "left-atrium": ["Left atrium", "Collects fresh, oxygen-rich blood coming back from the lungs."],
+      "left-ventricle": ["Left ventricle", "The strongest chamber. It pushes blood out to the whole body."],
+      aorta: ["Aorta", "The biggest artery. It carries blood from the heart to the body."],
     },
     beats: [
-      ["Blood returns from the body into the right atrium.", ["right-atrium"]],
-      ["The right ventricle pumps it to the lungs to pick up oxygen.", ["right-ventricle"]],
-      ["Oxygen-rich blood comes back into the left atrium.", ["left-atrium"]],
-      ["The strong left ventricle pushes it out to the whole body.", ["left-ventricle"]],
-      ["It leaves through the aorta, the body's largest artery.", ["aorta"]],
+      ["Blood that has delivered its oxygen to the body comes back to the heart. It first collects in the right atrium, a small chamber that works like a waiting room.", ["right-atrium"], [{ kind: "glow", part: "right-atrium", tone: "info" }]],
+      ["When the right atrium squeezes, the blood flows down into the right ventricle. This chamber pumps the blood to the lungs, where it picks up fresh oxygen. Watch the blue blood move.", ["right-ventricle"], [{ kind: "flow", via: ["right-atrium", "right-ventricle"], tone: "info" }, { kind: "pulse", part: "right-ventricle" }]],
+      ["After the lungs, the blood is full of oxygen and returns to the left atrium. This is the second waiting room, this time for oxygen-rich blood.", ["left-atrium"], [{ kind: "glow", part: "left-atrium", tone: "danger" }]],
+      ["Next it drops into the left ventricle. This is the strongest part of the heart, with a thick muscle wall, because it has to push blood all around your body. See how strongly it squeezes.", ["left-ventricle"], [{ kind: "flow", via: ["left-atrium", "left-ventricle"], tone: "danger" }, { kind: "pulse", part: "left-ventricle", amount: "large" }]],
+      ["The blood leaves through the aorta, the biggest artery in the body. From here it travels to your brain, your muscles and every other part of you.", ["aorta"], [{ kind: "flow", via: ["left-ventricle", "aorta"], tone: "danger", speed: "fast" }]],
+      ["Now watch the whole heart at work. Both sides beat together: the chambers fill, then squeeze. That is the lub-dub sound a doctor hears. At rest it happens roughly seventy times a minute, all day and all night.", [], [{ kind: "pulse", part: "left-ventricle" }, { kind: "pulse", part: "right-ventricle" }, { kind: "flow", via: ["left-ventricle", "aorta"], tone: "danger" }]],
     ],
   },
   {
     match: /lung|breath|breathing/i,
     example: "lungs",
-    title: "The lungs",
+    title: "How the lungs breathe",
     parts: {
-      "right-lung": ["Right lung", "It takes in air and passes oxygen into the blood."],
+      "right-lung": ["Right lung", "A little larger. It takes in air and passes oxygen into the blood."],
       "left-lung": ["Left lung", "A little smaller, to leave room for the heart."],
     },
     beats: [
-      ["You have two lungs. The right one is a little bigger.", ["right-lung"]],
-      ["The left lung is smaller, to leave room for the heart.", ["left-lung"]],
+      ["You have two lungs. When you breathe in, your chest muscles pull down and the lungs fill with air, a bit like soft sponges. The right lung is slightly larger. Watch it swell.", ["right-lung"], [{ kind: "pulse", part: "right-lung", amount: "large", speed: "slow" }]],
+      ["The left lung is a little smaller to leave room for your heart. Together they move oxygen from the air into your blood, and carry carbon dioxide out of it.", ["left-lung"], [{ kind: "pulse", part: "left-lung", amount: "large", speed: "slow" }]],
+      ["Breathe in, and both lungs swell. Breathe out, and they shrink back. You do this about fifteen times every minute without ever thinking about it.", [], [{ kind: "pulse", part: "right-lung", amount: "large", speed: "slow" }, { kind: "pulse", part: "left-lung", amount: "large", speed: "slow" }]],
     ],
   },
   {
     match: /rocket|spaceship|launch/i,
     example: "rocket",
-    title: "A rocket",
+    title: "How a rocket lifts off",
     parts: {
       nose: ["Nose cone", "A pointed tip that slices through the air."],
       body: ["Body", "Holds the fuel and everything the rocket carries."],
@@ -56,38 +62,41 @@ export const DEMO_OBJECTS: DemoObject[] = [
       engine: ["Engine", "Burns fuel and pushes hot gas down, which pushes the rocket up."],
     },
     beats: [
-      ["The nose cone is shaped to slice through the air.", ["nose"]],
-      ["The body holds the fuel and the cargo.", ["body"]],
-      ["Fins keep the rocket flying straight.", ["fins"]],
-      ["The engine pushes hot gas down, so the rocket goes up.", ["engine"]],
+      ["A rocket starts with the nose cone. Its pointed shape slices through the air, so less of the engine push is wasted fighting the air.", ["nose"], [{ kind: "glow", part: "nose" }]],
+      ["The long body holds tanks of fuel and the cargo, such as a satellite or astronauts. At the start, most of a rocket's weight is fuel.", ["body"], [{ kind: "glow", part: "body" }]],
+      ["Fins at the bottom keep the rocket flying straight, a bit like the feathers on an arrow.", ["fins"], [{ kind: "glow", part: "fins" }]],
+      ["The engine burns the fuel and shoots hot gas downwards, very fast. By Newton's third law, the gas pushes the rocket upwards with an equal force. See the fuel flow down into the engine.", ["engine"], [{ kind: "flow", via: ["body", "engine"], tone: "warning", speed: "fast" }, { kind: "glow", part: "engine", tone: "warning" }]],
+      ["Liftoff! As long as the engine pushes up harder than gravity pulls down, the rocket speeds up and climbs.", [], [{ kind: "slide", dir: "up", amount: "large", repeat: "restart" }, { kind: "glow", part: "engine", tone: "warning", speed: "fast" }]],
     ],
   },
   {
     match: /tooth|teeth/i,
     example: "tooth",
-    title: "A tooth",
+    title: "Parts of a tooth",
     parts: {
       crown: ["Crown", "The part you can see, covered in hard enamel."],
       root: ["Root", "Holds the tooth firmly in the jaw."],
     },
     beats: [
-      ["The crown is the part you see. It is covered in hard enamel.", ["crown"]],
-      ["The root holds the tooth firmly in your jaw.", ["root"]],
+      ["The crown is the part of the tooth you can see. It is covered by enamel, the hardest material in your body, which protects the tooth from everything you chew.", ["crown"], [{ kind: "glow", part: "crown", tone: "warning" }]],
+      ["Below the gum is the root. It anchors the tooth firmly in your jawbone. Some back teeth have two roots, to grip even harder.", ["root"], [{ kind: "glow", part: "root", tone: "warning" }]],
+      ["When you bite, the crown takes the force and the root passes it into your jaw, so the tooth stays steady. Watch the crown press down.", [], [{ kind: "slide", part: "crown", dir: "down", amount: "small" }]],
     ],
   },
   {
     match: /artery|vein|vessel|blood vessel|branch/i,
     example: "y-branch",
-    title: "A blood vessel that splits",
+    title: "How blood vessels branch",
     parts: {
       trunk: ["Main vessel", "A wide vessel carrying blood."],
-      "left-branch": ["Left branch", "One of the two smaller vessels it splits into."],
-      "right-branch": ["Right branch", "The other smaller vessel."],
+      "left-branch": ["Left branch", "One of the two narrower vessels it splits into."],
+      "right-branch": ["Right branch", "The other narrower vessel."],
     },
     beats: [
-      ["Blood flows along a wide main vessel.", ["trunk"]],
-      ["It splits, and one branch goes left.", ["left-branch"]],
-      ["The other branch goes right, so blood reaches more places.", ["right-branch"]],
+      ["Blood travels through tubes called blood vessels. This wide one is like a main road, carrying a lot of blood at once.", ["trunk"], [{ kind: "glow", part: "trunk", tone: "danger" }]],
+      ["Then the vessel splits. Each branch is narrower, so the blood spreads out toward different places. Watch the blood take the left branch.", ["left-branch"], [{ kind: "flow", via: ["trunk", "left-branch"], tone: "danger" }]],
+      ["The other branch goes the opposite way. Vessels keep branching again and again until they are as thin as a hair, so oxygen can reach every tiny corner of the body.", ["right-branch"], [{ kind: "flow", via: ["trunk", "right-branch"], tone: "danger" }]],
+      ["Now see both at once. Where the vessel splits, the flow divides between the two branches.", [], [{ kind: "flow", via: ["trunk", "left-branch"], tone: "danger" }, { kind: "flow", via: ["trunk", "right-branch"], tone: "danger" }]],
     ],
   },
 ];
@@ -106,7 +115,7 @@ export function demoObjectWire(question: string): unknown | null {
       provenance: "model",
       shape: ex.spec,
       parts: Object.entries(d.parts).map(([id, [label, meaning]]) => ({ id, label, meaning })),
-      beats: d.beats.map(([say, reveals]) => ({ say, reveals })),
+      beats: d.beats.map(([say, reveals, acts]) => (acts ? { say, reveals, acts } : { say, reveals })),
     },
   };
 }

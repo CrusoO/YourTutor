@@ -1,6 +1,6 @@
 import type { Say } from "../types";
 import { dynamicText, forgetDynamicScene, newDynamicId, rememberDynamicScene } from "./author";
-import type { Beat, Provenance, Scene } from "./types";
+import { ACTION_AMOUNTS, ACTION_DIRS, ACTION_KINDS, ACTION_REPEATS, ACTION_SPEEDS, ACTION_TONES, type Action, type Beat, type Provenance, type Scene } from "./types";
 import { validateShape } from "./shape/validate";
 import { validateScene } from "./validate";
 
@@ -34,6 +34,36 @@ export function sceneFromWire(wire: unknown): Scene | null {
   }
 }
 
+const oneOf = <T extends string>(list: readonly T[], v: unknown): T | undefined | null => (v === undefined ? undefined : typeof v === "string" && (list as readonly string[]).includes(v) ? (v as T) : null);
+
+/** The actions of one beat, from plain data. Anything not in the closed lists makes the whole scene refused (null). */
+function actsOf(raw: unknown): Action[] | null {
+  if (!Array.isArray(raw)) return null;
+  const out: Action[] = [];
+  for (const a of raw) {
+    if (!isObj(a)) return null;
+    const kind = oneOf(ACTION_KINDS, a.kind);
+    const speed = oneOf(ACTION_SPEEDS, a.speed);
+    const amount = oneOf(ACTION_AMOUNTS, a.amount);
+    const dir = oneOf(ACTION_DIRS, a.dir);
+    const tone = oneOf(ACTION_TONES, a.tone);
+    const repeat = oneOf(ACTION_REPEATS, a.repeat);
+    if (!kind || speed === null || amount === null || dir === null || tone === null || repeat === null) return null;
+    if (a.part !== undefined && typeof a.part !== "string") return null;
+    if (a.via !== undefined && !(Array.isArray(a.via) && a.via.every((v) => typeof v === "string"))) return null;
+    const act: Action = { kind };
+    if (a.part !== undefined) act.part = a.part as string;
+    if (a.via !== undefined) act.via = a.via as string[];
+    if (speed) act.speed = speed;
+    if (amount) act.amount = amount;
+    if (dir) act.dir = dir;
+    if (tone) act.tone = tone;
+    if (repeat) act.repeat = repeat;
+    out.push(act);
+  }
+  return out;
+}
+
 function beatsOf(raw: unknown, say: (v: unknown) => Say | null): Beat[] | null {
   if (!Array.isArray(raw)) return null;
   const out: Beat[] = [];
@@ -41,7 +71,9 @@ function beatsOf(raw: unknown, say: (v: unknown) => Say | null): Beat[] | null {
     if (!isObj(b) || !Array.isArray(b.reveals) || !b.reveals.every((x) => typeof x === "string")) return null;
     const s = say(b.say);
     if (!s) return null;
-    out.push({ say: s, reveals: b.reveals as string[] });
+    const acts = b.acts === undefined ? undefined : actsOf(b.acts);
+    if (acts === null) return null;
+    out.push(acts ? { say: s, reveals: b.reveals as string[], acts } : { say: s, reveals: b.reveals as string[] });
   }
   return out;
 }

@@ -36,11 +36,41 @@ export type DrawnConcept = (typeof DRAWN_CONCEPTS)[number];
  */
 export type Provenance = "computed" | "reviewed" | "unreviewed" | "model";
 
+/**
+ * What a 3D object DOES while a beat is spoken. A closed list: the author picks one and a few named settings, the viewer does the
+ * moving. `pulse` makes a part beat or breathe, `glow` lights it up, `flow` sends small particles along a route through the named
+ * parts (blood, current, heat), `slide` moves a part (or the whole object) along a direction and back, `spin` turns the whole object.
+ */
+export const ACTION_KINDS = ["pulse", "glow", "flow", "slide", "spin"] as const;
+export type ActionKind = (typeof ACTION_KINDS)[number];
+export const ACTION_SPEEDS = ["slow", "normal", "fast"] as const;
+export const ACTION_AMOUNTS = ["small", "normal", "large"] as const;
+export const ACTION_DIRS = ["up", "down", "left", "right"] as const;
+export const ACTION_REPEATS = ["bounce", "restart"] as const;
+export const ACTION_TONES = ["accent", "warning", "teal", "info", "danger", "neutral", "metal", "glass", "bone", "tissue"] as const;
+
+export interface Action {
+  kind: ActionKind;
+  /** The part it acts on. Left out for `slide` and `spin` it means the whole object. Not used by `flow`. */
+  part?: string;
+  /** `flow` only: the parts the particles pass through, in order (2 to 4). */
+  via?: string[];
+  speed?: (typeof ACTION_SPEEDS)[number];
+  amount?: (typeof ACTION_AMOUNTS)[number];
+  dir?: (typeof ACTION_DIRS)[number];
+  /** `slide` only: "bounce" goes out and comes back; "restart" speeds up and starts again (a launch). */
+  repeat?: (typeof ACTION_REPEATS)[number];
+  /** `flow` and `glow`: the colour of the particles or the light. */
+  tone?: (typeof ACTION_TONES)[number];
+}
+
 export interface Beat {
   /** The sentence Brownie says while the nodes below appear. */
   say: Say;
-  /** Node ids revealed by this beat, in the order they draw. */
+  /** Node ids revealed by this beat, in the order they draw. A beat may name a part that is already showing, to carry an action. */
   reveals: string[];
+  /** 3D scenes only: what the object does while this beat is spoken (at most 3 things). */
+  acts?: Action[];
 }
 
 export interface Part {

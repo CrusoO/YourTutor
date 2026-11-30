@@ -12,13 +12,14 @@ export const LIMITS = {
   title: 40,
   label: 26,
   meaning: 240,
-  beat: 220,
+  beat: 420,
   cell: 34,
   structureParts: [2, 9],
   processStages: [2, 6],
   comparisonRows: [1, 5],
   timelineEvents: [2, 6],
   beats: [1, 12],
+  actionsPerBeat: 3,
 } as const;
 
 export interface SceneCheck {
@@ -118,7 +119,22 @@ export function validateScene(s: Scene): SceneCheck {
   const seen: string[] = [];
   for (const [i, b] of s.beats.entries()) {
     short(b.say, LIMITS.beat, `beat ${i + 1}`);
-    need(b.reveals.length > 0, `beat ${i + 1} reveals nothing`);
+    const acts = b.acts ?? [];
+    need(b.reveals.length > 0 || acts.length > 0, `beat ${i + 1} reveals nothing`);
+    if (acts.length) {
+      need(s.concept === "object3d", `beat ${i + 1}: only a 3D object can have actions`);
+      within(acts.length, [1, LIMITS.actionsPerBeat], `actions of beat ${i + 1}`);
+      for (const a of acts) {
+        const known = (id: string | undefined) => !!id && ids.includes(id);
+        if (a.kind === "flow") {
+          need(!!a.via && a.via.length >= 2 && a.via.length <= 4 && a.via.every((v) => known(v)), `beat ${i + 1}: a flow needs 2 to 4 known parts in "via"`);
+        } else if (a.kind === "pulse" || a.kind === "glow") {
+          need(known(a.part), `beat ${i + 1}: ${a.kind} needs a known part`);
+        } else if (a.part !== undefined) {
+          need(known(a.part), `beat ${i + 1}: ${a.kind} names an unknown part "${a.part}"`);
+        }
+      }
+    }
     for (const id of b.reveals) {
       need(ids.includes(id), `beat ${i + 1} reveals unknown node "${id}"`);
       need(!seen.includes(id), `node "${id}" is revealed twice`);
