@@ -337,7 +337,7 @@ describe("header and menu", () => {
     const menu = screen.getByTestId("jv-menu");
     expect(more).toHaveAttribute("aria-expanded", "true");
     expect(within(menu).getByRole("button", { name: "New conversation" })).toBeInTheDocument();
-    expect(await within(menu).findByRole("checkbox", { name: "Voice replies" })).not.toBeChecked();
+    expect(within(menu).queryByRole("checkbox", { name: "Voice replies" })).toBeNull(); // voice is automatic; only "turn off the voice" changes it
     expect(within(menu).getByRole("checkbox", { name: "Use the guided tutor" })).toBeChecked();
     await user.keyboard("{Escape}");
     expect(screen.queryByTestId("jv-menu")).toBeNull();
@@ -351,9 +351,9 @@ describe("header and menu", () => {
     expect(html).not.toContain("Voice replies");
     expect(html).not.toContain("Stop speaking");
     expect(html).not.toContain('data-testid="jv-mic"');
+    stubMic();
     render(<JarvisApp deps={fakeDeps()} />);
-    await openMenu(user);
-    expect(await screen.findByRole("checkbox", { name: "Voice replies" })).toBeInTheDocument();
+    expect(await screen.findByTestId("jv-mic")).toBeInTheDocument();
   });
 
   it("New conversation clears the thread but keeps what was learned", async () => {
@@ -393,16 +393,13 @@ describe("header and menu", () => {
 });
 
 describe("voice replies", () => {
-  it("keeps voice off until switched on, then speaks each new line and offers Stop speaking", async () => {
+  it("is on by itself: speaks each new line and offers Stop speaking, with no switch to turn it on", async () => {
     const user = userEvent.setup();
     const spoken = stubSpeech();
     render(<JarvisApp deps={fakeDeps()} />);
     await typeAndSend(user, "hi there");
     await waitFor(() => expect(line()).toHaveTextContent("Hello there."));
-    expect(spoken).toHaveLength(0);
-    await openMenu(user);
-    await user.click(await screen.findByRole("checkbox", { name: "Voice replies" })); // this tap is the gesture
-    expect(spoken.map((u) => u.text)).toEqual(["Hello there."]);
+    await waitFor(() => expect(spoken.map((u) => u.text)).toEqual(["Hello there."]));
     const stop = await screen.findByRole("button", { name: "Stop speaking" });
     await typeAndSend(user, "hi again");
     await waitFor(() => expect(spoken).toHaveLength(2));
@@ -416,6 +413,24 @@ describe("voice replies", () => {
     expect(screen.queryByRole("button", { name: "Stop speaking" })).toBeNull();
   });
 
+  it("goes quiet only when the learner says so, remembers it, and comes back when asked", async () => {
+    const user = userEvent.setup();
+    const spoken = stubSpeech();
+    const { unmount } = render(<JarvisApp deps={fakeDeps()} />);
+    await typeAndSend(user, "turn off the voice");
+    expect(screen.getByText("Voice is off.")).toBeInTheDocument();
+    await typeAndSend(user, "hi there");
+    await waitFor(() => expect(line()).toHaveTextContent("Hello there."));
+    expect(spoken.map((u) => u.text)).not.toContain("Hello there.");
+    unmount();
+    render(<JarvisApp deps={fakeDeps()} />);
+    await typeAndSend(user, "hi again");
+    await waitFor(() => expect(line()).toHaveTextContent("Hello there."));
+    expect(spoken.map((u) => u.text)).not.toContain("Hello there."); // still off after a reload
+    await typeAndSend(user, "turn the voice on");
+    expect(screen.getByText(/Voice is on/)).toBeInTheDocument();
+  });
+
   it("shows no speaker, no microphone and no voice menu item when the voice switch is off", async () => {
     const user = userEvent.setup();
     vi.stubEnv("NEXT_PUBLIC_JARVIS_VOICE", "false");
@@ -424,8 +439,6 @@ describe("voice replies", () => {
     render(<JarvisApp deps={fakeDeps()} />);
     await typeAndSend(user, "hi there");
     await waitFor(() => expect(line()).toHaveTextContent("Hello there."));
-    await openMenu(user);
-    expect(screen.queryByRole("checkbox", { name: "Voice replies" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Stop speaking" })).toBeNull();
     expect(screen.queryByRole("button", { name: /talk to brownie|stop listening/i })).toBeNull();
     expect(screen.queryByTestId("jv-mic")).toBeNull();
@@ -546,9 +559,6 @@ describe("microphone", () => {
     const user = userEvent.setup();
     const deps = fakeDeps();
     render(<JarvisApp deps={deps} />);
-    await openMenu(user);
-    await user.click(await screen.findByRole("checkbox", { name: "Voice replies" }));
-    await user.keyboard("{Escape}");
     await user.click(screen.getByRole("button", { name: "Talk to Brownie" }));
     expect(FakeRec.all).toHaveLength(1);
     act(() => latestRec().onresult?.(heard("hi there")));
@@ -577,10 +587,7 @@ describe("microphone", () => {
     window.localStorage.setItem("yt_jarvis_mic_ok", "1");
     const user = userEvent.setup();
     render(<JarvisApp deps={fakeDeps()} />);
-    await openMenu(user);
-    await user.click(await screen.findByRole("checkbox", { name: "Voice replies" }));
-    await user.keyboard("{Escape}");
-    expect(spoken).toHaveLength(1);
+    expect(spoken).toHaveLength(0); // nothing said yet
     cancel.mockClear();
     await user.click(screen.getByRole("button", { name: "Talk to Brownie" }));
     expect(cancel).toHaveBeenCalled();

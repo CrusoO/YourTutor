@@ -10,7 +10,7 @@ import { parseAttempt } from "@/lib/jarvis/ui/attempt";
 import { screenCommand, type ScreenCommand } from "@/lib/jarvis/ui/commands";
 import { buildDragMap } from "@/lib/jarvis/ui/drag";
 import { Listener, listenSupported, type ListenError } from "@/lib/jarvis/ui/listen";
-import { MIC_OK_KEY, readChoice, readFlag, TUTOR_ON_KEY, writeFlag } from "@/lib/jarvis/ui/prefs";
+import { MIC_OK_KEY, readChoice, readFlag, TUTOR_ON_KEY, VOICE_KEY, writeFlag } from "@/lib/jarvis/ui/prefs";
 import { LessonRunner } from "@/lib/jarvis/ui/runner";
 import { Speaker } from "@/lib/jarvis/ui/speech";
 import type { JarvisDeps } from "@/lib/jarvis/ui/deps";
@@ -114,6 +114,12 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
     setOn(readFlag(TUTOR_ON_KEY, true));
     const canSpeak = jarvisVoiceEnabled() && speaker.available;
     setVoiceReady(canSpeak);
+    if (canSpeak && readFlag(VOICE_KEY, true)) {
+      // Voice replies start on by themselves; only the learner saying "turn off the voice" switches them off.
+      voiceRef.current = true;
+      setVoice(true);
+      speaker.set(true);
+    }
     const canListen = jarvisListenEnabled() && listenSupported();
     micRef.current = canListen;
     setMicReady(canListen);
@@ -521,6 +527,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
   function setVoiceReplies(next: boolean) {
     voiceRef.current = next;
     setVoice(next);
+    writeFlag(VOICE_KEY, next);
     speaker.set(next);
     if (!next) {
       talkRef.current = false;
@@ -645,8 +652,6 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
       <HeaderMenu
         tutorOn={on}
         onTutor={toggleOn}
-        voice={voiceReady ? { on: voice } : null}
-        onVoice={setVoiceReplies}
         onNew={reset}
         words={lesson ? { on: showWords } : null}
         onWords={setShowWords}

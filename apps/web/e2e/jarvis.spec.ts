@@ -109,9 +109,8 @@ test("no always-visible Voice, Captions or New problem buttons; the More menu ho
   await page.getByRole("button", { name: "More" }).click();
   await expect(page.getByRole("button", { name: "New conversation" })).toBeVisible();
   await expect(page.getByLabel("Use the guided tutor")).toBeChecked();
-  // Voice replies only exist when the voice switch is on and the browser can speak; they start off.
-  const voice = page.getByLabel("Voice replies");
-  if (await voice.count()) await expect(voice).not.toBeChecked();
+  // Voice is automatic: there is no switch to turn it on.
+  await expect(page.getByLabel("Voice replies")).toHaveCount(0);
   await page.keyboard.press("Escape");
   await expect(page.getByTestId("jv-menu")).toHaveCount(0);
 });

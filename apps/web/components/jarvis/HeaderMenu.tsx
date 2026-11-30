@@ -10,8 +10,6 @@ import { copy } from "@/lib/jarvis/copy";
 export default function HeaderMenu({
   tutorOn,
   onTutor,
-  voice,
-  onVoice,
   onNew,
   words,
   onWords,
@@ -20,9 +18,6 @@ export default function HeaderMenu({
 }: {
   tutorOn: boolean;
   onTutor: (next: boolean) => void;
-  /** Null hides the item (voice switched off, or the browser cannot speak). */
-  voice: { on: boolean } | null;
-  onVoice: (next: boolean) => void;
   onNew: () => void;
   /** The steps in words and the profile are hidden until asked for; null hides the item. */
   words: { on: boolean } | null;
@@ -75,12 +70,6 @@ export default function HeaderMenu({
             >
               {copy({ key: "ui.menu.new" })}
             </button>
-          ) : null}
-          {tutorOn && voice ? (
-            <label className="jv-switch jv-item">
-              <input type="checkbox" className="jv-sw" checked={voice.on} onChange={(e) => onVoice(e.target.checked)} />
-              {copy({ key: "ui.menu.voice" })}
-            </label>
           ) : null}
           {tutorOn && words ? (
             <label className="jv-switch jv-item">
