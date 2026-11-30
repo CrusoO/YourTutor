@@ -153,10 +153,11 @@ export const uiCopy: Record<string, string> = {
   "ui.mic.notice.label": "Before you talk",
   "ui.mic.continue": "Continue",
   "ui.mic.notnow": "Not now",
-  "ui.mic.denied": "I cannot use the microphone. You can allow it in your browser settings, or just type to me.",
+  "ui.mic.denied": "I cannot use the microphone. Click the lock icon next to the address, allow the microphone, and tap the mic again. Or just type to me.",
   "ui.mic.silent": "I did not hear anything. Tap the microphone and try again, or type to me.",
   "ui.mic.silent.talk": "It is quiet, so I will stop listening. Tap the microphone when you want to talk again.",
-  "ui.mic.network": "The listening service did not answer. Please try again, or type to me.",
+  "ui.mic.network": "The listening service did not answer, so voice typing is off here for now. Chrome or Edge on a normal connection usually works. You can still type to me.",
+  "ui.mic.denied.off": "The microphone is still blocked, so I have switched voice typing off here. Allow the microphone in your browser (the lock icon next to the address), reload this page, and it comes back. You can still type to me.",
   "ui.mic.error": "I could not hear that. Please try typing.",
 
   "ui.concept.offer": "That is an idea question, not a problem with numbers. I can explain ideas too. Tap the button if you want me to try.",

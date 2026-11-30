@@ -608,6 +608,51 @@ describe("microphone", () => {
     expect(screen.queryByTestId("jv-listening")).toBeNull();
   });
 
+  it("takes the mic away after the listening service cannot be reached, instead of failing the same way again", async () => {
+    stubMic();
+    window.localStorage.setItem("yt_jarvis_mic_ok", "1");
+    const user = userEvent.setup();
+    render(<JarvisApp deps={fakeDeps()} />);
+    await user.click(screen.getByRole("button", { name: "Talk to Brownie" }));
+    act(() => {
+      latestRec().onerror?.({ error: "network" });
+      latestRec().onend?.();
+    });
+    expect(line()).toHaveTextContent(/voice typing is off here for now/);
+    expect(screen.queryByRole("button", { name: "Talk to Brownie" })).toBeNull();
+    expect(screen.getByLabelText(/type your problem/i)).toBeInTheDocument(); // typing still works
+  });
+
+  it("explains a blocked microphone once, then switches the mic off if it is refused again", async () => {
+    stubMic();
+    window.localStorage.setItem("yt_jarvis_mic_ok", "1");
+    const user = userEvent.setup();
+    render(<JarvisApp deps={fakeDeps()} />);
+    await user.click(screen.getByRole("button", { name: "Talk to Brownie" }));
+    act(() => {
+      latestRec().onerror?.({ error: "not-allowed" });
+      latestRec().onend?.();
+    });
+    expect(line()).toHaveTextContent(/lock icon/);
+    await user.click(screen.getByRole("button", { name: "Talk to Brownie" }));
+    act(() => {
+      latestRec().onerror?.({ error: "not-allowed" });
+      latestRec().onend?.();
+    });
+    expect(line()).toHaveTextContent(/switched voice typing off here/);
+    expect(screen.queryByRole("button", { name: "Talk to Brownie" })).toBeNull();
+  });
+
+  it("does not offer the mic in an embedded browser that has no speech service", async () => {
+    stubMic();
+    vi.spyOn(navigator, "userAgent", "get").mockReturnValue("Mozilla/5.0 Chrome/130 Electron/33.0.0 Safari/537.36");
+    render(<JarvisApp deps={fakeDeps()} />);
+    await screen.findByLabelText(/type your problem/i);
+    expect(screen.queryByTestId("jv-mic")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Talk to Brownie" })).toBeNull();
+    vi.restoreAllMocks();
+  });
+
   it("Talk mode reopens the mic after Brownie finishes speaking, and stops after two silences", async () => {
     stubMic();
     const spoken = stubSpeech();

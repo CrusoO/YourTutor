@@ -104,6 +104,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
   const listenerRef = useRef<Listener | null>(null);
   const talkRef = useRef(false); // Talk mode: the mic reopens after Brownie finishes speaking
   const silentRef = useRef(0);
+  const deniedRef = useRef(0); // how many times the browser refused the microphone this visit
   const reopenWaitRef = useRef(false);
   const lastProblemRef = useRef<ParsedProblem | null>(null); // the last problem the lesson was built from, for practice
   const practiceRef = useRef(0);
@@ -466,7 +467,26 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
       return;
     }
     talkRef.current = false;
-    tell(say(kind === "denied" ? "ui.mic.denied" : kind === "network" ? "ui.mic.network" : "ui.mic.error"));
+    // A service that cannot be reached will fail the same way every time, so stop offering a mic that only leads to errors.
+    if (kind === "network") {
+      switchMicOff();
+      return tell(say("ui.mic.network"));
+    }
+    if (kind === "denied") {
+      deniedRef.current += 1;
+      if (deniedRef.current >= 2) {
+        switchMicOff();
+        return tell(say("ui.mic.denied.off"));
+      }
+      return tell(say("ui.mic.denied"));
+    }
+    tell(say("ui.mic.error"));
+  }
+  function switchMicOff() {
+    micRef.current = false;
+    setMicReady(false);
+    listenerRef.current = null;
+    setListening(false);
   }
 
   function beginListening(fromTap: boolean) {

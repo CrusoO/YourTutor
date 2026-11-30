@@ -33,8 +33,20 @@ function ctor(): (new () => Recognition) | null {
   return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null;
 }
 
+/**
+ * Browsers that have the speech-recognition API but cannot ever reach a speech service. Embedded browsers (Electron: the VS Code
+ * and Claude preview panes, desktop wrappers) ship no speech service, and Brave blocks the one Chrome uses. Showing a mic there only
+ * leads to "denied" and "network" errors, so the mic is not offered; typing still works. Use Chrome or Edge for voice.
+ */
+export function listenBlockedHere(): boolean {
+  if (typeof navigator === "undefined") return false;
+  const ua = navigator.userAgent || "";
+  if (/Electron\/|\bCode\/|Claude\//.test(ua)) return true;
+  return !!(navigator as unknown as { brave?: unknown }).brave;
+}
+
 export function listenSupported(): boolean {
-  return !!ctor();
+  return !!ctor() && !listenBlockedHere();
 }
 
 function errorKind(code: string | undefined): ListenError | null {
