@@ -100,3 +100,35 @@ test("voice starts off and the captions toggle is on", async ({ page }) => {
   if (await voice.count()) await expect(voice).toHaveAttribute("aria-pressed", "false");
   await expect(page.getByRole("button", { name: "Captions" })).toHaveAttribute("aria-pressed", "true");
 });
+
+const SIZES: [string, number, number][] = [
+  ["small phone", 320, 640],
+  ["phone", 390, 844],
+  ["tablet", 768, 1024],
+  ["laptop", 1280, 800],
+];
+for (const [name, w, h] of SIZES) {
+  test(`fits a ${name} (${w}x${h}) with no sideways scroll`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h });
+    await page.goto("/ask");
+    const box = page.getByLabel("Type your problem");
+    await box.fill("A candle is 30 cm in front of a concave mirror with focal length 10 cm. Where does the image form?");
+    await box.press("Enter");
+    await page.getByRole("button", { name: "Yes, that is right" }).click();
+    const figure = page.getByTestId("jv-figure");
+    await expect(figure).toBeVisible();
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+    expect(overflow).toBe(false);
+    const fig = await figure.boundingBox();
+    const line = await page.getByTestId("jv-line").boundingBox();
+    expect(fig && line).toBeTruthy();
+    if (w >= 960) {
+      // Wide screens: the figure sits beside Brownie, not above.
+      expect(line!.x).toBeGreaterThan(fig!.x + fig!.width - 4);
+    } else {
+      // Narrow screens: one column, the figure above Brownie.
+      expect(line!.y).toBeGreaterThan(fig!.y);
+      expect(fig!.width).toBeLessThanOrEqual(w);
+    }
+  });
+}

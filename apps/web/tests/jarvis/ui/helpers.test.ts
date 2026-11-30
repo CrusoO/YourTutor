@@ -1,3 +1,4 @@
+import { JARVIS_CSS } from "@/lib/jarvis/ui/css";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { parseAttempt } from "@/lib/jarvis/ui/attempt";
 import { buildDragMap, keyValue, snap, valueAtX } from "@/lib/jarvis/ui/drag";
@@ -139,5 +140,14 @@ describe("prefs", () => {
     });
     expect(readFlag("k", true)).toBe(true);
     spy.mockRestore();
+  });
+});
+
+describe("responsive styles", () => {
+  it("has small-phone, tablet and desktop breakpoints and a two-column desktop card", () => {
+    expect(JARVIS_CSS).toMatch(/@media \(max-width:380px\)/);
+    expect(JARVIS_CSS).toMatch(/@media \(min-width:640px\)/);
+    expect(JARVIS_CSS).toMatch(/@media \(min-width:960px\)/);
+    expect(JARVIS_CSS).toMatch(/jv-card\.jv-has-vis\{display:grid;grid-template-columns/);
   });
 });

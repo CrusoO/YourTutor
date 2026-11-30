@@ -279,8 +279,9 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
         }}
         onNew={reset}
       />
-      <section className="jv-card" aria-label={copy(say("ui.lesson.region"))}>
-        {typed ? <YouBubble text={typed} /> : null}
+      <section className={`jv-card${figure && lesson?.figure && session ? " jv-has-vis" : ""}`} aria-label={copy(say("ui.lesson.region"))}>
+        {typed ? <div className="jv-ask"><YouBubble text={typed} /></div> : null}
+        <div className="jv-vis">
         {figure && lesson?.figure && session ? (
           <div className="jv-stage">
             <FigureCanvas
@@ -313,6 +314,8 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
             ))}
           </dl>
         ) : null}
+        </div>
+        <div className="jv-talk">
         <BrownieLine line={line} captions={captions} />
         {view.k === "lesson" && session ? <Chips chips={session.chips} /> : null}
         {view.k === "confirm" && view.problem.notes.length ? (
@@ -336,7 +339,9 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
           />
         ) : null}
         {mode ? <Composer ref={inputRef} mode={mode} unit={session?.attemptSpec?.displayUnit} error={error} lang={currentLocale()} onSubmit={submit} /> : null}
+        </div>
       </section>
+      <div className="jv-panels">
       {lesson ? <WordsPanel solution={lesson.solution} /> : null}
       {learner ? (
         <LearnerPanel
@@ -348,6 +353,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
           }}
         />
       ) : null}
+      </div>
     </main>
   );
 }

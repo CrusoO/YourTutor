@@ -1,6 +1,6 @@
 /** Styles for the guided tutor, built on the repo's colour tokens (light and dark follow the tokens). Inlined so the page stays self-contained. */
 export const JARVIS_CSS = `
-.jv{max-width:680px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-left,0px)) 48px;color:var(--c-text);display:grid;gap:14px}
+.jv{max-width:680px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-left,0px)) max(48px,env(safe-area-inset-bottom,0px));color:var(--c-text);display:grid;gap:14px}
 .jv *{box-sizing:border-box}
 .jv h1{font-size:1.4rem;line-height:1.2;margin:0}
 .jv .jv-sub{margin:2px 0 0;color:var(--c-muted);font-size:.9rem}
@@ -91,4 +91,41 @@ export const JARVIS_CSS = `
 .jv-skill .jv-meter{grid-column:1/-1}
 .jv-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .jv-off a{color:var(--c-accent);font-weight:700}
+
+.jv-vis:empty{display:none}
+.jv-ask{padding:12px 14px 0}
+.jv-ask .jv-bubble{margin-left:auto;max-width:92%}
+.jv-panels{display:grid;gap:14px;align-content:start}
+.jv-panels:empty{display:none}
+.jv-stage svg{max-height:70vh}
+/* Small phones: tighter gutters and a figure that never needs scrolling sideways */
+@media (max-width:380px){
+  .jv{padding-left:max(10px,env(safe-area-inset-left,0px));padding-right:max(10px,env(safe-area-inset-right,0px));gap:10px}
+  .jv h1{font-size:1.2rem}
+  .jv .jv-tog.jv-tog,.jv .jv-btn.jv-btn{padding:8px 12px;font-size:.9rem}
+  .jv-say,.jv-chips,.jv-acts,.jv-note,.jv-err,.jv-priv{padding-left:10px;padding-right:10px}
+}
+/* Tablets and small laptops: a wider single column */
+@media (min-width:640px){
+  .jv{max-width:760px;padding-top:24px}
+  .jv h1{font-size:1.6rem}
+  .jv-line{font-size:1.1rem}
+}
+/* Desktop: the figure stays in view on the left while Brownie talks on the right */
+@media (min-width:960px){
+  .jv{max-width:1160px;gap:18px;padding-top:32px}
+  .jv-card.jv-has-vis{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);grid-template-areas:"ask ask" "vis talk";align-items:start}
+  .jv-card.jv-has-vis .jv-ask{grid-area:ask;border-bottom:1px solid var(--c-line);padding-bottom:12px}
+  .jv-card.jv-has-vis .jv-vis{grid-area:vis;position:sticky;top:16px;border-right:1px solid var(--c-line)}
+  .jv-card.jv-has-vis .jv-talk{grid-area:talk;min-height:420px}
+  .jv-card:not(.jv-has-vis){max-width:760px;width:100%;margin:0 auto}
+  .jv-s-label{font-size:12px}
+  .jv-zone text{font-size:11px}
+  .jv-fnote{font-size:11px}
+  .jv-panels{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+  .jv-panels:has(> :only-child){grid-template-columns:minmax(0,760px);justify-content:center}
+}
+@media (min-width:1280px){
+  .jv-card.jv-has-vis{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+}
 `;
