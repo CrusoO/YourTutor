@@ -7,6 +7,7 @@ import { jarvisListenEnabled, jarvisModelEnabled, jarvisVoiceEnabled } from "@/l
 import { currentLocale } from "@/lib/locale";
 import { JARVIS_CSS } from "@/lib/jarvis/ui/css";
 import { parseAttempt } from "@/lib/jarvis/ui/attempt";
+import { isAskable, partSay } from "@/lib/jarvis/parts";
 import { screenCommand, type ScreenCommand } from "@/lib/jarvis/ui/commands";
 import { buildDragMap } from "@/lib/jarvis/ui/drag";
 import { Listener, listenSupported, type ListenError } from "@/lib/jarvis/ui/listen";
@@ -77,6 +78,8 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
   const [error, setError] = useState<string | null>(null);
   const [learner, setLearner] = useState<LearnerState | null>(null);
   const [picHidden, setPicHidden] = useState(false);
+  const [askPic, setAskPic] = useState(false); // tap-to-ask on the picture
+  const [pickedPart, setPickedPart] = useState<string | null>(null);
   const [showWords, setShowWords] = useState(false); // the steps and the profile appear only when asked for
   const [showLearner, setShowLearner] = useState(false);
 
@@ -102,6 +105,8 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
   const talkRef = useRef(false); // Talk mode: the mic reopens after Brownie finishes speaking
   const silentRef = useRef(0);
   const reopenWaitRef = useRef(false);
+  const lastProblemRef = useRef<ParsedProblem | null>(null); // the last problem the lesson was built from, for practice
+  const practiceRef = useRef(0);
   const alive = useRef(true);
   const submitRef = useRef<(text: string) => void>(() => undefined);
   const reopenRef = useRef<() => void>(() => undefined);
@@ -211,6 +216,10 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
     setMicNotice(false);
     setError(null);
     setPicHidden(false);
+    setAskPic(false);
+    setPickedPart(null);
+    lastProblemRef.current = null;
+    practiceRef.current = 0;
     setShowWords(false);
     setShowLearner(false);
     setStage({ k: "idle" });
@@ -228,6 +237,9 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
       return;
     }
     runnerRef.current?.dispose();
+    lastProblemRef.current = problem;
+    setAskPic(false);
+    setPickedPart(null);
     const runner = new LessonRunner({
       lesson: built,
       start: deps.startSession,
@@ -371,6 +383,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
     }
     // Anything else is a new message: the old lesson stays in the thread as history and a new one can start.
     endLesson();
+    practiceRef.current = 0;
     typedRef.current = text;
     setError(null);
     void route(text);
@@ -396,7 +409,13 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
         if (!voiceReady) return tell(say("ui.cmd.voice.none"));
         setVoiceReplies(cmd.on);
         return push({ who: "brownie", text: copy(say(cmd.on ? "ui.cmd.voice.on" : "ui.cmd.voice.off")) });
+      case "askpic":
+        if (!hasPic) return tell(say("ui.cmd.pic.none"));
+        setPicHidden(false);
+        setAskPic(true);
+        return tell(say("ui.ask.picture.on"));
       case "clean":
+        setAskPic(false);
         setPicHidden(true);
         setShowWords(false);
         setShowLearner(false);
@@ -563,6 +582,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
       a.onPick();
     },
   });
+  const practiceOffer = stage.k === "lesson" && session?.phase === "done" && !!deps.practice && !!lastProblemRef.current;
   let actions: BarAction[] = [];
   if (stage.k === "confirm") {
     const problem = stage.problem;
@@ -580,10 +600,36 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
     ];
   } else if (stage.k === "choose") {
     actions = stage.choices.map((c) => ({ id: c.id, kind: "choice", label: c.label, onPick: () => void route(typedRef.current, c.id) }));
-  } else if (stage.k === "lesson" && session) {
+  } else if (stage.k === "lesson" && session && !practiceOffer) {
     // hint and stuck live above the message box, so each shows once
     const inHintBar = HELP_PHASES.includes(session.phase);
     actions = session.actions.filter((a) => !(inHintBar && (a.id === "hint" || a.id === "stuck"))).map((a) => ({ id: a.id, kind: a.kind, label: a.label, onPick: () => dispatch(a.event) }));
+  } else if (practiceOffer) {
+    const base = lastProblemRef.current as ParsedProblem;
+    actions = [
+      {
+        id: "practice",
+        kind: "primary",
+        label: say("ui.practice.another"),
+        onPick: () => {
+          const next = deps.practice?.(base, practiceRef.current);
+          if (!next) return tell(say("ui.practice.none"));
+          practiceRef.current += 1;
+          tell(say("ui.practice.intro", { n: practiceRef.current }));
+          startLesson(next);
+        },
+      },
+      {
+        id: "new",
+        kind: "secondary",
+        label: say("ui.practice.new"),
+        onPick: () => {
+          endLesson();
+          setStage({ k: "idle" });
+          tell(say("ui.practice.new.reply"));
+        },
+      },
+    ];
   } else if (stage.k === "concept" && canAsk) {
     actions = [{ id: "ask", kind: "primary", label: say(stage.retry ? "ui.ask.retry" : "ui.concept.button"), onPick: () => void askNow() }];
   } else if (stage.k === "answered") {
@@ -695,9 +741,24 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
       <div className={`jv-layout${hasVis ? " jv-has-vis" : ""}`}>
         {hasVis && figure && lesson?.figure && session ? (
           <div className={`jv-vis${picHidden ? " is-hidden" : ""}`}>
-            <button type="button" className="jv-picbtn" aria-expanded={!picHidden} aria-controls="jv-board" onClick={() => setPicHidden(!picHidden)}>
-              {copy(say(picHidden ? "ui.pic.show" : "ui.pic.hide"))}
-            </button>
+            <div className="jv-askbar">
+              <button type="button" className="jv-picbtn" aria-expanded={!picHidden} aria-controls="jv-board" onClick={() => setPicHidden(!picHidden)}>
+                {copy(say(picHidden ? "ui.pic.show" : "ui.pic.hide"))}
+              </button>
+              {!picHidden ? (
+                <button
+                  type="button"
+                  className={`jv-picbtn${askPic ? " on" : ""}`}
+                  aria-pressed={askPic}
+                  onClick={() => {
+                    setAskPic(!askPic);
+                    setPickedPart(null);
+                  }}
+                >
+                  {copy(say(askPic ? "ui.ask.picture.stop" : "ui.ask.picture"))}
+                </button>
+              ) : null}
+            </div>
             <div id="jv-board" className="jv-board">
               <div className="jv-stage">
                 <FigureCanvas
@@ -706,6 +767,21 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
                   zonesLive={session.tapZones}
                   onZone={zoneEcho}
                   band={session.band}
+                  ask={{
+                    on: askPic,
+                    askable: (id) => !!lesson.figure && isAskable(lesson.figure, id),
+                    label: (id) => {
+                      const s = lesson.figure ? partSay(lesson.figure, id) : null;
+                      return s ? copy(s) : id;
+                    },
+                    picked: pickedPart,
+                    onPart: (id) => {
+                      const s = lesson.figure ? partSay(lesson.figure, id) : null;
+                      if (!s) return;
+                      setPickedPart(id);
+                      tell(s);
+                    },
+                  }}
                   drag={
                     drag
                       ? {

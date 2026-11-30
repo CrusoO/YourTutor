@@ -8,6 +8,7 @@ export type ScreenCommand =
   | { t: "words"; show: boolean }
   | { t: "learner"; show: boolean }
   | { t: "voice"; on: boolean }
+  | { t: "askpic" }
   | { t: "clean" }
   | { t: "new" };
 
@@ -40,6 +41,8 @@ const RULES: Array<[RegExp, ScreenCommand]> = [
   [rule(`(?:turn |switch )?on ${THE}(?:voice|sound|speaking|speaker|voice replies)`), { t: "voice", on: true }],
   [rule(`(?:turn |switch )(?:the )?(?:voice|sound|speaker|voice replies) on`), { t: "voice", on: true }],
   [rule(`(?:talk to me|speak to me|unmute|read it out|read it aloud)`), { t: "voice", on: true }],
+  [rule(`(?:ask|point|tap) (?:at|about|to ask about|on) ${THE}${PICTURE}`), { t: "askpic" }],
+  [rule(`(?:what is this part|what is this|what are these|explain the ${PICTURE})`), { t: "askpic" }],
   [rule(`(?:clean|tidy|clear) (?:up )?${THE}(?:screen|page|view)`), { t: "clean" }],
   [rule(`(?:hide everything|just the chat|minimal|minimal view|simple view|focus mode)`), { t: "clean" }],
   [rule(`(?:start over|new conversation|new chat|new problem|reset|clear (?:the )?chat|begin again|start again)`), { t: "new" }],

@@ -176,6 +176,17 @@ export const JARVIS_CSS = `
 .jv-priv{margin:0;padding:2px 16px 6px;font-size:.74rem;color:var(--c-muted)}
 .jv-err{margin:0;padding:2px 16px 6px;font-size:.88rem;color:var(--c-danger)}
 .jv .jv-picbtn.jv-picbtn{font-family:var(--ff-body,inherit);text-transform:none;letter-spacing:0;display:inline-flex;align-items:center;min-height:36px;margin:0 0 6px;padding:4px 14px;border-radius:999px;border:1px solid var(--c-line);background:var(--c-surface);color:var(--c-muted);font:inherit;font-size:.84rem;font-weight:600;cursor:pointer}
+.jv-askhit{fill:transparent;stroke:transparent;cursor:help}
+.jv-askhit.stroke{fill:none;stroke-width:18;stroke-linecap:round}
+.jv-askhit.on{stroke:var(--c-accent);stroke-opacity:.55;fill:var(--c-accent);fill-opacity:.15}
+.jv-askhit.stroke.on{fill:none}
+.jv-askpart:hover .jv-askhit{stroke:var(--c-accent);stroke-opacity:.35}
+.jv-askpart:hover .jv-askhit:not(.stroke){fill:var(--c-accent);fill-opacity:.12}
+.jv-askpart:focus{outline:none}
+.jv-askpart:focus-visible .jv-askhit{stroke:var(--c-focus);stroke-opacity:1}
+.jv-askbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.jv-askbar .jv-picbtn.jv-picbtn{width:auto;flex:none}
+.jv-askbar .jv-picbtn.on{background:var(--c-accent);border-color:var(--c-accent);color:var(--c-accent-fg,#fff)}
 .jv-board{background:var(--c-surface);border:1px solid var(--c-line);border-radius:24px;overflow:hidden;box-shadow:0 18px 40px -26px rgba(0,0,0,.5)}
 .jv-vis{position:sticky;top:0;z-index:6;background:var(--c-bg);padding:6px 0 4px}
 .jv-vis.is-hidden .jv-board{display:none}

@@ -30,6 +30,8 @@ export interface JarvisDeps {
     reset(): LearnerState;
   };
   loadScreen(): Promise<ScreenFn>;
+  /** A checked practice problem like this one with new numbers (n = 0, 1, 2 ...), or null when there is none. Absent: no practice button. */
+  practice?(problem: ParsedProblem, n: number): ParsedProblem | null;
   /** Idea questions, answered by Brownie's model. Only ever called after the learner taps "Ask Brownie". Absent: no button is shown. */
   ask?: AskFn;
 }

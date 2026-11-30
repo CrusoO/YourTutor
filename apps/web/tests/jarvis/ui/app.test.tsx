@@ -415,6 +415,39 @@ describe("example cards and lesson tracker", () => {
   });
 });
 
+describe("practice and ask-about-the-picture", () => {
+  it("offers practice after a lesson, starts a new one with the new numbers, and can move on", async () => {
+    const user = userEvent.setup();
+    const practice = vi.fn((p: import("@/lib/jarvis/types").ParsedProblem) => ({ ...p, notes: ["practice"] }));
+    const deps = fakeDeps({ practice }, "attempt");
+    render(<JarvisApp deps={deps} />);
+    await typeAndSend(user, "x");
+    await yes(user);
+    await user.type(screen.getByLabelText("Your answer in cm"), "30 cm{Enter}");
+    await waitFor(() => expect(line()).toHaveTextContent("Closer means bigger."));
+    await user.click(await screen.findByRole("button", { name: /finish|done/i }));
+    await user.click(await screen.findByRole("button", { name: "Try another like this" }));
+    expect(practice).toHaveBeenCalledWith(expect.anything(), 0);
+    expect(screen.getByTestId("jv-thread")).toHaveTextContent("practice number 1");
+    expect(await screen.findByLabelText("Your answer in cm")).toBeInTheDocument();
+  });
+
+  it("turns tap-to-ask on from the picture bar and by saying so", async () => {
+    const user = userEvent.setup();
+    render(<JarvisApp deps={fakeDeps()} />);
+    await typeAndSend(user, "x");
+    await yes(user);
+    const toggle = screen.getByRole("button", { name: "Ask about the picture" });
+    expect(toggle).toHaveAttribute("aria-pressed", "false");
+    await user.click(toggle);
+    expect(screen.getByRole("button", { name: "Done asking" })).toHaveAttribute("aria-pressed", "true");
+    await user.click(screen.getByRole("button", { name: "Done asking" }));
+    await typeAndSend(user, "ask about the picture");
+    expect(screen.getByRole("button", { name: "Done asking" })).toBeInTheDocument();
+    expect(screen.getByText(/Tap any part of the picture/)).toBeInTheDocument();
+  });
+});
+
 describe("voice replies", () => {
   it("is on by itself: speaks each new line and offers Stop speaking, with no switch to turn it on", async () => {
     const user = userEvent.setup();

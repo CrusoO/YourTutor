@@ -2,6 +2,7 @@ import { askBrownie } from "@/lib/jarvis/ask";
 import { FAMILIES } from "@/lib/jarvis/families";
 import { renderFigure } from "@/lib/jarvis/figures";
 import { applyLearn, loadLearner, resetLearner, saveLearner } from "@/lib/jarvis/learner";
+import { practiceVariant } from "@/lib/jarvis/practice";
 import { resolveChoice, routeText } from "@/lib/jarvis/router";
 import { startSession, step } from "@/lib/jarvis/session";
 import type { Family, ParsedProblem } from "@/lib/jarvis/types";
@@ -39,6 +40,19 @@ export function defaultDeps(): JarvisDeps {
       reset: resetLearner,
     },
     loadScreen,
+    // Only variants whose lesson the code has fully checked are offered.
+    practice: (problem, n) => {
+      for (let k = 0; k < 4; k++) {
+        const v = practiceVariant(problem, n + k);
+        if (!v) return null;
+        try {
+          if (family(v.family).lesson(v).solution.verified) return v;
+        } catch {
+          /* try the next numbers */
+        }
+      }
+      return null;
+    },
     ask: askBrownie,
   };
 }

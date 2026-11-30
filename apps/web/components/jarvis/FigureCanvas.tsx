@@ -20,6 +20,8 @@ interface Props {
   onZone: (id: string) => void;
   drag?: CanvasDrag;
   band?: { from: number; to: number } | null;
+  /** Tap-to-ask: while on, parts of the picture can be tapped. `askable` says which shape ids answer; `picked` is the last one tapped. */
+  ask?: { on: boolean; askable: (id: string) => boolean; label: (id: string) => string; picked: string | null; onPart: (id: string) => void };
 }
 
 function Candle({ s }: { s: Extract<Shape, { t: "object" }> }) {
@@ -64,8 +66,51 @@ function ShapeEl({ s }: { s: Shape }) {
   }
 }
 
+/** An invisible, generous tap target over one shape, used only while tap-to-ask is on. Lines get a thick clear stroke; the rest a padded box. */
+function AskHit({ s, picked, label, onPick }: { s: Shape; picked: boolean; label: string; onPick: () => void }) {
+  const cls = `jv-askhit${picked ? " on" : ""}`;
+  const keyp = (e: KeyboardEvent) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      onPick();
+    }
+  };
+  let hit: React.ReactNode = null;
+  switch (s.t) {
+    case "line":
+      hit = <line className={`${cls} stroke`} x1={s.x1} y1={s.y1} x2={s.x2} y2={s.y2} />;
+      break;
+    case "poly":
+      hit = <polyline className={`${cls} stroke`} points={s.points.map((p) => p.join(",")).join(" ")} />;
+      break;
+    case "path":
+      hit = <path className={`${cls} stroke`} d={s.d} />;
+      break;
+    case "circle":
+      hit = <circle className={cls} cx={s.cx} cy={s.cy} r={s.r + 10} />;
+      break;
+    case "rect":
+      hit = <rect className={cls} x={s.x - 6} y={s.y - 6} width={s.w + 12} height={s.h + 12} rx={6} />;
+      break;
+    case "text":
+      hit = <rect className={cls} x={s.x - 18} y={s.y - 18} width={36} height={26} rx={6} />;
+      break;
+    case "object": {
+      const h = Math.abs(s.h);
+      const top = s.h < 0 ? s.y : s.y - h - 20;
+      hit = <rect className={cls} x={s.x - 14} y={top} width={28} height={h + 20} rx={6} />;
+      break;
+    }
+  }
+  return (
+    <g role="button" tabIndex={0} aria-label={label} onClick={onPick} onKeyDown={keyp} data-part={s.id} className="jv-askpart">
+      {hit}
+    </g>
+  );
+}
+
 /** Draws what a figure module returned. It never computes physics: shapes, zones and the handle all come from the figure. */
-export default function FigureCanvas({ view, cues, zonesLive, onZone, drag, band }: Props) {
+export default function FigureCanvas({ view, cues, zonesLive, onZone, drag, band, ask }: Props) {
   const svgRef = useRef<SVGSVGElement>(null);
   const dragging = useRef(false);
   const visible = view.shapes.filter((s) => !s.cue || cues.includes(s.cue));
@@ -116,7 +161,14 @@ export default function FigureCanvas({ view, cues, zonesLive, onZone, drag, band
       {visible.map((s) => (
         <ShapeEl key={s.id} s={s} />
       ))}
-      {zonesLive
+      {ask?.on
+        ? visible
+            .filter((s) => ask.askable(s.id))
+            .map((s) => (
+              <AskHit key={`ask-${s.id}`} s={s} picked={ask.picked === s.id} label={ask.label(s.id)} onPick={() => ask.onPart(s.id)} />
+            ))
+        : null}
+      {zonesLive && !ask?.on
         ? view.zones.map((z) => (
             <g
               key={z.id}
