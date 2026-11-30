@@ -392,6 +392,29 @@ describe("header and menu", () => {
   });
 });
 
+describe("example cards and lesson tracker", () => {
+  it("shows example problems on the blank screen, sends one on tap, and then hides them", async () => {
+    const user = userEvent.setup();
+    render(<JarvisApp deps={fakeDeps()} />);
+    const cards = screen.getByTestId("jv-starters");
+    expect(within(cards).getAllByRole("button")).toHaveLength(5);
+    await user.click(within(cards).getByRole("button", { name: /Solve for x/ }));
+    expect(await screen.findByTestId("jv-you")).toHaveTextContent("Solve 2x + 5 = 17");
+    expect(screen.queryByTestId("jv-starters")).toBeNull();
+  });
+
+  it("shows the stages of a lesson and marks the current one", async () => {
+    const user = userEvent.setup();
+    render(<JarvisApp deps={fakeDeps()} />);
+    expect(screen.queryByTestId("jv-track")).toBeNull();
+    await typeAndSend(user, "x");
+    await yes(user);
+    const track = await screen.findByTestId("jv-track");
+    expect(within(track).getByText("Guess").closest("li")).toHaveAttribute("aria-current", "step");
+    expect(within(track).getByText("Wrap up")).toBeInTheDocument();
+  });
+});
+
 describe("voice replies", () => {
   it("is on by itself: speaks each new line and offers Stop speaking, with no switch to turn it on", async () => {
     const user = userEvent.setup();

@@ -18,6 +18,8 @@ import type { ScreenFn } from "@/lib/jarvis/ui/screen";
 import type { Choice, FigureView, LearnerState, Lesson, ParsedProblem, Say } from "@/lib/jarvis/types";
 import type { Session, SessionEvent } from "@/lib/jarvis/session-types";
 import type { AskResult } from "@/lib/jarvis/ask-types";
+import ProgressTrack from "./ProgressTrack";
+import Starters from "./Starters";
 import ActionBar, { type BarAction } from "./ActionBar";
 import Composer, { type ComposerMode } from "./Composer";
 import FigureCanvas from "./FigureCanvas";
@@ -731,9 +733,11 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
           </div>
         ) : null}
         <section className="jv-chat" aria-label={copy(say("ui.lesson.region"))}>
+          {stage.k === "lesson" && lesson && session ? <ProgressTrack lesson={lesson} phase={session.phase} /> : null}
           <Thread msgs={msgs} thinking={thinking} speaking={speaking} />
           {stage.k === "lesson" && session?.chips.length ? <Chips chips={session.chips} /> : null}
           <ActionBar ref={quickRef} actions={actions} />
+          {stage.k === "idle" && !lesson && msgs.length === 1 ? <Starters onPick={submit} /> : null}
           <div className="jv-end" ref={endRef} aria-hidden="true" />
           <div className="jv-dock" ref={dockRef}>
             {voiceReady && speaking ? (

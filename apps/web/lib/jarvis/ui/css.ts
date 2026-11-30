@@ -128,6 +128,23 @@ export const JARVIS_CSS = `
 .jv-pop{animation:jv-pop .28s ease both}
 @media (prefers-reduced-motion:reduce){.jv-pop,.jv-dot,.jv-mic.on::after,.jv-avatar .av-eyes,.jv-avatar .av-spark,.jv-avatar.talking .av-mouth{animation:none}}
 :root[data-motion="reduce"] :is(.jv-pop,.jv-dot,.jv-mic.on::after,.jv-avatar .av-eyes,.jv-avatar .av-spark,.jv-avatar.talking .av-mouth){animation:none}
+/* Example cards on the blank screen, and the lesson tracker */
+.jv-starters{padding:6px 2px 2px}
+.jv-starters-h{margin:0 0 10px;font-size:.84rem;font-weight:600;color:var(--c-muted)}
+.jv-starters ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.jv .jv-starter.jv-starter{display:flex;flex-direction:column;align-items:flex-start;gap:6px;width:100%;min-height:84px;padding:14px 16px;border-radius:20px;border:1px solid var(--c-line);background:var(--c-surface);color:var(--c-text);font:inherit;text-align:left;text-transform:none;letter-spacing:0;cursor:pointer;box-shadow:0 10px 24px -18px rgba(0,0,0,.5);transition:transform .15s,border-color .15s}
+.jv .jv-starter.jv-starter:hover{transform:translateY(-2px);border-color:var(--c-accent)}
+.jv-starter-tag{font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--c-accent)}
+.jv-starter-q{font-size:1rem;font-weight:600;line-height:1.3;letter-spacing:-.005em}
+.jv-starters li:first-child{grid-column:1/-1}
+.jv-track{list-style:none;margin:6px 0 0;padding:0;display:flex;gap:6px;align-items:center}
+.jv-track li{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;font-size:.74rem;font-weight:600;color:var(--c-muted)}
+.jv-track i{display:block;height:4px;border-radius:2px;background:var(--c-line)}
+.jv-track li.done i{background:var(--c-teal)}
+.jv-track li.now{color:var(--c-text)}
+.jv-track li.now i{background:var(--c-accent)}
+.jv-track span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (prefers-reduced-motion:reduce){.jv .jv-starter.jv-starter{transition:none}}
 .jv-end{height:0}
 .jv-chips{display:flex;flex-wrap:wrap;gap:6px;padding:2px 4px 4px}
 .jv-chip{border:1px solid var(--c-line);border-radius:999px;padding:2px 10px;font-size:.8rem;font-weight:600;background:var(--c-surface-2,var(--c-surface))}
@@ -137,14 +154,15 @@ export const JARVIS_CSS = `
 .jv .jv-quick .jv-btn.jv-btn{font-size:1rem;padding:10px 22px;min-height:48px;background:var(--c-surface);border:1px solid var(--c-line);color:var(--c-text);box-shadow:0 6px 16px -10px rgba(0,0,0,.45)}
 .jv .jv-quick .jv-btn.jv-btn.pri{background:var(--c-accent);border-color:var(--c-accent);color:var(--c-accent-fg,#fff)}
 .jv .jv-quick .jv-btn.jv-btn.sec{background:var(--c-surface)}
+.jv .jv-quick .jv-btn.jv-btn:focus-visible{outline:2px solid color-mix(in srgb,var(--c-accent) 60%,transparent);outline-offset:2px}
 .jv-note{margin:0;padding:0 14px 12px;font-size:.85rem;color:var(--c-muted)}
 /* The dock: a floating message box that stays at the bottom while the lesson scrolls */
-.jv-dock{position:sticky;bottom:0;z-index:5;padding:10px 0 max(8px,env(safe-area-inset-bottom,0px));background:linear-gradient(to top,var(--c-bg) 72%,transparent)}
+.jv-dock{position:sticky;bottom:0;z-index:5;padding:8px 0 max(8px,env(safe-area-inset-bottom,0px))}
 .jv-stop{margin:0 0 8px}
 .jv-notice{margin:0 0 10px;padding:12px 14px;border-radius:18px;background:var(--c-surface);border:1px solid var(--c-line);font-size:.9rem}
 .jv-notice p{margin:0}
 .jv-notice .jv-acts{padding:8px 0 0}
-.jv-form{background:var(--c-surface);border:1px solid var(--c-line);border-radius:30px;box-shadow:0 14px 32px -18px rgba(0,0,0,.55);padding:6px}
+.jv-form{background:color-mix(in srgb,var(--c-surface) 86%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--c-line);border-radius:30px;box-shadow:0 14px 32px -18px rgba(0,0,0,.55);padding:6px}
 .jv-comp{display:flex;gap:6px;align-items:flex-end;padding:0}
 .jv-comp textarea{flex:1;min-width:0;font:inherit;font-size:1rem;padding:11px 14px;border:0;border-radius:22px;background:transparent;color:var(--c-text);resize:none;min-height:46px;max-height:9rem;field-sizing:content}
 .jv .jv-comp textarea:focus-visible{outline:none}
