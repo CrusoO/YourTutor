@@ -22,7 +22,7 @@ export type ConceptType =
   | "procedure";
 
 /** Concept types that have a renderer today. The others are reserved so scenes can be planned for them later. */
-export const DRAWN_CONCEPTS = ["structure", "process", "comparison", "timeline"] as const;
+export const DRAWN_CONCEPTS = ["structure", "process", "comparison", "timeline", "object3d"] as const;
 export type DrawnConcept = (typeof DRAWN_CONCEPTS)[number];
 
 /**
@@ -92,7 +92,17 @@ export interface TimelineScene extends SceneBase {
   events: Array<Part & { when: Say }>;
 }
 
-export type Scene = StructureScene | ProcessScene | ComparisonScene | TimelineScene;
+/**
+ * A 3D object from the part library (see objects.ts). The parts here name and explain parts of that object; the geometry is the
+ * library's. A model never produces one of these: only the four flat kinds can come from a model.
+ */
+export interface Object3DScene extends SceneBase {
+  concept: "object3d";
+  objectId: string;
+  parts: Part[];
+}
+
+export type Scene = StructureScene | ProcessScene | ComparisonScene | TimelineScene | Object3DScene;
 
 /** What the model-free parts of the system say about a scene's trustworthiness, in the learner's words (copy keys). */
 export const PROVENANCE_NOTE: Record<Provenance, string> = {

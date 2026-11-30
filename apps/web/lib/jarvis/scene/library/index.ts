@@ -211,8 +211,92 @@ const circuits = (): Scene => {
   };
 };
 
+
+const circuit3d = (): Scene => {
+  const t = sceneText("circuit3d");
+  return {
+    id: "circuit3d",
+    subject: "physics",
+    topic: "circuit3d",
+    concept: "object3d",
+    objectId: "circuit",
+    provenance: "unreviewed",
+    title: t("A simple electric circuit"),
+    parts: [
+      { id: "battery", label: t("Battery"), meaning: t("The battery pushes the current round the circuit. It gives the charges their energy.") },
+      { id: "wires", label: t("Wires"), meaning: t("Wires carry the current. They are made of metal because metal lets charge flow easily.") },
+      { id: "switch", label: t("Switch"), meaning: t("The switch opens and closes the circuit. Current only flows when the switch is closed.") },
+      { id: "bulb", label: t("Bulb"), meaning: t("The bulb's thin filament gets hot and glows when current flows through it.") },
+    ],
+    beats: [
+      { say: t("Every circuit needs a source of energy. This battery pushes the current round."), reveals: ["battery"] },
+      { say: t("Wires join everything into a loop and carry the current."), reveals: ["wires"] },
+      { say: t("The switch opens and closes the loop. Current flows only when it is closed."), reveals: ["switch"] },
+      { say: t("The bulb turns electrical energy into light and heat."), reveals: ["bulb"] },
+    ],
+  };
+};
+
+const plantcell3d = (): Scene => {
+  const t = sceneText("plantcell3d");
+  return {
+    id: "plantcell3d",
+    subject: "biology",
+    topic: "plantcell3d",
+    concept: "object3d",
+    objectId: "plantcell",
+    provenance: "unreviewed",
+    title: t("Inside a plant cell"),
+    parts: [
+      { id: "wall", label: t("Cell wall"), meaning: t("A stiff outer layer that gives a plant cell its shape and protects it.") },
+      { id: "membrane", label: t("Cell membrane"), meaning: t("The thin layer just inside the wall. It controls what goes in and out.") },
+      { id: "vacuole", label: t("Vacuole"), meaning: t("A large sac that stores water and keeps the cell firm.") },
+      { id: "nucleus", label: t("Nucleus"), meaning: t("The control centre. It holds the cell's instructions, called DNA.") },
+      { id: "chloroplast", label: t("Chloroplasts"), meaning: t("They hold chlorophyll and make food from sunlight by photosynthesis.") },
+      { id: "mito", label: t("Mitochondria"), meaning: t("They release energy from food so the cell can work.") },
+    ],
+    beats: [
+      { say: t("A plant cell has a stiff cell wall on the outside, which gives it its shape."), reveals: ["wall"] },
+      { say: t("Just inside is the cell membrane, which controls what goes in and out."), reveals: ["membrane"] },
+      { say: t("The big vacuole stores water and keeps the cell firm."), reveals: ["vacuole"] },
+      { say: t("The nucleus is the control centre."), reveals: ["nucleus"] },
+      { say: t("Chloroplasts make food from sunlight. Animal cells do not have them."), reveals: ["chloroplast"] },
+      { say: t("And mitochondria release energy for the cell."), reveals: ["mito"] },
+    ],
+  };
+};
+
+const jetengine3d = (): Scene => {
+  const t = sceneText("jetengine3d");
+  return {
+    id: "jetengine3d",
+    subject: "physics",
+    topic: "jetengine3d",
+    concept: "object3d",
+    objectId: "jetengine",
+    provenance: "unreviewed",
+    title: t("How a jet engine works"),
+    parts: [
+      { id: "casing", label: t("Casing"), meaning: t("The outer shell guides the air through the engine.") },
+      { id: "fan", label: t("Fan"), meaning: t("The big fan at the front pulls air in and pushes some of it around the engine.") },
+      { id: "compressor", label: t("Compressor"), meaning: t("The compressor squeezes the air into a smaller space, which makes it hot and high in pressure.") },
+      { id: "combustor", label: t("Combustor"), meaning: t("Fuel is sprayed into the compressed air and burns, making very hot gas.") },
+      { id: "turbine", label: t("Turbine"), meaning: t("The hot gas spins the turbine, which turns the fan and the compressor through a shaft.") },
+      { id: "nozzle", label: t("Nozzle"), meaning: t("The gas rushes out of the back. The push forward that this gives the engine is called thrust.") },
+    ],
+    beats: [
+      { say: t("A jet engine sits inside a casing that guides the air through it."), reveals: ["casing"] },
+      { say: t("At the front, a big fan pulls air in."), reveals: ["fan"] },
+      { say: t("The compressor squeezes the air, making it hot and high in pressure."), reveals: ["compressor"] },
+      { say: t("In the combustor, fuel burns in that air and makes very hot gas."), reveals: ["combustor"] },
+      { say: t("The hot gas spins the turbine, which drives the fan and the compressor."), reveals: ["turbine"] },
+      { say: t("Then the gas rushes out of the nozzle, and that pushes the engine forward."), reveals: ["nozzle"] },
+    ],
+  };
+};
+
 /** Built once so each scene's text keys are registered exactly once. */
-export const SCENES: Scene[] = [cell(), photosynthesis(), butterfly(), acids(), watercycle(), inventions(), solving(), circuits()];
+export const SCENES: Scene[] = [cell(), photosynthesis(), butterfly(), acids(), watercycle(), inventions(), solving(), circuits(), circuit3d(), plantcell3d(), jetengine3d()];
 
 export function sceneById(id: string): Scene | undefined {
   return SCENES.find((s) => s.id === id) ?? dynamicScene(id);

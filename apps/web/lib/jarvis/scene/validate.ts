@@ -1,4 +1,5 @@
 import { copy } from "../copy";
+import { objectById } from "./objects";
 import type { Scene } from "./types";
 
 /**
@@ -34,6 +35,8 @@ function nodeIds(s: Scene): string[] {
       return ["head", ...s.rows.map((r) => r.id)];
     case "timeline":
       return s.events.map((e) => e.id);
+    case "object3d":
+      return s.parts.map((p) => p.id);
   }
 }
 
@@ -84,6 +87,17 @@ export function validateScene(s: Scene): SceneCheck {
         short(r.meaning, LIMITS.meaning, `meaning of ${r.id}`);
       }
       break;
+    case "object3d": {
+      const def = objectById(s.objectId);
+      need(!!def, `unknown 3D object "${s.objectId}"`);
+      within(s.parts.length, LIMITS.structureParts, "parts");
+      for (const p of s.parts) {
+        need(!def || def.parts.some((dp) => dp.id === p.id), `part "${p.id}" is not part of the 3D object "${s.objectId}"`);
+        short(p.label, LIMITS.label, `label of ${p.id}`);
+        short(p.meaning, LIMITS.meaning, `meaning of ${p.id}`);
+      }
+      break;
+    }
     case "timeline":
       within(s.events.length, LIMITS.timelineEvents, "events");
       for (const e of s.events) {

@@ -6,6 +6,8 @@ const PROBLEM = "A candle is 30 cm in front of a concave mirror with focal lengt
 
 test.beforeEach(async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 780 });
+  // A capable desktop is offered the natural voice once; these tests are about the lesson, so that offer is turned down in advance.
+  await page.addInitScript(() => window.localStorage.setItem("yt_jarvis_neural", "0"));
 });
 
 test("type a problem, confirm, and walk the guided lesson", async ({ page }) => {
@@ -18,7 +20,7 @@ test("type a problem, confirm, and walk the guided lesson", async ({ page }) => 
   await page.goto("/ask");
   await expect(page.getByRole("heading", { name: "Ask Brownie" })).toBeVisible();
   const box = page.getByLabel("Type your problem");
-  await expect(box).toBeFocused();
+  await expect(box).toBeVisible(); // the first hello waits: nothing is pre-selected
   await box.fill(PROBLEM);
   await box.press("Enter");
 

@@ -30,6 +30,7 @@ import Starters from "./Starters";
 import ActionBar, { type BarAction } from "./ActionBar";
 import Composer, { type ComposerMode } from "./Composer";
 import FigureCanvas from "./FigureCanvas";
+import Scene3D from "./Scene3D";
 import HeaderMenu from "./HeaderMenu";
 import HintBar from "./HintBar";
 import LearnerPanel from "./LearnerPanel";
@@ -969,6 +970,42 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
     end.scrollIntoView?.({ block: "end", behavior: reducedMotion() ? "auto" : "smooth" });
   }, [msgs.length, on]);
 
+  // The bottom bar changes height (a notice, a progress line, the Stop button): keep the newest replies clear of it.
+  const keepClear = useCallback(() => {
+    const dock = dockRef.current;
+    const end = endRef.current;
+    if (!dock || !end) return;
+    end.style.scrollMarginBottom = `${dock.offsetHeight + 8}px`;
+    const quick = quickRef.current?.getBoundingClientRect();
+    if (!quick || quick.height <= 0 || quick.top >= window.innerHeight) return;
+    let by = quick.bottom - (dock.getBoundingClientRect().top - 8); // how far the bar covers the newest replies
+    if (by <= 0) return;
+    // On a phone the picture is pinned at the top: never scroll the newest message up under it.
+    if (window.innerWidth < 960) {
+      const hero = document.querySelector(".jv-hero")?.getBoundingClientRect();
+      const pic = document.querySelector(".jv-vis:not(.is-hidden)")?.getBoundingClientRect();
+      if (hero && pic) by = Math.min(by, Math.max(0, hero.top - pic.bottom - 6));
+    }
+    if (by > 0) window.scrollBy({ top: by, behavior: "auto" });
+  }, []);
+  useEffect(() => {
+    const dock = dockRef.current;
+    if (!on || !dock || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(() => keepClear());
+    ro.observe(dock);
+    return () => ro.disconnect();
+  }, [on, keepClear]);
+  useEffect(() => {
+    if (!on) return;
+    // Once now, and again after a gentle scroll to a new message has finished (it aims at where the bar was when it started).
+    const id = requestAnimationFrame(() => keepClear());
+    const later = setTimeout(() => keepClear(), 900);
+    return () => {
+      cancelAnimationFrame(id);
+      clearTimeout(later);
+    };
+  }, [on, keepClear, speaking, neuralOffer, neuralPct, micNotice, listening, msgs.length, stage.k, actions.map((x) => x.id).join(",")]); // the replies can appear after the last message
+
   // Focus follows the step: the quick replies if there are any, otherwise the message box (not on touch screens, where it would pop the keyboard).
   const quickKey = actions.map((a) => a.id).join(",");
   useEffect(() => {
@@ -1022,6 +1059,47 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
     dispatch({ t: "choose", id });
   };
 
+  // A 3D scene draws with Three.js (loaded on demand); everything else, and any device without WebGL, draws flat.
+  const sceneId = lesson?.figure?.id === "scene" ? String(lesson.figure.data?.sceneId ?? "") : "";
+  const sceneObj = sceneId ? sceneById(sceneId) : undefined;
+  const scene3d = sceneObj?.concept === "object3d" ? sceneObj : undefined;
+  const flatCanvas =
+    hasVis && figure && lesson?.figure && session ? (
+        <FigureCanvas
+          view={figure.view}
+          cues={session.figureState.cues}
+          zonesLive={session.tapZones}
+          onZone={zoneEcho}
+          band={session.band}
+          ask={{
+            on: askPic,
+            askable: (id) => !!lesson.figure && isAskable(lesson.figure, id),
+            label: (id) => {
+              const s = lesson.figure ? partSay(lesson.figure, id) : null;
+              return s ? copy(s) : id;
+            },
+            picked: pickedPart,
+            onPart: (id) => {
+              const s = lesson.figure ? partSay(lesson.figure, id) : null;
+              if (!s) return;
+              setPickedPart(id);
+              tell(s);
+            },
+          }}
+          drag={
+            drag
+              ? {
+                  spec: drag,
+                  value: session.figureState.params[drag.param] ?? drag.min,
+                  live: session.phase === "explore",
+                  map: figure.map,
+                  onChange: (value) => dispatch({ t: "drag", param: drag.param, value }),
+                }
+              : undefined
+          }
+        />
+    ) : null;
+
   return (
     <main className="jv">
       <style>{JARVIS_CSS}</style>
@@ -1049,39 +1127,25 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
             </div>
             <div id="jv-board" className="jv-board">
               <div className="jv-stage">
-                <FigureCanvas
-                  view={figure.view}
-                  cues={session.figureState.cues}
-                  zonesLive={session.tapZones}
-                  onZone={zoneEcho}
-                  band={session.band}
-                  ask={{
-                    on: askPic,
-                    askable: (id) => !!lesson.figure && isAskable(lesson.figure, id),
-                    label: (id) => {
-                      const s = lesson.figure ? partSay(lesson.figure, id) : null;
-                      return s ? copy(s) : id;
-                    },
-                    picked: pickedPart,
-                    onPart: (id) => {
-                      const s = lesson.figure ? partSay(lesson.figure, id) : null;
-                      if (!s) return;
-                      setPickedPart(id);
-                      tell(s);
-                    },
-                  }}
-                  drag={
-                    drag
-                      ? {
-                          spec: drag,
-                          value: session.figureState.params[drag.param] ?? drag.min,
-                          live: session.phase === "explore",
-                          map: figure.map,
-                          onChange: (value) => dispatch({ t: "drag", param: drag.param, value }),
-                        }
-                      : undefined
-                  }
-                />
+                {scene3d ? (
+                  <Scene3D
+                    scene={scene3d}
+                    cues={session.figureState.cues}
+                    ask={{
+                      on: askPic,
+                      picked: pickedPart,
+                      onPart: (id) => {
+                        const s = lesson.figure ? partSay(lesson.figure, `n:${id}:3d`) : null;
+                        if (!s) return;
+                        setPickedPart(id);
+                        tell(s);
+                      },
+                    }}
+                    fallback={flatCanvas}
+                  />
+                ) : (
+                  flatCanvas
+                )}
               </div>
               {readoutsOn ? (
                 <dl className="jv-read" aria-label={copy(say("ui.figure.readouts"))}>

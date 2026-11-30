@@ -3,6 +3,12 @@ import type { FigureSpec, FigureState, FigureView, Say, Shape } from "../types";
 import { sceneById } from "./library";
 import type { ComparisonScene, ProcessScene, Scene, StructureScene, TimelineScene } from "./types";
 
+/** A 3D object's flat fallback: the same parts as a labelled diagram, for devices without WebGL and for the first paint. */
+export function flatOf(scene: Scene): Exclude<Scene, { concept: "object3d" }> {
+  if (scene.concept !== "object3d") return scene;
+  return { ...scene, concept: "structure", container: scene.title, parts: scene.parts } as StructureScene;
+}
+
 /**
  * The layout engine for scenes. It is a pure function from (scene, state) to shapes, like every figure: the author never gives
  * coordinates. Boxes are sized from their text, text is wrapped, nothing overlaps (tests check it), and each node appears with the
@@ -213,18 +219,19 @@ export function renderScene(spec: FigureSpec, _state?: FigureState): FigureView 
   const b = new Builder((node) => cues[node]);
   const t = (x: Say) => copy(x);
   let h: number;
-  switch (scene.concept) {
+  const drawn = flatOf(scene);
+  switch (drawn.concept) {
     case "structure":
-      h = layoutStructure(scene, b, t);
+      h = layoutStructure(drawn, b, t);
       break;
     case "process":
-      h = layoutProcess(scene, b, t);
+      h = layoutProcess(drawn, b, t);
       break;
     case "comparison":
-      h = layoutComparison(scene, b, t);
+      h = layoutComparison(drawn, b, t);
       break;
     case "timeline":
-      h = layoutTimeline(scene, b, t);
+      h = layoutTimeline(drawn, b, t);
       break;
   }
   return {
@@ -252,5 +259,7 @@ export function scenePartSay(spec: FigureSpec, shapeId: string): Say | null {
       return id === "head" ? null : (scene.rows.find((r) => r.id === id)?.meaning ?? null);
     case "timeline":
       return scene.events.find((e) => e.id === id)?.meaning ?? null;
+    case "object3d":
+      return id === "container" ? say("ui.scene.part.container", { name: copy(scene.title) }) : (scene.parts.find((p) => p.id === id)?.meaning ?? null);
   }
 }

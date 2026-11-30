@@ -67,6 +67,29 @@ describe("explainer topics in the conversation (real modules, no fakes)", () => 
   });
 });
 
+describe("3D explainers (no WebGL here, so the flat diagram stands in)", () => {
+  it("Physics then a jet engine in 3D starts the scene, with the same tap-to-ask and a not-reviewed note", async () => {
+    const user = userEvent.setup();
+    render(<JarvisApp deps={defaultDeps()} />);
+    await user.click(screen.getByRole("button", { name: "Physics" }));
+    await user.click(await screen.findByRole("button", { name: "A jet engine in 3D" }));
+    expect(await screen.findByTestId("jv-figure")).toHaveAccessibleName("Diagram: How a jet engine works");
+    expect(screen.getByTestId("jv-thread")).toHaveTextContent("A subject reviewer has not checked it yet");
+    await user.click(screen.getByRole("button", { name: "Ask about the picture" }));
+    await waitFor(() => expect(screen.getByTestId("jv-figure").querySelectorAll("[data-part]").length).toBeGreaterThan(0));
+  });
+
+  it("a plant cell typed in words finds the 3D scene, and a circuit with a bulb finds the 3D circuit", async () => {
+    for (const [typed, title] of [["chloroplasts", "Diagram: Inside a plant cell"], ["battery and bulb", "Diagram: A simple electric circuit"]]) {
+      cleanup();
+      const user = userEvent.setup();
+      render(<JarvisApp deps={defaultDeps()} />);
+      await user.type(await screen.findByLabelText(/type your problem/i), `${typed}{Enter}`);
+      expect(await screen.findByTestId("jv-figure")).toHaveAccessibleName(title);
+    }
+  });
+});
+
 describe("the guide cursor", () => {
   const spec: FigureSpec = { id: "scene", params: {}, data: { sceneId: "butterfly" } };
   const view = () => renderFigure(spec, { params: {}, cues: [] });
