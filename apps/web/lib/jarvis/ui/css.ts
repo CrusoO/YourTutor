@@ -1,8 +1,8 @@
 /** Styles for the guided tutor, built on the repo's colour tokens (light and dark follow the tokens). Inlined so the page stays self-contained. */
 export const JARVIS_CSS = `
-.jv{max-width:680px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-left,0px)) max(32px,env(safe-area-inset-bottom,0px));color:var(--c-text);display:grid;gap:14px}
+.jv{max-width:640px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-left,0px)) max(32px,env(safe-area-inset-bottom,0px));color:var(--c-text);display:grid;gap:14px}
 .jv *{box-sizing:border-box}
-.jv h1{font-size:1.35rem;line-height:1.2;margin:0}
+.jv h1{font-family:var(--ff-body,inherit);font-size:1.05rem;font-weight:700;letter-spacing:-.01em;line-height:1.2;margin:0}
 .jv .jv-sub{margin:2px 0 0;color:var(--c-muted);font-size:.88rem}
 .jv-head{display:flex;gap:10px;align-items:center;justify-content:space-between;position:relative}
 .jv .jv-btn.jv-btn{font-family:var(--ff-body,inherit);font-size:.95rem;font-weight:600;text-transform:none;letter-spacing:0;line-height:1.25;min-height:44px;min-width:44px;width:auto;max-width:100%;padding:8px 18px;border-radius:999px;border:1.5px solid var(--c-line);background:var(--c-surface);color:var(--c-text);cursor:pointer;text-align:left;display:inline-flex;align-items:center}
@@ -79,93 +79,105 @@ export const JARVIS_CSS = `
 .jv .jv-panel{position:absolute;right:0;top:calc(100% + 6px);z-index:20;min-width:230px;display:grid;gap:2px;padding:6px;background:var(--c-surface);border:1px solid var(--c-line);border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.22)}
 .jv .jv-item.jv-item{font-family:var(--ff-body,inherit);text-transform:none;letter-spacing:0;display:flex;align-items:center;min-height:44px;padding:6px 10px;border-radius:10px;font:inherit;font-size:.95rem;font-weight:600;color:var(--c-text);background:transparent;border:0;cursor:pointer;text-align:left;width:100%}
 .jv button.jv-item:hover,.jv label.jv-item:hover{background:var(--c-surface-2,var(--c-line))}
-/* The conversation */
+/* The conversation: Brownie's newest line is a big card with the avatar peeking over it; older lines are quiet history */
 .jv-layout{display:grid;gap:10px;min-width:0}
-.jv-chat{display:flex;flex-direction:column;min-width:0;background:var(--c-surface);border:1px solid var(--c-line);border-radius:20px}
-.jv-thread{display:flex;flex-direction:column;gap:8px;padding:16px 14px 6px;min-height:140px}
-.jv-msg{display:flex;gap:8px;align-items:flex-end;max-width:100%}
+.jv-chat{display:flex;flex-direction:column;min-width:0}
+.jv-thread{display:flex;flex-direction:column;gap:10px;padding:6px 0 6px;min-height:140px}
+.jv-msg{display:flex;max-width:100%}
 .jv-msg.you{justify-content:flex-end}
-.jv-msg.brownie.cont{margin-top:-2px}
-.jv-mbody{min-width:0;max-width:min(86%,34rem)}
-.jv-bub{padding:10px 14px;border-radius:18px;line-height:1.45;font-size:1.02rem;overflow-wrap:anywhere}
+.jv-bub{overflow-wrap:anywhere}
 .jv-bub p{margin:0}
-.jv-bub.brownie{background:var(--c-surface-2,var(--c-surface));border:1px solid var(--c-line);border-bottom-left-radius:6px}
-.jv-bub.you{background:var(--c-accent);color:var(--c-accent-fg,#fff);border-bottom-right-radius:6px;max-width:min(86%,34rem)}
-.jv-av{flex:none;width:34px;height:34px;border-radius:50%;background:var(--c-warning);display:grid;place-items:center;color:var(--c-bg)}
-.jv-av svg{width:22px;height:22px}
-.jv-av-gap{flex:none;width:34px}
-.jv-line{min-height:0}
-.jv-mnote{margin:4px 6px 0;font-size:.8rem;line-height:1.35;color:var(--c-muted)}
-.jv-mnote a{color:var(--c-accent);font-weight:700}
-.jv-echo{align-self:flex-end;margin:0 6px;font-size:.85rem;color:var(--c-muted);font-style:italic}
-.jv details.jv-fold{margin-top:8px;border:0;background:transparent;padding:0;font-size:.9rem}
+.jv-bub.you{background:var(--c-surface-2,var(--c-surface));border:1px solid var(--c-line);color:var(--c-text);padding:8px 16px;border-radius:999px;font-size:.98rem;font-weight:550;max-width:min(88%,34rem)}
+.jv-msg.old{display:block;color:var(--c-muted);font-size:.95rem;line-height:1.5;padding:0 4px;overflow-wrap:anywhere}
+.jv-msg.old p{margin:0}
+.jv-msg.old .jv-mnote{display:none}
+.jv-echo{align-self:flex-end;margin:0 6px;font-size:.82rem;color:var(--c-muted)}
+.jv-hero{position:relative;margin-top:84px;min-width:0}
+.jv-card2{position:relative;z-index:1;background:var(--c-surface);border:1px solid var(--c-line);border-radius:26px;padding:20px 22px 22px;box-shadow:0 18px 40px -22px rgba(0,0,0,.5),0 1px 0 rgba(255,255,255,.04) inset}
+.jv-who{margin:0 0 8px;font-size:.78rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--c-muted)}
+.jv-herotext{font-family:var(--ff-body,inherit);font-size:clamp(1.2rem,.95rem + 1.1vw,1.6rem);font-weight:640;line-height:1.32;letter-spacing:-.012em;color:var(--c-text);overflow-wrap:anywhere}
+.jv-herotext p{margin:0}
+.jv-herotext .jv-mnote{margin:10px 0 0;font-family:var(--ff-body,inherit);font-size:.84rem;font-weight:500;letter-spacing:0;line-height:1.4;color:var(--c-muted)}
+.jv-herotext .jv-mnote a{color:var(--c-accent);font-weight:700}
+.jv details.jv-fold{margin-top:10px;border:0;background:transparent;padding:0;font-family:var(--ff-body,inherit);font-size:.9rem;font-weight:500;letter-spacing:0}
 .jv-fold ul{margin:4px 0 0}
-.jv-dots{display:inline-flex;gap:5px;align-items:center}
-.jv-dot{width:7px;height:7px;border-radius:50%;background:var(--c-muted);animation:jv-bob 1s ease-in-out infinite}
+/* the avatar: peeks over the top edge of the card, hands resting on it */
+.jv-avatar{position:absolute;left:22px;top:-80px;width:128px;height:102px;z-index:2;pointer-events:none;--av-skin:#8a5a3c;--av-hair:var(--c-teal);--av-eye:#1c1d28;--av-glow:var(--c-teal)}
+.jv-avatar svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 14px color-mix(in srgb,var(--av-glow) 45%,transparent))}
+.jv-avatar .av-hair{fill:var(--av-hair)}
+.jv-avatar .av-skin{fill:var(--av-skin)}
+.jv-avatar .av-white{fill:#fff}
+.jv-avatar .av-pupil{fill:var(--av-eye)}
+.jv-avatar .av-spark{fill:#fff}
+.jv-avatar .av-mouth{fill:none;stroke:var(--av-eye);stroke-width:3;stroke-linecap:round}
+.jv-avatar .av-eyes{transform-origin:60px 55px;animation:jv-blink 5s infinite}
+.jv-avatar.talking .av-mouth{animation:jv-talk .32s ease-in-out infinite alternate;transform-origin:60px 78px}
+@keyframes jv-blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+@keyframes jv-talk{from{transform:scaleY(1)}to{transform:scaleY(1.7)}}
+.jv-dots{display:inline-flex;gap:5px;align-items:center;min-height:30px}
+.jv-dot{width:8px;height:8px;border-radius:50%;background:var(--c-muted);animation:jv-bob 1s ease-in-out infinite}
 .jv-dot:nth-of-type(2){animation-delay:.15s}.jv-dot:nth-of-type(3){animation-delay:.3s}
-.jv-think{margin-left:6px;font-size:.88rem;color:var(--c-muted)}
+.jv-think{margin-left:6px;font-size:.9rem;color:var(--c-muted)}
 @keyframes jv-bob{0%,80%,100%{opacity:.35;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
 @keyframes jv-pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .jv-pop{animation:jv-pop .28s ease both}
-@media (prefers-reduced-motion:reduce){.jv-pop,.jv-dot,.jv-mic.on::after{animation:none}}
-:root[data-motion="reduce"] :is(.jv-pop,.jv-dot,.jv-mic.on::after){animation:none}
+@media (prefers-reduced-motion:reduce){.jv-pop,.jv-dot,.jv-mic.on::after,.jv-avatar .av-eyes,.jv-avatar.talking .av-mouth{animation:none}}
+:root[data-motion="reduce"] :is(.jv-pop,.jv-dot,.jv-mic.on::after,.jv-avatar .av-eyes,.jv-avatar.talking .av-mouth){animation:none}
 .jv-end{height:0}
-.jv-chips{display:flex;flex-wrap:wrap;gap:6px;padding:2px 14px 4px 56px}
+.jv-chips{display:flex;flex-wrap:wrap;gap:6px;padding:2px 4px 4px}
 .jv-chip{border:1px solid var(--c-line);border-radius:999px;padding:2px 10px;font-size:.8rem;font-weight:600;background:var(--c-surface-2,var(--c-surface))}
 .jv-chip.rule{background:var(--c-warning);color:var(--c-bg);border-color:transparent}
-.jv-acts{display:flex;flex-wrap:wrap;gap:8px;padding:8px 14px 12px}
-.jv-quick{padding:4px 14px 10px 56px;justify-content:flex-start}
-.jv .jv-quick .jv-btn.jv-btn{border-color:var(--c-accent);color:var(--c-accent);background:var(--c-surface)}
-.jv .jv-quick .jv-btn.jv-btn.pri{background:var(--c-accent);color:var(--c-accent-fg,#fff)}
+.jv-acts{display:flex;flex-wrap:wrap;gap:10px;padding:8px 0 4px}
+.jv-quick{padding:14px 2px 8px;justify-content:flex-start}
+.jv .jv-quick .jv-btn.jv-btn{font-size:1rem;padding:10px 22px;min-height:48px;background:var(--c-surface);border:1px solid var(--c-line);color:var(--c-text);box-shadow:0 6px 16px -10px rgba(0,0,0,.45)}
+.jv .jv-quick .jv-btn.jv-btn.pri{background:var(--c-accent);border-color:var(--c-accent);color:var(--c-accent-fg,#fff)}
+.jv .jv-quick .jv-btn.jv-btn.sec{background:var(--c-surface)}
+.jv-ico{margin-right:8px;flex:none}
 .jv-note{margin:0;padding:0 14px 12px;font-size:.85rem;color:var(--c-muted)}
-/* The dock: stays at the bottom of the conversation while the lesson scrolls */
-.jv-dock{position:sticky;bottom:0;z-index:5;background:var(--c-surface);border-top:1px solid var(--c-line);border-radius:0 0 20px 20px;padding-bottom:max(6px,env(safe-area-inset-bottom,0px))}
-.jv-stop{margin:8px 14px 0}
-.jv-notice{margin:10px 14px 0;padding:10px 12px;border-radius:14px;background:var(--c-surface-2,var(--c-surface));border:1px solid var(--c-line);font-size:.9rem}
+/* The dock: a floating message box that stays at the bottom while the lesson scrolls */
+.jv-dock{position:sticky;bottom:0;z-index:5;padding:10px 0 max(8px,env(safe-area-inset-bottom,0px));background:linear-gradient(to top,var(--c-bg) 72%,transparent)}
+.jv-stop{margin:0 0 8px}
+.jv-notice{margin:0 0 10px;padding:12px 14px;border-radius:18px;background:var(--c-surface);border:1px solid var(--c-line);font-size:.9rem}
 .jv-notice p{margin:0}
 .jv-notice .jv-acts{padding:8px 0 0}
-.jv-comp{display:flex;gap:8px;align-items:flex-end;padding:10px 12px 4px}
-.jv-comp textarea{flex:1;min-width:0;font:inherit;font-size:1rem;padding:10px 14px;border-radius:22px;border:1.5px solid var(--c-line);background:var(--c-bg);color:var(--c-text);resize:none;min-height:44px;max-height:9rem;field-sizing:content}
-.jv-mic{position:relative;flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;border:0;background:var(--c-accent);color:var(--c-accent-fg,#fff);cursor:pointer;padding:0}
-.jv-mic.on{background:var(--c-danger)}
+.jv-form{background:var(--c-surface);border:1px solid var(--c-line);border-radius:30px;box-shadow:0 14px 32px -18px rgba(0,0,0,.55);padding:6px}
+.jv-comp{display:flex;gap:6px;align-items:flex-end;padding:0}
+.jv-comp textarea{flex:1;min-width:0;font:inherit;font-size:1rem;padding:11px 14px;border:0;border-radius:22px;background:transparent;color:var(--c-text);resize:none;min-height:46px;max-height:9rem;field-sizing:content}
+.jv .jv-comp textarea:focus-visible{outline:none}
+.jv-form:focus-within{border-color:var(--c-accent)}
+.jv-mic{position:relative;flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;border:0;background:var(--c-surface-2,var(--c-line));color:var(--c-text);cursor:pointer;padding:0}
+.jv-mic.on{background:var(--c-danger);color:#fff}
 .jv-mic.on::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:3px solid var(--c-danger);opacity:.6;animation:jv-ring 1.2s ease-out infinite}
 @keyframes jv-ring{from{transform:scale(.85);opacity:.7}to{transform:scale(1.25);opacity:0}}
-.jv .jv-send{flex:none}
-.jv-listen{margin:0;padding:0 16px 4px;font-size:.88rem;font-weight:700;color:var(--c-danger)}
-.jv-priv{margin:0;padding:0 16px 6px;font-size:.76rem;color:var(--c-muted)}
-.jv-err{margin:0;padding:0 16px 6px;font-size:.88rem;color:var(--c-danger)}
-.jv .jv-picbtn.jv-picbtn{font-family:var(--ff-body,inherit);text-transform:none;letter-spacing:0;display:inline-flex;align-items:center;min-height:44px;margin:0 0 6px;padding:6px 14px;border-radius:999px;border:1.5px solid var(--c-line);background:var(--c-surface);color:var(--c-text);font:inherit;font-size:.88rem;font-weight:600;cursor:pointer}
-.jv-board{background:var(--c-surface);border:1px solid var(--c-line);border-radius:16px;overflow:hidden}
+.jv .jv-send.jv-send{flex:none;min-height:46px;border-radius:999px;padding:8px 20px;justify-content:center}
+.jv-listen{margin:0;padding:4px 16px 4px;font-size:.88rem;font-weight:700;color:var(--c-danger)}
+.jv-priv{margin:0;padding:2px 16px 6px;font-size:.74rem;color:var(--c-muted)}
+.jv-err{margin:0;padding:2px 16px 6px;font-size:.88rem;color:var(--c-danger)}
+.jv .jv-picbtn.jv-picbtn{font-family:var(--ff-body,inherit);text-transform:none;letter-spacing:0;display:inline-flex;align-items:center;min-height:36px;margin:0 0 6px;padding:4px 14px;border-radius:999px;border:1px solid var(--c-line);background:var(--c-surface);color:var(--c-muted);font:inherit;font-size:.84rem;font-weight:600;cursor:pointer}
+.jv-board{background:var(--c-surface);border:1px solid var(--c-line);border-radius:24px;overflow:hidden;box-shadow:0 18px 40px -26px rgba(0,0,0,.5)}
 .jv-vis{position:sticky;top:0;z-index:6;background:var(--c-bg);padding:6px 0 4px}
-@media (max-width:959px){.jv-vis.is-hidden .jv-board{display:none}}
+.jv-vis.is-hidden .jv-board{display:none}
 .jv-stage svg{max-height:min(38vh,70vh)}
 .jv-panels{display:grid;gap:14px;align-content:start}
 .jv-panels:empty{display:none}
 /* Small phones: tighter gutters and a figure that never needs scrolling sideways */
 @media (max-width:380px){
   .jv{padding-left:max(10px,env(safe-area-inset-left,0px));padding-right:max(10px,env(safe-area-inset-right,0px));gap:10px}
-  .jv h1{font-size:1.2rem}
   .jv .jv-btn.jv-btn{padding:8px 14px;font-size:.9rem}
-  .jv-thread{padding-left:10px;padding-right:10px}
-  .jv-chips,.jv-quick{padding-left:10px}
-  .jv-mbody{max-width:88%}
-  .jv-comp{padding-left:8px;padding-right:8px}
+  .jv-card2{padding:16px 16px 18px}
+  .jv-avatar{left:16px}
 }
 /* Tablets and small laptops: a wider single column */
 @media (min-width:640px){
   .jv{max-width:760px;padding-top:24px}
-  .jv h1{font-size:1.55rem}
-  .jv-bub{font-size:1.06rem}
 }
 /* Desktop: the picture is the shared board on the left, sticky, while the conversation runs on the right */
 @media (min-width:960px){
-  .jv{max-width:1160px;gap:18px;padding-top:32px}
-  .jv .jv-picbtn.jv-picbtn{display:none}
+  .jv{max-width:1120px;gap:18px;padding-top:32px}
   .jv-stage svg{max-height:70vh}
   .jv-layout.jv-has-vis{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px;align-items:start}
   .jv-layout.jv-has-vis .jv-vis{top:16px;padding:0;background:transparent}
   .jv-layout:not(.jv-has-vis){max-width:760px;width:100%;margin:0 auto}
-  .jv-chat{min-height:520px}
   .jv-s-label{font-size:12px}
   .jv-zone text{font-size:11px}
   .jv-fnote{font-size:11px}

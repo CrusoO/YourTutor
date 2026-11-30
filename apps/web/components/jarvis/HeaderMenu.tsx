@@ -13,6 +13,10 @@ export default function HeaderMenu({
   voice,
   onVoice,
   onNew,
+  words,
+  onWords,
+  learner,
+  onLearner,
 }: {
   tutorOn: boolean;
   onTutor: (next: boolean) => void;
@@ -20,6 +24,11 @@ export default function HeaderMenu({
   voice: { on: boolean } | null;
   onVoice: (next: boolean) => void;
   onNew: () => void;
+  /** The steps in words and the profile are hidden until asked for; null hides the item. */
+  words: { on: boolean } | null;
+  onWords: (next: boolean) => void;
+  learner: { on: boolean } | null;
+  onLearner: (next: boolean) => void;
 }) {
   const [open, setOpen] = useState(false);
   const wrap = useRef<HTMLDivElement>(null);
@@ -71,6 +80,18 @@ export default function HeaderMenu({
             <label className="jv-switch jv-item">
               <input type="checkbox" className="jv-sw" checked={voice.on} onChange={(e) => onVoice(e.target.checked)} />
               {copy({ key: "ui.menu.voice" })}
+            </label>
+          ) : null}
+          {tutorOn && words ? (
+            <label className="jv-switch jv-item">
+              <input type="checkbox" className="jv-sw" checked={words.on} onChange={(e) => onWords(e.target.checked)} />
+              {copy({ key: "ui.menu.words" })}
+            </label>
+          ) : null}
+          {tutorOn && learner ? (
+            <label className="jv-switch jv-item">
+              <input type="checkbox" className="jv-sw" checked={learner.on} onChange={(e) => onLearner(e.target.checked)} />
+              {copy({ key: "ui.menu.learner" })}
             </label>
           ) : null}
           <label className="jv-switch jv-item">

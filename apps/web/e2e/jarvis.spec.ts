@@ -58,10 +58,14 @@ test("type a problem, confirm, and walk the guided lesson", async ({ page }) => 
   await page.getByRole("button", { name: "I am still stuck" }).click({ trial: false }).catch(() => undefined);
 
   // Show me in words lists the steps and the checks the code ran.
+  await page.getByLabel("Type your problem").fill("show me the steps");
+  await page.getByRole("button", { name: "Send" }).click();
   await page.getByTestId("jv-words").getByText("Show me in words").click();
   await expect(page.getByText("Checked by code")).toBeVisible();
 
   // What I have learned about you, and Forget everything.
+  await page.getByLabel("Type your problem").fill("what do you know about me");
+  await page.getByRole("button", { name: "Send" }).click();
   await page.getByText("What I have learned about you").click();
   await page.getByRole("button", { name: "Forget everything" }).click();
   await expect(page.getByText("I have forgotten everything about you")).toBeVisible();

@@ -186,6 +186,8 @@ describe("conversation thread", () => {
     await yes(user);
     await user.click(screen.getByRole("button", { name: "I am still stuck" }));
     expect(screen.getByText(/short video for this is not ready/)).toBeInTheDocument();
+    expect(screen.queryByTestId("jv-words")).toBeNull(); // hidden until asked for
+    await typeAndSend(user, "show me the steps");
     const panel = screen.getByTestId("jv-words");
     await user.click(within(panel).getByText("Show me in words"));
     expect(within(panel).getByText("Use the mirror formula")).toBeInTheDocument();
@@ -270,6 +272,25 @@ describe("conversation thread", () => {
     expect(screen.getByRole("button", { name: "Show picture" })).toHaveAttribute("aria-expanded", "false");
   });
 
+  it("hides and shows the picture when the learner says so, and Brownie says what it did", async () => {
+    const user = userEvent.setup();
+    render(<JarvisApp deps={fakeDeps()} />);
+    await typeAndSend(user, "x");
+    await yes(user);
+    await typeAndSend(user, "hide the picture");
+    expect(screen.getByRole("button", { name: "Show picture" })).toBeInTheDocument();
+    expect(screen.getByText(/the picture is hidden/)).toBeInTheDocument();
+    await typeAndSend(user, "show the picture");
+    expect(screen.getByRole("button", { name: "Hide picture" })).toBeInTheDocument();
+  });
+
+  it("says so when there is no picture to hide", async () => {
+    const user = userEvent.setup();
+    render(<JarvisApp deps={fakeDeps()} />);
+    await typeAndSend(user, "hide the picture");
+    expect(screen.getByText(/no picture on the screen/)).toBeInTheDocument();
+  });
+
   it("shows what was learned and forgets everything on request", async () => {
     const user = userEvent.setup();
     const deps = fakeDeps();
@@ -277,6 +298,8 @@ describe("conversation thread", () => {
     await typeAndSend(user, "x");
     await yes(user);
     await user.click(within(screen.getByTestId("jv-figure")).getByRole("button", { name: "Zone B" }));
+    expect(screen.queryByTestId("jv-learner")).toBeNull(); // hidden until asked for
+    await typeAndSend(user, "what do you know about me");
     const panel = screen.getByTestId("jv-learner");
     await user.click(within(panel).getByText("What I have learned about you"));
     expect(within(panel).getByText("Skills")).toBeInTheDocument();

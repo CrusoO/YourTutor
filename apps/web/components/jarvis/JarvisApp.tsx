@@ -7,6 +7,7 @@ import { jarvisListenEnabled, jarvisModelEnabled, jarvisVoiceEnabled } from "@/l
 import { currentLocale } from "@/lib/locale";
 import { JARVIS_CSS } from "@/lib/jarvis/ui/css";
 import { parseAttempt } from "@/lib/jarvis/ui/attempt";
+import { screenCommand, type ScreenCommand } from "@/lib/jarvis/ui/commands";
 import { buildDragMap } from "@/lib/jarvis/ui/drag";
 import { Listener, listenSupported, type ListenError } from "@/lib/jarvis/ui/listen";
 import { MIC_OK_KEY, readChoice, readFlag, TUTOR_ON_KEY, writeFlag } from "@/lib/jarvis/ui/prefs";
@@ -67,13 +68,15 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
   const [micNotice, setMicNotice] = useState(false);
   const [sending, setSending] = useState(false);
   const [draft, setDraft] = useState("");
-  const [msgs, setMsgs] = useState<Msg[]>(() => [{ id: 1, who: "brownie", text: copy(say("ui.hello")) }]);
+  const [msgs, setMsgs] = useState<Msg[]>(() => [{ id: 1, who: "brownie", text: copy(say("ui.hello")), note: copy(say("ui.hint.commands")) }]);
   const [stage, setStage] = useState<Stage>({ k: "idle" });
   const [lesson, setLesson] = useState<Lesson | null>(null);
   const [session, setSession] = useState<Session | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [learner, setLearner] = useState<LearnerState | null>(null);
   const [picHidden, setPicHidden] = useState(false);
+  const [showWords, setShowWords] = useState(false); // the steps and the profile appear only when asked for
+  const [showLearner, setShowLearner] = useState(false);
 
   const screenRef = useRef<ScreenFn | null>(null);
   const typedRef = useRef(""); // the last typed message, in memory only; it goes nowhere unless the learner taps "Ask Brownie"
@@ -199,8 +202,11 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
     setListening(false);
     setMicNotice(false);
     setError(null);
+    setPicHidden(false);
+    setShowWords(false);
+    setShowLearner(false);
     setStage({ k: "idle" });
-    setMsgs([{ id: ++idRef.current, who: "brownie", text: copy(say("ui.hello")) }]);
+    setMsgs([{ id: ++idRef.current, who: "brownie", text: copy(say("ui.hello")), note: copy(say("ui.hint.commands")) }]);
     lastScrolled.current = 1;
   }
 
@@ -326,6 +332,12 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
     push({ who: "you", text });
     const st = stageRef.current;
     const ses = sessionRef.current;
+    const cmd = screenCommand(text);
+    if (cmd) {
+      setError(null);
+      runCommand(cmd);
+      return;
+    }
     if (st.k === "missing") {
       const m = st.problem.missing[0];
       const value = parseAttempt(text, { unit: m.unit, displayUnit: m.displayUnit, scale: m.scale });
@@ -356,6 +368,35 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
     void route(text);
   }
   submitRef.current = submit;
+
+  /** Brownie acts on the screen when the learner asks, and says what it did. */
+  function runCommand(cmd: ScreenCommand) {
+    const hasPic = !!lesson?.figure;
+    switch (cmd.t) {
+      case "picture":
+        if (!hasPic) return tell(say("ui.cmd.pic.none"));
+        setPicHidden(!cmd.show);
+        return tell(say(cmd.show ? "ui.cmd.pic.shown" : "ui.cmd.pic.hidden"));
+      case "words":
+        if (cmd.show && !lesson) return tell(say("ui.cmd.words.none"));
+        setShowWords(cmd.show);
+        return tell(say(cmd.show ? "ui.cmd.words.shown" : "ui.cmd.words.hidden"));
+      case "learner":
+        setShowLearner(cmd.show);
+        return tell(say(cmd.show ? "ui.cmd.learner.shown" : "ui.cmd.learner.hidden"));
+      case "voice":
+        if (!voiceReady) return tell(say("ui.cmd.voice.none"));
+        setVoiceReplies(cmd.on);
+        return push({ who: "brownie", text: copy(say(cmd.on ? "ui.cmd.voice.on" : "ui.cmd.voice.off")) });
+      case "clean":
+        setPicHidden(true);
+        setShowWords(false);
+        setShowLearner(false);
+        return tell(say("ui.cmd.clean"));
+      case "new":
+        return reset();
+    }
+  }
 
   function onDraft(text: string) {
     cancelSend();
@@ -599,9 +640,19 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
     <header className="jv-head">
       <div>
         <h1>{copy(say("ui.title"))}</h1>
-        <p className="jv-sub">{copy(say("ui.subtitle"))}</p>
+        <p className="jv-sr">{copy(say("ui.subtitle"))}</p>
       </div>
-      <HeaderMenu tutorOn={on} onTutor={toggleOn} voice={voiceReady ? { on: voice } : null} onVoice={setVoiceReplies} onNew={reset} />
+      <HeaderMenu
+        tutorOn={on}
+        onTutor={toggleOn}
+        voice={voiceReady ? { on: voice } : null}
+        onVoice={setVoiceReplies}
+        onNew={reset}
+        words={lesson ? { on: showWords } : null}
+        onWords={setShowWords}
+        learner={{ on: showLearner }}
+        onLearner={setShowLearner}
+      />
     </header>
   );
 
@@ -675,7 +726,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
           </div>
         ) : null}
         <section className="jv-chat" aria-label={copy(say("ui.lesson.region"))}>
-          <Thread msgs={msgs} thinking={thinking} />
+          <Thread msgs={msgs} thinking={thinking} speaking={speaking} />
           {stage.k === "lesson" && session?.chips.length ? <Chips chips={session.chips} /> : null}
           <ActionBar ref={quickRef} actions={actions} />
           <div className="jv-end" ref={endRef} aria-hidden="true" />
@@ -728,8 +779,8 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
         </section>
       </div>
       <div className="jv-panels">
-        {lesson ? <WordsPanel solution={lesson.solution} /> : null}
-        {learner ? (
+        {lesson && showWords ? <WordsPanel solution={lesson.solution} /> : null}
+        {learner && showLearner ? (
           <LearnerPanel
             state={learner}
             onForget={() => {

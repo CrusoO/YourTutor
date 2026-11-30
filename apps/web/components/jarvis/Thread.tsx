@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { copy } from "@/lib/jarvis/copy";
 import type { BeatChip } from "@/lib/jarvis/types";
+import BrownieAvatar from "./BrownieAvatar";
 
 export interface Msg {
   id: number;
@@ -15,30 +16,14 @@ export interface Msg {
   notes?: string[];
 }
 
-function Face() {
-  return (
-    <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">
-      <circle cx="11" cy="14" r="1.8" fill="currentColor" />
-      <circle cx="21" cy="14" r="1.8" fill="currentColor" />
-      <path d="M10 19 Q16 25 22 19" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" />
-    </svg>
-  );
-}
-
-export function Avatar() {
-  return (
-    <div className="jv-av" aria-hidden="true">
-      <Face />
-    </div>
-  );
-}
-
-/** The whole conversation, oldest first. It is a log, so a screen reader hears each new line once. Quick replies sit outside it. */
-export function Thread({ msgs, thinking }: { msgs: Msg[]; thinking: string | null }) {
+/** The whole conversation, oldest first. It is a log, so a screen reader hears each new line once. Quick replies sit outside it.
+ * Brownie's newest line is the big card with the avatar peeking over it; earlier lines are quiet history above it. */
+export function Thread({ msgs, thinking, speaking = false }: { msgs: Msg[]; thinking: string | null; speaking?: boolean }) {
   let lastBrownie = -1;
   msgs.forEach((m, i) => {
     if (m.who === "brownie") lastBrownie = i;
   });
+  const heroIndex = !thinking && lastBrownie === msgs.length - 1 ? lastBrownie : -1;
   return (
     <div className="jv-thread" role="log" aria-live="polite" aria-relevant="additions" aria-label={copy({ key: "ui.thread.label" })} data-testid="jv-thread">
       {msgs.map((m, i) => {
@@ -59,42 +44,54 @@ export function Thread({ msgs, thinking }: { msgs: Msg[]; thinking: string | nul
             </div>
           );
         }
-        const first = msgs[i - 1]?.who !== "brownie";
+        const hero = i === heroIndex;
+        const body = (
+          <>
+            <span className="jv-sr">{copy({ key: "ui.brownie" })}</span>
+            <p className="jv-line" data-testid={i === lastBrownie ? "jv-line" : undefined}>
+              {m.text}
+            </p>
+            {m.notes?.length ? (
+              <details className="jv-fold">
+                <summary>{copy({ key: "ui.confirm.notes" })}</summary>
+                <ul>
+                  {m.notes.map((n, k) => (
+                    <li key={k}>{n}</li>
+                  ))}
+                </ul>
+              </details>
+            ) : null}
+            {m.note ? <p className="jv-mnote">{m.note}</p> : null}
+            {m.link ? (
+              <p className="jv-mnote">
+                <Link href={m.link.href}>{m.link.label}</Link>
+              </p>
+            ) : null}
+          </>
+        );
+        if (!hero) {
+          return (
+            <div key={m.id} className="jv-msg brownie old">
+              {body}
+            </div>
+          );
+        }
         return (
-          <div key={m.id} className={`jv-msg brownie jv-pop${first ? "" : " cont"}`}>
-            {first ? <Avatar /> : <span className="jv-av-gap" aria-hidden="true" />}
-            <div className="jv-mbody">
-              {first ? <span className="jv-sr">{copy({ key: "ui.brownie" })}</span> : null}
-              <div className="jv-bub brownie">
-                <p className="jv-line" data-testid={i === lastBrownie ? "jv-line" : undefined}>
-                  {m.text}
-                </p>
-                {m.notes?.length ? (
-                  <details className="jv-fold">
-                    <summary>{copy({ key: "ui.confirm.notes" })}</summary>
-                    <ul>
-                      {m.notes.map((n, k) => (
-                        <li key={k}>{n}</li>
-                      ))}
-                    </ul>
-                  </details>
-                ) : null}
-              </div>
-              {m.note ? <p className="jv-mnote">{m.note}</p> : null}
-              {m.link ? (
-                <p className="jv-mnote">
-                  <Link href={m.link.href}>{m.link.label}</Link>
-                </p>
-              ) : null}
+          <div key={m.id} className="jv-hero jv-pop">
+            <BrownieAvatar peek speaking={speaking} />
+            <div className="jv-card2">
+              <p className="jv-who">{copy({ key: "ui.brownie" })}</p>
+              <div className="jv-herotext">{body}</div>
             </div>
           </div>
         );
       })}
       {thinking ? (
-        <div className="jv-msg brownie cont" data-testid="jv-thinking">
-          {msgs[msgs.length - 1]?.who === "brownie" ? <span className="jv-av-gap" aria-hidden="true" /> : <Avatar />}
-          <div className="jv-mbody">
-            <div className="jv-bub brownie jv-dots">
+        <div className="jv-hero" data-testid="jv-thinking">
+          <BrownieAvatar peek speaking />
+          <div className="jv-card2">
+            <p className="jv-who">{copy({ key: "ui.brownie" })}</p>
+            <div className="jv-dots">
               <span className="jv-sr">{thinking}</span>
               <span aria-hidden="true" className="jv-dot" />
               <span aria-hidden="true" className="jv-dot" />
