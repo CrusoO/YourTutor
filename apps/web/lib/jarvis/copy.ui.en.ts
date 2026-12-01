@@ -46,6 +46,7 @@ export const uiCopy: Record<string, string> = {
   "ui.topic.dna3d": "DNA in 3D",
   "ui.topic.circuit3d": "A circuit in 3D",
   "ui.topic.plantcell3d": "A plant cell in 3D",
+  "ui.topic.animalcell3d": "An animal cell in 3D",
   "ui.topic.jetengine3d": "A jet engine in 3D",
   "ui.scene3d.cut": "Cut it open",
   "ui.scene3d.uncut": "Close it",

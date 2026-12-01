@@ -266,6 +266,35 @@ const plantcell3d = (): Scene => {
   };
 };
 
+const animalcell3d = (): Scene => {
+  const t = sceneText("animalcell3d");
+  return {
+    id: "animalcell3d",
+    subject: "biology",
+    topic: "animalcell3d",
+    concept: "object3d",
+    objectId: "animal-cell", // built by maths: see scene/cells3d.ts
+    provenance: "unreviewed",
+    title: t("Inside an animal cell"),
+    parts: [
+      { id: "cell-membrane", label: t("Cell membrane"), meaning: t("The thin outer layer of the cell. It controls what goes into the cell and what leaves it.") },
+      { id: "nucleus", label: t("Nucleus"), meaning: t("It holds the cell's instructions, called DNA, and controls what the cell does.") },
+      { id: "mitochondrion", label: t("Mitochondria"), meaning: t("They release energy from food, so the cell has energy to work.") },
+      { id: "endoplasmic-reticulum", label: t("Endoplasmic reticulum"), meaning: t("Folded tubes that help build proteins and move them around the cell.") },
+      { id: "golgi-body", label: t("Golgi body"), meaning: t("It sorts and packs what the cell has made and sends it on its way.") },
+      { id: "lysosome", label: t("Lysosomes"), meaning: t("Small clean-up bags that break down waste and worn-out parts.") },
+    ],
+    beats: [
+      { say: t("This is an animal cell. Around it is the cell membrane, which controls what goes in and what comes out."), reveals: ["cell-membrane"], acts: [{ kind: "glow", part: "cell-membrane", tone: "danger" }] },
+      { say: t("The nucleus is the control centre. It holds the instructions the cell follows."), reveals: ["nucleus"], acts: [{ kind: "focus", part: "nucleus" }, { kind: "glow", part: "nucleus", tone: "info" }] },
+      { say: t("Mitochondria release energy from food."), reveals: ["mitochondrion"], acts: [{ kind: "pulse", part: "mitochondrion" }, { kind: "glow", part: "mitochondrion", tone: "warning" }] },
+      { say: t("Folded tubes wrap around the nucleus. This is the endoplasmic reticulum, which helps build proteins."), reveals: ["endoplasmic-reticulum"], acts: [{ kind: "focus", part: "endoplasmic-reticulum" }] },
+      { say: t("The Golgi body works like a post office. It sorts and packs what the cell has made and sends it out."), reveals: ["golgi-body"], acts: [{ kind: "flow", via: ["endoplasmic-reticulum", "golgi-body", "cell-membrane"], tone: "warning" }] },
+      { say: t("Lysosomes are the clean-up crew. They break down waste so the cell stays tidy."), reveals: ["lysosome"], acts: [{ kind: "glow", part: "lysosome", tone: "teal" }] },
+    ],
+  };
+};
+
 const jetengine3d = (): Scene => {
   const t = sceneText("jetengine3d");
   return {
@@ -474,7 +503,7 @@ const dna3d = (): Scene => {
 };
 
 /** Built once so each scene's text keys are registered exactly once. */
-export const SCENES: Scene[] = [cell(), photosynthesis(), butterfly(), acids(), watercycle(), inventions(), solving(), circuits(), circuit3d(), plantcell3d(), jetengine3d(), earth3d(), atom3d(), water3d(), flower3d(), solar3d(), lever3d(), dna3d()];
+export const SCENES: Scene[] = [cell(), photosynthesis(), butterfly(), acids(), watercycle(), inventions(), solving(), circuits(), circuit3d(), plantcell3d(), animalcell3d(), jetengine3d(), earth3d(), atom3d(), water3d(), flower3d(), solar3d(), lever3d(), dna3d()];
 
 export function sceneById(id: string): Scene | undefined {
   return SCENES.find((s) => s.id === id) ?? dynamicScene(id);
