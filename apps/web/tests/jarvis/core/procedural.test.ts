@@ -147,7 +147,7 @@ describe.each(PROCEDURAL.map((d) => [d.id, d] as const))("every built-by-maths o
   it("its demo explanation passes the same checks as a model scene, names only its own parts, and acts", () => {
     const d = DEMO_OBJECTS.find((o) => o.object === def.id);
     expect(d, `a demo for ${def.id}`).toBeDefined();
-    const w = demoObjectWire(`how does the ${def.id} work`) as Wire;
+    const w = demoObjectWire(`how does the ${def.id.replace("-", " ")} work`) as Wire;
     expect(w.scene.object).toBe(def.id);
     expect(sceneFromWire(w.scene)).not.toBeNull();
     expect(Object.keys(d!.parts).sort()).toEqual([...def.parts].sort());

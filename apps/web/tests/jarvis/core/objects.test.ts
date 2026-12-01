@@ -2,18 +2,22 @@ import * as three from "three";
 import { describe, expect, it } from "vitest";
 import { copy } from "@/lib/jarvis/copy";
 import { OBJECTS } from "@/lib/jarvis/scene/objects";
+import { proceduralById } from "@/lib/jarvis/scene/objects-procedural";
 import { SCENES } from "@/lib/jarvis/scene/library";
 import { flatOf, renderScene } from "@/lib/jarvis/scene/render";
 import { buildObject, disposeObject, FALLBACK_PALETTE } from "@/lib/jarvis/scene/three-build";
 import type { Object3DScene } from "@/lib/jarvis/scene/types";
 import { validateScene } from "@/lib/jarvis/scene/validate";
 
+/** A scene names a library object (simple shapes) or one built by maths; either way these are its part ids. */
+const partIdsOf = (objectId: string): string[] | undefined => OBJECTS[objectId]?.parts.map((p) => p.id) ?? (proceduralById(objectId) ? [...proceduralById(objectId)!.parts] : undefined);
+
 const threeScenes = SCENES.filter((s): s is Object3DScene => s.concept === "object3d");
 
 describe("the 3D part library", () => {
   it("has 3D scenes across the subjects, each naming a real object", () => {
     expect(threeScenes.length).toBeGreaterThanOrEqual(3);
-    for (const s of threeScenes) expect(OBJECTS[s.objectId], s.id).toBeDefined();
+    for (const s of threeScenes) expect(partIdsOf(s.objectId), s.id).toBeDefined();
     expect(new Set(threeScenes.map((s) => s.subject))).toEqual(new Set(["physics", "biology", "chemistry", "other"]));
     expect(threeScenes.length).toBeGreaterThanOrEqual(10);
   });
@@ -58,8 +62,8 @@ describe("the 3D part library", () => {
 describe("a 3D scene is a checked scene with a flat fallback", () => {
   it.each(threeScenes.map((s) => [s.id, s] as const))("%s passes the checker, and every part is a part of its object", (_id, s) => {
     expect(validateScene(s)).toEqual({ ok: true, errors: [] });
-    const def = OBJECTS[s.objectId];
-    for (const p of s.parts) expect(def.parts.some((dp) => dp.id === p.id), p.id).toBe(true);
+    const ids = partIdsOf(s.objectId)!;
+    for (const p of s.parts) expect(ids.includes(p.id), p.id).toBe(true);
     expect(s.provenance).toBe("unreviewed");
   });
 

@@ -7,7 +7,7 @@ import { sceneFromWire } from "@/lib/jarvis/scene/wire";
 
 describe("demo 3D objects", () => {
   it.each(DEMO_OBJECTS.map((d) => [d.example, d] as const))("%s: the example answer passes the same checks as a model's scene", (_id, d) => {
-    const wire = demoObjectWire(`how does a ${d.example === "y-branch" ? "blood vessel" : d.example} work`) as { scene: unknown };
+    const wire = demoObjectWire(`how does a ${d.example === "y-branch" ? "blood vessel" : d.example.replace("-", " ")} work`) as { scene: unknown };
     expect(wire).not.toBeNull();
     const scene = sceneFromWire(wire.scene);
     expect(scene, d.example).not.toBeNull();

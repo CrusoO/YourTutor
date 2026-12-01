@@ -36,7 +36,7 @@ export const uiCopy: Record<string, string> = {
   "ui.local.failed": "I could not get on-device listening this time. You can still type to me.",
   "ui.mic.network.local": "Your browser's listening service did not answer. I can listen on this device instead, if you like.",
   "ui.demo.note": "Demo mode: this is a fixed example to show the flow, not a live model.",
-  "ui.demo.banner": "Demo mode. Try: how does a heart work, lungs, a rocket, a tooth, or a vaccine",
+  "ui.demo.banner": "Demo mode. Try: how does a heart work, lungs, a plant cell, an animal cell, a rocket, a tooth, or a vaccine",
   "ui.topic.earth3d": "Layers of the Earth",
   "ui.topic.atom3d": "An atom in 3D",
   "ui.topic.water3d": "A water molecule",

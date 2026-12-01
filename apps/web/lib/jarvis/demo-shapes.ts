@@ -66,6 +66,52 @@ export const DEMO_OBJECTS: DemoObject[] = [
     ],
   },
   {
+    match: /plant cell|chloroplast|cell wall|vacuole/i,
+    example: "plant-cell",
+    // a plant cell built by maths (see scene/cells3d.ts)
+    object: "plant-cell",
+    title: "Inside a plant cell",
+    parts: {
+      "cell-wall": ["Cell wall", "A stiff outer box that gives the plant cell its shape and strength."],
+      "cell-membrane": ["Cell membrane", "A thin skin just inside the wall. It controls what goes in and out."],
+      nucleus: ["Nucleus", "The control centre. It holds the instructions (DNA) for the whole cell."],
+      chloroplast: ["Chloroplast", "Green parts that use sunlight to make sugar and oxygen."],
+      mitochondrion: ["Mitochondrion", "Releases energy from sugar so the cell can work."],
+      vacuole: ["Vacuole", "A big bag of water that keeps the cell firm."],
+    },
+    beats: [
+      ["A plant cell lives inside a stiff box called the cell wall. It gives the cell its shape and helps the plant stand up. Animal cells do not have one.", ["cell-wall"], [{ kind: "glow", part: "cell-wall", tone: "teal" }]],
+      ["Just inside the wall is the cell membrane, a thin skin that controls what goes in and out.", ["cell-membrane"], [{ kind: "glow", part: "cell-membrane", tone: "info" }]],
+      ["Inside is the nucleus, the control centre. It holds the instructions, called DNA, that tell the cell what to do and how to grow.", ["nucleus"], [{ kind: "focus", part: "nucleus" }, { kind: "glow", part: "nucleus", tone: "info" }]],
+      ["These green ovals are chloroplasts. They catch sunlight and use it, with water and carbon dioxide, to make sugar. They also give out oxygen. This is how a plant makes its own food.", ["chloroplast"], [{ kind: "glow", part: "chloroplast", tone: "teal" }, { kind: "pulse", part: "chloroplast" }]],
+      ["The orange mitochondria release energy from that sugar. Watch the sugar travel from the chloroplasts to the mitochondria, where it is used to power the cell.", ["mitochondrion"], [{ kind: "flow", via: ["chloroplast", "mitochondrion"], tone: "warning" }, { kind: "pulse", part: "mitochondrion" }]],
+      ["The biggest space is the vacuole, a bag full of water. When it is full it pushes against the wall and keeps the cell firm. A plant that is short of water goes floppy because its vacuoles shrink.", ["vacuole"], [{ kind: "focus", part: "vacuole" }, { kind: "pulse", part: "vacuole", speed: "slow" }]],
+    ],
+  },
+  {
+    match: /animal cell|human cell|golgi|mitochondri|organelle|cell/i,
+    example: "animal-cell",
+    // an animal cell built by maths (see scene/cells3d.ts)
+    object: "animal-cell",
+    title: "Inside an animal cell",
+    parts: {
+      "cell-membrane": ["Cell membrane", "A thin, flexible skin that decides what gets in and out."],
+      nucleus: ["Nucleus", "The control centre. It holds the instructions (DNA) for the whole cell."],
+      mitochondrion: ["Mitochondrion", "The powerhouse: it releases energy from food."],
+      "endoplasmic-reticulum": ["Endoplasmic reticulum", "Folded tubes that help build and move proteins."],
+      "golgi-body": ["Golgi body", "Sorts, packs and sends off what the cell has made."],
+      lysosome: ["Lysosome", "A small clean-up bag that breaks down waste."],
+    },
+    beats: [
+      ["An animal cell is wrapped in a thin, flexible skin called the cell membrane. It lets in food and oxygen and lets out waste, and it keeps everything else inside.", ["cell-membrane"], [{ kind: "glow", part: "cell-membrane", tone: "danger" }]],
+      ["In the middle is the nucleus, the control centre. It holds the instructions, called DNA, that tell the cell what to make and when to divide.", ["nucleus"], [{ kind: "focus", part: "nucleus" }, { kind: "glow", part: "nucleus", tone: "info" }]],
+      ["The orange mitochondria are the powerhouses. They release energy from food, and this is why cells that do a lot of work, like muscle cells, have many of them.", ["mitochondrion"], [{ kind: "pulse", part: "mitochondrion" }, { kind: "glow", part: "mitochondrion", tone: "warning" }]],
+      ["Wrapped around the nucleus are folded tubes, the endoplasmic reticulum. It helps build proteins and sends them on their way.", ["endoplasmic-reticulum"], [{ kind: "focus", part: "endoplasmic-reticulum" }, { kind: "glow", part: "endoplasmic-reticulum", tone: "info" }]],
+      ["The Golgi body works like a post office. It sorts and packs what the cell has made and sends it out. Watch a parcel travel from the reticulum, through the Golgi body, to the membrane.", ["golgi-body"], [{ kind: "flow", via: ["endoplasmic-reticulum", "golgi-body", "cell-membrane"], tone: "warning" }, { kind: "pulse", part: "golgi-body" }]],
+      ["Last, the green lysosomes are the clean-up crew. They hold strong juices that break down worn-out parts and waste so the cell stays tidy.", ["lysosome"], [{ kind: "glow", part: "lysosome", tone: "teal" }, { kind: "pulse", part: "lysosome" }]],
+    ],
+  },
+  {
     match: /rocket|spaceship|launch/i,
     example: "rocket",
     title: "How a rocket lifts off",

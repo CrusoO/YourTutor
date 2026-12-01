@@ -1,4 +1,5 @@
 import type * as T from "three";
+import { ANIMAL_CELL_PARTS, buildAnimalCell, buildPlantCell, PLANT_CELL_PARTS } from "./cells3d";
 import { buildHeart, HEART_PARTS } from "./heart3d";
 import { buildLungs, LUNG_PARTS } from "./lungs3d";
 import type { BuiltObject, Palette } from "./three-build";
@@ -19,6 +20,8 @@ export interface ProceduralDef {
 export const PROCEDURAL: ProceduralDef[] = [
   { id: "heart", parts: HEART_PARTS, view: [-14, 6], build: buildHeart },
   { id: "lungs", parts: LUNG_PARTS, view: [-10, 4], build: buildLungs },
+  { id: "plant-cell", parts: PLANT_CELL_PARTS, view: [-22, 14], build: buildPlantCell },
+  { id: "animal-cell", parts: ANIMAL_CELL_PARTS, view: [-22, 14], build: buildAnimalCell },
 ];
 
 export function proceduralById(id: string): ProceduralDef | undefined {
