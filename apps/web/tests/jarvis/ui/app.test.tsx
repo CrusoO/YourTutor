@@ -251,11 +251,11 @@ describe("conversation thread", () => {
     render(<JarvisApp deps={fakeDeps()} />);
     await typeAndSend(user, "first problem");
     await yes(user);
-    expect(screen.getByTestId("jv-figure")).toBeInTheDocument();
+    expect(await screen.findByTestId("jv-figure")).toBeInTheDocument();
     await typeAndSend(user, "second problem");
     await waitFor(() => expect(screen.queryByTestId("jv-figure")).toBeNull());
     await yes(user);
-    expect(screen.getByTestId("jv-figure")).toBeInTheDocument();
+    expect(await screen.findByTestId("jv-figure")).toBeInTheDocument();
     const log = screen.getByTestId("jv-thread");
     expect(within(log).getAllByTestId("jv-you")).toHaveLength(2);
     expect(log.textContent?.match(/I read: a candle/g)).toHaveLength(2);
@@ -266,7 +266,7 @@ describe("conversation thread", () => {
     render(<JarvisApp deps={fakeDeps()} />);
     await typeAndSend(user, "x");
     await yes(user);
-    const hide = screen.getByRole("button", { name: "Hide picture" });
+    const hide = await screen.findByRole("button", { name: "Hide picture" });
     expect(hide).toHaveAttribute("aria-expanded", "true");
     await user.click(hide);
     expect(screen.getByRole("button", { name: "Show picture" })).toHaveAttribute("aria-expanded", "false");

@@ -7,7 +7,7 @@ import type { BuiltObject } from "./three-build";
  * runs in the release tests and on the reviewer's checklist page, so what a reviewer sees ticked is what the build enforces.
  * Axes: x grows to the viewer's right (the patient's right side is at smaller x), y is up, z is toward the viewer.
  */
-export type Rule = { rel: string; a: string; b?: string; center?: string; deg?: [number, number]; n?: number; within?: string[]; fact: string };
+export type Rule = { rel: string; a: string; b?: string; center?: string; deg?: [number, number]; n?: number; value?: number; tol?: number; within?: string[]; fact: string };
 export type ObjectFacts = { reviewed: boolean; rules: Rule[] };
 export type StructureSpec = Record<string, ObjectFacts>;
 
@@ -35,6 +35,24 @@ function meshVolume(three: Three, m: T.Mesh): number {
     v += a.dot(b.cross(c)) / 6;
   }
   return Math.abs(v);
+}
+
+/** Signed volume of one mesh in world space: the outward-facing pieces of a closed solid add up to its volume. */
+function signedVolume(three: Three, m: T.Mesh): number {
+  m.updateWorldMatrix(true, false);
+  const pos = m.geometry.getAttribute("position");
+  const idx = m.geometry.index;
+  const a = new three.Vector3(), b = new three.Vector3(), c = new three.Vector3();
+  let v = 0;
+  const n = idx ? idx.count : pos.count;
+  for (let i = 0; i < n; i += 3) {
+    const [i0, i1, i2] = idx ? [idx.getX(i), idx.getX(i + 1), idx.getX(i + 2)] : [i, i + 1, i + 2];
+    a.fromBufferAttribute(pos, i0).applyMatrix4(m.matrixWorld);
+    b.fromBufferAttribute(pos, i1).applyMatrix4(m.matrixWorld);
+    c.fromBufferAttribute(pos, i2).applyMatrix4(m.matrixWorld);
+    v += a.dot(b.cross(c)) / 6;
+  }
+  return v;
 }
 
 export function measure(three: Three, built: BuiltObject, id: string): Measured | null {
@@ -129,6 +147,43 @@ export function checkRule(three: Three, built: BuiltObject, r: Rule): string | n
         if ((n as T.Mesh).isMesh) pieces++;
       });
       return pieces === r.n ? null : `${r.a} is drawn in ${pieces} pieces, needs exactly ${r.n}`;
+    }
+    case "euler": {
+      // corners - edges + faces, counted as the pieces of three parts (a = corners, b = edges, center = faces)
+      const count = (id: string) => {
+        let n = 0;
+        built.parts.get(id)?.group.traverse((o) => {
+          if ((o as T.Mesh).isMesh) n++;
+        });
+        return n;
+      };
+      const v = count(r.a), e = count(r.b!), f = count(r.center!);
+      return v - e + f === r.n ? null : `corners ${v} - edges ${e} + faces ${f} is ${v - e + f}, needs ${r.n}`;
+    }
+    case "distinct_lengths": {
+      const lens = new Set<number>();
+      built.parts.get(r.a)!.group.traverse((o) => {
+        const g = (o as T.Mesh).geometry as T.CylinderGeometry | undefined;
+        if (g?.parameters && "height" in g.parameters) lens.add(Math.round(g.parameters.height * 1000) / 1000);
+      });
+      return lens.size === r.n ? null : `${r.a} come in ${lens.size} different lengths (${[...lens].join(", ")}), needs ${r.n}`;
+    }
+    case "length": {
+      const bad: string[] = [];
+      built.parts.get(r.a)!.group.traverse((o) => {
+        const g = (o as T.Mesh).geometry as T.CylinderGeometry | undefined;
+        if (g?.parameters && "height" in g.parameters && Math.abs(g.parameters.height - r.value!) > r.value! * (r.tol ?? 0.01)) bad.push(g.parameters.height.toFixed(3));
+      });
+      return bad.length ? `${r.a} is ${bad.join(", ")} long, needs ${r.value}` : null;
+    }
+    case "volume": {
+      // the volume the mesh itself encloses (signed pieces, all facing outward), against the textbook formula's value
+      let total = 0;
+      for (const id of r.within ?? [r.a])
+        built.parts.get(id)?.group.traverse((o) => {
+          if ((o as T.Mesh).isMesh) total += signedVolume(three, o as T.Mesh);
+        });
+      return Math.abs(total - r.value!) <= r.value! * (r.tol ?? 0.01) ? null : `the solid encloses ${total.toFixed(3)}, the formula gives ${r.value}`;
     }
     case "count_at_least": return a.clusters.length >= r.n! ? null : `${r.a} has ${a.clusters.length}, needs at least ${r.n}`;
     case "count_exactly": return a.clusters.length === r.n ? null : `${r.a} has ${a.clusters.length}, needs exactly ${r.n}`;

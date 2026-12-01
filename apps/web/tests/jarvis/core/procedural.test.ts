@@ -135,7 +135,7 @@ describe.each(PROCEDURAL.map((d) => [d.id, d] as const))("every built-by-maths o
         tris += m.geometry.index ? m.geometry.index.count / 3 : pos.count / 3;
         expect(m.userData.partId).toBe(id);
       });
-      expect(tris, id).toBeGreaterThan(20);
+      expect(tris, id).toBeGreaterThanOrEqual(6); // real geometry (the flat faces of a pyramid are only a few triangles each)
     }
     disposeObject(built);
   });

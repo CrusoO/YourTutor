@@ -42,6 +42,13 @@ READY OBJECTS (object3d). When the question is about one of these things, use it
 - "oxygen-molecule" with parts: oxygen, bonds
 - "hydrogen-molecule" with parts: hydrogen, bonds
 - "glucose" with parts: carbon, oxygen, hydrogen, bonds
+- "cube" with parts: faces, edges, vertices
+- "cuboid" with parts: faces, edges, vertices
+- "triangular-prism" with parts: faces, edges, vertices
+- "square-pyramid" with parts: faces, edges, vertices
+- "cylinder" with parts: bases, curved-surface, height, radius
+- "cone" with parts: base, curved-surface, apex, height, radius
+- "sphere" with parts: surface, centre, radius
 For anything else, write a shape as described next.
 
 THE SHAPE LANGUAGE (object3d). A shape is {"version":1,"root":NODE}. A NODE is an object with a "kind" and its own keys. Units are free; the app rescales. y points up, angles are degrees.
