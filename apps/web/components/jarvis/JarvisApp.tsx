@@ -6,6 +6,8 @@ import { copy } from "@/lib/jarvis/copy";
 import { jarvisDemoEnabled, jarvisListenEnabled, jarvisModelEnabled, jarvisNeuralVoiceEnabled, jarvisVoiceEnabled } from "@/lib/flags";
 import { currentLocale } from "@/lib/locale";
 import { JARVIS_CSS } from "@/lib/jarvis/ui/css";
+import ChatTop from "./ChatTop";
+import Rail from "./Rail";
 import { parseAttempt } from "@/lib/jarvis/ui/attempt";
 import { isAskable, partSay } from "@/lib/jarvis/parts";
 import { sceneProblem } from "@/lib/jarvis/scene/family";
@@ -1337,6 +1339,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
   return (
     <main className="jv">
       <style>{JARVIS_CSS}</style>
+      <Rail onNew={reset} />
       {head}
       <div className={`jv-layout${hasVis ? " jv-has-vis" : ""}`}>
         {hasVis && figure && lesson?.figure && session ? (
@@ -1364,6 +1367,11 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
                 <div className="jv-board-bar">
                   <span className="jv-board-name">{copy(scene3d.title)}</span>
                   <span className="jv-board-live">{copy(say("ui.board.live"))}</span>
+                  <button type="button" className="jv-win-btn" onClick={() => setPicHidden(true)} aria-label={copy(say("ui.pic.hide"))} title={copy(say("ui.pic.hide"))}>
+                    <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                      <path d="M2 2l8 8M10 2l-8 8" />
+                    </svg>
+                  </button>
                 </div>
               ) : null}
               <div className="jv-stage">
@@ -1401,6 +1409,11 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
           </div>
         ) : null}
         <section className={`jv-chat${stage.k === "welcome" && msgs.length === 1 ? " welcome" : ""}`} aria-label={copy(say("ui.lesson.region"))}>
+          <ChatTop
+            title={scene3d ? copy(scene3d.title) : copy(say("ui.title"))}
+            tags={scene3d ? [scene3d.subject, "3d-lesson"] : []}
+            unchecked={scene3d?.provenance === "unreviewed"}
+          />
           {stage.k === "lesson" && lesson && session ? <ProgressTrack lesson={lesson} phase={session.phase} /> : null}
           {deps.intro && !introDone ? (
             <div className="jv-introbar">

@@ -11,6 +11,8 @@ const allowedDevOrigins = (process.env.NEXT_ALLOWED_DEV_ORIGINS || "")
 const devToolsOn = process.env.NEXT_PUBLIC_DEV_TOOLS === "true" || process.env.NODE_ENV !== "production";
 
 const nextConfig: NextConfig = {
+  // Lets a second dev server run beside the first without sharing (and corrupting) the .next cache: NEXT_DIST_DIR=.next-b npx next dev --port 3011
+  ...(process.env.NEXT_DIST_DIR ? { distDir: process.env.NEXT_DIST_DIR } : {}),
   pageExtensions: devToolsOn ? ["tsx", "ts", "jsx", "js", "dev.tsx"] : ["tsx", "ts", "jsx", "js"],
   allowedDevOrigins,
   async headers() {
