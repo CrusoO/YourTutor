@@ -112,6 +112,99 @@ export const DEMO_OBJECTS: DemoObject[] = [
     ],
   },
   {
+    match: /water molecule|h2o/i,
+    example: "water-molecule",
+    // a molecule drawn from a table of atoms and bonds (see scene/molecules.ts)
+    object: "water-molecule",
+    title: "A water molecule",
+    parts: {
+      oxygen: ["Oxygen atom", "The larger atom in the middle. It pulls the shared electrons a little towards itself."],
+      hydrogen: ["Hydrogen atoms", "Two small atoms. Each one shares a pair of electrons with the oxygen."],
+      bonds: ["Bonds", "The bonds hold the atoms together. The angle between them is about 104.5 degrees, so the molecule is bent, not straight."],
+    },
+    beats: [
+      ["Water is H2O: one oxygen atom and two hydrogen atoms. Here is the oxygen, the larger atom.", ["oxygen"], [{ kind: "glow", part: "oxygen", tone: "danger" }]],
+      ["And here are the two small hydrogen atoms. Each one shares a pair of electrons with the oxygen.", ["hydrogen"], [{ kind: "glow", part: "hydrogen", tone: "glass" }]],
+      ["Bonds join them at an angle of about 104.5 degrees, so the molecule is bent, not straight. Turn it round and see.", ["bonds"], [{ kind: "glow", part: "bonds", tone: "info" }, { kind: "spin" }]],
+    ],
+  },
+  {
+    match: /carbon dioxide|co2/i,
+    example: "carbon-dioxide",
+    object: "carbon-dioxide",
+    title: "A carbon dioxide molecule",
+    parts: {
+      carbon: ["Carbon atom", "The atom in the middle."],
+      oxygen: ["Oxygen atoms", "Two atoms, one on each side of the carbon."],
+      bonds: ["Double bonds", "Each oxygen shares two pairs of electrons with the carbon, a double bond. Drawn here as two sticks."],
+    },
+    beats: [
+      ["Carbon dioxide is CO2: one carbon atom with two oxygen atoms. The carbon is in the middle.", ["carbon"], [{ kind: "glow", part: "carbon", tone: "neutral" }]],
+      ["One oxygen atom sits on each side of the carbon.", ["oxygen"], [{ kind: "glow", part: "oxygen", tone: "danger" }]],
+      ["Each oxygen is joined to the carbon by a double bond, two shared pairs of electrons. The three atoms sit in a straight line, 180 degrees apart.", ["bonds"], [{ kind: "glow", part: "bonds", tone: "info" }, { kind: "spin" }]],
+    ],
+  },
+  {
+    match: /methane|ch4/i,
+    example: "methane",
+    object: "methane",
+    title: "A methane molecule",
+    parts: {
+      carbon: ["Carbon atom", "The atom in the middle."],
+      hydrogen: ["Hydrogen atoms", "Four small atoms around the carbon."],
+      bonds: ["Bonds", "Four single bonds, each one a shared pair of electrons."],
+    },
+    beats: [
+      ["Methane is CH4: one carbon atom and four hydrogen atoms. The carbon is in the middle.", ["carbon"], [{ kind: "glow", part: "carbon", tone: "neutral" }]],
+      ["Four hydrogen atoms surround it.", ["hydrogen"], [{ kind: "glow", part: "hydrogen", tone: "glass" }]],
+      ["Four single bonds join them. The hydrogens point to the corners of a shape with four faces, a tetrahedron, about 109.5 degrees apart. Turn it to see.", ["bonds"], [{ kind: "glow", part: "bonds", tone: "info" }, { kind: "spin" }]],
+    ],
+  },
+  {
+    match: /ammonia|nh3/i,
+    example: "ammonia",
+    object: "ammonia",
+    title: "An ammonia molecule",
+    parts: {
+      nitrogen: ["Nitrogen atom", "The atom at the top of the pyramid."],
+      hydrogen: ["Hydrogen atoms", "Three small atoms below the nitrogen."],
+      bonds: ["Bonds", "Three single bonds, each one a shared pair of electrons."],
+    },
+    beats: [
+      ["Ammonia is NH3: one nitrogen atom and three hydrogen atoms. Here is the nitrogen.", ["nitrogen"], [{ kind: "glow", part: "nitrogen", tone: "info" }]],
+      ["Three hydrogen atoms hang below it.", ["hydrogen"], [{ kind: "glow", part: "hydrogen", tone: "glass" }]],
+      ["Three single bonds join them, about 107 degrees apart, making a shallow pyramid. The nitrogen also has a pair of electrons of its own that is not drawn, and it pushes the bonds into this shape.", ["bonds"], [{ kind: "glow", part: "bonds", tone: "info" }, { kind: "spin" }]],
+    ],
+  },
+  {
+    match: /oxygen molecule|oxygen gas|\bO2\b/i,
+    example: "oxygen-molecule",
+    object: "oxygen-molecule",
+    title: "An oxygen molecule",
+    parts: {
+      oxygen: ["Oxygen atoms", "Two oxygen atoms."],
+      bonds: ["Double bond", "The two atoms share two pairs of electrons. Drawn here as two sticks."],
+    },
+    beats: [
+      ["The oxygen in the air is O2: two oxygen atoms joined together.", ["oxygen"], [{ kind: "glow", part: "oxygen", tone: "danger" }]],
+      ["They are held by a double bond, two shared pairs of electrons, drawn as two sticks side by side.", ["bonds"], [{ kind: "glow", part: "bonds", tone: "info" }, { kind: "spin" }]],
+    ],
+  },
+  {
+    match: /hydrogen molecule|hydrogen gas|\bH2\b/i,
+    example: "hydrogen-molecule",
+    object: "hydrogen-molecule",
+    title: "A hydrogen molecule",
+    parts: {
+      hydrogen: ["Hydrogen atoms", "Two small atoms."],
+      bonds: ["Single bond", "The two atoms share one pair of electrons."],
+    },
+    beats: [
+      ["Hydrogen gas is H2: two hydrogen atoms joined together. It is the simplest molecule there is.", ["hydrogen"], [{ kind: "glow", part: "hydrogen", tone: "glass" }]],
+      ["They share one pair of electrons, a single bond, drawn as one stick.", ["bonds"], [{ kind: "glow", part: "bonds", tone: "info" }, { kind: "spin" }]],
+    ],
+  },
+  {
     match: /rocket|spaceship|launch/i,
     example: "rocket",
     title: "How a rocket lifts off",

@@ -7,7 +7,7 @@ import type { BuiltObject } from "./three-build";
  * runs in the release tests and on the reviewer's checklist page, so what a reviewer sees ticked is what the build enforces.
  * Axes: x grows to the viewer's right (the patient's right side is at smaller x), y is up, z is toward the viewer.
  */
-export type Rule = { rel: string; a: string; b?: string; n?: number; within?: string[]; fact: string };
+export type Rule = { rel: string; a: string; b?: string; center?: string; deg?: [number, number]; n?: number; within?: string[]; fact: string };
 export type ObjectFacts = { reviewed: boolean; rules: Rule[] };
 export type StructureSpec = Record<string, ObjectFacts>;
 
@@ -107,6 +107,28 @@ export function checkRule(three: Three, built: BuiltObject, r: Rule): string | n
       const whole = new three.Box3().setFromObject(built.root);
       const w = whole.getSize(new three.Vector3()).x;
       return Math.abs(a.box.getCenter(new three.Vector3()).x - whole.getCenter(new three.Vector3()).x) < w * 0.1 ? null : `${r.a} is not in the middle`;
+    }
+    case "angle_at": {
+      // the angle at `center` between each pair of atoms of part `a` (or between `a` and `b`), in degrees
+      const c = measure(three, built, r.center!);
+      if (!c) return `${r.center} is missing`;
+      const from = c.clusters[0].box.getCenter(new three.Vector3());
+      const arms = [...a.clusters, ...(b ? b.clusters : [])].map((cl) => cl.box.getCenter(new three.Vector3()).sub(from).normalize());
+      if (arms.length < 2) return `${r.a} needs at least two atoms around ${r.center}`;
+      const [lo, hi] = r.deg!;
+      for (let i = 0; i < arms.length; i++)
+        for (let j = i + 1; j < arms.length; j++) {
+          const deg = (Math.acos(Math.max(-1, Math.min(1, arms[i].dot(arms[j])))) * 180) / Math.PI;
+          if (deg < lo || deg > hi) return `an angle at ${r.center} is ${deg.toFixed(1)} degrees, needs ${lo} to ${hi}`;
+        }
+      return null;
+    }
+    case "pieces_exactly": {
+      let pieces = 0;
+      built.parts.get(r.a)!.group.traverse((n) => {
+        if ((n as T.Mesh).isMesh) pieces++;
+      });
+      return pieces === r.n ? null : `${r.a} is drawn in ${pieces} pieces, needs exactly ${r.n}`;
     }
     case "count_at_least": return a.clusters.length >= r.n! ? null : `${r.a} has ${a.clusters.length}, needs at least ${r.n}`;
     case "count_exactly": return a.clusters.length === r.n ? null : `${r.a} has ${a.clusters.length}, needs exactly ${r.n}`;

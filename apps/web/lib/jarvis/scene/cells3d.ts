@@ -12,7 +12,7 @@ export const ANIMAL_CELL_PARTS = ["cell-membrane", "nucleus", "endoplasmic-retic
 
 type V3 = [number, number, number];
 
-interface Kit {
+export interface Kit {
   three: typeof T;
   planes: T.Plane[];
   root: T.Group;
@@ -23,7 +23,7 @@ interface Kit {
   put: (id: string, anchor: V3, things: T.Object3D[]) => void;
 }
 
-function kit(three: typeof T): Kit {
+export function kit(three: typeof T): Kit {
   const planes: T.Plane[] = [];
   const root = new three.Group();
   const parts = new Map<string, { group: T.Group; anchor: T.Vector3 }>();

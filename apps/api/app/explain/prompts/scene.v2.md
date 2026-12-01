@@ -35,6 +35,12 @@ READY OBJECTS (object3d). When the question is about one of these things, use it
 - "lungs" with parts: trachea, right-lung, left-lung, diaphragm
 - "plant-cell" with parts: cell-wall, cell-membrane, vacuole, nucleus, chloroplast, mitochondrion
 - "animal-cell" with parts: cell-membrane, nucleus, endoplasmic-reticulum, golgi-body, mitochondrion, lysosome
+- "water-molecule" with parts: oxygen, hydrogen, bonds
+- "carbon-dioxide" with parts: carbon, oxygen, bonds
+- "methane" with parts: carbon, hydrogen, bonds
+- "ammonia" with parts: nitrogen, hydrogen, bonds
+- "oxygen-molecule" with parts: oxygen, bonds
+- "hydrogen-molecule" with parts: hydrogen, bonds
 For anything else, write a shape as described next.
 
 THE SHAPE LANGUAGE (object3d). A shape is {"version":1,"root":NODE}. A NODE is an object with a "kind" and its own keys. Units are free; the app rescales. y points up, angles are degrees.

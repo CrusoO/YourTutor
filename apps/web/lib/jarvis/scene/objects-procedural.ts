@@ -2,6 +2,7 @@ import type * as T from "three";
 import { ANIMAL_CELL_PARTS, buildAnimalCell, buildPlantCell, PLANT_CELL_PARTS } from "./cells3d";
 import { buildHeart, HEART_PARTS } from "./heart3d";
 import { buildLungs, LUNG_PARTS } from "./lungs3d";
+import { MOLECULES, buildMolecule, partsOf } from "./molecules";
 import type { BuiltObject, Palette } from "./three-build";
 
 /**
@@ -22,6 +23,8 @@ export const PROCEDURAL: ProceduralDef[] = [
   { id: "lungs", parts: LUNG_PARTS, view: [-10, 4], build: buildLungs },
   { id: "plant-cell", parts: PLANT_CELL_PARTS, view: [-22, 14], build: buildPlantCell },
   { id: "animal-cell", parts: ANIMAL_CELL_PARTS, view: [-22, 14], build: buildAnimalCell },
+  // molecules: one builder, one short table of atoms and bonds each (scene/molecules.ts)
+  ...MOLECULES.map((m) => ({ id: m.id, parts: partsOf(m), view: m.view, build: (three: typeof T, palette: Palette) => buildMolecule(three, m, palette) })),
 ];
 
 export function proceduralById(id: string): ProceduralDef | undefined {

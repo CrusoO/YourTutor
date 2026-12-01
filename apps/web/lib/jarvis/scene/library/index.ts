@@ -354,7 +354,7 @@ const water3d = (): Scene => {
     subject: "chemistry",
     topic: "water3d",
     concept: "object3d",
-    objectId: "water",
+    objectId: "water-molecule", // built from a table of atoms and bonds: see scene/molecules.ts
     provenance: "unreviewed",
     title: t("A water molecule"),
     parts: [

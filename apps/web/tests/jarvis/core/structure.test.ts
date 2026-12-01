@@ -26,7 +26,7 @@ describe("every built-by-maths object has a structure spec, and its mesh keeps t
   it("every part a rule names is a real part of that object", () => {
     for (const [id, e] of entries) {
       const parts = PROCEDURAL.find((p) => p.id === id)!.parts;
-      for (const r of e.rules) for (const n of [r.a, r.b, ...(r.within ?? [])]) if (n && r.rel !== "absent") expect(parts, `${id}: ${n}`).toContain(n);
+      for (const r of e.rules) for (const n of [r.a, r.b, r.center, ...(r.within ?? [])]) if (n && r.rel !== "absent") expect(parts, `${id}: ${n}`).toContain(n);
     }
   });
 

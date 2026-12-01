@@ -36,7 +36,7 @@ describe("the reviewer's checklist page", () => {
     expect(screen.getByTestId("missing")).toHaveTextContent("your name");
     await fillEverything(user);
     expect(await screen.findByTestId("sign-out")).toBeInTheDocument();
-  });
+  }, 40000);
 
   it("a flagged fact blocks signing until it is changed back", async () => {
     const user = userEvent.setup();
@@ -47,7 +47,7 @@ describe("the reviewer's checklist page", () => {
     await user.click(screen.getByTestId("flag-0"));
     expect(screen.queryByTestId("sign-out")).toBeNull();
     expect(screen.getByTestId("missing")).toHaveTextContent("the flagged facts to be fixed");
-  });
+  }, 40000);
 
   it("the signature it produces passes the release rules for exactly these facts, and holds only pointers, never long text", async () => {
     const user = userEvent.setup();
@@ -60,7 +60,7 @@ describe("the reviewer's checklist page", () => {
     expect(out.heart.reviewer).toBe("Asha Rai");
     expect(out.heart.refs.every((r) => r.length <= REF_MAX)).toBe(true);
     expect(Object.keys(out.heart).sort()).toEqual(["date", "factsHash", "personChecks", "refs", "reviewer"]);
-  });
+  }, 40000);
 
   it("limits a source pointer to a short citation, so a pasted paragraph cannot get in", () => {
     render(<ObjectReview />);

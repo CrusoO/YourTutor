@@ -68,30 +68,6 @@ const atom: ObjectDef = (() => {
 })();
 
 /** A water molecule: one oxygen, two hydrogens, bent at about 104.5 degrees. */
-const water: ObjectDef = (() => {
-  const half = 52.25; // half of 104.5 degrees
-  const bond = 1.25;
-  const h = (side: 1 | -1): V3 => [round(side * bond * Math.sin(rad(half))), round(-bond * Math.cos(rad(half)) + 0.15), 0];
-  const bondPrim = (side: 1 | -1): Prim => {
-    const [hx, hy] = h(side);
-    const len = Math.hypot(hx, hy - 0.15);
-    // a cylinder lies along y by default: tilt it to point from the oxygen to the hydrogen
-    const angle = (Math.atan2(hx, hy - 0.15) * 180) / Math.PI;
-    return P("cylinder", [round(hx / 2), round((hy + 0.15) / 2), 0], [0.07, round(len)], "metal", { rot: [0, 0, round(-angle + 180)] });
-  };
-  return {
-    id: "water",
-    cut: NO_CUT,
-    view: [-15, 10],
-    base: [],
-    parts: [
-      { id: "oxygen", anchor: [0, 0.95, 0], prims: [P("sphere", [0, 0.15, 0], [0.62, 0.62, 0.62], "danger")] },
-      { id: "hydrogen", anchor: [0, -1.4, 0], prims: [P("sphere", h(1), [0.36, 0.36, 0.36], "glass"), P("sphere", h(-1), [0.36, 0.36, 0.36], "glass")] },
-      { id: "bonds", anchor: [1.3, 0.35, 0.3], prims: [bondPrim(1), bondPrim(-1)] },
-    ],
-  };
-})();
-
 /** A flower: stem, leaf, sepals, petals, stamens and the carpel (stigma, style, ovary). */
 const flower: ObjectDef = (() => {
   const ring = (n: number, r: number, y: number, size: number[], tone: Tone, tilt: number, extra: Partial<Prim> = {}): Prim[] =>
@@ -189,4 +165,4 @@ const dna: ObjectDef = (() => {
   };
 })();
 
-export const MORE_OBJECTS: Record<string, ObjectDef> = { earth, atom, water, flower, solar, lever, dna };
+export const MORE_OBJECTS: Record<string, ObjectDef> = { earth, atom, flower, solar, lever, dna };
