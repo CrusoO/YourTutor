@@ -213,6 +213,7 @@ export const uiCopy: Record<string, string> = {
   "ui.voice.stop": "Stop speaking",
   "ui.thread.label": "Conversation",
   "ui.pic.hide": "Hide picture",
+  "ui.board.live": "3D · drawn live",
   "ui.pic.show": "Show picture",
   "ui.echo": "You chose: {choice}",
 

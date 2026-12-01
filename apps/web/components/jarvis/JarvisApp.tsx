@@ -1360,6 +1360,12 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
               ) : null}
             </div>
             <div id="jv-board" className="jv-board">
+              {scene3d ? (
+                <div className="jv-board-bar">
+                  <span className="jv-board-name">{copy(scene3d.title)}</span>
+                  <span className="jv-board-live">{copy(say("ui.board.live"))}</span>
+                </div>
+              ) : null}
               <div className="jv-stage">
                 {scene3d ? (
                   <Scene3D

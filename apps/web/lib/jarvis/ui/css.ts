@@ -1,3 +1,4 @@
+import { BITBLUE_CSS } from "./bitblue";
 /** Styles for the guided tutor, built on the repo's colour tokens (light and dark follow the tokens). Inlined so the page stays self-contained. */
 export const JARVIS_CSS = `
 .jv{max-width:640px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-left,0px)) max(32px,env(safe-area-inset-bottom,0px));color:var(--c-text);display:grid;gap:14px}
@@ -267,4 +268,4 @@ export const JARVIS_CSS = `
 @media (min-width:1280px){
   .jv-layout.jv-has-vis{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
 }
-`;
+`+BITBLUE_CSS;
