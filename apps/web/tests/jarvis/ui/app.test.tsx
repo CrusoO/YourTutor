@@ -518,16 +518,30 @@ describe("voice replies", () => {
     await typeAndSend(user, "hi there");
     await waitFor(() => expect(line()).toHaveTextContent("Hello there."));
     await waitFor(() => expect(spoken.map((u) => u.text)).toEqual(["Hello there."]));
-    const stop = await screen.findByRole("button", { name: "Stop speaking" });
-    await typeAndSend(user, "hi again");
+    await screen.findByRole("button", { name: "Stop speaking" });
+    await typeAndSend(user, "hi again"); // typing stops the first line; the new reply speaks and brings its own control
     await waitFor(() => expect(spoken).toHaveLength(2));
-    await user.click(stop);
+    await user.click(await screen.findByRole("button", { name: "Stop speaking" }));
     expect(screen.queryByRole("button", { name: "Stop speaking" })).toBeNull();
     // a line that ends on its own also clears the control
     await typeAndSend(user, "hi once more");
     await waitFor(() => expect(spoken).toHaveLength(3));
     expect(await screen.findByRole("button", { name: "Stop speaking" })).toBeInTheDocument();
     act(() => spoken[2].onend?.());
+    expect(screen.queryByRole("button", { name: "Stop speaking" })).toBeNull();
+  });
+
+  it("stops the voice at once when the learner starts typing", async () => {
+    const user = userEvent.setup();
+    const spoken = stubSpeech();
+    render(<JarvisApp deps={fakeDeps()} />);
+    await typeAndSend(user, "hi there");
+    await waitFor(() => expect(spoken.length).toBeGreaterThan(0));
+    await screen.findByRole("button", { name: "Stop speaking" });
+    const cancel = (globalThis as unknown as { speechSynthesis: { cancel: ReturnType<typeof vi.fn> } }).speechSynthesis.cancel;
+    cancel.mockClear();
+    await user.type(screen.getByRole("textbox"), "x");
+    expect(cancel).toHaveBeenCalled();
     expect(screen.queryByRole("button", { name: "Stop speaking" })).toBeNull();
   });
 

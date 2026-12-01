@@ -96,6 +96,8 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
   const [streamOk, setStreamOk] = useState(false); // read after mount, like voiceReady
   const [partColors, setPartColors] = useState<Record<string, string>>({}); // the colour of each part of the picture on screen
   const [speaking, setSpeaking] = useState(false);
+  const [holdThinking, setHoldThinking] = useState(false); // the face keeps "thinking" from the reply until the voice begins, so there is no dead moment
+  const holdTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [listening, setListening] = useState(false);
   // Brownie's face: a short mood after something happens, and sleepy when nothing has happened for a while
   const [mood, setMood] = useState<Mood | null>(null);
@@ -191,7 +193,13 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
     localRef.current = localOk && (!listenSupported() || readChoice(LOCAL_LISTEN_KEY) === true);
     micRef.current = canListen;
     setMicReady(canListen);
-    speaker.subscribe({ onSpeaking: setSpeaking, onIdle: () => reopenRef.current() });
+    speaker.subscribe({
+      onSpeaking: (v) => {
+        setSpeaking(v);
+        if (v) setHoldThinking(false);
+      },
+      onIdle: () => reopenRef.current(),
+    });
     // Recorded lines: the authored sentences are spoken from small audio files, the same warm voice on every device.
     if (deps.clips && canSpeak) {
       speaker.useClips(deps.clips);
@@ -375,6 +383,11 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
     const text = typeof content === "string" ? content : copy(content);
     push({ who: "brownie", text, ...extra });
     speakLine(text);
+    if (voiceRef.current && voiceReady) {
+      setHoldThinking(true);
+      if (holdTimer.current) clearTimeout(holdTimer.current);
+      holdTimer.current = setTimeout(() => setHoldThinking(false), 1800); // never longer than this, if no voice comes
+    }
   }
   /** The how-to line joins the hello in the same card, so the start is one message and not two. */
   function addToHello(content: Say) {
@@ -845,6 +858,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
 
   function onDraft(text: string) {
     cancelSend();
+    if (text !== draftRef.current) speaker.stop(); // starting to type stops the voice at once, as a person stops talking when you speak
     if (listenerRef.current?.active) {
       listenerRef.current.abort();
       setListening(false);
@@ -1359,7 +1373,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
         />
     ) : null;
 
-  const faceEmotion = emotionFor({ listening, thinking: !!thinking, speaking, mood, idle });
+  const faceEmotion = emotionFor({ listening, thinking: !!thinking || (holdThinking && !speaking), speaking, mood, idle });
   return (
     <main className="jv">
       <style>{JARVIS_CSS}</style>
