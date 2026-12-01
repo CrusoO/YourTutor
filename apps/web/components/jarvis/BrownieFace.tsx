@@ -3,10 +3,14 @@
 import type { Emotion } from "@/lib/jarvis/ui/emotion";
 
 /**
- * Brownie's face: just two eyes and a mouth that glow, no body. They change with what Brownie is doing (see ui/emotion.ts):
- * wide and ringed when listening, looking up when thinking, a moving mouth when talking, arcs when happy, and so on. Our own design.
- * Colours are CSS variables, so each learner can get their own look later: set --av-eye on any ancestor.
+ * Brownie: a small ghost, our own drawing (a leaning dome and an uneven three-scallop hem, not traced from any existing logo), with two eyes
+ * and a mouth. The face changes with what Brownie is doing (see ui/emotion.ts): wide and ringed when listening, looking up when thinking,
+ * a moving mouth when talking, arcs when happy, closed arcs when sleepy, a frown and a sweat of worry when it slips. The task shows in the
+ * face and in one small prop beside the head (thinking dots, a sleepy z).
+ * Colours are CSS variables, so the body and the face follow the light or dark theme and each learner can get their own look later:
+ * set --av-body and --av-eye on any ancestor.
  */
+const BODY = "M22 74 C22 38 44 12 70 12 C96 12 112 36 112 64 L112 128 Q110 148 96 146 Q86 144 84 134 Q82 148 70 148 Q58 148 56 136 Q52 150 40 148 Q26 146 24 128 Q22 108 22 74 Z";
 const EYE_L = 40;
 const EYE_R = 80;
 const EY = 34;
@@ -105,19 +109,23 @@ function Mouth({ emotion }: { emotion: Emotion }) {
 export default function BrownieFace({ emotion = "neutral", wave = false }: { emotion?: Emotion; wave?: boolean }) {
   return (
     <div className={`jv-avatar face e-${emotion}${wave ? " hello" : ""}`} data-emotion={emotion} aria-hidden="true">
-      <svg viewBox="0 0 120 80" focusable="false">
-        <g className="av-eyes">
-          <Eyes emotion={emotion} />
+      <svg viewBox="0 0 132 156" focusable="false">
+        <path className="av-body" d={BODY} />
+        <path className="av-shine" d="M36 56 C40 40 50 30 62 26" />
+        <g transform="translate(7 34)">
+          <g className="av-eyes">
+            <Eyes emotion={emotion} />
+          </g>
+          <Mouth emotion={emotion} />
         </g>
-        <Mouth emotion={emotion} />
         {emotion === "thinking" ? (
           <g className="av-dots">
-            <circle cx="96" cy="14" r="2.4" />
-            <circle cx="104" cy="9" r="3" />
-            <circle cx="113" cy="5" r="3.6" />
+            <circle cx="112" cy="26" r="2.4" />
+            <circle cx="120" cy="17" r="3" />
+            <circle cx="128" cy="6" r="3.6" />
           </g>
         ) : null}
-        {emotion === "sleepy" ? <text className="av-z" x="92" y="16">z</text> : null}
+        {emotion === "sleepy" ? <text className="av-z" x="108" y="22">z</text> : null}
       </svg>
     </div>
   );

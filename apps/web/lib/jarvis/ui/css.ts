@@ -104,12 +104,14 @@ export const JARVIS_CSS = `
 .jv details.jv-fold{margin-top:10px;border:0;background:transparent;padding:0;font-family:var(--ff-body,inherit);font-size:.9rem;font-weight:500;letter-spacing:0}
 .jv-fold ul{margin:4px 0 0}
 /* the avatar: Brownie's face, two eyes and a mouth that glow above the card and change with what Brownie is doing */
-.jv-avatar{position:absolute;left:26px;top:-104px;width:132px;height:99px;z-index:0;pointer-events:none;--av-eye:var(--c-accent)}
+.jv-avatar{position:absolute;left:26px;top:-118px;width:100px;height:118px;z-index:0;pointer-events:none;--av-eye:var(--c-accent)}
 .jv-avatar svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 8px color-mix(in srgb,var(--av-eye) 55%,transparent))}
+.jv-avatar .av-body{fill:var(--av-body,var(--c-accent-soft))}
+.jv-avatar .av-shine{fill:none;stroke:#fff;stroke-opacity:.55;stroke-width:4;stroke-linecap:round}
 .jv-avatar .av-eye,.jv-avatar .av-fill,.jv-avatar .av-dots circle{fill:var(--av-eye)}
 .jv-avatar .av-line{fill:none;stroke:var(--av-eye);stroke-width:4.2;stroke-linecap:round}
 .jv-avatar .av-z{fill:var(--av-eye);font:700 15px var(--ff-body,sans-serif);opacity:.85;animation:jv-bob 2.4s ease-in-out infinite}
-.jv-avatar .av-eyes{transform-origin:60px 34px;animation:jv-blink 5s infinite}
+.jv-avatar .av-eyes{transform-box:fill-box;transform-origin:center;animation:jv-blink 5s infinite}
 .jv-avatar .av-talk{transform-box:fill-box;transform-origin:center;animation:jv-talk .3s ease-in-out infinite alternate}
 .jv-avatar .av-ring{transform-box:fill-box;transform-origin:center;animation:jv-listen 1.1s ease-in-out infinite}
 .jv-avatar .av-dots circle{animation:jv-bob 1.2s ease-in-out infinite}

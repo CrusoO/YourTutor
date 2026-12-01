@@ -25,6 +25,8 @@ const PAIRS: Array<[string, (t: BitTheme) => [string, string], number]> = [
   ["accent text on a window", (t) => [t.accent, t.surface], 4.5],
   ["accent text on the secondary fill", (t) => [t.accent, t.surface2], 3],
   ["button border on a window", (t) => [t.edge, t.surface], 3],
+  ["Brownie's eyes on its body", (t) => [t.ghostInk, t.ghost], 7],
+  ["Brownie's body on the page ground", (t) => [t.ghost, t.ground], 1.5],
   ["text on the page ground", (t) => [t.ink, t.ground], 7],
 ];
 

@@ -70,7 +70,8 @@ describe("the warm start", () => {
     await screen.findByTestId("jv-thread");
     const face = container.querySelector(".jv-avatar");
     expect(face?.getAttribute("data-emotion")).toBeTruthy();
-    expect(container.querySelector(".jv-avatar .av-eyes")).not.toBeNull(); // eyes and a mouth only: no body drawn
-    expect(container.querySelector(".jv-avatar .av-body")).toBeNull();
+    expect(container.querySelector(".jv-avatar .av-eyes")).not.toBeNull();
+    expect(container.querySelector(".jv-avatar .av-body")).not.toBeNull(); // the ghost body is drawn, as one vector path
+    expect(container.querySelector(".jv-avatar image, .jv-avatar use, .jv-avatar [href]")).toBeNull(); // our own drawing: no picture or outside file inside it
   });
 });
