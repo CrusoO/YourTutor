@@ -9,6 +9,9 @@ import { JARVIS_CSS } from "@/lib/jarvis/ui/css";
 import BrownieHang from "./BrownieHang";
 import ChatTop from "./ChatTop";
 import Rail from "./Rail";
+import StageModes, { type StageMode } from "./StageModes";
+import VideoStage from "./VideoStage";
+import WhiteBoard from "./WhiteBoard";
 import { parseAttempt } from "@/lib/jarvis/ui/attempt";
 import { isAskable, partSay } from "@/lib/jarvis/parts";
 import { sceneProblem } from "@/lib/jarvis/scene/family";
@@ -120,6 +123,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
   const [error, setError] = useState<string | null>(null);
   const [learner, setLearner] = useState<LearnerState | null>(null);
   const [picHidden, setPicHidden] = useState(false);
+  const [stagePick, setStagePick] = useState<{ mode: StageMode; key: string }>({ mode: "picture", key: "" }); // the learner's (or Brownie's) choice, for one picture
   const [askPic, setAskPic] = useState(false); // tap-to-ask on the picture
   const [pickedPart, setPickedPart] = useState<string | null>(null);
   const [showWords, setShowWords] = useState(false); // the steps and the profile appear only when asked for
@@ -1313,6 +1317,11 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
   const sceneId = lesson?.figure?.id === "scene" ? String(lesson.figure.data?.sceneId ?? "") : "";
   const sceneObj = sceneId ? sceneById(sceneId) : undefined;
   const scene3d = sceneObj?.concept === "object3d" ? sceneObj : undefined;
+  // a new picture always opens as the picture; the learner (or Brownie) can then switch to the board or the video
+  const stageKey = scene3d?.id ?? "flat";
+  const stageMode: StageMode = stagePick.key === stageKey ? stagePick.mode : "picture";
+  const setStageMode = (m: StageMode) => setStagePick({ mode: m, key: stageKey });
+  const videoSrc: string | null = null; // set when the video engine has made a video for this topic
   const flatCanvas =
     hasVis && figure && lesson?.figure && session ? (
         <FigureCanvas
@@ -1378,17 +1387,20 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
               ) : null}
             </div>
             <div id="jv-board" className="jv-board">
-              {scene3d ? (
-                <div className="jv-board-bar">
-                  <span className="jv-board-name">{copy(scene3d.title)}</span>
-                  <span className="jv-board-live">{copy(say("ui.board.live"))}</span>
-                  <button type="button" className="jv-win-btn" onClick={() => setPicHidden(true)} aria-label={copy(say("ui.pic.hide"))} title={copy(say("ui.pic.hide"))}>
-                    <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-                      <path d="M2 2l8 8M10 2l-8 8" />
-                    </svg>
-                  </button>
-                </div>
-              ) : null}
+              <div className="jv-board-bar">
+                <span className="jv-board-name">
+                  {stageMode === "picture" ? (scene3d ? copy(scene3d.title) : copy(say("ui.stage.picture.title"))) : stageMode === "board" ? copy(say("ui.stage.board.title")) : copy(say("ui.stage.video.title"))}
+                </span>
+                {stageMode === "picture" && scene3d ? <span className="jv-board-live">{copy(say("ui.board.live"))}</span> : null}
+                <StageModes mode={stageMode} onChange={setStageMode} />
+                <button type="button" className="jv-win-btn" onClick={() => setPicHidden(true)} aria-label={copy(say("ui.stage.close"))} title={copy(say("ui.stage.close"))}>
+                  <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                    <path d="M2 2l8 8M10 2l-8 8" />
+                  </svg>
+                </button>
+              </div>
+              {stageMode === "picture" ? (
+                <>
               <div className="jv-stage">
                 {scene3d ? (
                   <Scene3D
@@ -1411,6 +1423,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
                   flatCanvas
                 )}
               </div>
+              <p className="jv-stage-cap">{copy(say("ui.stage.caption"))}</p>
               {readoutsOn ? (
                 <dl className="jv-read" aria-label={copy(say("ui.figure.readouts"))}>
                   {figure.view.readouts.map((r, i) => (
@@ -1421,6 +1434,12 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
                   ))}
                 </dl>
               ) : null}
+                </>
+              ) : stageMode === "board" ? (
+                <WhiteBoard />
+              ) : (
+                <VideoStage src={videoSrc} />
+              )}
             </div>
           </div>
         ) : null}
@@ -1449,6 +1468,15 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
           <div className="jv-end" ref={endRef} aria-hidden="true" />
           <div className="jv-dock" ref={dockRef}>
             {voiceReady && speaking ? (
+              <div className="jv-speakrow">
+              <span className="jv-speakline" aria-hidden="true">
+                <span className="jv-speak-wave">
+                  <i />
+                  <i />
+                  <i />
+                </span>
+                {copy({ key: "ui.status.speaking" })}
+              </span>
               <button
                 type="button"
                 className="jv-btn sec jv-stop"
@@ -1459,6 +1487,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
               >
                 {copy(say("ui.voice.stop"))}
               </button>
+              </div>
             ) : null}
             {localOffer && localPct === null ? (
               <div className="jv-notice" role="group" aria-label={copy(say("ui.local.notice.label"))} data-testid="jv-local-notice">

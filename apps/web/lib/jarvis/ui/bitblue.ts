@@ -37,7 +37,7 @@ export interface BitTheme {
 
 export const BIT_BLUE: { light: BitTheme; dark: BitTheme } = {
   light: { ground: "#F0F0F0", surface: "#FFFFFF", surface2: "#DDE5EF", ink: "#12161D", muted: "#4F5A6B", bar: "#0067C0", barText: "#FFFFFF", accent: "#0067C0", accentText: "#FFFFFF", soft: "#CFE0F7", edge: "#12161D", lift: "0 10px 30px rgba(18,22,29,.12)", hair: "rgba(18,22,29,.1)", bevel: "inset 0 1px 0 rgba(255,255,255,.35),0 1px 0 rgba(18,22,29,.4)", bevelLight: "inset 0 1px 0 rgba(255,255,255,.9),0 1px 0 rgba(18,22,29,.25)", ghost: "#A8C5F0", ghostInk: "#12161D", dot: "rgba(18,22,29,.17)", bub: "#FFE2CC", bubYou: "#E3DEFF", bubEdge: "#12161D", bubInk: "#12161D", bubShadow: "#12161D", chipMix: "0%", chipLine: "#12161D", chips: ["#FFE9A8", "#BFE0FF", "#BDEFD2", "#FFC9D6", "#D9CCFF"], chipInk: "#12161D" },
-  dark: { ground: "#0E1116", surface: "#141A23", surface2: "#1A2331", ink: "#F0F0F0", muted: "#9AA6B8", bar: "#0A6CCC", barText: "#FFFFFF", accent: "#6CB8FF", accentText: "#0B1220", soft: "#1F4C86", edge: "#F0F0F0", lift: "0 10px 30px rgba(0,0,0,.5)", hair: "rgba(240,240,240,.1)", bevel: "inset 0 1px 0 rgba(255,255,255,.35),0 1px 0 rgba(240,240,240,.4)", bevelLight: "inset 0 1px 0 rgba(255,255,255,.08),0 1px 0 rgba(240,240,240,.25)", ghost: "#8CC8FF", ghostInk: "#0E1116", dot: "rgba(240,240,240,.14)", bub: "#5B3F2D", bubYou: "#2C3A66", bubEdge: "#F2C79A", bubInk: "#FFF3E6", bubShadow: "rgba(0,0,0,.55)", chipMix: "55%", chipLine: "#FFFFFF", chips: ["#5A4A18", "#1F4C86", "#17543B", "#7A2F4B", "#4B3B86"], chipInk: "#F0F0F0" },
+  dark: { ground: "#0E1116", surface: "#141A23", surface2: "#1A2331", ink: "#F0F0F0", muted: "#9AA6B8", bar: "#4C9DFF", barText: "#0B1220", accent: "#6CB8FF", accentText: "#0B1220", soft: "#1F4C86", edge: "#F0F0F0", lift: "0 10px 30px rgba(0,0,0,.5)", hair: "rgba(240,240,240,.1)", bevel: "inset 0 1px 0 rgba(255,255,255,.35),0 1px 0 rgba(240,240,240,.4)", bevelLight: "inset 0 1px 0 rgba(255,255,255,.08),0 1px 0 rgba(240,240,240,.25)", ghost: "#8CC8FF", ghostInk: "#0E1116", dot: "rgba(240,240,240,.14)", bub: "#5B3F2D", bubYou: "#2C3A66", bubEdge: "#F2C79A", bubInk: "#FFF3E6", bubShadow: "rgba(0,0,0,.55)", chipMix: "55%", chipLine: "#FFFFFF", chips: ["#5A4A18", "#1F4C86", "#17543B", "#7A2F4B", "#4B3B86"], chipInk: "#F0F0F0" },
 };
 
 const vars = (t: BitTheme): string =>
@@ -117,6 +117,63 @@ body:has(.jv){background:${BIT_BLUE.light.ground};background-image:none}
 .jv .jv-form{background:var(--c-surface);-webkit-backdrop-filter:none;backdrop-filter:none;border:2px solid var(--bb-edge);border-radius:14px;box-shadow:3px 3px 0 var(--bb-bub-shadow);padding:6px 8px}
 .jv .jv-mic{width:44px;height:44px;border-radius:12px;border:2px solid var(--bb-edge);box-shadow:2px 2px 0 var(--bb-bub-shadow);background:var(--bb-chip-0);color:var(--bb-chip-ink)}
 .jv .jv-send.jv-send{min-height:44px;padding:0 20px;border-radius:12px;border:2px solid var(--bb-edge);box-shadow:2px 2px 0 var(--bb-bub-shadow);font-family:var(--ff-label);font-weight:700;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;justify-content:center;background:var(--c-accent);color:var(--c-accent-fg)}
+.jv .jv-bub.you{background:var(--c-accent);color:var(--c-accent-fg)}
+.jv .jv-board-bar .jv-modes{margin-left:auto;display:inline-flex;padding:3px;border:1.5px solid #0B1220;border-radius:10px;background:color-mix(in srgb,#fff 28%,transparent)}
+.jv .jv-modes button{width:auto;min-height:30px;padding:5px 12px;border:0;border-radius:7px;background:transparent;color:var(--bb-bar-fg);font:600 .8rem -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif;cursor:pointer}
+.jv .jv-modes button.on{background:#0F1420;color:#fff}
+.jv .jv-board-bar .jv-modes + .jv-win-btn{margin-left:10px}
+.jv .jv-stage-cap{margin:8px 14px;text-align:center;font-size:.8rem;color:var(--c-muted);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif}
+.jv .jv-wb{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;padding:12px}
+.jv .jv-wb-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.jv .jv-wb-tools button{width:auto;min-height:34px;padding:4px 12px;border:2px solid var(--bb-edge);border-radius:10px;background:var(--c-surface);color:var(--c-text);font:600 .8rem -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif;box-shadow:2px 2px 0 var(--bb-bub-shadow);cursor:pointer}
+.jv .jv-wb-tools button.on{background:var(--c-accent);color:var(--c-accent-fg)}
+.jv .jv-wb-tools button:disabled{opacity:.5;cursor:not-allowed}
+.jv .jv-wb-colors{display:inline-flex;gap:6px;margin-left:4px}
+.jv .jv-wb-tools .jv-wb-sw{width:26px;min-height:26px;height:26px;padding:0;border-radius:50%}
+.jv .jv-wb-tools .jv-wb-sw.sw-ink{background:var(--c-text)}
+.jv .jv-wb-tools .jv-wb-sw.sw-blue{background:var(--c-accent)}
+.jv .jv-wb-tools .jv-wb-sw.sw-red{background:#E5483A}
+.jv .jv-wb-tools .jv-wb-sw.sw-green{background:#2FA04A}
+.jv .jv-wb-tools .jv-wb-sw.on{outline:3px solid var(--c-accent);outline-offset:2px}
+.jv .jv-wb-fill{flex:1}
+.jv .jv-wb-surface{position:relative;flex:1;min-height:200px;border:2px solid var(--bb-edge);border-radius:14px;background-color:var(--c-surface);background-image:radial-gradient(circle,var(--bb-dot) 1.3px,transparent 1.8px);background-size:30px 30px;box-shadow:3px 3px 0 var(--bb-bub-shadow);color:var(--c-text);overflow:hidden}
+.jv .jv-wb-canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.jv .jv-wb-hint{position:absolute;left:0;right:0;bottom:14px;margin:0;text-align:center;color:var(--c-muted);font-size:.85rem;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif;pointer-events:none}
+.jv .jv-video{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;padding:12px}
+.jv .jv-video-frame{flex:1;min-height:200px;border:2px solid var(--bb-edge);border-radius:14px;overflow:hidden;background:linear-gradient(160deg,#1B3A78,#0F1C3D);box-shadow:3px 3px 0 var(--bb-bub-shadow);display:grid;place-items:center}
+.jv .jv-video-frame video{width:100%;height:100%;object-fit:contain;background:#000}
+.jv .jv-video-empty{display:grid;gap:6px;max-width:28rem;padding:20px;text-align:center;color:#EAF1FF;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif}
+.jv .jv-video-empty strong{font-size:1rem}
+.jv .jv-video-empty span{font-size:.85rem;opacity:.85}
+.jv .jv-video-bar{display:flex;align-items:center;gap:10px;padding:8px 10px;border:2px solid var(--bb-edge);border-radius:12px;background:var(--c-surface);box-shadow:2px 2px 0 var(--bb-bub-shadow)}
+.jv .jv-video-bar button{width:auto;min-height:34px;padding:4px 14px;border:2px solid var(--bb-edge);border-radius:10px;background:var(--c-surface);color:var(--c-text);font:600 .8rem -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif;cursor:pointer}
+.jv .jv-video-bar button:disabled{opacity:.5;cursor:not-allowed}
+.jv .jv-vb-seek{flex:1;min-width:0;accent-color:var(--c-accent)}
+.jv .jv-vb-time{font-size:.78rem;font-family:var(--ff-display,ui-monospace,Consolas,monospace);color:var(--c-muted);white-space:nowrap}
+.jv .jv-chat .jv-track{gap:6px;align-items:flex-start}
+.jv .jv-chat .jv-track li{flex-direction:column;align-items:flex-start;gap:4px}
+.jv .jv-chat .jv-track i{width:76px;height:6px;border:0;border-radius:3px;background:color-mix(in srgb,var(--c-text) 22%,transparent)}
+.jv .jv-chat .jv-track li.done i,.jv .jv-chat .jv-track li.now i{background:var(--c-accent)}
+.jv .jv-chat .jv-track span,.jv .jv-chat .jv-track li.now span{display:inline;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif;font-size:.74rem;font-weight:600;letter-spacing:0;text-transform:none;color:var(--c-muted)}
+.jv .jv-chat .jv-track li.now span{color:var(--c-text);font-weight:700}
+.jv .jv-top .jv-tags{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0}
+.jv .jv-tag{padding:2px 10px;border-radius:8px;background:color-mix(in srgb,var(--c-text) 12%,transparent);font-size:.74rem;font-family:var(--ff-display,ui-monospace,Consolas,monospace);color:var(--c-muted)}
+.jv .jv-speakrow{display:flex;align-items:center;gap:12px;margin:0 0 6px}
+.jv .jv-speakline{display:inline-flex;align-items:center;gap:8px;color:var(--c-muted);font-size:.88rem;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif}
+.jv .jv-speak-wave{display:inline-flex;align-items:flex-end;gap:2px;height:14px}
+.jv .jv-speak-wave i{display:block;width:3px;height:6px;border-radius:1px;background:var(--c-accent);animation:jv-wave2 .7s ease-in-out infinite}
+.jv .jv-speak-wave i:nth-child(2){animation-delay:.15s}
+.jv .jv-speak-wave i:nth-child(3){animation-delay:.3s}
+@keyframes jv-wave2{0%,100%{height:5px}50%{height:14px}}
+@media (prefers-reduced-motion:reduce){.jv .jv-speak-wave i{animation:none}}
+.jv .jv-speakrow .jv-btn.jv-stop{border-radius:999px}
+.jv .jv-col{display:flex;flex-direction:column;gap:6px;min-width:0;flex:1}
+.jv .jv-hero.old{margin-top:0}
+.jv .jv-provnote{margin:0;padding:2px 0 2px 10px;border-left:3px solid #E0A800;font-size:.8rem;line-height:1.4;color:var(--c-muted);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif}
+.jv .jv-status.warn i{background:#E0A800}
+.jv .jv-board-bar .jv-board-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif;font-size:1rem;font-weight:700;letter-spacing:0;text-transform:none}
+.jv .jv-board-bar .jv-board-live{flex:none;white-space:nowrap;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif;font-size:.8rem;opacity:.9}
+.jv .jv-layout.jv-has-vis .jv-stage{margin:14px 14px 0;border:2px solid var(--bb-edge);border-radius:14px;box-shadow:3px 3px 0 var(--bb-bub-shadow);background-color:var(--c-surface-2);background-image:radial-gradient(circle,var(--bb-dot) 1.3px,transparent 1.8px);background-size:30px 30px;overflow:hidden}
 .jv .jv-avatar .av-leg{stroke:var(--av-eye);stroke-width:6;stroke-linecap:round}
 .jv .jv-avatar .av-hand{fill:var(--av-body);stroke:var(--av-eye);stroke-width:3}
 .jv .jv-avatar .av-foot{fill:var(--av-eye)}

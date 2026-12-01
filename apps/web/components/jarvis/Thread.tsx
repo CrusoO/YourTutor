@@ -196,7 +196,6 @@ export function Thread({ msgs, thinking, emotion = "neutral", stream, terms }: {
                 </ul>
               </details>
             ) : null}
-            {m.note ? <p className="jv-mnote">{m.note}</p> : null}
             {m.link ? (
               <p className="jv-mnote">
                 <Link href={m.link.href}>{m.link.label}</Link>
@@ -204,19 +203,36 @@ export function Thread({ msgs, thinking, emotion = "neutral", stream, terms }: {
             ) : null}
           </div>
         ));
+        const notes = turn.items.map(({ m }) => m.note).filter((n): n is string => !!n);
+        const noteEls = notes.length ? (
+          <div className="jv-notes">
+            {notes.map((n, k) => (
+              <p key={k} className="jv-mnote jv-provnote">
+                {n}
+              </p>
+            ))}
+          </div>
+        ) : null;
         if (!hero) {
           return (
-            <div key={turn.items[0]!.m.id} className="jv-msg brownie old">
-              {bodies}
+            <div key={turn.items[0]!.m.id} className="jv-hero old">
+              <BrownieFace emotion="neutral" layer="mini" />
+              <div className="jv-col">
+                <div className="jv-msg brownie old">{bodies}</div>
+                {noteEls}
+              </div>
             </div>
           );
         }
         return (
           <div key={turn.items[0]!.m.id} className="jv-hero jv-pop">
             <BrownieFace emotion={emotion} layer="mini" />
-            <div className="jv-card2">
-              <p className="jv-who">{copy({ key: "ui.brownie" })}</p>
-              <div className="jv-herotext">{bodies}</div>
+            <div className="jv-col">
+              <div className="jv-card2">
+                <p className="jv-who">{copy({ key: "ui.brownie" })}</p>
+                <div className="jv-herotext">{bodies}</div>
+              </div>
+              {noteEls}
             </div>
           </div>
         );

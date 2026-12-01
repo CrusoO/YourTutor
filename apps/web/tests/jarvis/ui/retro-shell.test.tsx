@@ -29,13 +29,15 @@ describe("the top of the conversation", () => {
   it("shows the title and tags, and says honestly when the picture has not been checked", () => {
     render(<ChatTop title="How the heart pumps blood" tags={["biology", "3d-lesson"]} unchecked status="Brownie is here" />);
     expect(screen.getByRole("heading", { name: "How the heart pumps blood" })).toBeDefined();
-    expect(screen.getByText("#biology #3d-lesson")).toBeDefined();
+    expect(screen.getByText("#biology")).toBeDefined();
+    expect(screen.getByText("#3d-lesson")).toBeDefined();
     expect(screen.getByTestId("jv-unchecked").textContent).toContain("Not yet checked");
-    expect(screen.getByTestId("jv-status").textContent).toContain("Brownie is here");
+    expect(screen.queryByTestId("jv-status")).toBeNull(); // one pill: the honest label wins over the status
   });
   it("shows no badge for a checked picture, and does not pretend Practice and Notes work", () => {
     render(<ChatTop title="Ask Brownie" tags={[]} unchecked={false} status="Brownie is here" subtitle="Explains it." />);
     expect(screen.queryByTestId("jv-unchecked")).toBeNull();
+    expect(screen.getByTestId("jv-status").textContent).toContain("Brownie is here");
     expect((screen.getByRole("button", { name: "Practice" }) as HTMLButtonElement).disabled).toBe(true);
     expect((screen.getByRole("button", { name: "Notes" }) as HTMLButtonElement).disabled).toBe(true);
     expect(screen.getByText("Chat").getAttribute("aria-current")).toBe("page");

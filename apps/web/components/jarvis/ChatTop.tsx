@@ -22,22 +22,29 @@ export default function ChatTop({ title, tags, unchecked, status, subtitle }: { 
             {copy({ key: "ui.tab.notes" })}
           </button>
         </nav>
-        {unchecked ? (
-          <span className="jv-unchecked" data-testid="jv-unchecked">
-            <i aria-hidden="true" />
-            {copy({ key: "ui.badge.unchecked" })}
-          </span>
-        ) : null}
       </div>
       <div className="jv-ttl">
         <div>
           <h2>{title}</h2>
-          {tags.length ? <p className="jv-tags">{tags.map((t) => `#${t}`).join(" ")}</p> : subtitle ? <p className="jv-sub">{subtitle}</p> : null}
+          {tags.length ? (
+            <p className="jv-tags">
+              {tags.map((t) => (
+                <span key={t} className="jv-tag">{`#${t}`}</span>
+              ))}
+            </p>
+          ) : subtitle ? <p className="jv-sub">{subtitle}</p> : null}
         </div>
-        <span className="jv-status" role="status" data-testid="jv-status">
-          <i aria-hidden="true" />
-          {status}
-        </span>
+        {unchecked ? (
+          <span className="jv-status warn" data-testid="jv-unchecked">
+            <i aria-hidden="true" />
+            {copy({ key: "ui.badge.unchecked" })}
+          </span>
+        ) : (
+          <span className="jv-status" role="status" data-testid="jv-status">
+            <i aria-hidden="true" />
+            {status}
+          </span>
+        )}
       </div>
     </div>
   );
