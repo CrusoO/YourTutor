@@ -27,6 +27,14 @@ const PAIRS: Array<[string, (t: BitTheme) => [string, string], number]> = [
   ["button border on a window", (t) => [t.edge, t.surface], 3],
   ["Brownie's eyes on its body", (t) => [t.ghostInk, t.ghost], 7],
   ["Brownie's body on the page ground", (t) => [t.ghost, t.ground], 1.5],
+  ["text on Brownie's bubble", (t) => [t.ink, t.bub], 7],
+  ["text on the learner's bubble", (t) => [t.ink, t.bubYou], 7],
+  ["the bubble outline on the page ground", (t) => [t.bubEdge, t.ground], 3],
+  ["text on the first subject box", (t) => [t.chipInk, t.chips[0]!], 7],
+  ["text on the second subject box", (t) => [t.chipInk, t.chips[1]!], 7],
+  ["text on the third subject box", (t) => [t.chipInk, t.chips[2]!], 7],
+  ["text on the fourth subject box", (t) => [t.chipInk, t.chips[3]!], 7],
+  ["text on the fifth subject box", (t) => [t.chipInk, t.chips[4]!], 7],
   ["text on the page ground", (t) => [t.ink, t.ground], 7],
 ];
 
