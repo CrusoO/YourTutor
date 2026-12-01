@@ -93,49 +93,6 @@ const circuit: ObjectDef = {
   ],
 };
 
-const plantCell: ObjectDef = {
-  id: "plantcell",
-  cut: { axis: "z", at: 0.3 },
-  view: [-30, 20],
-  base: [],
-  parts: [
-    {
-      id: "wall",
-      anchor: [2.1, 1.3, 1.5],
-      prims: [P("box", [0, 0, 0], [4.4, 2.8, 3.2], "teal", { opacity: 0.2 })],
-    },
-    {
-      id: "membrane",
-      anchor: [-2.0, -1.2, 1.4],
-      prims: [P("box", [0, 0, 0], [4.1, 2.5, 2.9], "info", { opacity: 0.16 })],
-    },
-    {
-      id: "vacuole",
-      anchor: [1.0, 0.9, 0.6],
-      prims: [P("sphere", [0.9, 0, 0], [1.0, 0.85, 0.85], "info", { opacity: 0.42 })],
-    },
-    {
-      id: "nucleus",
-      anchor: [-1.1, 1.0, 0.6],
-      prims: [P("sphere", [-1.1, 0.2, 0.1], [0.55, 0.55, 0.55], "accent"), P("sphere", [-1.1, 0.2, 0.1], [0.2, 0.2, 0.2], "warning")],
-    },
-    {
-      id: "chloroplast",
-      anchor: [-0.1, -0.95, 0.9],
-      prims: [
-        P("sphere", [-0.4, -0.7, 0.7], [0.42, 0.22, 0.28], "teal"),
-        P("sphere", [0.5, -0.85, -0.4], [0.42, 0.22, 0.28], "teal"),
-        P("sphere", [-1.5, -0.8, -0.5], [0.42, 0.22, 0.28], "teal"),
-      ],
-    },
-    {
-      id: "mito",
-      anchor: [-1.6, 0.2, 0.9],
-      prims: [P("sphere", [-1.5, -0.1, 0.9], [0.32, 0.17, 0.17], "warning", { rot: [0, 0, 20] }), P("sphere", [0.6, 0.85, -0.7], [0.32, 0.17, 0.17], "warning", { rot: [0, 0, -30] })],
-    },
-  ],
-};
-
 const jetEngine: ObjectDef = {
   id: "jetengine",
   cut: { axis: "z", at: 0 },
@@ -178,7 +135,7 @@ const jetEngine: ObjectDef = {
   ],
 };
 
-export const OBJECTS: Record<string, ObjectDef> = { circuit, plantcell: plantCell, jetengine: jetEngine, ...MORE_OBJECTS };
+export const OBJECTS: Record<string, ObjectDef> = { circuit, jetengine: jetEngine, ...MORE_OBJECTS };
 
 export function objectById(id: string): ObjectDef | undefined {
   return OBJECTS[id];
