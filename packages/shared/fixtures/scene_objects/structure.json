@@ -1,0 +1,65 @@
+{
+  "_about": "What the real structure looks like, as checkable facts about an object's parts. A test measures the built 3D mesh against every rule, and an object with no entry here cannot ship. Facts are general science, written in our own words; 'reviewed' stays false until a subject reviewer signs the entry. Axes: x grows to the viewer's right (so the patient's right side is at smaller x), y is up.",
+  "heart": {
+    "reviewed": false,
+    "rules": [
+      { "rel": "left_of", "a": "right-atrium", "b": "left-atrium", "fact": "The right atrium sits on the patient's right, the left atrium on the left." },
+      { "rel": "left_of", "a": "right-ventricle", "b": "left-ventricle", "fact": "The right ventricle is on the patient's right, the left ventricle on the left." },
+      { "rel": "in_front_of", "a": "right-ventricle", "b": "left-ventricle", "fact": "The right ventricle forms most of the front of the heart; the left ventricle lies behind it and to the left." },
+      { "rel": "above", "a": "right-atrium", "b": "right-ventricle", "fact": "Each atrium sits above its ventricle." },
+      { "rel": "above", "a": "left-atrium", "b": "left-ventricle", "fact": "Each atrium sits above its ventricle." },
+      { "rel": "above", "a": "aorta", "b": "left-ventricle", "fact": "The aorta leaves the top of the left ventricle and arches over." },
+      { "rel": "above", "a": "pulmonary-artery", "b": "right-ventricle", "fact": "The pulmonary artery leaves the top of the right ventricle." },
+      { "rel": "left_of", "a": "vena-cava", "b": "left-atrium", "fact": "The vena cava joins the right side of the heart, away from the left atrium." },
+      { "rel": "overlaps", "a": "right-ventricle", "b": "left-ventricle", "fact": "The two ventricles share a wall (the septum)." },
+      { "rel": "overlaps", "a": "right-atrium", "b": "right-ventricle", "fact": "The atrium opens into the ventricle on the same side." },
+      { "rel": "overlaps", "a": "left-atrium", "b": "left-ventricle", "fact": "The atrium opens into the ventricle on the same side." }
+    ]
+  },
+  "lungs": {
+    "reviewed": false,
+    "rules": [
+      { "rel": "left_of", "a": "right-lung", "b": "left-lung", "fact": "The right lung is on the patient's right (viewer's left)." },
+      { "rel": "larger", "a": "right-lung", "b": "left-lung", "fact": "The right lung is a little larger; the left leaves room for the heart." },
+      { "rel": "above", "a": "trachea", "b": "diaphragm", "fact": "The windpipe is at the top, the diaphragm below the lungs." },
+      { "rel": "above", "a": "right-lung", "b": "diaphragm", "fact": "The diaphragm lies under the lungs." },
+      { "rel": "above", "a": "left-lung", "b": "diaphragm", "fact": "The diaphragm lies under the lungs." },
+      { "rel": "centred", "a": "trachea", "fact": "The windpipe runs down the middle, between the two lungs." },
+      { "rel": "overlaps", "a": "trachea", "b": "right-lung", "fact": "The airways branch into the right lung." },
+      { "rel": "overlaps", "a": "trachea", "b": "left-lung", "fact": "The airways branch into the left lung." }
+    ]
+  },
+  "plant-cell": {
+    "reviewed": false,
+    "rules": [
+      { "rel": "inside", "a": "cell-membrane", "b": "cell-wall", "fact": "The membrane lies just inside the cell wall." },
+      { "rel": "inside", "a": "vacuole", "b": "cell-membrane", "fact": "Everything else is inside the membrane." },
+      { "rel": "inside", "a": "nucleus", "b": "cell-membrane", "fact": "Everything else is inside the membrane." },
+      { "rel": "inside", "a": "chloroplast", "b": "cell-membrane", "fact": "Everything else is inside the membrane." },
+      { "rel": "inside", "a": "mitochondrion", "b": "cell-membrane", "fact": "Everything else is inside the membrane." },
+      { "rel": "largest_inside", "a": "vacuole", "within": ["vacuole", "nucleus", "chloroplast", "mitochondrion"], "fact": "The central vacuole is the biggest organelle in a plant cell." },
+      { "rel": "count_at_least", "a": "chloroplast", "n": 2, "fact": "A plant cell has many chloroplasts." },
+      { "rel": "count_at_least", "a": "mitochondrion", "n": 2, "fact": "A cell has many mitochondria." },
+      { "rel": "count_exactly", "a": "nucleus", "n": 1, "fact": "A plant cell normally has one nucleus." },
+      { "rel": "boxy", "a": "cell-wall", "fact": "The cell wall gives a plant cell a fixed, boxy shape." }
+    ]
+  },
+  "animal-cell": {
+    "reviewed": false,
+    "rules": [
+      { "rel": "inside", "a": "nucleus", "b": "cell-membrane", "fact": "Everything is inside the membrane." },
+      { "rel": "inside", "a": "mitochondrion", "b": "cell-membrane", "fact": "Everything is inside the membrane." },
+      { "rel": "inside", "a": "endoplasmic-reticulum", "b": "cell-membrane", "fact": "Everything is inside the membrane." },
+      { "rel": "inside", "a": "golgi-body", "b": "cell-membrane", "fact": "Everything is inside the membrane." },
+      { "rel": "inside", "a": "lysosome", "b": "cell-membrane", "fact": "Everything is inside the membrane." },
+      { "rel": "overlaps", "a": "endoplasmic-reticulum", "b": "nucleus", "fact": "The endoplasmic reticulum wraps around the nucleus." },
+      { "rel": "apart", "a": "golgi-body", "b": "nucleus", "fact": "The Golgi body is a separate stack away from the nucleus." },
+      { "rel": "largest_inside", "a": "nucleus", "within": ["nucleus", "mitochondrion", "golgi-body", "lysosome"], "fact": "The nucleus is the biggest organelle in an animal cell." },
+      { "rel": "count_at_least", "a": "mitochondrion", "n": 2, "fact": "A cell has many mitochondria." },
+      { "rel": "count_exactly", "a": "nucleus", "n": 1, "fact": "An animal cell normally has one nucleus." },
+      { "rel": "absent", "a": "cell-wall", "fact": "Animal cells have no cell wall." },
+      { "rel": "absent", "a": "chloroplast", "fact": "Animal cells have no chloroplasts." },
+      { "rel": "absent", "a": "vacuole", "fact": "Animal cells have no large central vacuole." }
+    ]
+  }
+}

@@ -83,19 +83,21 @@ function bodyGrid(three: typeof T): Grid {
   return { pos, nor: Array.from(g.getAttribute("normal").array as ArrayLike<number>), uv, col, idx };
 }
 
+/** The right ventricle is the front-right of the heart: from the groove round to the patient's right edge (about 195 degrees). The left ventricle takes the rest, the left side and the back. */
+const RIGHT_VENTRICLE_ENDS = 3.4;
 const GRID_U = 90;
 const GRID_V = 120;
 
 /**
  * One side of the ventricle mass. The split follows the grid cells (two triangles each) along the groove, so the edge between the two
- * ventricles is clean, not ragged: the left ventricle is the cells on the +x side of the groove, round to the back.
+ * ventricles is clean, not ragged: the left ventricle is the cells on the +x side of the groove, round the left side to the back.
  */
 function halfGeometry(three: typeof T, grid: Grid, side: "left" | "right"): T.BufferGeometry {
   const keep: number[] = [];
   for (let c = 0; c < GRID_U * GRID_V; c++) {
     const i = Math.floor(c / GRID_V), j = c % GRID_V;
     const y = 1 - (2 * (i + 0.5)) / GRID_U, th = ((j + 0.5) / GRID_V) * Math.PI * 2;
-    const left = th < 1.32 + 0.1 * (1 - y) || th > 5.45;
+    const left = th < 1.32 + 0.1 * (1 - y) || th > RIGHT_VENTRICLE_ENDS;
     if ((side === "left") !== left) continue;
     const t = c * 6;
     for (let k = 0; k < 6; k++) keep.push(grid.idx[t + k]);

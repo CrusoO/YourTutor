@@ -25,7 +25,7 @@ const overlap = (a: Box, b: Box, pad = 0) => a.x < b.x + b.w - pad && b.x < a.x 
 describe("the scene library", () => {
   it("has the first authored scenes across subjects and concept types", () => {
     expect(SCENES.length).toBeGreaterThanOrEqual(8);
-    expect(new Set(SCENES.map((s) => s.concept))).toEqual(new Set(["structure", "process", "comparison", "timeline", "object3d"]));
+    expect(new Set(SCENES.map((s) => s.concept))).toEqual(new Set(["process", "comparison", "timeline", "object3d"])); // the flat "structure" kind is for model-written scenes now: every object we know is drawn in 3D
     expect(new Set(SCENES.map((s) => s.subject)).size).toBeGreaterThanOrEqual(5);
   });
 

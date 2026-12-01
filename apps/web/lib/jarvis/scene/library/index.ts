@@ -7,34 +7,6 @@ import type { Scene } from "../types";
  * Text is English; other languages add their own table for the same keys.
  */
 
-const cell = (): Scene => {
-  const t = sceneText("cell");
-  return {
-    id: "cell",
-    subject: "biology",
-    topic: "cell",
-    concept: "structure",
-    provenance: "unreviewed",
-    title: t("Parts of an animal cell"),
-    container: t("Animal cell"),
-    parts: [
-      { id: "membrane", label: t("Cell membrane"), meaning: t("The thin outer layer of the cell. It controls what goes into the cell and what leaves it.") },
-      { id: "cytoplasm", label: t("Cytoplasm"), meaning: t("A jelly-like fluid that fills the cell. All the other parts sit in it.") },
-      { id: "nucleus", label: t("Nucleus"), meaning: t("It holds the cell's instructions, called DNA, and controls what the cell does.") },
-      { id: "mito", label: t("Mitochondria"), meaning: t("They release energy from food, so the cell has energy to work.") },
-      { id: "ribosome", label: t("Ribosomes"), meaning: t("Tiny structures that build the proteins the cell needs.") },
-    ],
-    beats: [
-      { say: t("This is an animal cell, the basic building block of an animal's body."), reveals: ["container"] },
-      { say: t("Around it is the cell membrane. It controls what goes in and what comes out."), reveals: ["membrane"] },
-      { say: t("Inside is the cytoplasm, a jelly-like fluid that holds everything else."), reveals: ["cytoplasm"] },
-      { say: t("The nucleus is the control centre. It holds the instructions the cell follows."), reveals: ["nucleus"] },
-      { say: t("Mitochondria release energy from food."), reveals: ["mito"] },
-      { say: t("Ribosomes build the proteins the cell needs."), reveals: ["ribosome"] },
-    ],
-  };
-};
-
 const photosynthesis = (): Scene => {
   const t = sceneText("photosynthesis");
   return {
@@ -503,7 +475,7 @@ const dna3d = (): Scene => {
 };
 
 /** Built once so each scene's text keys are registered exactly once. */
-export const SCENES: Scene[] = [cell(), photosynthesis(), butterfly(), acids(), watercycle(), inventions(), solving(), circuits(), circuit3d(), plantcell3d(), animalcell3d(), jetengine3d(), earth3d(), atom3d(), water3d(), flower3d(), solar3d(), lever3d(), dna3d()];
+export const SCENES: Scene[] = [photosynthesis(), butterfly(), acids(), watercycle(), inventions(), solving(), circuits(), circuit3d(), plantcell3d(), animalcell3d(), jetengine3d(), earth3d(), atom3d(), water3d(), flower3d(), solar3d(), lever3d(), dna3d()];
 
 export function sceneById(id: string): Scene | undefined {
   return SCENES.find((s) => s.id === id) ?? dynamicScene(id);
