@@ -6,6 +6,7 @@ import { copy } from "@/lib/jarvis/copy";
 import { jarvisDemoEnabled, jarvisListenEnabled, jarvisModelEnabled, jarvisNeuralVoiceEnabled, jarvisVoiceEnabled } from "@/lib/flags";
 import { currentLocale } from "@/lib/locale";
 import { JARVIS_CSS } from "@/lib/jarvis/ui/css";
+import BrownieBar from "./BrownieBar";
 import ChatTop from "./ChatTop";
 import Rail from "./Rail";
 import { parseAttempt } from "@/lib/jarvis/ui/attempt";
@@ -1443,6 +1444,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
           <ActionBar ref={quickRef} actions={actions} />
           {stage.k === "idle" && !lesson && showExamples ? <Starters onPick={submit} /> : null}
           <div className="jv-end" ref={endRef} aria-hidden="true" />
+          <BrownieBar emotion={emotionFor({ listening, thinking: !!thinking, speaking, mood, idle })} />
           <div className="jv-dock" ref={dockRef}>
             {voiceReady && speaking ? (
               <button

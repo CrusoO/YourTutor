@@ -27,17 +27,18 @@ export interface BitTheme {
   bub: string; // Brownie's speech bubble
   bubYou: string; // the learner's speech bubble
   bubEdge: string; // the bubble outline
+  bubInk: string; // text on the bubbles
   chips: readonly string[]; // pastel fills for the subject and card boxes, in order
   chipInk: string; // text on those fills
 }
 
 export const BIT_BLUE: { light: BitTheme; dark: BitTheme } = {
-  light: { ground: "#F0F0F0", surface: "#FFFFFF", surface2: "#DDE5EF", ink: "#12161D", muted: "#4F5A6B", bar: "#0067C0", barText: "#FFFFFF", accent: "#0067C0", accentText: "#FFFFFF", soft: "#CFE0F7", edge: "#12161D", lift: "0 10px 30px rgba(18,22,29,.12)", hair: "rgba(18,22,29,.1)", bevel: "inset 0 1px 0 rgba(255,255,255,.35),0 1px 0 rgba(18,22,29,.4)", bevelLight: "inset 0 1px 0 rgba(255,255,255,.9),0 1px 0 rgba(18,22,29,.25)", ghost: "#A8C5F0", ghostInk: "#12161D", dot: "rgba(18,22,29,.17)", bub: "#FFF4DC", bubYou: "#E6E0FF", bubEdge: "#6F5E5A", chips: ["#FFE9A8", "#BFE0FF", "#BDEFD2", "#FFC9D6", "#D9CCFF"], chipInk: "#12161D" },
-  dark: { ground: "#0E1116", surface: "#141A23", surface2: "#1A2331", ink: "#F0F0F0", muted: "#9AA6B8", bar: "#0A6CCC", barText: "#FFFFFF", accent: "#6CB8FF", accentText: "#0B1220", soft: "#1F4C86", edge: "#F0F0F0", lift: "0 10px 30px rgba(0,0,0,.5)", hair: "rgba(240,240,240,.1)", bevel: "inset 0 1px 0 rgba(255,255,255,.35),0 1px 0 rgba(240,240,240,.4)", bevelLight: "inset 0 1px 0 rgba(255,255,255,.08),0 1px 0 rgba(240,240,240,.25)", ghost: "#8CC8FF", ghostInk: "#0E1116", dot: "rgba(240,240,240,.14)", bub: "#2B2540", bubYou: "#1F2A44", bubEdge: "#A99BD8", chips: ["#5A4A18", "#1F4C86", "#17543B", "#7A2F4B", "#4B3B86"], chipInk: "#F0F0F0" },
+  light: { ground: "#F0F0F0", surface: "#FFFFFF", surface2: "#DDE5EF", ink: "#12161D", muted: "#4F5A6B", bar: "#0067C0", barText: "#FFFFFF", accent: "#0067C0", accentText: "#FFFFFF", soft: "#CFE0F7", edge: "#12161D", lift: "0 10px 30px rgba(18,22,29,.12)", hair: "rgba(18,22,29,.1)", bevel: "inset 0 1px 0 rgba(255,255,255,.35),0 1px 0 rgba(18,22,29,.4)", bevelLight: "inset 0 1px 0 rgba(255,255,255,.9),0 1px 0 rgba(18,22,29,.25)", ghost: "#A8C5F0", ghostInk: "#12161D", dot: "rgba(18,22,29,.17)", bub: "#FFE9D4", bubYou: "#E6E0FF", bubEdge: "#C9A27A", bubInk: "#1B1410", chips: ["#FFE9A8", "#BFE0FF", "#BDEFD2", "#FFC9D6", "#D9CCFF"], chipInk: "#12161D" },
+  dark: { ground: "#0E1116", surface: "#141A23", surface2: "#1A2331", ink: "#F0F0F0", muted: "#9AA6B8", bar: "#0A6CCC", barText: "#FFFFFF", accent: "#6CB8FF", accentText: "#0B1220", soft: "#1F4C86", edge: "#F0F0F0", lift: "0 10px 30px rgba(0,0,0,.5)", hair: "rgba(240,240,240,.1)", bevel: "inset 0 1px 0 rgba(255,255,255,.35),0 1px 0 rgba(240,240,240,.4)", bevelLight: "inset 0 1px 0 rgba(255,255,255,.08),0 1px 0 rgba(240,240,240,.25)", ghost: "#8CC8FF", ghostInk: "#0E1116", dot: "rgba(240,240,240,.14)", bub: "#F9D8B6", bubYou: "#CFDBFF", bubEdge: "#B88A5C", bubInk: "#1B1410", chips: ["#5A4A18", "#1F4C86", "#17543B", "#7A2F4B", "#4B3B86"], chipInk: "#F0F0F0" },
 };
 
 const vars = (t: BitTheme): string =>
-  `--bb-ground:${t.ground};--bb-bar:${t.bar};--bb-bar-fg:${t.barText};--bb-edge:${t.edge};--bb-lift:${t.lift};--bb-hair:${t.hair};--bb-bevel:${t.bevel};--bb-bevel-light:${t.bevelLight};--bb-ghost:${t.ghost};--bb-ghost-ink:${t.ghostInk};--bb-dot:${t.dot};--bb-bub:${t.bub};--bb-bub-you:${t.bubYou};--bb-bub-edge:${t.bubEdge};--bb-chip-ink:${t.chipInk};${t.chips.map((c, i) => `--bb-chip-${i}:${c};`).join("")}` +
+  `--bb-ground:${t.ground};--bb-bar:${t.bar};--bb-bar-fg:${t.barText};--bb-edge:${t.edge};--bb-lift:${t.lift};--bb-hair:${t.hair};--bb-bevel:${t.bevel};--bb-bevel-light:${t.bevelLight};--bb-ghost:${t.ghost};--bb-ghost-ink:${t.ghostInk};--bb-dot:${t.dot};--bb-bub:${t.bub};--bb-bub-you:${t.bubYou};--bb-bub-edge:${t.bubEdge};--bb-bub-ink:${t.bubInk};--bb-chip-ink:${t.chipInk};${t.chips.map((c, i) => `--bb-chip-${i}:${c};`).join("")}` +
   `--c-bg:${t.ground};--c-surface:${t.surface};--c-surface-2:${t.surface2};--c-card-solid:${t.surface};--c-popover:${t.surface};` +
   `--c-text:${t.ink};--c-muted:${t.muted};--c-line:${t.edge};--c-input-line:${t.muted};` +
   `--c-accent:${t.accent};--c-accent-fg:${t.accentText};--c-accent-ink:${t.accent};--c-accent-soft:${t.soft};--c-focus:${t.accent};`;
@@ -86,15 +87,29 @@ body:has(.jv){background:${BIT_BLUE.light.ground};background-image:none}
 .jv .jv-track li.done i,.jv .jv-track li.now i{background:var(--c-accent)}
 .jv .jv-track span{display:none}
 .jv .jv-track li.now span{display:inline;font-family:var(--ff-label);font-size:.62rem;text-transform:uppercase;color:var(--c-muted)}
-.jv .jv-hero{position:relative;display:block;margin-top:70px;max-width:min(94%,40rem)}
-.jv .jv-hero .jv-avatar{position:absolute;left:14px;top:-40px;width:70px;height:88px;z-index:3}
+.jv .jv-hero{position:relative;display:block;margin-top:0;max-width:min(94%,40rem)}
+.jv .jv-card2,.jv .jv-msg.old{position:relative;background:linear-gradient(180deg,var(--bb-bub),color-mix(in srgb,var(--bb-bub) 86%,#E8A064));border:1px solid var(--bb-bub-edge);border-radius:14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 2px 6px rgba(0,0,0,.14);padding:9px 14px;color:var(--bb-bub-ink);font-size:.92rem;min-height:0}
+.jv .jv-card2 .jv-herotext,.jv .jv-card2 .jv-line,.jv .jv-msg.old .jv-line,.jv .jv-msg.old{color:var(--bb-bub-ink)}
+.jv .jv-card2{flex:1}
+.jv .jv-msg.old{align-self:flex-start;max-width:min(88%,40rem);margin-bottom:4px}
+.jv .jv-bub.you{position:relative;background:var(--bb-bub-you);border:1px solid var(--bb-bub-edge);border-radius:14px;box-shadow:0 2px 6px rgba(0,0,0,.14);padding:9px 14px;font-size:.92rem;font-weight:500;color:var(--bb-bub-ink);margin-bottom:6px}
+.jv .jv-barwrap{width:100%;max-width:640px;margin:46px auto 22px;flex:none}
+.jv .jv-bar{position:relative;width:min(100%,300px);height:40px;margin-left:6px}
+.jv .jv-bar .jv-avatar{position:absolute;left:14px;top:-66px;width:86px;height:130px;pointer-events:none}
+.jv .jv-bar .jv-avatar.back{z-index:1}
+.jv .jv-bar .jv-avatar.front{z-index:3}
+.jv .jv-bar-pill{position:relative;z-index:2;display:flex;align-items:center;gap:10px;height:40px;padding:0 16px 0 116px;border:1.5px solid var(--c-accent);border-radius:14px;background:linear-gradient(180deg,color-mix(in srgb,var(--c-accent) 8%,var(--c-surface)),color-mix(in srgb,var(--c-accent) 26%,var(--c-surface)));color:var(--c-text);font-size:.88rem;font-weight:600;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif;box-shadow:0 2px 8px color-mix(in srgb,var(--c-accent) 22%,transparent)}
+.jv .jv-bar-wave{display:inline-flex;align-items:center;gap:2px;height:14px}
+.jv .jv-bar-wave i{display:block;width:2px;height:6px;border-radius:2px;background:var(--c-accent)}
+.jv .jv-bar.e-speaking .jv-bar-wave i{animation:jv-wave .7s ease-in-out infinite}
+.jv .jv-bar.e-speaking .jv-bar-wave i:nth-child(2){animation-delay:.15s}
+.jv .jv-bar.e-speaking .jv-bar-wave i:nth-child(3){animation-delay:.3s}
+@keyframes jv-wave{0%,100%{height:5px}50%{height:14px}}
+@media (prefers-reduced-motion:reduce){.jv .jv-bar.e-speaking .jv-bar-wave i{animation:none}}
+.jv .jv-chat .jv-thread{padding-bottom:34px}
 .jv .jv-avatar .av-leg{stroke:var(--av-eye);stroke-width:6;stroke-linecap:round}
 .jv .jv-avatar .av-hand{fill:var(--av-body);stroke:var(--av-eye);stroke-width:3}
 .jv .jv-avatar .av-foot{fill:var(--av-eye)}
-.jv .jv-hero .jv-avatar::after{content:"";position:absolute;right:4px;bottom:22px;width:11px;height:11px;border-radius:50%;background:#2FA04A;border:2px solid var(--bb-bub)}
-.jv .jv-card2{position:relative;z-index:1;min-height:52px;font-size:.95rem;background:var(--bb-bub);border:2px solid var(--bb-bub-edge);border-radius:12px;box-shadow:3px 3px 0 color-mix(in srgb,var(--bb-bub-edge) 35%,transparent);padding:14px 16px 14px 92px;color:var(--c-text)}
-.jv .jv-card2::after,.jv .jv-msg.old::after,.jv .jv-bub.you::after{content:"";position:absolute;bottom:-9px;width:14px;height:14px;background:var(--bb-bub);border-right:2px solid var(--bb-bub-edge);border-bottom:2px solid var(--bb-bub-edge);transform:rotate(45deg)}
-.jv .jv-card2::after{right:26px;left:auto}
 .jv .jv-who{display:none}
 .jv .jv-para+.jv-para{margin-top:8px}
 .jv .jv-term{background:color-mix(in srgb,var(--pin-c) 28%,transparent);border-bottom:2px solid var(--pin-c);border-radius:3px;padding:0 2px;color:inherit}
@@ -102,10 +117,6 @@ body:has(.jv){background:${BIT_BLUE.light.ground};background-image:none}
 .jv .jv-pin3d.jv-pin3d::before{content:"";flex:none;width:10px;height:10px;border-radius:50%;background:var(--pin-c,var(--c-accent));border:1.5px solid var(--bb-edge)}
 .jv .jv-pin3d.jv-pin3d::after{content:"";position:absolute;left:50%;bottom:-9px;width:2px;height:9px;margin-left:-1px;background:var(--pin-c,var(--bb-edge));box-shadow:0 0 0 1px var(--bb-edge)}
 .jv .jv-herotext{font-size:1rem;font-weight:500;line-height:1.55;letter-spacing:0}
-.jv .jv-bub.you{position:relative;background:var(--bb-bub-you);border:2px solid var(--bb-bub-edge);border-radius:12px;box-shadow:-3px 3px 0 color-mix(in srgb,var(--bb-bub-edge) 35%,transparent);padding:10px 16px;font-size:.95rem;font-weight:500;color:var(--c-text);margin-bottom:6px}
-.jv .jv-bub.you::after{right:26px;left:auto;background:var(--bb-bub-you)}
-.jv .jv-msg.old{position:relative;align-self:flex-start;max-width:min(88%,40rem);background:var(--bb-bub);border:2px solid var(--bb-bub-edge);border-radius:12px;padding:10px 14px;margin-bottom:4px;color:var(--c-text);box-shadow:3px 3px 0 color-mix(in srgb,var(--bb-bub-edge) 35%,transparent)}
-.jv .jv-msg.old::after{right:26px;left:auto}
 .jv .jv-chip{font-family:var(--ff-display,ui-monospace,Consolas,monospace);font-size:.72rem;font-weight:500;border-radius:8px;border:1px solid color-mix(in srgb,var(--c-text) 30%,transparent);background:var(--c-surface-2);color:var(--c-text)}
 .jv .jv-chip::before{content:"#"}
 .jv .jv-quick .jv-btn.jv-btn:nth-child(5n+1),.jv .jv-cards li:nth-child(5n+1) .jv-card.jv-card{background:var(--bb-chip-0);color:var(--bb-chip-ink);border-color:var(--bb-edge);box-shadow:2px 2px 0 var(--bb-edge)}
@@ -140,7 +151,7 @@ body:has(.jv){background:${BIT_BLUE.light.ground};background-image:none}
 .jv>.jv-head>div:first-child{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .jv .jv-layout,.jv .jv-layout:not(.jv-has-vis){max-width:none;margin:0;width:100%;gap:0;min-height:100dvh}
 .jv .jv-layout.jv-has-vis{grid-template-columns:minmax(0,1fr) auto;align-items:stretch}
-.jv .jv-layout.jv-has-vis .jv-chat .jv-thread,.jv .jv-layout.jv-has-vis .jv-chat .jv-dock,.jv .jv-layout.jv-has-vis .jv-chat .jv-cards,.jv .jv-layout.jv-has-vis .jv-chat .jv-chips,.jv .jv-layout.jv-has-vis .jv-chat .jv-top,.jv .jv-layout.jv-has-vis .jv-chat .jv-introbar{margin-left:0;margin-right:auto}
+.jv .jv-layout.jv-has-vis .jv-chat .jv-barwrap,.jv .jv-layout.jv-has-vis .jv-chat .jv-thread,.jv .jv-layout.jv-has-vis .jv-chat .jv-dock,.jv .jv-layout.jv-has-vis .jv-chat .jv-cards,.jv .jv-layout.jv-has-vis .jv-chat .jv-chips,.jv .jv-layout.jv-has-vis .jv-chat .jv-top,.jv .jv-layout.jv-has-vis .jv-chat .jv-introbar{margin-left:0;margin-right:auto}
 .jv .jv-chat{max-width:none;padding:0 24px 20px;min-height:100dvh}
 .jv .jv-layout.jv-has-vis .jv-vis{position:sticky;top:0;height:100dvh;padding:16px 16px 16px 0;background:transparent;display:flex;flex-direction:column;order:2;justify-self:end}
 .jv .jv-layout.jv-has-vis .jv-chat{order:1}

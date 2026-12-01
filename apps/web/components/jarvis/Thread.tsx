@@ -5,7 +5,6 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { copy } from "@/lib/jarvis/copy";
 import type { BeatChip } from "@/lib/jarvis/types";
 import type { Emotion } from "@/lib/jarvis/ui/emotion";
-import BrownieFace from "./BrownieFace";
 
 export interface Msg {
   id: number;
@@ -114,7 +113,7 @@ function StreamLine({ text, on, speaking, testId, terms }: { text: string; on: b
   );
 }
 
-export function Thread({ msgs, thinking, emotion = "neutral", stream, terms }: { msgs: Msg[]; thinking: string | null; emotion?: Emotion; stream?: { on: boolean; speaking: boolean }; terms?: Term[] }) {
+export function Thread({ msgs, thinking, stream, terms }: { msgs: Msg[]; thinking: string | null; emotion?: Emotion; stream?: { on: boolean; speaking: boolean }; terms?: Term[] }) {
   const scroller = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState(0); // how far down the history is scrolled, 0 to 1, for the small indicator
   useEffect(() => {
@@ -135,7 +134,6 @@ export function Thread({ msgs, thinking, emotion = "neutral", stream, terms }: {
       el.removeEventListener("scroll", check);
     };
   }, [msgs.length, thinking]);
-  const first = msgs.length === 1; // the very first hello comes with a wave
   let lastBrownie = -1;
   msgs.forEach((m, i) => {
     if (m.who === "brownie") lastBrownie = i;
@@ -214,7 +212,6 @@ export function Thread({ msgs, thinking, emotion = "neutral", stream, terms }: {
         }
         return (
           <div key={turn.items[0]!.m.id} className="jv-hero jv-pop">
-            <BrownieFace emotion={emotion} wave={first} />
             <div className="jv-card2">
               <p className="jv-who">{copy({ key: "ui.brownie" })}</p>
               <div className="jv-herotext">{bodies}</div>
@@ -224,7 +221,6 @@ export function Thread({ msgs, thinking, emotion = "neutral", stream, terms }: {
       })}
       {thinking ? (
         <div className="jv-hero" data-testid="jv-thinking">
-          <BrownieFace emotion="thinking" />
           <div className="jv-card2">
             <p className="jv-who">{copy({ key: "ui.brownie" })}</p>
             <div className="jv-dots">

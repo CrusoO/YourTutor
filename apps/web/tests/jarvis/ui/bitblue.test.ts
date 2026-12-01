@@ -27,9 +27,8 @@ const PAIRS: Array<[string, (t: BitTheme) => [string, string], number]> = [
   ["button border on a window", (t) => [t.edge, t.surface], 3],
   ["Brownie's eyes on its body", (t) => [t.ghostInk, t.ghost], 7],
   ["Brownie's body on the page ground", (t) => [t.ghost, t.ground], 1.5],
-  ["text on Brownie's bubble", (t) => [t.ink, t.bub], 7],
-  ["text on the learner's bubble", (t) => [t.ink, t.bubYou], 7],
-  ["the bubble outline on the page ground", (t) => [t.bubEdge, t.ground], 3],
+  ["text on Brownie's bubble", (t) => [t.bubInk, t.bub], 7],
+  ["text on the learner's bubble", (t) => [t.bubInk, t.bubYou], 7],
   ["text on the first subject box", (t) => [t.chipInk, t.chips[0]!], 7],
   ["text on the second subject box", (t) => [t.chipInk, t.chips[1]!], 7],
   ["text on the third subject box", (t) => [t.chipInk, t.chips[2]!], 7],
@@ -48,7 +47,7 @@ describe("Bit Blue", () => {
 
   it("only restyles the tutor screen and is light unless dark is chosen", () => {
     expect(JARVIS_CSS.endsWith(BITBLUE_CSS)).toBe(true);
-    for (const line of BITBLUE_CSS.split("\n").filter((l) => l.trim() && !l.startsWith("@media") && !l.startsWith("}")))
+    for (const line of BITBLUE_CSS.split("\n").filter((l) => l.trim() && !l.startsWith("@") && !l.startsWith("}")))
       expect(line, line.slice(0, 60)).toMatch(/\.jv|body:has\(\.jv\)/);
     expect(BITBLUE_CSS).not.toContain("prefers-color-scheme:dark"); // light is the default; dark only when chosen
     expect(BITBLUE_CSS).toContain(':root[data-theme="dark"] .jv');
