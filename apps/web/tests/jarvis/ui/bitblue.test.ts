@@ -38,11 +38,11 @@ describe("Bit Blue", () => {
         expect(ratio(fg, bg), `${fg} on ${bg}`).toBeGreaterThanOrEqual(min);
       });
 
-  it("only restyles the tutor screen and follows the theme in all three ways", () => {
+  it("only restyles the tutor screen and is light unless dark is chosen", () => {
     expect(JARVIS_CSS.endsWith(BITBLUE_CSS)).toBe(true);
     for (const line of BITBLUE_CSS.split("\n").filter((l) => l.trim() && !l.startsWith("@media") && !l.startsWith("}")))
       expect(line, line.slice(0, 60)).toMatch(/\.jv|body:has\(\.jv\)/);
-    expect(BITBLUE_CSS).toContain('(prefers-color-scheme:dark){:root:not([data-theme="light"]) .jv');
+    expect(BITBLUE_CSS).not.toContain("prefers-color-scheme:dark"); // light is the default; dark only when chosen
     expect(BITBLUE_CSS).toContain(':root[data-theme="dark"] .jv');
   });
 

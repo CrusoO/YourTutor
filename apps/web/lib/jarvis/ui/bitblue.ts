@@ -1,6 +1,6 @@
 /**
  * The "Bit Blue" look for the tutor screen: the retro look of the Flow and Character boards (flat windows with 1px ink borders, a small inset bevel, a soft lift, pixel-font labels) in a light
- * and a dark form, from the owner-chosen design mock. It is a layer on top of JARVIS_CSS and only touches `.jv` (the tutor screen) and the
+ * and a dark form, from the owner-chosen design mock. Light is the default; dark is used only when the person picks it. It is a layer on top of JARVIS_CSS and only touches `.jv` (the tutor screen) and the
  * page ground behind it, so the shared tokens and every other page stay as they are. It redefines the same colour variables the tutor
  * already reads, so figures and 3D keep their own role colours. The pixel font for labels (Silkscreen, OFL) is self-hosted in public/fonts and falls back to the app's mono stack, so nothing
  * is fetched from another host.
@@ -37,11 +37,9 @@ const vars = (t: BitTheme): string =>
   `--c-accent:${t.accent};--c-accent-fg:${t.accentText};--c-accent-ink:${t.accent};--c-accent-soft:${t.soft};--c-focus:${t.accent};`;
 
 export const BITBLUE_CSS = `
-.jv{${vars(BIT_BLUE.light)}}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .jv{${vars(BIT_BLUE.dark)}}}
+.jv{${vars(BIT_BLUE.light)}--ff-body:"Space Grotesk",system-ui,"Segoe UI",sans-serif;--ff-display:"Space Mono",ui-monospace,Consolas,monospace;font-family:var(--ff-body)}
 :root[data-theme="dark"] .jv{${vars(BIT_BLUE.dark)}}
 body:has(.jv){background:${BIT_BLUE.light.ground};background-image:none}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body:has(.jv){background:${BIT_BLUE.dark.ground};background-image:none}}
 :root[data-theme="dark"] body:has(.jv){background:${BIT_BLUE.dark.ground};background-image:none}
 .jv .jv-head{background:transparent;color:var(--c-text);border:0;border-bottom:1px solid var(--bb-hair);border-radius:0;padding:0 0 10px;box-shadow:none}
 .jv .jv-head h1{font-family:var(--ff-label);font-size:.78rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--c-accent)}
@@ -81,10 +79,10 @@ body:has(.jv){background:${BIT_BLUE.light.ground};background-image:none}
 .jv .jv-track li.done i,.jv .jv-track li.now i{background:var(--c-accent)}
 .jv .jv-track span{display:none}
 .jv .jv-track li.now span{display:inline;font-family:var(--ff-label);font-size:.62rem;text-transform:uppercase;color:var(--c-muted)}
-.jv .jv-hero{display:flex;gap:14px;align-items:flex-start;margin-top:0}
-.jv .jv-hero .jv-avatar{position:relative;left:auto;top:auto;flex:none;width:48px;height:58px}
-.jv .jv-hero .jv-avatar::after{content:"";position:absolute;right:-2px;bottom:6px;width:11px;height:11px;border-radius:50%;background:#2FA04A;border:2px solid var(--c-bg)}
-.jv .jv-card2{flex:1;min-width:0;background:transparent;border:0;border-radius:0;box-shadow:none;padding:2px 0 0}
+.jv .jv-hero{position:relative;display:block;margin-top:46px}
+.jv .jv-hero .jv-avatar{position:absolute;left:16px;top:-46px;width:62px;height:74px;z-index:3}
+.jv .jv-hero .jv-avatar::after{content:"";position:absolute;right:2px;bottom:10px;width:11px;height:11px;border-radius:50%;background:#2FA04A;border:2px solid var(--c-surface)}
+.jv .jv-card2{position:relative;z-index:1;background:var(--c-surface);border:1px solid var(--bb-edge);border-radius:10px;box-shadow:var(--bb-bevel-light);padding:38px 16px 14px}
 .jv .jv-who{display:none}
 .jv .jv-herotext{font-size:1rem;font-weight:500;line-height:1.55;letter-spacing:0}
 .jv .jv-bub.you{background:var(--c-surface-2);border:1px solid color-mix(in srgb,var(--c-text) 30%,transparent);border-radius:14px 14px 3px 14px;padding:10px 16px;font-size:.95rem;font-weight:500}

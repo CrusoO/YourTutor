@@ -8,7 +8,7 @@ import { copy } from "@/lib/jarvis/copy";
 function toggleTheme() {
   const root = document.documentElement;
   const explicit = root.getAttribute("data-theme");
-  const dark = explicit ? explicit === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+  const dark = explicit === "dark"; // this screen is light unless dark was chosen
   const next = { ...readComfort(), theme: dark ? ("light" as const) : ("dark" as const) };
   applyComfort(next);
   saveComfort(next);
