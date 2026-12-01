@@ -94,13 +94,18 @@ body:has(.jv){background:${BIT_BLUE.light.ground};background-image:none}
 .jv .jv-hero .jv-avatar::after{content:"";position:absolute;right:4px;bottom:22px;width:11px;height:11px;border-radius:50%;background:#2FA04A;border:2px solid var(--bb-bub)}
 .jv .jv-card2{position:relative;z-index:1;min-height:52px;font-size:.95rem;background:var(--bb-bub);border:2px solid var(--bb-bub-edge);border-radius:12px;box-shadow:3px 3px 0 color-mix(in srgb,var(--bb-bub-edge) 35%,transparent);padding:14px 16px 14px 92px;color:var(--c-text)}
 .jv .jv-card2::after,.jv .jv-msg.old::after,.jv .jv-bub.you::after{content:"";position:absolute;bottom:-9px;width:14px;height:14px;background:var(--bb-bub);border-right:2px solid var(--bb-bub-edge);border-bottom:2px solid var(--bb-bub-edge);transform:rotate(45deg)}
-.jv .jv-card2::after{left:26px}
+.jv .jv-card2::after{right:26px;left:auto}
 .jv .jv-who{display:none}
+.jv .jv-para+.jv-para{margin-top:8px}
+.jv .jv-term{background:color-mix(in srgb,var(--pin-c) 28%,transparent);border-bottom:2px solid var(--pin-c);border-radius:3px;padding:0 2px;color:inherit}
+.jv .jv-pin3d.jv-pin3d{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--bb-edge)}
+.jv .jv-pin3d.jv-pin3d::before{content:"";flex:none;width:10px;height:10px;border-radius:50%;background:var(--pin-c,var(--c-accent));border:1.5px solid var(--bb-edge)}
+.jv .jv-pin3d.jv-pin3d::after{content:"";position:absolute;left:50%;bottom:-9px;width:2px;height:9px;margin-left:-1px;background:var(--pin-c,var(--bb-edge));box-shadow:0 0 0 1px var(--bb-edge)}
 .jv .jv-herotext{font-size:1rem;font-weight:500;line-height:1.55;letter-spacing:0}
-.jv .jv-bub.you{position:relative;background:var(--bb-bub-you);border:2px solid var(--bb-bub-edge);border-radius:12px;box-shadow:-3px 3px 0 color-mix(in srgb,var(--bb-bub-edge) 35%,transparent);padding:10px 16px;font-size:.95rem;font-weight:500;color:var(--c-text);margin-bottom:10px}
+.jv .jv-bub.you{position:relative;background:var(--bb-bub-you);border:2px solid var(--bb-bub-edge);border-radius:12px;box-shadow:-3px 3px 0 color-mix(in srgb,var(--bb-bub-edge) 35%,transparent);padding:10px 16px;font-size:.95rem;font-weight:500;color:var(--c-text);margin-bottom:6px}
 .jv .jv-bub.you::after{right:26px;left:auto;background:var(--bb-bub-you)}
-.jv .jv-msg.old{position:relative;align-self:flex-start;max-width:min(88%,40rem);background:var(--bb-bub);border:2px solid var(--bb-bub-edge);border-radius:12px;padding:10px 14px;margin-bottom:10px;color:var(--c-text);box-shadow:3px 3px 0 color-mix(in srgb,var(--bb-bub-edge) 35%,transparent)}
-.jv .jv-msg.old::after{left:26px}
+.jv .jv-msg.old{position:relative;align-self:flex-start;max-width:min(88%,40rem);background:var(--bb-bub);border:2px solid var(--bb-bub-edge);border-radius:12px;padding:10px 14px;margin-bottom:4px;color:var(--c-text);box-shadow:3px 3px 0 color-mix(in srgb,var(--bb-bub-edge) 35%,transparent)}
+.jv .jv-msg.old::after{right:26px;left:auto}
 .jv .jv-chip{font-family:var(--ff-display,ui-monospace,Consolas,monospace);font-size:.72rem;font-weight:500;border-radius:8px;border:1px solid color-mix(in srgb,var(--c-text) 30%,transparent);background:var(--c-surface-2);color:var(--c-text)}
 .jv .jv-chip::before{content:"#"}
 .jv .jv-quick .jv-btn.jv-btn:nth-child(5n+1),.jv .jv-cards li:nth-child(5n+1) .jv-card.jv-card{background:var(--bb-chip-0);color:var(--bb-chip-ink);border-color:var(--bb-edge);box-shadow:2px 2px 0 var(--bb-edge)}
@@ -143,15 +148,16 @@ body:has(.jv){background:${BIT_BLUE.light.ground};background-image:none}
 .jv .jv-layout.jv-has-vis .jv-stage{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center}
 .jv .jv-chat{height:100dvh;min-height:0;overflow:hidden}
 .jv .jv-chat .jv-thread,.jv .jv-chat .jv-cards,.jv .jv-chat .jv-chips,.jv .jv-chat .jv-quick,.jv .jv-chat .jv-introbar,.jv .jv-chat .jv-dock,.jv .jv-chat .jv-top{width:100%;max-width:640px;margin-left:auto;margin-right:auto}
-.jv .jv-chat .jv-chips,.jv .jv-chat .jv-quick{justify-content:center}
+.jv .jv-chat .jv-chips,.jv .jv-chat .jv-quick{justify-content:flex-start}
 .jv .jv-quick .jv-btn.jv-btn{min-height:34px;padding:5px 12px;font-size:.84rem;border-radius:14px}
-.jv .jv-chat .jv-thread{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-top:22px;justify-content:flex-start;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--c-text) 22%,transparent) transparent}
-.jv .jv-chat .jv-thread[data-overflow="0"]{scrollbar-width:none}
-.jv .jv-chat .jv-thread[data-overflow="0"]::-webkit-scrollbar{display:none}
-.jv .jv-chat .jv-thread::-webkit-scrollbar{width:8px}
-.jv .jv-chat .jv-thread::-webkit-scrollbar-track{background:transparent}
-.jv .jv-chat .jv-thread::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--c-text) 22%,transparent);border-radius:8px}
-.jv .jv-chat .jv-thread::-webkit-scrollbar-thumb:hover{background:color-mix(in srgb,var(--c-text) 40%,transparent)}
+.jv .jv-chat .jv-thread{gap:4px;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-top:22px;justify-content:flex-start;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--c-text) 22%,transparent) transparent}
+.jv .jv-chat .jv-thread{scrollbar-width:none}
+.jv .jv-chat .jv-thread::-webkit-scrollbar{display:none}
+.jv .jv-thread-wrap{position:relative;flex:1;min-height:0;display:flex;flex-direction:column}
+.jv .jv-thread-wrap .jv-thread{flex:1}
+.jv .jv-sbar{position:absolute;left:-14px;top:50%;width:4px;height:96px;margin-top:-48px;border-radius:4px;background:color-mix(in srgb,var(--c-text) 12%,transparent);opacity:0;transition:opacity .15s;pointer-events:none}
+.jv .jv-sbar i{position:absolute;left:0;top:calc((96px - 30px) * var(--pos,0));width:4px;height:30px;border-radius:4px;background:color-mix(in srgb,var(--c-text) 45%,transparent)}
+.jv .jv-thread-wrap:has(.jv-thread[data-overflow="1"]) .jv-sbar{opacity:1}
 .jv .jv-layout{height:100dvh;min-height:0}
 .jv .jv-layout.jv-has-vis .jv-askbar{order:3;display:flex;gap:8px;padding:8px 10px;border:1px solid var(--bb-edge);border-top:0;border-radius:0 0 12px 12px;background:var(--c-surface-2);box-shadow:var(--bb-lift)}
 }

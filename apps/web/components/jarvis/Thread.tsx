@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { copy } from "@/lib/jarvis/copy";
 import type { BeatChip } from "@/lib/jarvis/types";
 import type { Emotion } from "@/lib/jarvis/ui/emotion";
@@ -20,6 +20,46 @@ export interface Msg {
 
 /** The whole conversation, oldest first. It is a log, so a screen reader hears each new line once. Quick replies sit outside it.
  * Brownie's newest line is the big card with the avatar peeking over it; earlier lines are quiet history above it. */
+/** A word the picture shows, and the colour of its part, so the text and the picture can be matched by eye. */
+export interface Term {
+  word: string;
+  color: string;
+}
+
+const norm = (w: string): string => w.toLowerCase().replace(/s$/, "");
+
+/** The text with each part name wrapped in a mark of that part's colour. With no terms it is the plain string, so nothing else changes. */
+function withTerms(text: string, terms?: Term[]): ReactNode {
+  if (!terms?.length) return text;
+  const colours = new Map<string, string>();
+  for (const t of terms) {
+    for (const w of [t.word, ...t.word.split(/\s+/).filter((x) => x.length > 4)]) if (!colours.has(norm(w))) colours.set(norm(w), t.color);
+  }
+  const keys = [...colours.keys()].sort((a, b) => b.length - a.length).map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  if (!keys.length) return text;
+  const re = new RegExp("\\b(" + keys.join("|") + ")s?\\b", "gi");
+  const parts = text.split(re);
+  if (parts.length === 1) return text;
+  // split with one capture group: odd entries are the matched key, so the original word is read back from the text
+  const out: ReactNode[] = [];
+  let pos = 0;
+  parts.forEach((part, i) => {
+    if (i % 2 === 0) {
+      out.push(part);
+      pos += part.length;
+    } else {
+      const word = text.slice(pos).match(new RegExp("^" + part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "s?", "i"))?.[0] ?? part;
+      out.push(
+        <mark key={i} className="jv-term" style={{ ["--pin-c" as string]: colours.get(norm(part)) }}>
+          {word}
+        </mark>,
+      );
+      pos += word.length;
+    }
+  });
+  return out;
+}
+
 /** About the pace of Brownie's voice, in words a second. The text is on screen in full for a screen reader; only the look is paced. */
 const WORDS_PER_SECOND = 2.7;
 
@@ -28,7 +68,7 @@ const WORDS_PER_SECOND = 2.7;
  * no voice is on, when the learner stops the voice, and for people who ask for less motion. The unseen words still take their space, so
  * the card grows as the words arrive.
  */
-function StreamLine({ text, on, speaking, testId }: { text: string; on: boolean; speaking: boolean; testId?: string }) {
+function StreamLine({ text, on, speaking, testId, terms }: { text: string; on: boolean; speaking: boolean; testId?: string; terms?: Term[] }) {
   const parts = text.split(/(\s+)/);
   const total = parts.filter((p) => p && !/^\s+$/.test(p)).length;
   const [n, setN] = useState(on ? 0 : total);
@@ -54,7 +94,7 @@ function StreamLine({ text, on, speaking, testId }: { text: string; on: boolean;
   if (!on || n >= total) {
     return (
       <p className="jv-line" data-testid={testId}>
-        {text}
+        {withTerms(text, terms)}
       </p>
     );
   }
@@ -74,53 +114,77 @@ function StreamLine({ text, on, speaking, testId }: { text: string; on: boolean;
   );
 }
 
-export function Thread({ msgs, thinking, emotion = "neutral", stream }: { msgs: Msg[]; thinking: string | null; emotion?: Emotion; stream?: { on: boolean; speaking: boolean } }) {
+export function Thread({ msgs, thinking, emotion = "neutral", stream, terms }: { msgs: Msg[]; thinking: string | null; emotion?: Emotion; stream?: { on: boolean; speaking: boolean }; terms?: Term[] }) {
   const scroller = useRef<HTMLDivElement>(null);
+  const [pos, setPos] = useState(0); // how far down the history is scrolled, 0 to 1, for the small indicator
   useEffect(() => {
     const el = scroller.current;
     if (!el) return;
     // a scrollbar shows only when there is something to scroll to; CSS hides it otherwise
-    const check = () => el.setAttribute("data-overflow", el.scrollHeight > el.clientHeight + 2 ? "1" : "0");
+    const check = () => {
+      el.setAttribute("data-overflow", el.scrollHeight > el.clientHeight + 2 ? "1" : "0");
+      const room = el.scrollHeight - el.clientHeight;
+      setPos(room > 0 ? el.scrollTop / room : 0);
+    };
     check();
+    el.addEventListener("scroll", check, { passive: true });
     const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(check) : null;
     ro?.observe(el);
-    return () => ro?.disconnect();
+    return () => {
+      ro?.disconnect();
+      el.removeEventListener("scroll", check);
+    };
   }, [msgs.length, thinking]);
   const first = msgs.length === 1; // the very first hello comes with a wave
   let lastBrownie = -1;
   msgs.forEach((m, i) => {
     if (m.who === "brownie") lastBrownie = i;
   });
-  const heroIndex = !thinking && lastBrownie === msgs.length - 1 ? lastBrownie : -1;
+  // One box per explanation: Brownie's lines between two inputs of the learner are the paragraphs of one box.
+  type Turn = { kind: "echo"; m: Msg } | { kind: "you"; m: Msg } | { kind: "brownie"; items: Array<{ m: Msg; i: number }> };
+  const turns: Turn[] = [];
+  msgs.forEach((m, i) => {
+    const last = turns[turns.length - 1];
+    if (m.who === "brownie") {
+      if (last?.kind === "brownie") last.items.push({ m, i });
+      else turns.push({ kind: "brownie", items: [{ m, i }] });
+    } else if (m.who === "echo") turns.push({ kind: "echo", m });
+    else turns.push({ kind: "you", m });
+  });
+  const heroTurn = !thinking && turns[turns.length - 1]?.kind === "brownie" ? turns.length - 1 : -1;
   return (
+    <div className="jv-thread-wrap">
+      <span className="jv-sbar" aria-hidden="true" style={{ ["--pos" as string]: String(pos) }}>
+        <i />
+      </span>
     <div ref={scroller} data-overflow="0" className="jv-thread" role="log" aria-live="polite" aria-relevant="additions" aria-label={copy({ key: "ui.thread.label" })} data-testid="jv-thread">
-      {msgs.map((m, i) => {
-        if (m.who === "echo") {
+      {turns.map((turn, ti) => {
+        if (turn.kind === "echo") {
           return (
-            <p key={m.id} className="jv-echo jv-pop" data-testid="jv-echo">
-              {m.text}
+            <p key={turn.m.id} className="jv-echo jv-pop" data-testid="jv-echo">
+              {turn.m.text}
             </p>
           );
         }
-        if (m.who === "you") {
+        if (turn.kind === "you") {
           return (
-            <div key={m.id} className="jv-msg you jv-pop">
+            <div key={turn.m.id} className="jv-msg you jv-pop">
               <div className="jv-bub you" data-testid="jv-you">
                 <span className="jv-sr">{copy({ key: "ui.you" })}: </span>
-                <p>{m.text}</p>
+                <p>{turn.m.text}</p>
               </div>
             </div>
           );
         }
-        const hero = i === heroIndex;
-        const body = (
-          <>
+        const hero = ti === heroTurn;
+        const bodies = turn.items.map(({ m, i }) => (
+          <div key={m.id} className="jv-para">
             <span className="jv-sr">{copy({ key: "ui.brownie" })}</span>
-            {hero && stream ? (
-              <StreamLine text={m.text} on={stream.on} speaking={stream.speaking} testId="jv-line" />
+            {hero && stream && i === lastBrownie ? (
+              <StreamLine text={m.text} on={stream.on} speaking={stream.speaking} testId="jv-line" terms={terms} />
             ) : (
               <p className="jv-line" data-testid={i === lastBrownie ? "jv-line" : undefined}>
-                {m.text}
+                {withTerms(m.text, terms)}
               </p>
             )}
             {m.notes?.length ? (
@@ -139,21 +203,21 @@ export function Thread({ msgs, thinking, emotion = "neutral", stream }: { msgs: 
                 <Link href={m.link.href}>{m.link.label}</Link>
               </p>
             ) : null}
-          </>
-        );
+          </div>
+        ));
         if (!hero) {
           return (
-            <div key={m.id} className="jv-msg brownie old">
-              {body}
+            <div key={turn.items[0]!.m.id} className="jv-msg brownie old">
+              {bodies}
             </div>
           );
         }
         return (
-          <div key={m.id} className="jv-hero jv-pop">
+          <div key={turn.items[0]!.m.id} className="jv-hero jv-pop">
             <BrownieFace emotion={emotion} wave={first} />
             <div className="jv-card2">
               <p className="jv-who">{copy({ key: "ui.brownie" })}</p>
-              <div className="jv-herotext">{body}</div>
+              <div className="jv-herotext">{bodies}</div>
             </div>
           </div>
         );
@@ -175,6 +239,7 @@ export function Thread({ msgs, thinking, emotion = "neutral", stream }: { msgs: 
           </div>
         </div>
       ) : null}
+    </div>
     </div>
   );
 }

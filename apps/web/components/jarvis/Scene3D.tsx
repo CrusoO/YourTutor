@@ -25,6 +25,8 @@ interface Props {
   /** Cues turned on so far (one per beat); each part grows in when its beat's cue appears. */
   cues: string[];
   ask: { on: boolean; picked: string | null; onPart: (partId: string) => void };
+  /** The colour of each part, once built, so the words in the chat can be shown in the colour of what they name. */
+  onColors?: (colors: Record<string, string>) => void;
   /** What to show when WebGL is not available or the 3D library could not load: the flat labelled diagram. */
   fallback: ReactNode;
 }
@@ -42,12 +44,14 @@ const REDUCED = () => {
  * the learner drags to turn it, taps a part (in ask mode) to hear about it, and can cut it open. Three.js is loaded only now.
  * Anything that goes wrong (no WebGL, the library will not load) quietly shows the flat diagram instead.
  */
-export default function Scene3D({ scene, cues, ask, fallback }: Props) {
+export default function Scene3D({ scene, cues, ask, fallback, onColors }: Props) {
   const hostRef = useRef<HTMLDivElement>(null);
   const [mode, setMode] = useState<"checking" | "3d" | "flat">("checking");
   const [cut, setCut] = useState(false);
   const cuesRef = useRef(cues);
   const askRef = useRef(ask);
+  const onColorsRef = useRef(onColors);
+  onColorsRef.current = onColors;
   const cutRef = useRef(cut);
   cuesRef.current = cues;
   askRef.current = ask;
@@ -132,6 +136,7 @@ export default function Scene3D({ scene, cues, ask, fallback }: Props) {
       const shown = new Map<string, number>();
       for (const id of built.parts.keys()) shown.set(id, 0);
       const pins = new Map<string, HTMLButtonElement>();
+      const colours: Record<string, string> = {};
       for (const part of scene.parts) {
         if (!built.parts.has(part.id)) continue;
         const pin = document.createElement("button");
@@ -139,10 +144,21 @@ export default function Scene3D({ scene, cues, ask, fallback }: Props) {
         pin.className = "jv-pin3d";
         pin.textContent = copy(part.label);
         pin.tabIndex = -1;
+        let colour = "";
+        built.parts.get(part.id)?.group.traverse((n) => {
+          const m = n as import("three").Mesh;
+          const mat = m.isMesh ? (m.material as { color?: import("three").Color }) : null;
+          if (!colour && mat?.color) colour = `#${mat.color.getHexString()}`;
+        });
+        if (colour) {
+          pin.style.setProperty("--pin-c", colour);
+          colours[part.id] = colour;
+        }
         pin.addEventListener("click", () => askRef.current.on && askRef.current.onPart(part.id));
         host.appendChild(pin);
         pins.set(part.id, pin);
       }
+      onColorsRef.current?.(colours);
       const spark = document.createElement("div");
       spark.className = "jv-cursor3d";
       spark.setAttribute("aria-hidden", "true");
@@ -365,7 +381,7 @@ export default function Scene3D({ scene, cues, ask, fallback }: Props) {
           const p = project(part.anchor);
           pin.style.opacity = p.behind ? "0" : "1";
           pin.style.pointerEvents = askRef.current.on ? "auto" : "none";
-          pin.style.transform = `translate(${p.x}px, ${p.y}px) translate(-50%, -100%)`;
+          pin.style.transform = `translate(${p.x}px, ${p.y}px) translate(-50%, calc(-100% - 9px))`;
         }
         if (spark.dataset.for) {
           const part = built.parts.get(spark.dataset.for);

@@ -90,6 +90,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
   const [voiceReady, setVoiceReady] = useState(false); // read after mount so the first render matches the server
   const [micReady, setMicReady] = useState(false);
   const [streamOk, setStreamOk] = useState(false); // read after mount, like voiceReady
+  const [partColors, setPartColors] = useState<Record<string, string>>({}); // the colour of each part of the picture on screen
   const [speaking, setSpeaking] = useState(false);
   const [listening, setListening] = useState(false);
   // Brownie's face: a short mood after something happens, and sleepy when nothing has happened for a while
@@ -1401,6 +1402,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
                         tell(s);
                       },
                     }}
+                    onColors={setPartColors}
                     fallback={flatCanvas}
                   />
                 ) : (
@@ -1435,7 +1437,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
               </button>
             </div>
           ) : null}
-          <Thread msgs={msgs} thinking={thinking} stream={{ on: voiceReady && streamOk, speaking }} emotion={emotionFor({ listening, thinking: !!thinking, speaking, mood, idle })} />
+          <Thread msgs={msgs} thinking={thinking} stream={{ on: voiceReady && streamOk, speaking }} terms={scene3d ? scene3d.parts.filter((p) => partColors[p.id]).map((p) => ({ word: copy(p.label), color: partColors[p.id]! })) : undefined} emotion={emotionFor({ listening, thinking: !!thinking, speaking, mood, idle })} />
           {stage.k === "lesson" && session?.chips.length ? <Chips chips={session.chips} /> : null}
           {deps.intro && introDone && stage.k === "welcome" ? <HomeCards onAsk={submit} /> : null}
           <ActionBar ref={quickRef} actions={actions} />
