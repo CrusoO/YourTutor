@@ -7,7 +7,6 @@ import { copy } from "@/lib/jarvis/copy";
  * statistic: nothing here is invented about the learner. A card that cannot work right now (no microphone) is simply left out.
  */
 export interface HomeCardsProps {
-  onTalk: (() => void) | null;
   onAsk: (text: string) => void;
 }
 
@@ -33,21 +32,10 @@ function Icon({ name }: { name: "mic" | "cube" | "pencil" }) {
   );
 }
 
-export default function HomeCards({ onTalk, onAsk }: HomeCardsProps) {
+export default function HomeCards({ onAsk }: HomeCardsProps) {
   return (
     <section className="jv-cards" aria-label={copy({ key: "ui.cards.label" })} data-testid="jv-cards">
       <ul>
-        {onTalk ? (
-          <li>
-            <button type="button" className="jv-card" onClick={onTalk} data-testid="jv-card-talk">
-              <span className="jv-card-ic">
-                <Icon name="mic" />
-              </span>
-              <span className="jv-card-tag">{copy({ key: "ui.card.talk.tag" })}</span>
-              <span className="jv-card-t">{copy({ key: "ui.card.talk.title" })}</span>
-            </button>
-          </li>
-        ) : null}
         <li>
           <button type="button" className="jv-card" onClick={() => onAsk(copy({ key: "ui.card.pic.text" }))} data-testid="jv-card-pic">
             <span className="jv-card-ic">

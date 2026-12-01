@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
 import { copy } from "@/lib/jarvis/copy";
 import type { BeatChip } from "@/lib/jarvis/types";
 import type { Emotion } from "@/lib/jarvis/ui/emotion";
@@ -19,7 +20,61 @@ export interface Msg {
 
 /** The whole conversation, oldest first. It is a log, so a screen reader hears each new line once. Quick replies sit outside it.
  * Brownie's newest line is the big card with the avatar peeking over it; earlier lines are quiet history above it. */
-export function Thread({ msgs, thinking, emotion = "neutral" }: { msgs: Msg[]; thinking: string | null; emotion?: Emotion }) {
+/** About the pace of Brownie's voice, in words a second. The text is on screen in full for a screen reader; only the look is paced. */
+const WORDS_PER_SECOND = 2.7;
+
+/**
+ * Brownie's newest line, shown word by word as it is spoken so the words and the voice stay together. Off (the whole line at once) when
+ * no voice is on, when the learner stops the voice, and for people who ask for less motion. The unseen words still take their space, so
+ * the card grows as the words arrive.
+ */
+function StreamLine({ text, on, speaking, testId }: { text: string; on: boolean; speaking: boolean; testId?: string }) {
+  const parts = text.split(/(\s+)/);
+  const total = parts.filter((p) => p && !/^\s+$/.test(p)).length;
+  const [n, setN] = useState(on ? 0 : total);
+  const prev = useRef(text);
+  const heard = useRef(false);
+  useEffect(() => {
+    if (!on) {
+      setN(total);
+      return;
+    }
+    if (!text.startsWith(prev.current)) {
+      setN(0);
+      heard.current = false;
+    }
+    prev.current = text;
+    const id = setInterval(() => setN((x) => (x >= total ? x : x + 1)), 1000 / WORDS_PER_SECOND);
+    return () => clearInterval(id);
+  }, [text, on, total]);
+  useEffect(() => {
+    if (speaking) heard.current = true;
+    else if (heard.current) setN(total); // the voice stopped (finished, or the learner pressed Stop): show it all
+  }, [speaking, total]);
+  if (!on || n >= total) {
+    return (
+      <p className="jv-line" data-testid={testId}>
+        {text}
+      </p>
+    );
+  }
+  let seen = 0;
+  let shown = "";
+  for (const part of parts) {
+    const word = part && !/^\s+$/.test(part);
+    if (word) seen += 1;
+    if (seen <= n) shown += part;
+  }
+  // the whole line is in the screen-reader copy once; the visible words are hidden from it so nothing is read twice
+  return (
+    <p className="jv-line" data-testid={testId}>
+      <span className="jv-sr">{text}</span>
+      <span aria-hidden="true">{shown}</span>
+    </p>
+  );
+}
+
+export function Thread({ msgs, thinking, emotion = "neutral", stream }: { msgs: Msg[]; thinking: string | null; emotion?: Emotion; stream?: { on: boolean; speaking: boolean } }) {
   const first = msgs.length === 1; // the very first hello comes with a wave
   let lastBrownie = -1;
   msgs.forEach((m, i) => {
@@ -50,9 +105,13 @@ export function Thread({ msgs, thinking, emotion = "neutral" }: { msgs: Msg[]; t
         const body = (
           <>
             <span className="jv-sr">{copy({ key: "ui.brownie" })}</span>
-            <p className="jv-line" data-testid={i === lastBrownie ? "jv-line" : undefined}>
-              {m.text}
-            </p>
+            {hero && stream ? (
+              <StreamLine text={m.text} on={stream.on} speaking={stream.speaking} testId="jv-line" />
+            ) : (
+              <p className="jv-line" data-testid={i === lastBrownie ? "jv-line" : undefined}>
+                {m.text}
+              </p>
+            )}
             {m.notes?.length ? (
               <details className="jv-fold">
                 <summary>{copy({ key: "ui.confirm.notes" })}</summary>

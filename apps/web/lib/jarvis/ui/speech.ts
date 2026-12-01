@@ -77,6 +77,11 @@ export class Speaker {
 
   say(text: string): void {
     if (!this.on || !text.trim()) return;
+    // A line said before the page has finished loading is cut off by the page's own start-up, so it waits for the load, then a short settle.
+    if (typeof document !== "undefined" && document.readyState !== "complete") {
+      window.addEventListener("load", () => setTimeout(() => this.say(text), 600), { once: true });
+      return;
+    }
     const english = this.lang.toLowerCase().split("-")[0] === "en";
     const clip = english ? this.clips?.lookup(text) : null;
     if (!clip && !this.usesNeural() && (!this.synth || typeof SpeechSynthesisUtterance === "undefined")) return;
@@ -162,11 +167,18 @@ export class Speaker {
     }
   }
 
-  /** The best installed voice for the language. The list can arrive late, so it is read on every line. */
+  /**
+   * The browser voice for the whole session. It is chosen once, from the installed list, and then kept: picking again on every line let
+   * the voice change when the list arrived late, so Brownie sounded like a different person from one line to the next.
+   */
+  private lockedVoice: SpeechSynthesisVoice | null | undefined;
   private bestVoice(): SpeechSynthesisVoice | null {
+    if (this.lockedVoice !== undefined) return this.lockedVoice;
     try {
       const voices = this.synth?.getVoices?.() ?? [];
-      return voices.length ? pickVoice(voices, this.lang) : null;
+      if (!voices.length) return null; // not loaded yet: say nothing locked, so the next line can pick once they are
+      this.lockedVoice = pickVoice(voices, this.lang);
+      return this.lockedVoice;
     } catch {
       return null;
     }

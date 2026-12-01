@@ -72,6 +72,10 @@ function reducedMotion(): boolean {
     return false;
   }
 }
+/** Word-by-word text only where a voice is on and motion is not reduced; everywhere else the whole line shows at once. */
+function streamingOk(): boolean {
+  return !reducedMotion();
+}
 function coarsePointer(): boolean {
   try {
     return !!window.matchMedia?.("(pointer: coarse)").matches;
@@ -85,6 +89,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
   const [voice, setVoice] = useState(false);
   const [voiceReady, setVoiceReady] = useState(false); // read after mount so the first render matches the server
   const [micReady, setMicReady] = useState(false);
+  const [streamOk, setStreamOk] = useState(false); // read after mount, like voiceReady
   const [speaking, setSpeaking] = useState(false);
   const [listening, setListening] = useState(false);
   // Brownie's face: a short mood after something happens, and sleepy when nothing has happened for a while
@@ -167,6 +172,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
     setOn(readFlag(TUTOR_ON_KEY, true));
     const canSpeak = jarvisVoiceEnabled() && speaker.available;
     setVoiceReady(canSpeak);
+    setStreamOk(streamingOk());
     if (canSpeak && readFlag(VOICE_KEY, true)) {
       // Voice replies start on by themselves; only the learner saying "turn off the voice" switches them off.
       voiceRef.current = true;
@@ -268,7 +274,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
         () =>
           whenQuiet(() => {
             if (introRef.current !== "running") return;
-            tell(say("ui.intro.how"));
+            addToHello(say("ui.intro.how"));
             introTimers.current.push(setTimeout(() => whenQuiet(finishIntro), 500));
           }),
         700,
@@ -279,7 +285,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
   function skipIntro() {
     speaker.stop();
     if (introRef.current !== "done") {
-      setMsgs((cur) => (cur.some((m) => m.text === copy(say("ui.intro.how"))) ? cur : [...cur, { id: ++idRef.current, who: "brownie", text: copy(say("ui.intro.how")) }]));
+      setMsgs((cur) => (cur.some((m) => m.text.includes(copy(say("ui.intro.how")))) ? cur : cur.map((m, i) => (i === 0 ? { ...m, text: `${m.text} ${copy(say("ui.intro.how"))}` } : m))));
       finishIntro();
     }
   }
@@ -362,6 +368,12 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
   function tell(content: Say | string, extra: Partial<Omit<Msg, "id" | "who" | "text">> = {}) {
     const text = typeof content === "string" ? content : copy(content);
     push({ who: "brownie", text, ...extra });
+    speakLine(text);
+  }
+  /** The how-to line joins the hello in the same card, so the start is one message and not two. */
+  function addToHello(content: Say) {
+    const text = copy(content);
+    setMsgs((cur) => cur.map((m, i) => (i === 0 && !m.text.includes(text) ? { ...m, text: `${m.text} ${text}` } : m)));
     speakLine(text);
   }
   function echo(label: string) {
@@ -1423,9 +1435,9 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
               </button>
             </div>
           ) : null}
-          <Thread msgs={msgs} thinking={thinking} emotion={emotionFor({ listening, thinking: !!thinking, speaking, mood, idle })} />
+          <Thread msgs={msgs} thinking={thinking} stream={{ on: voiceReady && streamOk, speaking }} emotion={emotionFor({ listening, thinking: !!thinking, speaking, mood, idle })} />
           {stage.k === "lesson" && session?.chips.length ? <Chips chips={session.chips} /> : null}
-          {deps.intro && introDone && stage.k === "welcome" ? <HomeCards onTalk={micReady ? toggleMic : null} onAsk={submit} /> : null}
+          {deps.intro && introDone && stage.k === "welcome" ? <HomeCards onAsk={submit} /> : null}
           <ActionBar ref={quickRef} actions={actions} />
           {stage.k === "idle" && !lesson && showExamples ? <Starters onPick={submit} /> : null}
           <div className="jv-end" ref={endRef} aria-hidden="true" />
