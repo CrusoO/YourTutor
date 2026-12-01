@@ -8,6 +8,7 @@ import { cueMap } from "@/lib/jarvis/scene/render";
 import type { Object3DScene } from "@/lib/jarvis/scene/types";
 import { buildObject, disposeObject, readPalette, type BuiltObject } from "@/lib/jarvis/scene/three-build";
 import { buildShapeObject, roleColor } from "@/lib/jarvis/scene/three-shape";
+import { SPEED, flowAt, newLog, noteBeat, noteWant, stateAt, type V3 } from "@/lib/jarvis/scene/timeline";
 
 /** True when this browser can make a WebGL context (some cannot, and some low-end devices refuse). */
 export function webglAvailable(): boolean {
@@ -27,12 +28,6 @@ interface Props {
   /** What to show when WebGL is not available or the 3D library could not load: the flat labelled diagram. */
   fallback: ReactNode;
 }
-
-const SPEED = { slow: 0.6, normal: 1, fast: 1.7 } as const;
-const AMOUNT = { small: 0.04, normal: 0.09, large: 0.17 } as const;
-const DIRS = { up: [0, 1, 0], down: [0, -1, 0], left: [-1, 0, 0], right: [1, 0, 0] } as const;
-/** 0 to 1 and back, smooth. */
-const swing = (x: number) => 0.5 - 0.5 * Math.cos(x * Math.PI * 2);
 
 const REDUCED = () => {
   try {
@@ -247,14 +242,20 @@ export default function Scene3D({ scene, cues, ask, fallback }: Props) {
       let raf = 0;
       let prev = performance.now();
       let appliedCut: boolean | null = null;
-      // see-through and camera focus: how see-through each part is now, how far the camera has moved in, and where it looks
-      const seeThrough = new Map<string, number>();
+      // Everything the script does (grow-in, see-through, camera focus, spin, pulse, glow, slide, flow) is read from `stateAt`, a pure function
+      // of this log and the clock (scene/timeline.ts). The viewer only notes what happened and when, so the same moment always looks the same.
+      const log = newLog();
+      const rootShift = built.root.position;
+      const anchorsLocal = new Map<string, V3>([...built.parts].map(([id, p]) => [id, [p.anchor.x + rootShift.x, p.anchor.y + rootShift.y, p.anchor.z + rootShift.z] as V3]));
+      const partIds = [...built.parts.keys()];
+      let lastSpin = 0;
       const lookAt = new three.Vector3();
-      let zoom = 1;
       const frame = (now: number) => {
-        const dt = Math.min(0.05, (now - prev) / 1000);
+        const dt = Math.min(0.05, (now - prev) / 1000); // only the idle turn (the viewer's own, not scripted) uses this
         prev = now;
+        const secs = now / 1000;
         const reduced = REDUCED();
+        log.reduced = reduced;
 
         // the cut: planes on or off for every material
         if (appliedCut !== cutRef.current) {
@@ -267,41 +268,22 @@ export default function Scene3D({ scene, cues, ask, fallback }: Props) {
           });
         }
 
-        // newly revealed parts: point the spark at the latest
+        // note what is happening now: newly revealed parts, and the beat being spoken (the latest cue; its actions run until the next beat starts)
         const now3 = cuesRef.current;
-        if (now3.length < lastCues.length) for (const id of shown.keys()) shown.set(id, 0);
-        // the beat being spoken now is the latest cue; its actions run until the next beat starts
+        if (now3.length < lastCues.length) for (const id of partIds) noteWant(log, secs, id, false, true); // restarted: everything goes away at once
         const beatIdx = now3.reduce((m, c) => (/^b\d+$/.test(c) ? Math.max(m, Number(c.slice(1))) : m), -1);
         if (beatIdx !== actBeat) {
           actBeat = beatIdx;
+          noteBeat(log, secs, beatIdx);
           startFlows(beatIdx);
         }
-        const acts = reduced ? [] : (scene.beats[beatIdx]?.acts ?? []);
-        const secs = now / 1000;
-        const grow2 = new Map<string, number>();
-        const lift = new Map<string, import("three").Vector3>();
-        const lit = new Map<string, { k: number; tone: string }>();
-        let xrayAll = false;
-        const xrayParts = new Set<string>();
-        let focusPart: string | null = null;
-        pivot.position.set(0, 0, 0);
-        for (const a of acts) {
-          const sp = SPEED[a.speed ?? "normal"];
-          const amt = AMOUNT[a.amount ?? "normal"];
-          if (a.kind === "xray") {
-            if (a.part) xrayParts.add(a.part);
-            else xrayAll = true;
-          } else if (a.kind === "focus" && a.part) focusPart = a.part;
-          else if (a.kind === "pulse" && a.part) grow2.set(a.part, 1 + amt * swing(secs * 1.1 * sp));
-          else if (a.kind === "glow" && a.part) lit.set(a.part, { k: 0.35 + 0.65 * swing(secs * 0.7 * sp), tone: a.tone ?? "warning" });
-          else if (a.kind === "slide") {
-            const d = DIRS[a.dir ?? "up"];
-            const phase = (secs * 0.3 * sp) % 1;
-            const dist = radius * amt * 5 * (a.repeat === "restart" ? phase * phase * 3.2 : swing(secs * 0.35 * sp)); // a launch speeds up, then starts again
-            if (a.part) lift.set(a.part, new three.Vector3(d[0] * dist, d[1] * dist, d[2] * dist));
-            else pivot.position.set(d[0] * dist, d[1] * dist, d[2] * dist);
-          } else if (a.kind === "spin") pivot.rotation.y += dt * 0.9 * sp;
-        }
+        for (const id of partIds) noteWant(log, secs, id, now3.includes(cueFor[id]));
+        const st = stateAt(log, scene, partIds, anchorsLocal, secs);
+        for (const [id, v] of st.shown) shown.set(id, v);
+
+        pivot.position.set(st.pivotLift[0] * radius, st.pivotLift[1] * radius, st.pivotLift[2] * radius);
+        pivot.rotation.y += st.spin - lastSpin; // a scripted spin: the change since last frame, exact for any frame rate
+        lastSpin = st.spin;
         const added = now3.filter((c) => !lastCues.includes(c));
         lastCues = now3;
         const target = [...built.parts.keys()].filter((id) => added.includes(cueFor[id]));
@@ -317,22 +299,16 @@ export default function Scene3D({ scene, cues, ask, fallback }: Props) {
         if (allIn && !down && !reduced && !askRef.current.on && now - lastDrag > 4000) pivot.rotation.y += dt * 0.18;
 
         for (const [id, p] of built.parts) {
-          const want = now3.includes(cueFor[id]) ? 1 : 0;
-          let t = shown.get(id) ?? 0;
-          t = reduced ? want : t + Math.sign(want - t) * Math.min(Math.abs(want - t), dt * 2.4);
-          shown.set(id, t);
+          const t = st.shown.get(id) ?? 0;
           const grow = t <= 0 ? 0.0001 : t >= 1 ? 1 : 1 - Math.pow(1 - t, 3);
           p.group.visible = t > 0.001;
-          p.group.scale.setScalar(Math.max(0.0001, grow * (grow2.get(id) ?? 1)));
+          p.group.scale.setScalar(Math.max(0.0001, grow * (st.grow.get(id) ?? 1)));
           p.group.position.copy(p.anchor).multiplyScalar(1 - p.group.scale.x);
-          const off = lift.get(id);
-          if (off) p.group.position.add(off);
+          const off = st.lift.get(id);
+          if (off) p.group.position.add(new three.Vector3(off[0] * radius, off[1] * radius, off[2] * radius));
           const picked = askRef.current.picked === id;
-          const glowNow = lit.get(id);
-          // see-through while x-rayed, faded back while another part is in focus
-          const wantSee = xrayAll || xrayParts.has(id) ? 0.24 : focusPart && focusPart !== id ? 0.3 : 1;
-          const seeNow = (seeThrough.get(id) ?? 1) + (wantSee - (seeThrough.get(id) ?? 1)) * Math.min(1, dt * 6);
-          seeThrough.set(id, seeNow);
+          const glowNow = st.lit.get(id);
+          const seeNow = st.see.get(id) ?? 1; // see-through while x-rayed, faded back while another part is in focus
           p.group.traverse((n) => {
             const m = (n as import("three").Mesh).material as import("three").MeshStandardMaterial | undefined;
             if (!m) return;
@@ -365,17 +341,14 @@ export default function Scene3D({ scene, cues, ask, fallback }: Props) {
           const live = f.via.every((id) => (shown.get(id) ?? 0) >= 0.6);
           f.group.visible = live;
           if (!live) continue;
-          f.group.children.forEach((dot, i) => dot.position.copy(f.curve.getPointAt((secs * 0.22 * f.speed + i / f.n) % 1)));
+          f.group.children.forEach((dot, i) => dot.position.copy(f.curve.getPointAt(flowAt(st.local, f.speed, i, f.n))));
         }
         pivot.updateMatrixWorld(true);
 
-        // focus: the camera drifts toward the part and zooms in a little; with no focus it drifts back
-        const fp = focusPart ? built.parts.get(focusPart) : undefined;
-        const wantLook = fp ? fp.anchor.clone().applyMatrix4(built.root.matrixWorld).multiplyScalar(0.5) : new three.Vector3();
-        lookAt.lerp(wantLook, Math.min(1, dt * 3));
-        zoom += ((fp ? 1.4 : 1) - zoom) * Math.min(1, dt * 3);
-        if (camera.zoom !== zoom) {
-          camera.zoom = zoom;
+        // focus: the camera drifts toward the part and zooms in a little; with no focus it drifts back (both come from the script's state)
+        lookAt.set(st.look[0], st.look[1], st.look[2]).applyQuaternion(pivot.quaternion).multiplyScalar(0.5);
+        if (camera.zoom !== st.zoom) {
+          camera.zoom = st.zoom;
           camera.updateProjectionMatrix();
         }
         camera.lookAt(lookAt);
