@@ -215,6 +215,8 @@ export const uiCopy: Record<string, string> = {
   "ui.pic.hide": "Hide picture",
   "ui.board.live": "3D · drawn live",
   "ui.stage.close": "Close the panel",
+  "ui.board.steps": "Worked steps",
+  "ui.board.answer": "Answer",
   "ui.stage.picture": "Picture",
   "ui.stage.board": "Board",
   "ui.stage.video": "Video",

@@ -9,6 +9,7 @@ import { JARVIS_CSS } from "@/lib/jarvis/ui/css";
 import BrownieHang from "./BrownieHang";
 import ChatTop from "./ChatTop";
 import Rail from "./Rail";
+import { boardProgress, boardScript } from "@/lib/jarvis/ui/board-script";
 import StageModes, { type StageMode } from "./StageModes";
 import VideoStage from "./VideoStage";
 import WhiteBoard from "./WhiteBoard";
@@ -98,6 +99,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
   const [speaking, setSpeaking] = useState(false);
   const [holdThinking, setHoldThinking] = useState(false); // the face keeps "thinking" from the reply until the voice begins, so there is no dead moment
   const holdTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const boardMax = useRef({ key: "", lines: 0, answer: false }); // the most of the worked solution that has been on the board, so lines never vanish
   const [listening, setListening] = useState(false);
   // Brownie's face: a short mood after something happens, and sleepy when nothing has happened for a while
   const [mood, setMood] = useState<Mood | null>(null);
@@ -1331,10 +1333,21 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
   const sceneId = lesson?.figure?.id === "scene" ? String(lesson.figure.data?.sceneId ?? "") : "";
   const sceneObj = sceneId ? sceneById(sceneId) : undefined;
   const scene3d = sceneObj?.concept === "object3d" ? sceneObj : undefined;
-  // a new picture always opens as the picture; the learner (or Brownie) can then switch to the board or the video
-  const stageKey = scene3d?.id ?? "flat";
-  const stageMode: StageMode = stagePick.key === stageKey ? stagePick.mode : "picture";
+  // The Director: what the stage shows. A picture lesson opens on the picture; a worked problem with no diagram opens on the board with
+  // Brownie writing the verified steps; the learner can switch by hand, and that choice holds until the next lesson.
+  const solutionLines = lesson && session ? lesson.solution.steps.length : 0;
+  const boardOnly = !hasVis && solutionLines > 0;
+  const hasStage = hasVis || boardOnly;
+  const stageKey = `${lesson?.id ?? ""}:${scene3d?.id ?? "flat"}`;
+  const stageMode: StageMode = stagePick.key === stageKey ? stagePick.mode : hasVis ? "picture" : "board";
   const setStageMode = (m: StageMode) => setStagePick({ mode: m, key: stageKey });
+  const script = lesson && session ? boardScript(lesson.solution, copy) : null;
+  if (boardMax.current.key !== stageKey) boardMax.current = { key: stageKey, lines: 0, answer: false };
+  if (script && session) {
+    const p = boardProgress(session.phase, session.beatIndex, script.lines.length, session.won);
+    boardMax.current.lines = Math.max(boardMax.current.lines, p.lines);
+    boardMax.current.answer = boardMax.current.answer || p.answer;
+  }
   const videoSrc: string | null = null; // set when the video engine has made a video for this topic
   const flatCanvas =
     hasVis && figure && lesson?.figure && session ? (
@@ -1379,8 +1392,8 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
       <style>{JARVIS_CSS}</style>
       <Rail onNew={reset} />
       {head}
-      <div className={`jv-layout${hasVis ? " jv-has-vis" : ""}`}>
-        {hasVis && figure && lesson?.figure && session ? (
+      <div className={`jv-layout${hasStage ? " jv-has-vis" : ""}`}>
+        {hasStage && lesson && session ? (
           <div className={`jv-vis${picHidden ? " is-hidden" : ""}`}>
             <div className="jv-askbar">
               <button type="button" className="jv-picbtn" aria-expanded={!picHidden} aria-controls="jv-board" onClick={() => setPicHidden(!picHidden)}>
@@ -1406,14 +1419,14 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
                   {stageMode === "picture" ? (scene3d ? copy(scene3d.title) : copy(say("ui.stage.picture.title"))) : stageMode === "board" ? copy(say("ui.stage.board.title")) : copy(say("ui.stage.video.title"))}
                 </span>
                 {stageMode === "picture" && scene3d ? <span className="jv-board-live">{copy(say("ui.board.live"))}</span> : null}
-                <StageModes mode={stageMode} onChange={setStageMode} />
+                <StageModes mode={stageMode} onChange={setStageMode} picture={hasVis} />
                 <button type="button" className="jv-win-btn" onClick={() => setPicHidden(true)} aria-label={copy(say("ui.stage.close"))} title={copy(say("ui.stage.close"))}>
                   <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
                     <path d="M2 2l8 8M10 2l-8 8" />
                   </svg>
                 </button>
               </div>
-              {stageMode === "picture" ? (
+              {stageMode === "picture" && figure ? (
                 <>
               <div className="jv-stage">
                 {scene3d ? (
@@ -1450,7 +1463,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
               ) : null}
                 </>
               ) : stageMode === "board" ? (
-                <WhiteBoard />
+                <WhiteBoard notes={script ? { lines: script.lines, shown: boardMax.current.lines, answers: script.answers, showAnswer: boardMax.current.answer } : undefined} />
               ) : (
                 <VideoStage src={videoSrc} />
               )}

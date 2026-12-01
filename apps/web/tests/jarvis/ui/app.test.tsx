@@ -477,6 +477,20 @@ describe("example cards and lesson tracker", () => {
   });
 });
 
+describe("the stage's board", () => {
+  it("can be switched to beside the picture, and gives nothing away while the learner is still guessing", async () => {
+    const user = userEvent.setup();
+    render(<JarvisApp deps={fakeDeps()} />);
+    await typeAndSend(user, "x");
+    await yes(user);
+    await user.click(await screen.findByRole("button", { name: "Board" }));
+    expect(screen.getByTestId("jv-whiteboard")).toBeInTheDocument();
+    expect(screen.queryByTestId("jv-wb-notes")).toBeNull(); // the guess comes first: no steps, no answer
+    await user.click(screen.getByRole("button", { name: "Picture" }));
+    expect(screen.queryByTestId("jv-whiteboard")).toBeNull();
+  });
+});
+
 describe("practice and ask-about-the-picture", () => {
   it("offers practice after a lesson, starts a new one with the new numbers, and can move on", async () => {
     const user = userEvent.setup();

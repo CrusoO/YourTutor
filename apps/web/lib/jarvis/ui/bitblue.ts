@@ -175,6 +175,17 @@ body:has(.jv){background:${BIT_BLUE.light.ground};background-image:none}
 .jv .jv-board-bar .jv-board-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif;font-size:1rem;font-weight:700;letter-spacing:0;text-transform:none}
 .jv .jv-board-bar .jv-board-live{flex:none;white-space:nowrap;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif;font-size:.8rem;opacity:.9}
 .jv .jv-layout.jv-has-vis .jv-stage{margin:14px 14px 0;border:2px solid var(--bb-edge);border-radius:14px;box-shadow:3px 3px 0 var(--bb-bub-shadow);background-color:var(--c-surface-2);background-image:radial-gradient(circle,var(--bb-dot) 1.3px,transparent 1.8px);background-size:30px 30px;overflow:hidden}
+.jv .jv-wb-notes{position:absolute;left:0;right:0;top:0;padding:16px 18px;pointer-events:none;color:var(--c-text);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif;max-height:100%;overflow:hidden}
+.jv .jv-wb-ntitle{margin:0 0 8px;font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--c-muted);font-family:var(--ff-display,ui-monospace,Consolas,monospace)}
+.jv .jv-wb-notes ol{margin:0;padding:0;list-style:none;counter-reset:s;display:grid;gap:8px}
+.jv .jv-wb-notes li{counter-increment:s;display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:baseline;font-size:.98rem;line-height:1.4;animation:jv-write .5s ease-out both}
+.jv .jv-wb-notes li::before{content:counter(s);font:700 .8rem var(--ff-display,ui-monospace,Consolas,monospace);width:24px;height:24px;display:grid;place-items:center;border-radius:50%;border:2px solid var(--bb-edge);background:var(--c-surface)}
+.jv .jv-wb-notes li.now::before{background:var(--c-accent);color:var(--c-accent-fg)}
+.jv .jv-wb-notes li.now span{background:linear-gradient(transparent 62%,color-mix(in srgb,var(--c-accent) 30%,transparent) 62%)}
+.jv .jv-wb-notes code{grid-column:2;margin-top:2px;font:600 .95rem var(--ff-display,ui-monospace,Consolas,monospace);color:var(--c-accent);background:transparent;padding:0;overflow-wrap:anywhere}
+.jv .jv-wb-answer{display:inline-block;margin:14px 0 0;padding:8px 14px;border:2.5px solid var(--bb-edge);border-radius:12px;background:var(--bb-chip-2);color:var(--bb-chip-ink);font-size:1rem;box-shadow:3px 3px 0 var(--bb-bub-shadow);animation:jv-write .5s ease-out both}
+@keyframes jv-write{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.jv .jv-wb-notes li,.jv .jv-wb-answer{animation:none}}
 .jv .jv-avatar .av-leg{stroke:var(--av-eye);stroke-width:6;stroke-linecap:round}
 .jv .jv-avatar .av-hand{fill:var(--av-body);stroke:var(--av-eye);stroke-width:3}
 .jv .jv-avatar .av-foot{fill:var(--av-eye)}

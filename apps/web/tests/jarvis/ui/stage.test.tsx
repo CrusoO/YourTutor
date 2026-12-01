@@ -34,6 +34,27 @@ describe("the whiteboard", () => {
   });
 });
 
+describe("the whiteboard's worked steps", () => {
+  const lines = [{ text: "Write the formula." , math: "1/v + 1/u = 1/f" }, { text: "Put the numbers in." }, { text: "Solve for v." }];
+  it("writes only the steps shown, marks the newest, and keeps the answer back until it is allowed", () => {
+    const { rerender } = render(<WhiteBoard notes={{ lines, shown: 2, answers: ["v = 15 cm"], showAnswer: false }} />);
+    const notes = screen.getByTestId("jv-wb-notes");
+    expect(notes.querySelectorAll("li")).toHaveLength(2);
+    expect(notes.querySelectorAll("li.now")).toHaveLength(1);
+    expect(notes.querySelector("li.now")?.textContent).toContain("Put the numbers in.");
+    expect(screen.getByText("1/v + 1/u = 1/f")).toBeDefined();
+    expect(screen.queryByText(/v = 15 cm/)).toBeNull();
+    rerender(<WhiteBoard notes={{ lines, shown: 3, answers: ["v = 15 cm"], showAnswer: true }} />);
+    expect(screen.getByTestId("jv-wb-notes").querySelectorAll("li")).toHaveLength(3);
+    expect(screen.getByText(/v = 15 cm/)).toBeDefined();
+  });
+  it("shows no notes and keeps the drawing hint when nothing has been written yet", () => {
+    render(<WhiteBoard notes={{ lines, shown: 0, answers: [], showAnswer: false }} />);
+    expect(screen.queryByTestId("jv-wb-notes")).toBeNull();
+    expect(screen.getByText(/Draw or write here/)).toBeDefined();
+  });
+});
+
 describe("the video", () => {
   it("says plainly that there is no video yet and keeps its controls switched off", () => {
     render(<VideoStage src={null} />);

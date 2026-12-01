@@ -26,7 +26,14 @@ function colourOf(name: ColorName, el: HTMLElement): string {
   return FIXED[name];
 }
 
-export default function WhiteBoard() {
+export interface BoardNotes {
+  lines: Array<{ text: string; math?: string }>;
+  shown: number;
+  answers: string[];
+  showAnswer: boolean;
+}
+
+export default function WhiteBoard({ notes }: { notes?: BoardNotes }) {
   const wrap = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const strokes = useRef<Stroke[]>([]);
@@ -140,7 +147,25 @@ export default function WhiteBoard() {
       </div>
       <div className="jv-wb-surface" ref={wrap}>
         <canvas ref={canvas} className="jv-wb-canvas" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} aria-label={copy({ key: "ui.board.alt" })} role="img" />
-        {!count && !live.current ? <p className="jv-wb-hint">{copy({ key: "ui.stage.board.hint" })}</p> : null}
+        {notes && notes.shown > 0 ? (
+          <div className="jv-wb-notes" data-testid="jv-wb-notes" aria-live="polite">
+            <p className="jv-wb-ntitle">{copy({ key: "ui.board.steps" })}</p>
+            <ol>
+              {notes.lines.slice(0, notes.shown).map((l, i) => (
+                <li key={i} className={i === notes.shown - 1 ? "now" : ""}>
+                  <span>{l.text}</span>
+                  {l.math ? <code>{l.math}</code> : null}
+                </li>
+              ))}
+            </ol>
+            {notes.showAnswer && notes.answers.length ? (
+              <p className="jv-wb-answer">
+                <b>{copy({ key: "ui.board.answer" })}:</b> {notes.answers.join("  ·  ")}
+              </p>
+            ) : null}
+          </div>
+        ) : null}
+        {!count && !live.current && !(notes && notes.shown > 0) ? <p className="jv-wb-hint">{copy({ key: "ui.stage.board.hint" })}</p> : null}
       </div>
     </div>
   );
