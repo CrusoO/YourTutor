@@ -145,7 +145,11 @@ body:has(.jv){background:${BIT_BLUE.light.ground};background-image:none}
 .jv .jv-chat .jv-thread,.jv .jv-chat .jv-cards,.jv .jv-chat .jv-chips,.jv .jv-chat .jv-quick,.jv .jv-chat .jv-introbar,.jv .jv-chat .jv-dock,.jv .jv-chat .jv-top{width:100%;max-width:640px;margin-left:auto;margin-right:auto}
 .jv .jv-chat .jv-chips,.jv .jv-chat .jv-quick{justify-content:center}
 .jv .jv-quick .jv-btn.jv-btn{min-height:34px;padding:5px 12px;font-size:.84rem;border-radius:14px}
-.jv .jv-chat .jv-thread{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-top:22px;justify-content:flex-start;scrollbar-width:thin;scrollbar-color:var(--c-accent) transparent}
+.jv .jv-chat .jv-thread{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-top:22px;justify-content:flex-start;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--c-text) 22%,transparent) transparent}
+.jv .jv-chat .jv-thread::-webkit-scrollbar{width:8px}
+.jv .jv-chat .jv-thread::-webkit-scrollbar-track{background:transparent}
+.jv .jv-chat .jv-thread::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--c-text) 22%,transparent);border-radius:8px}
+.jv .jv-chat .jv-thread::-webkit-scrollbar-thumb:hover{background:color-mix(in srgb,var(--c-text) 40%,transparent)}
 .jv .jv-layout{height:100dvh;min-height:0}
 .jv .jv-layout.jv-has-vis .jv-askbar{order:3;display:flex;gap:8px;padding:8px 10px;border:1px solid var(--bb-edge);border-top:0;border-radius:0 0 12px 12px;background:var(--c-surface-2);box-shadow:var(--bb-lift)}
 }
