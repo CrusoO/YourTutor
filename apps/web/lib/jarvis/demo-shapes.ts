@@ -366,6 +366,50 @@ export const DEMO_OBJECTS: DemoObject[] = [
     ],
   },
   {
+    match: /neuron|nerve cell|\baxon\b|dendrite|synapse/i,
+    example: "neuron",
+    // a nerve cell built by maths (see scene/neuron3d.ts)
+    object: "neuron",
+    title: "How a neuron passes a signal",
+    parts: {
+      dendrites: ["Dendrites", "Branching fibres that receive signals from other cells."],
+      "cell-body": ["Cell body", "Holds the nucleus and keeps the cell alive."],
+      nucleus: ["Nucleus", "Holds the cell's instructions."],
+      axon: ["Axon", "A long fibre that carries the signal away from the cell body."],
+      "myelin-sheath": ["Myelin sheath", "A fatty wrapping, in segments, that makes the signal travel faster."],
+      "axon-terminals": ["Axon terminals", "The branched end that passes the signal on to the next cell."],
+    },
+    beats: [
+      ["A neuron is a nerve cell. This is its cell body, with the nucleus inside it, which holds the cell's instructions.", ["cell-body", "nucleus"], [{ kind: "glow", part: "cell-body", tone: "info" }]],
+      ["On the left, branching fibres called dendrites receive signals from other cells and send them to the cell body.", ["dendrites"], [{ kind: "glow", part: "dendrites", tone: "warning" }, { kind: "flow", via: ["dendrites", "cell-body"], tone: "warning" }]],
+      ["One long fibre, the axon, carries the signal away from the cell body, to the right.", ["axon"], [{ kind: "flow", via: ["cell-body", "axon"], tone: "warning" }]],
+      ["Many axons are wrapped in a fatty layer, the myelin sheath. It has small gaps, and the signal jumps from gap to gap, which makes it much faster.", ["myelin-sheath"], [{ kind: "glow", part: "myelin-sheath", tone: "glass" }]],
+      ["At the far end the axon branches into axon terminals, which pass the signal on to the next cell.", ["axon-terminals"], [{ kind: "flow", via: ["axon", "axon-terminals"], tone: "warning" }, { kind: "pulse", part: "axon-terminals" }]],
+    ],
+  },
+  {
+    match: /kidney|renal/i,
+    example: "kidney",
+    // a human kidney built by maths (see scene/kidney3d.ts)
+    object: "kidney",
+    title: "How the kidney cleans blood",
+    parts: {
+      cortex: ["Cortex", "The outer layer of the kidney."],
+      medulla: ["Medulla", "Cone-shaped pyramids inside the cortex."],
+      "renal-pelvis": ["Renal pelvis", "A funnel that collects the urine."],
+      ureter: ["Ureter", "The tube that carries urine down to the bladder."],
+      "renal-artery": ["Renal artery", "Brings blood in to be cleaned."],
+      "renal-vein": ["Renal vein", "Takes the cleaned blood away."],
+    },
+    beats: [
+      ["Your two kidneys clean your blood. Here is one, seen through its outer layer, the cortex.", ["cortex"], [{ kind: "glow", part: "cortex", tone: "danger" }]],
+      ["Blood arrives through the renal artery, and the cleaned blood leaves through the renal vein.", ["renal-artery", "renal-vein"], [{ kind: "flow", via: ["renal-artery", "cortex"], tone: "danger" }, { kind: "flow", via: ["cortex", "renal-vein"], tone: "info" }]],
+      ["Inside is the medulla, made of cone-shaped pyramids. Tiny filters called nephrons run through the cortex and medulla and do the cleaning.", ["medulla"], [{ kind: "glow", part: "medulla", tone: "warning" }]],
+      ["The waste, with extra water, is called urine. It drips into the renal pelvis, a funnel that collects it.", ["renal-pelvis"], [{ kind: "flow", via: ["medulla", "renal-pelvis"], tone: "warning" }]],
+      ["From the pelvis the urine travels down the ureter to the bladder.", ["ureter"], [{ kind: "flow", via: ["renal-pelvis", "ureter"], tone: "warning" }]],
+    ],
+  },
+  {
     match: /rocket|spaceship|launch/i,
     example: "rocket",
     title: "How a rocket lifts off",

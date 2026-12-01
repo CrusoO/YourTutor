@@ -49,6 +49,8 @@ READY OBJECTS (object3d). When the question is about one of these things, use it
 - "cylinder" with parts: bases, curved-surface, height, radius
 - "cone" with parts: base, curved-surface, apex, height, radius
 - "sphere" with parts: surface, centre, radius
+- "neuron" with parts: dendrites, cell-body, nucleus, axon, myelin-sheath, axon-terminals
+- "kidney" with parts: cortex, medulla, renal-pelvis, ureter, renal-artery, renal-vein
 - "eye" with parts: sclera, cornea, iris, pupil, lens, ciliary-muscle, vitreous-humour, retina, optic-nerve
 For anything else, write a shape as described next.
 

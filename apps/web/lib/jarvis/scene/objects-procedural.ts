@@ -1,5 +1,7 @@
 import type * as T from "three";
 import { EYE_PARTS, buildEye } from "./eye3d";
+import { KIDNEY_PARTS, buildKidney } from "./kidney3d";
+import { NEURON_PARTS, buildNeuron } from "./neuron3d";
 import { ANIMAL_CELL_PARTS, buildAnimalCell, buildPlantCell, PLANT_CELL_PARTS } from "./cells3d";
 import { buildHeart, HEART_PARTS } from "./heart3d";
 import { buildLungs, LUNG_PARTS } from "./lungs3d";
@@ -23,6 +25,8 @@ export interface ProceduralDef {
 export const PROCEDURAL: ProceduralDef[] = [
   { id: "heart", parts: HEART_PARTS, view: [-14, 6], build: buildHeart },
   { id: "lungs", parts: LUNG_PARTS, view: [-10, 4], build: buildLungs },
+  { id: "neuron", parts: NEURON_PARTS, view: [-20, 12], build: buildNeuron },
+  { id: "kidney", parts: KIDNEY_PARTS, view: [-25, 10], build: buildKidney },
   { id: "eye", parts: EYE_PARTS, view: [-42, 12], build: buildEye },
   { id: "plant-cell", parts: PLANT_CELL_PARTS, view: [-22, 14], build: buildPlantCell },
   { id: "animal-cell", parts: ANIMAL_CELL_PARTS, view: [-22, 14], build: buildAnimalCell },

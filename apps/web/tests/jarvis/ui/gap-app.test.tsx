@@ -26,36 +26,36 @@ describe("a topic we have not drawn yet is said honestly, never drawn as a guess
     const draw = fakeDraw(), words = fakeAsk();
     const user = userEvent.setup();
     render(<JarvisApp deps={{ ...defaultDeps(), route: () => concept, ask: words, draw }} />);
-    await typeIt(user, "how does a kidney work");
-    expect(await screen.findByText(/I have not drawn the kidney and nephron yet, and I will not draw a guess in its place/)).toBeInTheDocument();
+    await typeIt(user, "how does a nephron work");
+    expect(await screen.findByText(/I have not drawn the nephron and urine formation yet, and I will not draw a guess in its place/)).toBeInTheDocument();
     expect(screen.getByTestId("jv-thread")).toHaveTextContent("only after it has been built and checked against the real structure");
     expect(screen.queryByRole("button", { name: "Draw it for me" })).toBeNull();
     expect(screen.getByRole("button", { name: "Explain it in words" })).toBeInTheDocument();
     expect(draw.calls).toEqual([]);
     expect(words.calls).toEqual([]);
     await user.click(screen.getByRole("button", { name: "Explain it in words" }));
-    expect(words.calls).toEqual(["how does a kidney work"]); // words only, after the tap
+    expect(words.calls).toEqual(["how does a nephron work"]); // words only, after the tap
   });
 
   it("works for a short topic word that the problem reader did not understand", async () => {
     const user = userEvent.setup();
     render(<JarvisApp deps={{ ...defaultDeps(), route: () => unsure, ask: fakeAsk(), draw: fakeDraw() }} />);
     await typeIt(user, "nephron");
-    expect(await screen.findByText(/I have not drawn the kidney and nephron yet/)).toBeInTheDocument();
+    expect(await screen.findByText(/I have not drawn the nephron and urine formation yet/)).toBeInTheDocument();
   });
 
   it("'Tell the team' sends only the topic id, after the tap, and then goes away", async () => {
     const sent: string[] = [];
     const user = userEvent.setup();
     render(<JarvisApp deps={{ ...defaultDeps(), route: () => concept, ask: fakeAsk(), draw: fakeDraw(), requestTopic: async (id) => (sent.push(id), true) }} />);
-    await typeIt(user, "how does a kidney work, my name is Asha");
+    await typeIt(user, "how does a nephron work, my name is Asha");
     const button = await screen.findByRole("button", { name: "Tell the team I want this" });
     expect(sent).toEqual([]);
     await user.click(button);
     await waitFor(() => expect(sent).toEqual(["bio.excretion.nephron"])); // an id from the list; none of what was typed
     expect(await screen.findByText(/Only the name of the topic was sent, nothing you typed/)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Tell the team I want this" })).toBeNull();
-    expect(JSON.stringify(sent)).not.toMatch(/Asha|kidney work/);
+    expect(JSON.stringify(sent)).not.toMatch(/Asha|nephron work/);
   });
 
   it("says so honestly when the team cannot be reached, and offers no button when no way to reach them is wired", async () => {

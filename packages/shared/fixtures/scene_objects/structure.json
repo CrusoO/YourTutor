@@ -1024,5 +1024,135 @@
         "fact": "An eye has one retina."
       }
     ]
+  },
+  "neuron": {
+    "reviewed": false,
+    "rules": [
+      {
+        "rel": "left_of",
+        "a": "dendrites",
+        "b": "cell-body",
+        "fact": "The dendrites are on the receiving side, before the cell body."
+      },
+      {
+        "rel": "left_of",
+        "a": "cell-body",
+        "b": "axon",
+        "fact": "The axon leaves the cell body and runs away from it."
+      },
+      {
+        "rel": "left_of",
+        "a": "axon",
+        "b": "axon-terminals",
+        "fact": "The axon terminals are at the far end of the axon."
+      },
+      {
+        "rel": "inside",
+        "a": "nucleus",
+        "b": "cell-body",
+        "fact": "The nucleus is inside the cell body."
+      },
+      {
+        "rel": "wider_than",
+        "a": "axon",
+        "b": "cell-body",
+        "fact": "The axon is much longer than the cell body is wide."
+      },
+      {
+        "rel": "overlaps",
+        "a": "myelin-sheath",
+        "b": "axon",
+        "fact": "The myelin sheath wraps the axon."
+      },
+      {
+        "rel": "count_at_least",
+        "a": "myelin-sheath",
+        "n": 4,
+        "fact": "The myelin sheath is in separate segments with small gaps between them (the nodes of Ranvier)."
+      },
+      {
+        "rel": "pieces_exactly",
+        "a": "dendrites",
+        "n": 15,
+        "fact": "Five dendrites leave the cell body, each branching in two (fifteen pieces)."
+      },
+      {
+        "rel": "pieces_exactly",
+        "a": "axon-terminals",
+        "n": 8,
+        "fact": "The axon ends in four branches, each finishing in a small bulb (eight pieces)."
+      },
+      {
+        "rel": "count_exactly",
+        "a": "cell-body",
+        "n": 1,
+        "fact": "A neuron has one cell body."
+      },
+      {
+        "rel": "count_exactly",
+        "a": "nucleus",
+        "n": 1,
+        "fact": "A neuron has one nucleus."
+      }
+    ]
+  },
+  "kidney": {
+    "reviewed": false,
+    "rules": [
+      {
+        "rel": "inside",
+        "a": "medulla",
+        "b": "cortex",
+        "fact": "The medulla lies inside the cortex."
+      },
+      {
+        "rel": "inside",
+        "a": "renal-pelvis",
+        "b": "cortex",
+        "fact": "The renal pelvis sits in the middle of the kidney, where the pyramids point."
+      },
+      {
+        "rel": "pieces_exactly",
+        "a": "medulla",
+        "n": 8,
+        "fact": "The medulla is made of several cone-shaped pyramids (people have 8 to 18); eight are drawn."
+      },
+      {
+        "rel": "above",
+        "a": "renal-pelvis",
+        "b": "ureter",
+        "fact": "The ureter runs down from the renal pelvis."
+      },
+      {
+        "rel": "overlaps",
+        "a": "renal-pelvis",
+        "b": "ureter",
+        "fact": "The renal pelvis narrows into the ureter."
+      },
+      {
+        "rel": "left_of",
+        "a": "renal-artery",
+        "b": "cortex",
+        "fact": "The renal artery enters at the notch on the inner edge of the kidney."
+      },
+      {
+        "rel": "left_of",
+        "a": "renal-vein",
+        "b": "cortex",
+        "fact": "The renal vein leaves at the same notch."
+      },
+      {
+        "rel": "count_exactly",
+        "a": "renal-pelvis",
+        "n": 1,
+        "fact": "A kidney has one renal pelvis."
+      },
+      {
+        "rel": "count_exactly",
+        "a": "ureter",
+        "n": 1,
+        "fact": "A kidney has one ureter."
+      }
+    ]
   }
 }

@@ -3,8 +3,8 @@ import { KNOWN_TOPIC_IDS, findGap, isUndrawn, statusRank } from "@/lib/jarvis/sc
 
 describe("findGap: a question about a topic we have not drawn yet, read on the device", () => {
   it("finds the topic from plain words and phrases, in any case", () => {
-    expect(findGap("how does a kidney work")?.topicId).toBe("bio.excretion.nephron");
-    expect(findGap("What is the NEPHRON?")?.name).toBe("the kidney and nephron");
+    expect(findGap("how does a nephron work")?.topicId).toBe("bio.excretion.nephron");
+    expect(findGap("What is the NEPHRON?")?.name).toBe("the nephron and urine formation");
     expect(findGap("explain the stages of mitosis")?.topicId).toBe("bio.division.mitosis");
     expect(findGap("why does a concave mirror form a real image")?.topicId).toBe("phy.optics.mirrors");
     expect(findGap("what is young's experiment")?.topicId).toBe("phy.waves.double-slit");
