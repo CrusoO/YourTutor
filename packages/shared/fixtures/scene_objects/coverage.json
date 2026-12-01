@@ -1,5 +1,5 @@
 {
-  "_about": "The single list of what we can draw. One row per syllabus topic (our own topic ids; chapter names only, never textbook prose). The router may turn a topic into a drawing ONLY through this file: no similarity search and no nearest drawing. A topic with no object says 'not drawn yet'. Status ladder: missing, queued, building, facts-drafted, checked (facts measured on the mesh), reviewed (a named reviewer signed the facts), published. Scores (examWeight, benefit3D, buildCost: 1 to 3) are set by the owner, once per term.",
+  "_about": "The single list of what we can draw. One row per syllabus topic (our own topic ids; chapter names only, never textbook prose). The router may turn a topic into a drawing ONLY through this file: no similarity search and no nearest drawing. A topic with no object says 'not drawn yet'. Status ladder: missing, queued, building, facts-drafted, checked (facts measured on the mesh), reviewed (a named reviewer signed the facts), published. Scores (examWeight, benefit3D, buildCost: 1 to 3) are set by the owner, once per term. Queued rows carry `name` (plain English, said to the student) and `words` (what to look for in a typed question, on the device only): a question that matches is told 'not drawn yet' and never offered a guessed drawing.",
   "statuses": [
     "missing",
     "queued",
@@ -241,7 +241,13 @@
       "benefit3D": null,
       "buildCost": null,
       "reviewer": null,
-      "date": null
+      "date": null,
+      "name": "double circulation",
+      "words": [
+        "double circulation",
+        "pulmonary circulation",
+        "systemic circulation"
+      ]
     },
     {
       "topicId": "maths.solids.kit",
@@ -255,7 +261,17 @@
       "benefit3D": null,
       "buildCost": null,
       "reviewer": null,
-      "date": null
+      "date": null,
+      "name": "solid shapes and nets",
+      "words": [
+        "cuboid",
+        "cylinder",
+        "cone",
+        "frustum",
+        "hemisphere",
+        "pyramid",
+        "nets"
+      ]
     },
     {
       "topicId": "chem.molecule.set",
@@ -269,7 +285,17 @@
       "benefit3D": null,
       "buildCost": null,
       "reviewer": null,
-      "date": null
+      "date": null,
+      "name": "molecules",
+      "words": [
+        "ammonia",
+        "methane",
+        "glucose",
+        "carbon dioxide",
+        "co2",
+        "nh3",
+        "ch4"
+      ]
     },
     {
       "topicId": "chem.molecule.vsepr",
@@ -283,7 +309,15 @@
       "benefit3D": null,
       "buildCost": null,
       "reviewer": null,
-      "date": null
+      "date": null,
+      "name": "molecular shapes",
+      "words": [
+        "vsepr",
+        "hybridisation",
+        "hybridization",
+        "bond angle",
+        "bond angles"
+      ]
     },
     {
       "topicId": "phy.optics.mirrors",
@@ -297,7 +331,14 @@
       "benefit3D": null,
       "buildCost": null,
       "reviewer": null,
-      "date": null
+      "date": null,
+      "name": "mirrors and image formation",
+      "words": [
+        "concave mirror",
+        "convex mirror",
+        "mirror formula",
+        "spherical mirror"
+      ]
     },
     {
       "topicId": "phy.optics.lenses",
@@ -311,7 +352,14 @@
       "benefit3D": null,
       "buildCost": null,
       "reviewer": null,
-      "date": null
+      "date": null,
+      "name": "lenses and image formation",
+      "words": [
+        "convex lens",
+        "concave lens",
+        "lens formula",
+        "thin lens"
+      ]
     },
     {
       "topicId": "phy.optics.prism",
@@ -325,7 +373,13 @@
       "benefit3D": null,
       "buildCost": null,
       "reviewer": null,
-      "date": null
+      "date": null,
+      "name": "a prism and dispersion",
+      "words": [
+        "dispersion",
+        "spectrum",
+        "prism"
+      ]
     },
     {
       "topicId": "phy.electricity.circuit-solver",
@@ -339,7 +393,15 @@
       "benefit3D": null,
       "buildCost": null,
       "reviewer": null,
-      "date": null
+      "date": null,
+      "name": "electric circuits",
+      "words": [
+        "series circuit",
+        "parallel circuit",
+        "ohm",
+        "resistor",
+        "resistors"
+      ]
     },
     {
       "topicId": "chem.crystal.lattice",
@@ -353,7 +415,15 @@
       "benefit3D": null,
       "buildCost": null,
       "reviewer": null,
-      "date": null
+      "date": null,
+      "name": "crystal lattices",
+      "words": [
+        "crystal lattice",
+        "unit cell",
+        "nacl structure",
+        "diamond structure",
+        "graphite"
+      ]
     },
     {
       "topicId": "bio.sense.eye",
@@ -367,7 +437,16 @@
       "benefit3D": null,
       "buildCost": null,
       "reviewer": null,
-      "date": null
+      "date": null,
+      "name": "the human eye",
+      "words": [
+        "human eye",
+        "retina",
+        "myopia",
+        "hypermetropia",
+        "cornea",
+        "pupil"
+      ]
     },
     {
       "topicId": "bio.cell.chloroplast",
@@ -381,7 +460,14 @@
       "benefit3D": null,
       "buildCost": null,
       "reviewer": null,
-      "date": null
+      "date": null,
+      "name": "the chloroplast",
+      "words": [
+        "chloroplast",
+        "chloroplasts",
+        "thylakoid",
+        "grana"
+      ]
     },
     {
       "topicId": "bio.cell.mitochondrion",
@@ -395,7 +481,14 @@
       "benefit3D": null,
       "buildCost": null,
       "reviewer": null,
-      "date": null
+      "date": null,
+      "name": "the mitochondrion",
+      "words": [
+        "mitochondrion",
+        "mitochondria",
+        "cristae",
+        "atp"
+      ]
     },
     {
       "topicId": "bio.excretion.nephron",
@@ -409,7 +502,16 @@
       "benefit3D": null,
       "buildCost": null,
       "reviewer": null,
-      "date": null
+      "date": null,
+      "name": "the kidney and nephron",
+      "words": [
+        "kidney",
+        "kidneys",
+        "nephron",
+        "nephrons",
+        "urine formation",
+        "dialysis"
+      ]
     },
     {
       "topicId": "bio.control.neuron",
@@ -423,7 +525,16 @@
       "benefit3D": null,
       "buildCost": null,
       "reviewer": null,
-      "date": null
+      "date": null,
+      "name": "the neuron",
+      "words": [
+        "neuron",
+        "neurons",
+        "synapse",
+        "nerve impulse",
+        "axon",
+        "dendrite"
+      ]
     },
     {
       "topicId": "bio.control.reflex-arc",
@@ -437,7 +548,13 @@
       "benefit3D": null,
       "buildCost": null,
       "reviewer": null,
-      "date": null
+      "date": null,
+      "name": "the reflex arc",
+      "words": [
+        "reflex arc",
+        "reflex action",
+        "reflex"
+      ]
     },
     {
       "topicId": "bio.control.brain",
@@ -451,7 +568,14 @@
       "benefit3D": null,
       "buildCost": null,
       "reviewer": null,
-      "date": null
+      "date": null,
+      "name": "the brain",
+      "words": [
+        "brain",
+        "cerebrum",
+        "cerebellum",
+        "medulla"
+      ]
     },
     {
       "topicId": "bio.digestion.system",
@@ -465,7 +589,16 @@
       "benefit3D": null,
       "buildCost": null,
       "reviewer": null,
-      "date": null
+      "date": null,
+      "name": "the digestive system",
+      "words": [
+        "digestive system",
+        "digestion",
+        "peristalsis",
+        "stomach",
+        "small intestine",
+        "alimentary canal"
+      ]
     },
     {
       "topicId": "bio.reproduction.pollination",
@@ -479,7 +612,15 @@
       "benefit3D": null,
       "buildCost": null,
       "reviewer": null,
-      "date": null
+      "date": null,
+      "name": "pollination and fertilisation",
+      "words": [
+        "pollination",
+        "fertilisation",
+        "fertilization",
+        "double fertilisation",
+        "ovule"
+      ]
     },
     {
       "topicId": "bio.reproduction.human",
@@ -493,7 +634,15 @@
       "benefit3D": null,
       "buildCost": null,
       "reviewer": null,
-      "date": null
+      "date": null,
+      "name": "human reproduction",
+      "words": [
+        "reproductive system",
+        "testes",
+        "ovary",
+        "uterus",
+        "fertilisation in humans"
+      ]
     },
     {
       "topicId": "bio.division.mitosis",
@@ -507,7 +656,15 @@
       "benefit3D": null,
       "buildCost": null,
       "reviewer": null,
-      "date": null
+      "date": null,
+      "name": "mitosis",
+      "words": [
+        "mitosis",
+        "metaphase",
+        "anaphase",
+        "prophase",
+        "telophase"
+      ]
     },
     {
       "topicId": "bio.division.meiosis",
@@ -521,7 +678,13 @@
       "benefit3D": null,
       "buildCost": null,
       "reviewer": null,
-      "date": null
+      "date": null,
+      "name": "meiosis",
+      "words": [
+        "meiosis",
+        "crossing over",
+        "gametes"
+      ]
     },
     {
       "topicId": "phy.em.motor",
@@ -535,7 +698,13 @@
       "benefit3D": null,
       "buildCost": null,
       "reviewer": null,
-      "date": null
+      "date": null,
+      "name": "the electric motor",
+      "words": [
+        "electric motor",
+        "fleming",
+        "left hand rule"
+      ]
     },
     {
       "topicId": "phy.em.generator",
@@ -549,7 +718,14 @@
       "benefit3D": null,
       "buildCost": null,
       "reviewer": null,
-      "date": null
+      "date": null,
+      "name": "the generator",
+      "words": [
+        "generator",
+        "electromagnetic induction",
+        "dynamo",
+        "alternator"
+      ]
     },
     {
       "topicId": "phy.em.transformer",
@@ -563,7 +739,13 @@
       "benefit3D": null,
       "buildCost": null,
       "reviewer": null,
-      "date": null
+      "date": null,
+      "name": "the transformer",
+      "words": [
+        "transformer",
+        "step up",
+        "step down"
+      ]
     },
     {
       "topicId": "phy.magnet.field",
@@ -577,7 +759,14 @@
       "benefit3D": null,
       "buildCost": null,
       "reviewer": null,
-      "date": null
+      "date": null,
+      "name": "magnets and field lines",
+      "words": [
+        "bar magnet",
+        "magnetic field lines",
+        "field lines",
+        "magnetic field"
+      ]
     },
     {
       "topicId": "chem.atom.orbitals",
@@ -591,7 +780,16 @@
       "benefit3D": null,
       "buildCost": null,
       "reviewer": null,
-      "date": null
+      "date": null,
+      "name": "atomic orbitals",
+      "words": [
+        "orbital",
+        "orbitals",
+        "s orbital",
+        "p orbital",
+        "d orbital",
+        "quantum numbers"
+      ]
     },
     {
       "topicId": "chem.electro.cells",
@@ -605,7 +803,15 @@
       "benefit3D": null,
       "buildCost": null,
       "reviewer": null,
-      "date": null
+      "date": null,
+      "name": "electrochemical cells",
+      "words": [
+        "galvanic cell",
+        "electrolytic cell",
+        "electrolysis",
+        "electrochemical cell",
+        "daniell cell"
+      ]
     },
     {
       "topicId": "geo.earth.plates",
@@ -619,7 +825,15 @@
       "benefit3D": null,
       "buildCost": null,
       "reviewer": null,
-      "date": null
+      "date": null,
+      "name": "plate tectonics",
+      "words": [
+        "plate tectonics",
+        "tectonic plates",
+        "earthquake",
+        "volcano",
+        "continental drift"
+      ]
     },
     {
       "topicId": "geo.space.phases-eclipses",
@@ -633,7 +847,16 @@
       "benefit3D": null,
       "buildCost": null,
       "reviewer": null,
-      "date": null
+      "date": null,
+      "name": "moon phases and eclipses",
+      "words": [
+        "phases of the moon",
+        "moon phases",
+        "eclipse",
+        "eclipses",
+        "lunar eclipse",
+        "solar eclipse"
+      ]
     },
     {
       "topicId": "geo.water.cycle",
@@ -647,7 +870,15 @@
       "benefit3D": null,
       "buildCost": null,
       "reviewer": null,
-      "date": null
+      "date": null,
+      "name": "the water cycle",
+      "words": [
+        "water cycle",
+        "monsoon",
+        "evaporation",
+        "condensation",
+        "precipitation"
+      ]
     },
     {
       "topicId": "sci.matter.particles",
@@ -661,7 +892,13 @@
       "benefit3D": null,
       "buildCost": null,
       "reviewer": null,
-      "date": null
+      "date": null,
+      "name": "states of matter",
+      "words": [
+        "states of matter",
+        "particle model",
+        "solid liquid gas"
+      ]
     },
     {
       "topicId": "bio.plants.stomata",
@@ -675,7 +912,14 @@
       "benefit3D": null,
       "buildCost": null,
       "reviewer": null,
-      "date": null
+      "date": null,
+      "name": "stomata and transpiration",
+      "words": [
+        "stomata",
+        "stoma",
+        "transpiration",
+        "guard cells"
+      ]
     },
     {
       "topicId": "bio.plants.sections",
@@ -689,7 +933,15 @@
       "benefit3D": null,
       "buildCost": null,
       "reviewer": null,
-      "date": null
+      "date": null,
+      "name": "plant sections",
+      "words": [
+        "xylem",
+        "phloem",
+        "root hair",
+        "cross section of a leaf",
+        "vascular bundle"
+      ]
     },
     {
       "topicId": "phy.waves.double-slit",
@@ -703,7 +955,14 @@
       "benefit3D": null,
       "buildCost": null,
       "reviewer": null,
-      "date": null
+      "date": null,
+      "name": "Young's double slit",
+      "words": [
+        "double slit",
+        "young's experiment",
+        "interference fringes",
+        "interference"
+      ]
     },
     {
       "topicId": "phy.mechanics.pendulum-projectile",
@@ -717,7 +976,13 @@
       "benefit3D": null,
       "buildCost": null,
       "reviewer": null,
-      "date": null
+      "date": null,
+      "name": "pendulums and projectiles",
+      "words": [
+        "pendulum",
+        "projectile",
+        "projectile motion"
+      ]
     },
     {
       "topicId": "bio.sense.ear",
@@ -731,7 +996,14 @@
       "benefit3D": null,
       "buildCost": null,
       "reviewer": null,
-      "date": null
+      "date": null,
+      "name": "the human ear",
+      "words": [
+        "human ear",
+        "eardrum",
+        "cochlea",
+        "ossicles"
+      ]
     }
   ]
 }

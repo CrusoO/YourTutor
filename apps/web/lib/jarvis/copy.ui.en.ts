@@ -272,6 +272,12 @@ export const uiCopy: Record<string, string> = {
   "ui.mic.denied.off": "The microphone is still blocked, so I have switched voice typing off here. Allow the microphone in your browser (the lock icon next to the address), reload this page, and it comes back. You can still type to me.",
   "ui.mic.error": "I could not hear that. Please try typing.",
 
+  "ui.gap.notice": "I have not drawn {topic} yet, and I will not draw a guess in its place.",
+  "ui.gap.note": "A picture appears here only after it has been built and checked against the real structure.",
+  "ui.gap.words": "Explain it in words",
+  "ui.gap.request": "Tell the team I want this",
+  "ui.gap.sent": "Thank you. I told the team this one is wanted. Only the name of the topic was sent, nothing you typed.",
+  "ui.gap.failed": "I could not reach the team just now. Please try again later.",
   "ui.concept.offer": "That is an idea question, not a problem with numbers. I can explain ideas too. Tap the button if you want me to try.",
   "ui.concept.notice": "This sends your question to Brownie's AI on our server. Numbers and drawings on this screen still come from code.",
   "ui.concept.button": "Ask Brownie",

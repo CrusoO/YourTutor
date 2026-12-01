@@ -40,6 +40,8 @@ export interface JarvisDeps {
   ask?: AskFn;
   /** "Draw it for me": the same idea question drawn as a diagram. Same tap, same notice, same limits. Absent: no button. */
   draw?: DrawFn;
+  /** "Tell the team": asks for a topic that is not drawn yet. Carries ONLY the topic id from the coverage list, never anything typed. Only called after the learner taps. Absent: no button. */
+  requestTopic?(topicId: string): Promise<boolean>;
   /** The on-device natural voice, not loaded until the learner agrees to the download. Absent: no offer. */
   neural?: NeuralVoice;
   /** Pre-recorded lines (the authored scene sentences). Absent: every line is spoken live. */

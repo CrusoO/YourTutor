@@ -39,6 +39,7 @@ import HintBar from "./HintBar";
 import LearnerPanel from "./LearnerPanel";
 import WordsPanel from "./WordsPanel";
 import { Chips, Thread, type Msg } from "./Thread";
+import { KNOWN_TOPIC_IDS, findGap, type Gap } from "@/lib/jarvis/scene/coverage";
 
 /** Where the conversation is. The lesson itself (when there is one) is kept beside this, so an old lesson never leaks into a new turn. */
 type Stage =
@@ -53,6 +54,7 @@ type Stage =
   | { k: "choose"; choices: Choice[] }
   | { k: "lesson" }
   | { k: "concept"; retry: boolean } // an idea question is waiting for the explicit "Ask Brownie" tap
+  | { k: "gap"; gap: Gap; sent: boolean } // a topic we have not drawn yet: said honestly, no guessed picture
   | { k: "asking" }
   | { k: "answered" };
 
@@ -502,6 +504,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
         setStage({ k: "choose", choices: r.choices });
         tell(say("ui.choose.prompt"));
       } else if (r.kind === "concept") offerAsk();
+      else if (r.kind === "unsure" && r.reason === "no_family" && findGap(text)) showGap(findGap(text)!);
       else {
         setStage({ k: "idle" });
         tell(r.say ?? say("ui.error.generic"));
@@ -626,7 +629,29 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
   // ---- idea questions: one explicit tap sends the question to Brownie's AI ----
   const canAsk = !!deps.ask && jarvisModelEnabled();
 
+  /** A question about a topic that is on the list but not drawn yet. Matched on the device; nothing is sent. No guessed picture is offered. */
+  function showGap(gap: Gap) {
+    setStage({ k: "gap", gap, sent: false });
+    tell(say("ui.gap.notice", { topic: gap.name }), { note: [copy(say("ui.gap.note")), ...(canAsk ? [copy(say("ui.concept.notice"))] : [])].join(" ") });
+  }
+
+  /** "Tell the team": only the id of the topic leaves the device, and only after this tap. */
+  async function tellTeam(gap: Gap) {
+    if (!deps.requestTopic || !KNOWN_TOPIC_IDS.has(gap.topicId)) return;
+    let ok = false;
+    try {
+      ok = await deps.requestTopic(gap.topicId);
+    } catch {
+      ok = false;
+    }
+    if (!alive.current) return;
+    if (ok) setStage({ k: "gap", gap, sent: true });
+    tell(say(ok ? "ui.gap.sent" : "ui.gap.failed"));
+  }
+
   function offerAsk() {
+    const gap = findGap(typedRef.current);
+    if (gap) return showGap(gap);
     if (canAsk) {
       setStage({ k: "concept", retry: false });
       tell(say("ui.concept.offer"), { note: copy(say("ui.concept.notice")) });
@@ -1117,6 +1142,12 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
           tell(say("ui.practice.new.reply"));
         },
       },
+    ];
+  } else if (stage.k === "gap") {
+    const gap = stage.gap;
+    actions = [
+      ...(canAsk ? [{ id: "ask", kind: "primary" as const, label: say("ui.gap.words"), onPick: () => void askNow() }] : []),
+      ...(deps.requestTopic && !stage.sent ? [{ id: "team", kind: (canAsk ? "choice" : "primary") as "choice" | "primary", label: say("ui.gap.request"), onPick: () => void tellTeam(gap) }] : []),
     ];
   } else if (stage.k === "concept" && canAsk) {
     actions = [

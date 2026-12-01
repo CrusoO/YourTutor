@@ -91,3 +91,28 @@ describe("no stand-ins: a topic opens only the drawing the list maps it to", () 
     }
   });
 });
+
+describe("the words a question is matched on, on the device", () => {
+  const undrawn = COVERAGE.rows.filter((r) => rank(r.status) < rank("building")) as Array<Row & { name?: string; words?: string[] }>;
+
+  it("every undrawn topic has a plain name and plain lower-case match words", () => {
+    for (const r of undrawn) {
+      expect(r.name?.length, `${r.topicId} has no name`).toBeGreaterThan(2);
+      expect(r.words?.length, `${r.topicId} has no match words`).toBeGreaterThan(0);
+      for (const w of r.words ?? []) expect(w, `${r.topicId}: "${w}"`).toMatch(/^[a-z0-9' ]+$/);
+    }
+  });
+
+  it("no match word belongs to two topics, so the answer cannot depend on which came first", () => {
+    const owner = new Map<string, string>();
+    for (const r of undrawn)
+      for (const w of r.words ?? []) {
+        expect(owner.has(w) ? owner.get(w) : r.topicId, `"${w}" is in two topics`).toBe(r.topicId);
+        owner.set(w, r.topicId);
+      }
+  });
+
+  it("a topic that gets a drawing stops being a gap: drawn rows carry no match words", () => {
+    for (const r of COVERAGE.rows.filter((x) => rank(x.status) >= rank("building"))) expect((r as { words?: string[] }).words, r.topicId).toBeUndefined();
+  });
+});
