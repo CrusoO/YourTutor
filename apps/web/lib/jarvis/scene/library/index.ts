@@ -1,4 +1,5 @@
 import { dynamicScene, sceneText } from "../author";
+import { DEMO_OBJECTS } from "../../demo-shapes";
 import type { Scene } from "../types";
 
 /**
@@ -267,6 +268,29 @@ const animalcell3d = (): Scene => {
   };
 };
 
+/**
+ * The heart and the lungs as lessons: the same realistic objects and the same words as their demo answers, written once (demo-shapes.ts) and
+ * turned into authored scenes here, so the lesson, its recordings and the demo can never say different things.
+ */
+const fromDemo = (key: string, id: string, objectId: string, subject: string): (() => Scene) => () => {
+  const d = DEMO_OBJECTS.find((o) => o.object === objectId);
+  if (!d) throw new Error(`no demo for ${objectId}`);
+  const t = sceneText(key);
+  return {
+    id,
+    subject,
+    topic: id,
+    concept: "object3d",
+    objectId,
+    provenance: "unreviewed",
+    title: t(d.title),
+    parts: Object.entries(d.parts).map(([pid, [label, meaning]]) => ({ id: pid, label: t(label), meaning: t(meaning) })),
+    beats: d.beats.map(([say, reveals, acts]) => ({ say: t(say), reveals, ...(acts?.length ? { acts } : {}) })),
+  };
+};
+const heart3d = fromDemo("heart3d", "heart3d", "heart", "biology");
+const lungs3d = fromDemo("lungs3d", "lungs3d", "lungs", "biology");
+
 const jetengine3d = (): Scene => {
   const t = sceneText("jetengine3d");
   return {
@@ -475,7 +499,7 @@ const dna3d = (): Scene => {
 };
 
 /** Built once so each scene's text keys are registered exactly once. */
-export const SCENES: Scene[] = [photosynthesis(), butterfly(), acids(), watercycle(), inventions(), solving(), circuits(), circuit3d(), plantcell3d(), animalcell3d(), jetengine3d(), earth3d(), atom3d(), water3d(), flower3d(), solar3d(), lever3d(), dna3d()];
+export const SCENES: Scene[] = [photosynthesis(), butterfly(), acids(), watercycle(), inventions(), solving(), circuits(), circuit3d(), plantcell3d(), animalcell3d(), heart3d(), lungs3d(), jetengine3d(), earth3d(), atom3d(), water3d(), flower3d(), solar3d(), lever3d(), dna3d()];
 
 export function sceneById(id: string): Scene | undefined {
   return SCENES.find((s) => s.id === id) ?? dynamicScene(id);

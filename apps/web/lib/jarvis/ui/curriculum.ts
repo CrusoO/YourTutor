@@ -5,7 +5,7 @@
  * Nothing here is sent anywhere. The learner's choices live in memory for the visit.
  */
 export type SubjectId = "maths" | "physics" | "chemistry" | "biology" | "other";
-export type TopicId = "light" | "electricity" | "motion" | "force" | "equations" | "circuits" | "solving" | "photosynthesis" | "butterfly" | "acids" | "watercycle" | "inventions" | "circuit3d" | "plantcell3d" | "animalcell3d" | "jetengine3d" | "earth3d" | "atom3d" | "water3d" | "flower3d" | "solar3d" | "lever3d" | "dna3d";
+export type TopicId = "light" | "electricity" | "motion" | "force" | "equations" | "circuits" | "solving" | "photosynthesis" | "butterfly" | "acids" | "watercycle" | "inventions" | "circuit3d" | "plantcell3d" | "animalcell3d" | "heart3d" | "lungs3d" | "jetengine3d" | "earth3d" | "atom3d" | "water3d" | "flower3d" | "solar3d" | "lever3d" | "dna3d";
 
 export interface Subject {
   id: SubjectId;
@@ -35,7 +35,7 @@ export const SUBJECTS: Subject[] = [
   { id: "maths", ready: true, topics: ["equations", "solving"] },
   { id: "physics", ready: true, topics: ["light", "electricity", "motion", "force", "circuits", "circuit3d", "jetengine3d", "solar3d", "lever3d"] },
   { id: "chemistry", ready: true, topics: ["acids", "atom3d", "water3d"] },
-  { id: "biology", ready: true, topics: ["animalcell3d", "photosynthesis", "butterfly", "plantcell3d", "flower3d", "dna3d"] },
+  { id: "biology", ready: true, topics: ["heart3d", "lungs3d", "animalcell3d", "plantcell3d", "photosynthesis", "butterfly", "flower3d", "dna3d"] },
   { id: "other", ready: true, topics: ["watercycle", "inventions", "earth3d"] },
 ];
 
@@ -100,6 +100,8 @@ TOPICS.push(
   explainer("circuit3d", "physics", ["bulb", "battery", "switch", "wires"]),
   explainer("plantcell3d", "biology", ["chloroplast", "chloroplasts", "vacuole", "plant", "wall"]),
   explainer("animalcell3d", "biology", ["cell", "cells", "organelle", "organelles", "nucleus", "mitochondria", "membrane", "cytoplasm", "golgi", "lysosome", "lysosomes", "reticulum", "endoplasmic", "animal"]),
+  explainer("heart3d", "biology", ["heart", "cardiac", "atrium", "ventricle", "aorta", "pulse", "heartbeat"]),
+  explainer("lungs3d", "biology", ["lungs", "lung", "breathing", "respiration", "diaphragm", "trachea", "windpipe"]),
   explainer("earth3d", "other", ["earth", "crust", "mantle", "core", "layers", "planet"]),
   explainer("atom3d", "chemistry", ["atom", "atoms", "proton", "protons", "neutron", "neutrons", "electron", "electrons", "nucleus"]),
   explainer("water3d", "chemistry", ["molecule", "molecules", "h2o", "oxygen", "hydrogen"]),

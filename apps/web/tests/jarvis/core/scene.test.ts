@@ -84,7 +84,12 @@ describe("renderScene", () => {
     const v = renderScene(spec(s.id));
     const cues = new Set(s.beats.map((_, i) => `b${i}`));
     for (const sh of v.shapes) if (sh.cue) expect(cues.has(sh.cue), sh.id).toBe(true);
-    for (const c of cues) expect(v.shapes.some((sh) => sh.cue === c), c).toBe(true);
+    for (const c of cues) {
+      // a 3D beat may only act on parts that are already shown (a recap that makes the heart beat); the flat fallback has nothing new to draw for it
+      const beat = s.beats[Number(c.slice(1))];
+      if (s.concept === "object3d" && beat.reveals.length === 0 && (beat.acts?.length ?? 0) > 0) continue;
+      expect(v.shapes.some((sh) => sh.cue === c), c).toBe(true);
+    }
     expect(Object.keys(cueMap(s)).length).toBeGreaterThan(0);
   });
 
