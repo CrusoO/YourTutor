@@ -75,6 +75,17 @@ function StreamLine({ text, on, speaking, testId }: { text: string; on: boolean;
 }
 
 export function Thread({ msgs, thinking, emotion = "neutral", stream }: { msgs: Msg[]; thinking: string | null; emotion?: Emotion; stream?: { on: boolean; speaking: boolean } }) {
+  const scroller = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = scroller.current;
+    if (!el) return;
+    // a scrollbar shows only when there is something to scroll to; CSS hides it otherwise
+    const check = () => el.setAttribute("data-overflow", el.scrollHeight > el.clientHeight + 2 ? "1" : "0");
+    check();
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(check) : null;
+    ro?.observe(el);
+    return () => ro?.disconnect();
+  }, [msgs.length, thinking]);
   const first = msgs.length === 1; // the very first hello comes with a wave
   let lastBrownie = -1;
   msgs.forEach((m, i) => {
@@ -82,7 +93,7 @@ export function Thread({ msgs, thinking, emotion = "neutral", stream }: { msgs: 
   });
   const heroIndex = !thinking && lastBrownie === msgs.length - 1 ? lastBrownie : -1;
   return (
-    <div className="jv-thread" role="log" aria-live="polite" aria-relevant="additions" aria-label={copy({ key: "ui.thread.label" })} data-testid="jv-thread">
+    <div ref={scroller} data-overflow="0" className="jv-thread" role="log" aria-live="polite" aria-relevant="additions" aria-label={copy({ key: "ui.thread.label" })} data-testid="jv-thread">
       {msgs.map((m, i) => {
         if (m.who === "echo") {
           return (

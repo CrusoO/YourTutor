@@ -70,7 +70,7 @@ body:has(.jv){background:${BIT_BLUE.light.ground};background-image:none}
 
 .jv .jv-chat{background-image:radial-gradient(circle,var(--bb-dot) 1.3px,transparent 1.8px);background-size:34px 34px;background-position:17px 17px}
 .jv .jv-rail{display:none}
-.jv .jv-top{display:grid;gap:10px;padding-top:12px}
+.jv .jv-top{display:grid;gap:10px;padding-top:12px;width:100%;max-width:640px;margin-left:0;margin-right:auto}
 .jv .jv-toprow{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding-right:56px;border-bottom:1px solid var(--bb-hair)}
 .jv .jv-tabs{display:flex;gap:6px}
 .jv .jv-tab{font-family:var(--ff-label);font-size:.64rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:9px 16px;min-height:38px;border:1px solid var(--bb-hair);border-bottom:0;border-radius:8px 8px 0 0;background:var(--c-surface-2);color:var(--c-muted)}
@@ -130,22 +130,24 @@ body:has(.jv){background:${BIT_BLUE.light.ground};background-image:none}
 .jv .jv-rail-btn{display:grid;place-items:center;width:44px;height:44px;padding:0;border-radius:10px;border:1px solid var(--bb-edge);background:var(--c-surface);color:var(--c-accent);box-shadow:var(--bb-bevel-light);cursor:pointer}
 .jv .jv-rail-fill{flex:1}
 .jv>.jv-head,.jv>.jv-layout,.jv>.jv-panels{grid-column:2}
-.jv>.jv-head{position:absolute;top:12px;right:20px;z-index:6;padding:0;border:0;background:transparent;width:auto}
+.jv>.jv-head{position:fixed;top:12px;right:20px;z-index:6;padding:0;border:0;background:transparent;width:auto}
+.jv:has(.jv-has-vis)>.jv-head{right:calc(var(--vis-w,680px) + 36px)}
 .jv>.jv-head>div:first-child{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .jv .jv-layout,.jv .jv-layout:not(.jv-has-vis){max-width:none;margin:0;width:100%;gap:0;min-height:100dvh}
-.jv .jv-layout.jv-has-vis{grid-template-columns:minmax(0,1fr) minmax(360px,var(--vis-w,640px));align-items:stretch}
+.jv .jv-layout.jv-has-vis{grid-template-columns:minmax(0,1fr) auto;align-items:stretch}
 .jv .jv-layout.jv-has-vis .jv-chat .jv-thread,.jv .jv-layout.jv-has-vis .jv-chat .jv-dock,.jv .jv-layout.jv-has-vis .jv-chat .jv-cards,.jv .jv-layout.jv-has-vis .jv-chat .jv-chips,.jv .jv-layout.jv-has-vis .jv-chat .jv-top,.jv .jv-layout.jv-has-vis .jv-chat .jv-introbar{margin-left:0;margin-right:auto}
 .jv .jv-chat{max-width:none;padding:0 24px 20px;min-height:100dvh}
 .jv .jv-layout.jv-has-vis .jv-vis{position:sticky;top:0;height:100dvh;padding:16px 16px 16px 0;background:transparent;display:flex;flex-direction:column;order:2;justify-self:end}
 .jv .jv-layout.jv-has-vis .jv-chat{order:1}
-.jv .jv-layout.jv-has-vis .jv-board{flex:1;min-height:0;display:flex;flex-direction:column;border-radius:12px 12px 0 0;resize:horizontal;overflow:hidden;min-width:360px;max-width:min(92vw,1100px)}
+.jv .jv-layout.jv-has-vis .jv-board{flex:1;min-height:0;display:flex;flex-direction:column;border-radius:12px 12px 0 0;resize:horizontal;overflow:hidden;width:var(--vis-w,680px);min-width:360px;max-width:min(92vw,1200px)}
 .jv .jv-layout.jv-has-vis .jv-stage{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center}
-.jv:has(.jv-has-vis)>.jv-head{right:596px}
 .jv .jv-chat{height:100dvh;min-height:0;overflow:hidden}
 .jv .jv-chat .jv-thread,.jv .jv-chat .jv-cards,.jv .jv-chat .jv-chips,.jv .jv-chat .jv-quick,.jv .jv-chat .jv-introbar,.jv .jv-chat .jv-dock,.jv .jv-chat .jv-top{width:100%;max-width:640px;margin-left:auto;margin-right:auto}
 .jv .jv-chat .jv-chips,.jv .jv-chat .jv-quick{justify-content:center}
 .jv .jv-quick .jv-btn.jv-btn{min-height:34px;padding:5px 12px;font-size:.84rem;border-radius:14px}
 .jv .jv-chat .jv-thread{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-top:22px;justify-content:flex-start;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--c-text) 22%,transparent) transparent}
+.jv .jv-chat .jv-thread[data-overflow="0"]{scrollbar-width:none}
+.jv .jv-chat .jv-thread[data-overflow="0"]::-webkit-scrollbar{display:none}
 .jv .jv-chat .jv-thread::-webkit-scrollbar{width:8px}
 .jv .jv-chat .jv-thread::-webkit-scrollbar-track{background:transparent}
 .jv .jv-chat .jv-thread::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--c-text) 22%,transparent);border-radius:8px}
