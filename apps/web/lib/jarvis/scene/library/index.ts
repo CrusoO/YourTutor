@@ -290,6 +290,22 @@ const fromDemo = (key: string, id: string, objectId: string, subject: string): (
 };
 const heart3d = fromDemo("heart3d", "heart3d", "heart", "biology");
 const lungs3d = fromDemo("lungs3d", "lungs3d", "lungs", "biology");
+const eye3d = fromDemo("eye3d", "eye3d", "eye", "biology");
+const neuron3d = fromDemo("neuron3d", "neuron3d", "neuron", "biology");
+const kidney3d = fromDemo("kidney3d", "kidney3d", "kidney", "biology");
+const glucose3d = fromDemo("glucose3d", "glucose3d", "glucose", "chemistry");
+const carbondioxide3d = fromDemo("carbondioxide3d", "carbondioxide3d", "carbon-dioxide", "chemistry");
+const methane3d = fromDemo("methane3d", "methane3d", "methane", "chemistry");
+const ammonia3d = fromDemo("ammonia3d", "ammonia3d", "ammonia", "chemistry");
+const oxygengas3d = fromDemo("oxygengas3d", "oxygengas3d", "oxygen-molecule", "chemistry");
+const hydrogengas3d = fromDemo("hydrogengas3d", "hydrogengas3d", "hydrogen-molecule", "chemistry");
+const cube3d = fromDemo("cube3d", "cube3d", "cube", "maths");
+const cuboid3d = fromDemo("cuboid3d", "cuboid3d", "cuboid", "maths");
+const prism3d = fromDemo("prism3d", "prism3d", "triangular-prism", "maths");
+const pyramid3d = fromDemo("pyramid3d", "pyramid3d", "square-pyramid", "maths");
+const cylinder3d = fromDemo("cylinder3d", "cylinder3d", "cylinder", "maths");
+const cone3d = fromDemo("cone3d", "cone3d", "cone", "maths");
+const sphere3d = fromDemo("sphere3d", "sphere3d", "sphere", "maths");
 
 const jetengine3d = (): Scene => {
   const t = sceneText("jetengine3d");
@@ -499,7 +515,7 @@ const dna3d = (): Scene => {
 };
 
 /** Built once so each scene's text keys are registered exactly once. */
-export const SCENES: Scene[] = [photosynthesis(), butterfly(), acids(), watercycle(), inventions(), solving(), circuits(), circuit3d(), plantcell3d(), animalcell3d(), heart3d(), lungs3d(), jetengine3d(), earth3d(), atom3d(), water3d(), flower3d(), solar3d(), lever3d(), dna3d()];
+export const SCENES: Scene[] = [photosynthesis(), butterfly(), acids(), watercycle(), inventions(), solving(), circuits(), circuit3d(), plantcell3d(), animalcell3d(), heart3d(), lungs3d(), eye3d(), neuron3d(), kidney3d(), glucose3d(), carbondioxide3d(), methane3d(), ammonia3d(), oxygengas3d(), hydrogengas3d(), cube3d(), cuboid3d(), prism3d(), pyramid3d(), cylinder3d(), cone3d(), sphere3d(), jetengine3d(), earth3d(), atom3d(), water3d(), flower3d(), solar3d(), lever3d(), dna3d()];
 
 export function sceneById(id: string): Scene | undefined {
   return SCENES.find((s) => s.id === id) ?? dynamicScene(id);

@@ -5,7 +5,7 @@
  * Nothing here is sent anywhere. The learner's choices live in memory for the visit.
  */
 export type SubjectId = "maths" | "physics" | "chemistry" | "biology" | "other";
-export type TopicId = "light" | "electricity" | "motion" | "force" | "equations" | "circuits" | "solving" | "photosynthesis" | "butterfly" | "acids" | "watercycle" | "inventions" | "circuit3d" | "plantcell3d" | "animalcell3d" | "heart3d" | "lungs3d" | "jetengine3d" | "earth3d" | "atom3d" | "water3d" | "flower3d" | "solar3d" | "lever3d" | "dna3d";
+export type TopicId = "light" | "electricity" | "motion" | "force" | "equations" | "circuits" | "solving" | "photosynthesis" | "butterfly" | "acids" | "watercycle" | "inventions" | "circuit3d" | "plantcell3d" | "animalcell3d" | "heart3d" | "lungs3d" | "jetengine3d" | "earth3d" | "atom3d" | "water3d" | "flower3d" | "solar3d" | "lever3d" | "dna3d" | "eye3d" | "neuron3d" | "kidney3d" | "glucose3d" | "carbondioxide3d" | "methane3d" | "ammonia3d" | "oxygengas3d" | "hydrogengas3d" | "cube3d" | "cuboid3d" | "prism3d" | "pyramid3d" | "cylinder3d" | "cone3d" | "sphere3d";
 
 export interface Subject {
   id: SubjectId;
@@ -32,10 +32,10 @@ export interface Topic {
 }
 
 export const SUBJECTS: Subject[] = [
-  { id: "maths", ready: true, topics: ["equations", "solving"] },
+  { id: "maths", ready: true, topics: ["equations", "solving", "cube3d", "cuboid3d", "prism3d", "pyramid3d", "cylinder3d", "cone3d", "sphere3d"] },
   { id: "physics", ready: true, topics: ["light", "electricity", "motion", "force", "circuits", "circuit3d", "jetengine3d", "solar3d", "lever3d"] },
-  { id: "chemistry", ready: true, topics: ["acids", "atom3d", "water3d"] },
-  { id: "biology", ready: true, topics: ["heart3d", "lungs3d", "animalcell3d", "plantcell3d", "photosynthesis", "butterfly", "flower3d", "dna3d"] },
+  { id: "chemistry", ready: true, topics: ["acids", "atom3d", "water3d", "glucose3d", "carbondioxide3d", "methane3d", "ammonia3d", "oxygengas3d", "hydrogengas3d"] },
+  { id: "biology", ready: true, topics: ["heart3d", "lungs3d", "animalcell3d", "plantcell3d", "photosynthesis", "butterfly", "flower3d", "dna3d", "eye3d", "neuron3d", "kidney3d"] },
   { id: "other", ready: true, topics: ["watercycle", "inventions", "earth3d"] },
 ];
 
@@ -109,6 +109,22 @@ TOPICS.push(
   explainer("solar3d", "physics", ["moon", "sun", "seasons", "orbit", "tilt", "solar", "day", "night"]),
   explainer("lever3d", "physics", ["lever", "levers", "fulcrum", "pivot", "machine", "machines"]),
   explainer("dna3d", "biology", ["dna", "helix", "gene", "genes", "genetic"]),
+  explainer("eye3d", "biology", ["eye", "eyes", "retina", "cornea", "iris", "pupil", "vision", "eyeball"]),
+  explainer("neuron3d", "biology", ["neuron", "neurons", "axon", "dendrite", "dendrites", "synapse", "nerve", "myelin"]),
+  explainer("kidney3d", "biology", ["kidney", "kidneys", "renal", "urine", "ureter", "excretion"]),
+  explainer("glucose3d", "chemistry", ["glucose", "c6h12o6", "sugar", "dextrose", "carbohydrate"]),
+  explainer("carbondioxide3d", "chemistry", ["co2", "carbon", "dioxide"]),
+  explainer("methane3d", "chemistry", ["methane", "ch4"]),
+  explainer("ammonia3d", "chemistry", ["ammonia", "nh3"]),
+  explainer("oxygengas3d", "chemistry", ["o2"]),
+  explainer("hydrogengas3d", "chemistry", ["h2"]),
+  explainer("cube3d", "maths", ["cube", "cubes"]),
+  explainer("cuboid3d", "maths", ["cuboid", "cuboids"]),
+  explainer("prism3d", "maths", ["prism", "prisms"]),
+  explainer("pyramid3d", "maths", ["pyramid", "pyramids"]),
+  explainer("cylinder3d", "maths", ["cylinder", "cylinders"]),
+  explainer("cone3d", "maths", ["cone", "cones"]),
+  explainer("sphere3d", "maths", ["sphere", "spheres"]),
   explainer("jetengine3d", "physics", ["jet", "engine", "engines", "turbine", "thrust", "aeroplane", "airplane"]),
 );
 

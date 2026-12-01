@@ -18,8 +18,8 @@ describe("the 3D part library", () => {
   it("has 3D scenes across the subjects, each naming a real object", () => {
     expect(threeScenes.length).toBeGreaterThanOrEqual(3);
     for (const s of threeScenes) expect(partIdsOf(s.objectId), s.id).toBeDefined();
-    expect(new Set(threeScenes.map((s) => s.subject))).toEqual(new Set(["physics", "biology", "chemistry", "other"]));
-    expect(threeScenes.length).toBeGreaterThanOrEqual(10);
+    expect(new Set(threeScenes.map((s) => s.subject))).toEqual(new Set(["physics", "biology", "chemistry", "maths", "other"]));
+    expect(threeScenes.length).toBeGreaterThanOrEqual(29);
   });
 
   it.each(Object.values(OBJECTS).map((o) => [o.id, o] as const))("%s builds from simple shapes, with every part non-empty and in frame", (_id, def) => {
