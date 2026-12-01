@@ -6,7 +6,7 @@ import { copy } from "@/lib/jarvis/copy";
 import { jarvisDemoEnabled, jarvisListenEnabled, jarvisModelEnabled, jarvisNeuralVoiceEnabled, jarvisVoiceEnabled } from "@/lib/flags";
 import { currentLocale } from "@/lib/locale";
 import { JARVIS_CSS } from "@/lib/jarvis/ui/css";
-import BrownieBar from "./BrownieBar";
+import BrownieHang from "./BrownieHang";
 import ChatTop from "./ChatTop";
 import Rail from "./Rail";
 import { parseAttempt } from "@/lib/jarvis/ui/attempt";
@@ -32,7 +32,7 @@ import type { AskResult } from "@/lib/jarvis/ask-types";
 import ProgressTrack from "./ProgressTrack";
 import HomeCards from "./HomeCards";
 import Starters from "./Starters";
-import { emotionFor, MOOD_MS, SLEEPY_AFTER_MS, type Mood } from "@/lib/jarvis/ui/emotion";
+import { emotionFor, MOOD_MS, SLEEPY_AFTER_MS, type Mood, statusKey } from "@/lib/jarvis/ui/emotion";
 import ActionBar, { type BarAction } from "./ActionBar";
 import Composer, { type ComposerMode } from "./Composer";
 import FigureCanvas from "./FigureCanvas";
@@ -1350,6 +1350,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
         />
     ) : null;
 
+  const faceEmotion = emotionFor({ listening, thinking: !!thinking, speaking, mood, idle });
   return (
     <main className="jv">
       <style>{JARVIS_CSS}</style>
@@ -1428,6 +1429,8 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
             title={scene3d ? copy(scene3d.title) : copy(say("ui.title"))}
             tags={scene3d ? [scene3d.subject, "3d-lesson"] : []}
             unchecked={scene3d?.provenance === "unreviewed"}
+            status={copy({ key: statusKey(faceEmotion) })}
+            subtitle={copy({ key: "ui.top.sub" })}
           />
           {stage.k === "lesson" && lesson && session ? <ProgressTrack lesson={lesson} phase={session.phase} /> : null}
           {deps.intro && !introDone ? (
@@ -1438,13 +1441,12 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
               </button>
             </div>
           ) : null}
-          <Thread msgs={msgs} thinking={thinking} stream={{ on: voiceReady && streamOk, speaking }} terms={scene3d ? scene3d.parts.filter((p) => partColors[p.id]).map((p) => ({ word: copy(p.label), color: partColors[p.id]! })) : undefined} emotion={emotionFor({ listening, thinking: !!thinking, speaking, mood, idle })} />
+          <Thread msgs={msgs} thinking={thinking} stream={{ on: voiceReady && streamOk, speaking }} terms={scene3d ? scene3d.parts.filter((p) => partColors[p.id]).map((p) => ({ word: copy(p.label), color: partColors[p.id]! })) : undefined} emotion={faceEmotion} />
           {stage.k === "lesson" && session?.chips.length ? <Chips chips={session.chips} /> : null}
           {deps.intro && introDone && stage.k === "welcome" ? <HomeCards onAsk={submit} /> : null}
           <ActionBar ref={quickRef} actions={actions} />
           {stage.k === "idle" && !lesson && showExamples ? <Starters onPick={submit} /> : null}
           <div className="jv-end" ref={endRef} aria-hidden="true" />
-          <BrownieBar emotion={emotionFor({ listening, thinking: !!thinking, speaking, mood, idle })} />
           <div className="jv-dock" ref={dockRef}>
             {voiceReady && speaking ? (
               <button
@@ -1553,6 +1555,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
                 videoOffered={session.videoOffered}
               />
             ) : null}
+            <BrownieHang emotion={faceEmotion}>
             <Composer
               ref={inputRef}
               mode={mode}
@@ -1563,6 +1566,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
               onSubmit={submit}
               mic={micReady ? { listening, sending, onToggle: toggleMic } : null}
             />
+            </BrownieHang>
           </div>
         </section>
       </div>

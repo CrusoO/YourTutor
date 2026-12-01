@@ -106,10 +106,10 @@ function Mouth({ emotion }: { emotion: Emotion }) {
   }
 }
 
-export default function BrownieFace({ emotion = "neutral", wave = false, layer = "all" }: { emotion?: Emotion; wave?: boolean; layer?: "all" | "back" | "front" }) {
+export default function BrownieFace({ emotion = "neutral", wave = false, layer = "all" }: { emotion?: Emotion; wave?: boolean; layer?: "all" | "back" | "front" | "mini" }) {
   return (
     <div className={`jv-avatar face e-${emotion}${wave ? " hello" : ""}${layer === "all" ? "" : ` ${layer}`}`} data-emotion={emotion} aria-hidden="true">
-      <svg viewBox="0 0 132 200" focusable="false">
+      <svg viewBox={layer === "mini" ? "14 6 104 112" : "0 0 132 200"} focusable="false">
         {layer === "front" ? (
           <>
             <circle className="av-hand" cx="16" cy="101" r="8.5" />
@@ -118,7 +118,7 @@ export default function BrownieFace({ emotion = "neutral", wave = false, layer =
         ) : null}
         {layer !== "front" ? (
           <>
-        <g className="av-legs">
+        <g className="av-legs" style={layer === "mini" ? { display: "none" } : undefined}>
           <path className="av-leg" d="M48 138 L48 184" />
           <path className="av-leg" d="M84 138 L84 184" />
           <ellipse className="av-foot" cx="45" cy="188" rx="10" ry="5" />

@@ -4,6 +4,15 @@
  */
 export type Emotion = "neutral" | "happy" | "listening" | "thinking" | "speaking" | "surprised" | "curious" | "sleepy" | "proud" | "oops";
 
+/** The copy key for what Brownie is doing, shown in words next to the title. */
+export function statusKey(e: Emotion): string {
+  if (e === "listening") return "ui.status.listening";
+  if (e === "thinking") return "ui.status.thinking";
+  if (e === "speaking") return "ui.status.speaking";
+  if (e === "sleepy") return "ui.status.sleepy";
+  return "ui.status.ready";
+}
+
 /** A short mood the screen sets for a few seconds after something happens. */
 export type Mood = "happy" | "surprised" | "curious" | "proud" | "oops";
 

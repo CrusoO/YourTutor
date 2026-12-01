@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { copy } from "@/lib/jarvis/copy";
+import BrownieFace from "./BrownieFace";
 import type { BeatChip } from "@/lib/jarvis/types";
 import type { Emotion } from "@/lib/jarvis/ui/emotion";
 
@@ -113,7 +114,7 @@ function StreamLine({ text, on, speaking, testId, terms }: { text: string; on: b
   );
 }
 
-export function Thread({ msgs, thinking, stream, terms }: { msgs: Msg[]; thinking: string | null; emotion?: Emotion; stream?: { on: boolean; speaking: boolean }; terms?: Term[] }) {
+export function Thread({ msgs, thinking, emotion = "neutral", stream, terms }: { msgs: Msg[]; thinking: string | null; emotion?: Emotion; stream?: { on: boolean; speaking: boolean }; terms?: Term[] }) {
   const scroller = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState(0); // how far down the history is scrolled, 0 to 1, for the small indicator
   useEffect(() => {
@@ -212,6 +213,7 @@ export function Thread({ msgs, thinking, stream, terms }: { msgs: Msg[]; thinkin
         }
         return (
           <div key={turn.items[0]!.m.id} className="jv-hero jv-pop">
+            <BrownieFace emotion={emotion} layer="mini" />
             <div className="jv-card2">
               <p className="jv-who">{copy({ key: "ui.brownie" })}</p>
               <div className="jv-herotext">{bodies}</div>
@@ -221,6 +223,7 @@ export function Thread({ msgs, thinking, stream, terms }: { msgs: Msg[]; thinkin
       })}
       {thinking ? (
         <div className="jv-hero" data-testid="jv-thinking">
+          <BrownieFace emotion="thinking" layer="mini" />
           <div className="jv-card2">
             <p className="jv-who">{copy({ key: "ui.brownie" })}</p>
             <div className="jv-dots">

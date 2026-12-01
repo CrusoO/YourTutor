@@ -7,7 +7,7 @@ import { copy } from "@/lib/jarvis/copy";
  * has not been reviewed, and the title of what is being learned with its tags. Practice and Notes are not built on this screen yet, so
  * they are shown as unavailable instead of pretending to work.
  */
-export default function ChatTop({ title, tags, unchecked }: { title: string; tags: string[]; unchecked: boolean }) {
+export default function ChatTop({ title, tags, unchecked, status, subtitle }: { title: string; tags: string[]; unchecked: boolean; status: string; subtitle?: string }) {
   return (
     <div className="jv-top" data-testid="jv-top">
       <div className="jv-toprow">
@@ -30,8 +30,14 @@ export default function ChatTop({ title, tags, unchecked }: { title: string; tag
         ) : null}
       </div>
       <div className="jv-ttl">
-        <h2>{title}</h2>
-        {tags.length ? <p className="jv-tags">{tags.map((t) => `#${t}`).join(" ")}</p> : null}
+        <div>
+          <h2>{title}</h2>
+          {tags.length ? <p className="jv-tags">{tags.map((t) => `#${t}`).join(" ")}</p> : subtitle ? <p className="jv-sub">{subtitle}</p> : null}
+        </div>
+        <span className="jv-status" role="status" data-testid="jv-status">
+          <i aria-hidden="true" />
+          {status}
+        </span>
       </div>
     </div>
   );

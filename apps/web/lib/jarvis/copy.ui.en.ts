@@ -214,6 +214,7 @@ export const uiCopy: Record<string, string> = {
   "ui.thread.label": "Conversation",
   "ui.pic.hide": "Hide picture",
   "ui.board.live": "3D · drawn live",
+  "ui.top.sub": "Explains it, draws it, and lets you tap to dig deeper.",
   "ui.status.speaking": "Brownie is speaking…",
   "ui.status.listening": "Listening…",
   "ui.status.thinking": "Thinking…",
