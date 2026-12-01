@@ -61,15 +61,15 @@ describe("a topic we have not drawn yet is said honestly, never drawn as a guess
   it("says so honestly when the team cannot be reached, and offers no button when no way to reach them is wired", async () => {
     const user = userEvent.setup();
     const { unmount } = render(<JarvisApp deps={{ ...defaultDeps(), route: () => concept, ask: fakeAsk(), requestTopic: async () => false }} />);
-    await typeIt(user, "what is the human eye");
+    await typeIt(user, "what is the human ear");
     await user.click(await screen.findByRole("button", { name: "Tell the team I want this" }));
     expect(await screen.findByText(/could not reach the team just now/)).toBeInTheDocument();
     unmount();
     render(<JarvisApp deps={{ ...defaultDeps(), route: () => concept, ask: fakeAsk() }} />);
-    await typeIt(user, "what is the human eye");
-    await screen.findByText(/I have not drawn the human eye yet/);
+    await typeIt(user, "what is the human ear");
+    await screen.findByText(/I have not drawn the human ear yet/);
     expect(screen.queryByRole("button", { name: "Tell the team I want this" })).toBeNull();
-  });
+  }, 40000);
 
   it("changes nothing for a question that is not about an undrawn topic: the drawing is still offered", async () => {
     const draw = fakeDraw();

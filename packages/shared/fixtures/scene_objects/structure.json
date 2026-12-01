@@ -941,5 +941,88 @@
         "fact": "The radius runs from the centre out to the surface."
       }
     ]
+  },
+  "eye": {
+    "reviewed": false,
+    "rules": [
+      {
+        "rel": "in_front_of",
+        "a": "cornea",
+        "b": "iris",
+        "fact": "The cornea is the clear window at the very front of the eye, in front of the iris."
+      },
+      {
+        "rel": "in_front_of",
+        "a": "iris",
+        "b": "lens",
+        "fact": "The iris, with the pupil in it, is in front of the lens."
+      },
+      {
+        "rel": "in_front_of",
+        "a": "lens",
+        "b": "retina",
+        "fact": "The lens is behind the pupil and in front of the retina."
+      },
+      {
+        "rel": "in_front_of",
+        "a": "retina",
+        "b": "optic-nerve",
+        "fact": "The optic nerve leaves from the back of the eye, behind the retina."
+      },
+      {
+        "rel": "same_axis",
+        "a": "pupil",
+        "b": "lens",
+        "fact": "The pupil and the lens are on one line from the front of the eye to the back."
+      },
+      {
+        "rel": "same_axis",
+        "a": "cornea",
+        "b": "pupil",
+        "fact": "The cornea is centred in front of the pupil."
+      },
+      {
+        "rel": "inside",
+        "a": "lens",
+        "b": "sclera",
+        "fact": "The lens is inside the eyeball."
+      },
+      {
+        "rel": "inside",
+        "a": "retina",
+        "b": "sclera",
+        "fact": "The retina lines the inside of the eyeball."
+      },
+      {
+        "rel": "inside",
+        "a": "iris",
+        "b": "sclera",
+        "fact": "The iris is inside the eyeball."
+      },
+      {
+        "rel": "inside",
+        "a": "ciliary-muscle",
+        "b": "sclera",
+        "fact": "The ciliary muscle is inside the eyeball, in a ring round the lens."
+      },
+      {
+        "rel": "wider_than",
+        "a": "iris",
+        "b": "pupil",
+        "fact": "The iris is wider than the pupil, which is the opening in its middle."
+      },
+      {
+        "rel": "count_exactly",
+        "a": "lens",
+        "n": 1,
+        "fact": "An eye has one lens."
+      },
+      {
+        "rel": "count_exactly",
+        "a": "retina",
+        "n": 1,
+        "fact": "An eye has one retina."
+      }
+    ]
   }
 }

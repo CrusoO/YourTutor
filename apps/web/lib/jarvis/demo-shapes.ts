@@ -341,6 +341,31 @@ export const DEMO_OBJECTS: DemoObject[] = [
     ],
   },
   {
+    match: /human eye|\beye\b|retina|cornea/i,
+    example: "eye",
+    // a human eye built by maths (see scene/eye3d.ts)
+    object: "eye",
+    title: "How the eye sees",
+    parts: {
+      sclera: ["Sclera", "The tough white outer wall of the eyeball."],
+      cornea: ["Cornea", "The clear window at the front. It bends the light that enters."],
+      iris: ["Iris", "The coloured ring. It makes the pupil wider or narrower."],
+      pupil: ["Pupil", "The opening in the middle of the iris where light goes in."],
+      lens: ["Lens", "Focuses the light onto the retina, and changes shape to see near and far."],
+      "ciliary-muscle": ["Ciliary muscle", "A ring of muscle that changes the shape of the lens."],
+      "vitreous-humour": ["Vitreous humour", "A clear jelly that fills the eye and keeps it round."],
+      retina: ["Retina", "The layer at the back that senses light and turns it into signals."],
+      "optic-nerve": ["Optic nerve", "Carries the signals from the retina to the brain."],
+    },
+    beats: [
+      ["The eye is a ball. Its tough white outer wall is the sclera, and at the front is a clear window called the cornea. Light enters through the cornea, which bends it first.", ["sclera", "cornea"], [{ kind: "glow", part: "cornea", tone: "glass" }]],
+      ["Behind the cornea is the iris, the coloured part, with a hole in the middle called the pupil. The iris makes the pupil smaller in bright light and bigger in dim light, to control how much light gets in.", ["iris", "pupil"], [{ kind: "glow", part: "iris", tone: "info" }, { kind: "pulse", part: "pupil", amount: "large" }]],
+      ["Behind the pupil is the lens. It focuses the light. A ring of ciliary muscle round it changes its shape: thicker to look at something near, thinner for something far away.", ["lens", "ciliary-muscle"], [{ kind: "focus", part: "lens" }, { kind: "glow", part: "ciliary-muscle", tone: "danger" }]],
+      ["The space behind the lens is filled with a clear jelly, the vitreous humour. It keeps the eyeball round and lets the light pass through.", ["vitreous-humour"], [{ kind: "flow", via: ["cornea", "lens", "retina"], tone: "warning" }]],
+      ["The light lands on the retina, at the back, which has cells that sense it. They send signals along the optic nerve to the brain, and the brain makes the picture you see.", ["retina", "optic-nerve"], [{ kind: "glow", part: "retina", tone: "danger" }, { kind: "flow", via: ["retina", "optic-nerve"], tone: "info" }]],
+    ],
+  },
+  {
     match: /rocket|spaceship|launch/i,
     example: "rocket",
     title: "How a rocket lifts off",

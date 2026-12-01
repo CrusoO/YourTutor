@@ -629,7 +629,7 @@ describe("microphone", () => {
   it("does not auto-send when the learner types during the beat", async () => {
     stubMic();
     window.localStorage.setItem("yt_jarvis_mic_ok", "1");
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null }); // typing takes no time, so a slow machine cannot outrun the 600 ms send timer
     const deps = fakeDeps();
     render(<JarvisApp deps={deps} />);
     await user.click(screen.getByRole("button", { name: "Talk to Brownie" }));

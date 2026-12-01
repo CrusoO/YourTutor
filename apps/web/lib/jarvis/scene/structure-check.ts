@@ -185,6 +185,15 @@ export function checkRule(three: Three, built: BuiltObject, r: Rule): string | n
         });
       return Math.abs(total - r.value!) <= r.value! * (r.tol ?? 0.01) ? null : `the solid encloses ${total.toFixed(3)}, the formula gives ${r.value}`;
     }
+    case "wider_than": {
+      // the widest dimension of each part (a flat disc has width but no volume)
+      const width = (m: { box: T.Box3 }) => Math.max(...m.box.getSize(new three.Vector3()).toArray());
+      return width(a) > width(b!) ? null : `${r.a} is not wider than ${r.b}`;
+    }
+    case "same_axis": {
+      // the two centres lie on one line from front to back (the front faces +z): the same x and y
+      return Math.abs(a.mass.x - b!.mass.x) < 0.12 && Math.abs(a.mass.y - b!.mass.y) < 0.12 ? null : `${r.a} and ${r.b} are not on the same line from front to back`;
+    }
     case "count_at_least": return a.clusters.length >= r.n! ? null : `${r.a} has ${a.clusters.length}, needs at least ${r.n}`;
     case "count_exactly": return a.clusters.length === r.n ? null : `${r.a} has ${a.clusters.length}, needs exactly ${r.n}`;
     case "largest_inside": {
