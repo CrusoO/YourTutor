@@ -67,7 +67,8 @@ body:has(.jv){background:${BIT_BLUE.light.ground};background-image:none}
 .jv .jv-board-name{font-family:var(--ff-label);font-weight:700;font-size:.8rem;letter-spacing:.04em;text-transform:uppercase}
 .jv .jv-board-live{font-family:var(--ff-display,ui-monospace,Consolas,monospace);font-size:.72rem;opacity:.92}
 .jv .jv-avatar{--av-body:var(--bb-ghost);--av-eye:var(--bb-ghost-ink)}
-.jv .jv-avatar svg{filter:drop-shadow(0 6px 10px color-mix(in srgb,var(--bb-ghost) 45%,transparent))}
+.jv .jv-avatar svg{filter:none;image-rendering:pixelated}
+.jv .jv-avatar .av-hand rect{fill:var(--bb-edge,#14171F)}
 .jv .jv-read div,.jv details h3,.jv summary{font-family:var(--ff-label)}
 .jv textarea,.jv input[type="text"]{border:1px solid var(--bb-edge);border-radius:8px;background:var(--c-surface);color:var(--c-text)}
 .jv{--ff-label:"Silkscreen",var(--ff-display,ui-monospace,Consolas,monospace)}
@@ -91,7 +92,7 @@ body:has(.jv){background:${BIT_BLUE.light.ground};background-image:none}
 .jv .jv-chat .jv-thread{padding-bottom:34px}
 .jv .jv-hero{position:relative;display:flex;align-items:flex-end;gap:10px;margin-top:0;max-width:min(94%,40rem)}
 .jv .jv-thread>*{flex-shrink:0}
-.jv .jv-avatar.mini{position:static;flex:none;width:38px;height:40px;margin-bottom:2px;filter:none}
+.jv .jv-avatar.mini{position:static;flex:none;width:46px;height:40px;margin-bottom:2px;filter:none}
 .jv .jv-avatar.mini svg{filter:none}
 .jv .jv-card2,.jv .jv-msg.old{position:relative;background:var(--bb-bub);border:2px solid var(--bb-bub-edge);border-radius:14px;box-shadow:3px 3px 0 var(--bb-bub-shadow);padding:10px 14px;color:var(--bb-bub-ink);font-size:.92rem;min-height:0}
 .jv .jv-bub.you{position:relative;background:var(--bb-bub-you);border:2px solid var(--bb-bub-edge);border-radius:14px;box-shadow:3px 3px 0 var(--bb-bub-shadow);padding:10px 14px;font-size:.92rem;font-weight:500;color:var(--bb-bub-ink);margin-bottom:6px}
@@ -110,7 +111,7 @@ body:has(.jv){background:${BIT_BLUE.light.ground};background-image:none}
 .jv .jv-status{display:inline-flex;align-items:center;gap:7px;flex:none;margin-top:2px;padding:5px 12px;border:2px solid var(--bb-edge);border-radius:999px;background:var(--c-surface);font-size:.78rem;font-weight:600;color:var(--c-muted);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif}
 .jv .jv-status i{width:8px;height:8px;border-radius:50%;background:#2FA04A}
 .jv .jv-hang{position:relative;margin-top:52px}
-.jv .jv-hang .jv-avatar{position:absolute;left:auto;right:92px;top:-56px;width:64px;height:96px;pointer-events:none}
+.jv .jv-hang .jv-avatar{position:absolute;left:auto;right:84px;top:-48px;width:88px;height:56px;pointer-events:none}
 .jv .jv-hang .jv-avatar.back{z-index:1}
 .jv .jv-hang .jv-avatar.front{z-index:3}
 .jv .jv-hang .jv-form{position:relative;z-index:2}
