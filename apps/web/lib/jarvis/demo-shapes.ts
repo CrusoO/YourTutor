@@ -205,6 +205,24 @@ export const DEMO_OBJECTS: DemoObject[] = [
     ],
   },
   {
+    match: /glucose|c6h12o6|dextrose/i,
+    example: "glucose",
+    object: "glucose",
+    title: "A glucose molecule",
+    parts: {
+      carbon: ["Carbon atoms", "Six carbon atoms: five in the ring and one in a side group."],
+      oxygen: ["Oxygen atoms", "Six oxygen atoms: one in the ring and five in side groups that end in hydrogen (hydroxyl groups)."],
+      hydrogen: ["Hydrogen atoms", "Twelve small atoms around the edge."],
+      bonds: ["Bonds", "Twenty-four single bonds hold the atoms together."],
+    },
+    beats: [
+      ["Glucose is C6H12O6: six carbon atoms, six oxygen atoms and twelve hydrogen atoms. Here are the six carbons. Five of them make a ring with one oxygen, and one sits outside it.", ["carbon"], [{ kind: "glow", part: "carbon", tone: "neutral" }]],
+      ["These are the six oxygen atoms. One is in the ring. The other five are in side groups, each one an oxygen joined to a hydrogen, called a hydroxyl group.", ["oxygen"], [{ kind: "glow", part: "oxygen", tone: "danger" }]],
+      ["And here are the twelve hydrogen atoms, around the edge of the molecule.", ["hydrogen"], [{ kind: "glow", part: "hydrogen", tone: "glass" }]],
+      ["Single bonds join everything together. The ring is not flat: it is shaped like a chair, with the side groups sticking out to the side. Turn it round to see.", ["bonds"], [{ kind: "glow", part: "bonds", tone: "info" }, { kind: "spin" }]],
+    ],
+  },
+  {
     match: /rocket|spaceship|launch/i,
     example: "rocket",
     title: "How a rocket lifts off",

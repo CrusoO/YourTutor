@@ -555,5 +555,61 @@
         "fact": "Hydrogen gas has no carbon."
       }
     ]
+  },
+  "glucose": {
+    "reviewed": false,
+    "rules": [
+      {
+        "rel": "count_exactly",
+        "a": "carbon",
+        "n": 6,
+        "fact": "A glucose molecule has six carbon atoms."
+      },
+      {
+        "rel": "count_exactly",
+        "a": "oxygen",
+        "n": 6,
+        "fact": "A glucose molecule has six oxygen atoms: five in hydroxyl groups and one in the ring."
+      },
+      {
+        "rel": "count_exactly",
+        "a": "hydrogen",
+        "n": 12,
+        "fact": "A glucose molecule has twelve hydrogen atoms."
+      },
+      {
+        "rel": "pieces_exactly",
+        "a": "bonds",
+        "n": 24,
+        "fact": "All 24 bonds are single bonds, each drawn as one stick."
+      },
+      {
+        "rel": "largest_inside",
+        "a": "carbon",
+        "within": [
+          "carbon",
+          "oxygen",
+          "hydrogen"
+        ],
+        "fact": "A carbon atom is drawn larger than an oxygen atom, and an oxygen atom larger than a hydrogen atom."
+      },
+      {
+        "rel": "overlaps",
+        "a": "bonds",
+        "b": "carbon",
+        "fact": "The bonds join the carbons to each other and to the oxygens and hydrogens."
+      },
+      {
+        "rel": "overlaps",
+        "a": "bonds",
+        "b": "oxygen",
+        "fact": "Every oxygen is joined by a bond."
+      },
+      {
+        "rel": "absent",
+        "a": "nitrogen",
+        "fact": "Glucose has no nitrogen."
+      }
+    ]
   }
 }

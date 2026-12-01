@@ -77,7 +77,88 @@ function hydrogenGas(): MolDef {
   return { id: "hydrogen-molecule", view: [-18, 10], atoms: [{ el: "H", at: [-FACTS.HH / 2, 0, 0] }, { el: "H", at: [FACTS.HH / 2, 0, 0] }], bonds: [{ a: 0, b: 1, order: 1 }] };
 }
 
-export const MOLECULES: MolDef[] = [water(), carbonDioxide(), methane(), ammonia(), oxygenGas(), hydrogenGas()];
+
+/**
+ * beta-D-glucopyranose, C6H12O6, in the chair form most of it is in. Viewed from above, the ring runs clockwise O5, C1, C2, C3, C4, C5, with
+ * the ring carbons alternately a little up and a little down (a chair). In this form every hydroxyl group and the CH2OH group stick out to
+ * the side (equatorial) and the ring hydrogens point straight up or down (axial). Same builder as the small molecules: only the table is long.
+ */
+function glucose(): MolDef {
+  const atoms: MolAtom[] = [];
+  const bonds: MolBond[] = [];
+  const add = (el: Element, at: V3): number => atoms.push({ el, at: scale(at, 1) }) - 1;
+  const bond = (a: number, b: number) => bonds.push({ a, b, order: 1 });
+  const plus = (a: V3, b: V3, k = 1): V3 => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k];
+  const cross = (a: V3, b: V3): V3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  /** Three directions at the tetrahedral angle from `d` (pointing away from the parent), spaced evenly round it, starting at `phase` degrees. */
+  const fan = (d: V3, phase: number): V3[] => {
+    const ref: V3 = Math.abs(d[2]) < 0.9 ? [0, 0, 1] : [1, 0, 0];
+    const u = unit(cross(d, ref));
+    const v = unit(cross(d, u));
+    const cosA = Math.cos(rad(109.5)), sinA = Math.sin(rad(109.5));
+    return [0, 1, 2].map((i) => {
+      const t = rad(phase + 120 * i);
+      return unit([cosA * d[0] + sinA * (Math.cos(t) * u[0] + Math.sin(t) * v[0]), cosA * d[1] + sinA * (Math.cos(t) * u[1] + Math.sin(t) * v[1]), cosA * d[2] + sinA * (Math.cos(t) * u[2] + Math.sin(t) * v[2])]);
+    });
+  };
+
+  // ring: atom k sits at angle ANG[k] (degrees, from above), height SIGN[k] * 0.25. Order: C1, C2, C3, C4, C5, O5.
+  const ANG = [0, -60, -120, 180, 120, 60];
+  const SIGN = [-1, 1, -1, 1, -1, 1];
+  const RHO = 1.44, RISE = 0.25;
+  // the ring oxygen sits a little nearer the middle (1.21), which makes its two C-O bonds the usual 1.43 angstroms rather than the C-C length
+  const ringAt = (k: number): V3 => {
+    const rho = k === 5 ? 1.21 : RHO;
+    return [round(rho * Math.cos(rad(ANG[k]))), round(rho * Math.sin(rad(ANG[k]))), round(SIGN[k] * RISE)];
+  };
+  const out = (k: number): V3 => [Math.cos(rad(ANG[k])), Math.sin(rad(ANG[k])), 0];
+  const tangent = (k: number): V3 => [-Math.sin(rad(ANG[k])), Math.cos(rad(ANG[k])), 0];
+  // equatorial: outward and tilted against the ring's own up or down; axial: straight along the ring's own up or down
+  const equatorial = (k: number): V3 => unit([out(k)[0] * Math.cos(rad(19.5)), out(k)[1] * Math.cos(rad(19.5)), -SIGN[k] * Math.sin(rad(19.5))]);
+  const axial = (k: number): V3 => [0, 0, SIGN[k]];
+
+  const C = [0, 1, 2, 3, 4].map((k) => add("C", ringAt(k)));
+  const O5 = add("O", ringAt(5));
+  const ring = [...C, O5];
+  for (let k = 0; k < 6; k++) bond(ring[k], ring[(k + 1) % 6]);
+
+  const hydroxyl = (parent: number, parentPos: V3, dir: V3, k: number) => {
+    const o = add("O", plus(parentPos, dir, 1.43));
+    bond(parent, o);
+    // the hydroxyl hydrogen leans sideways along the ring edge, about 109 degrees from the C-O bond
+    const t = tangent(k);
+    const h = add("H", plus(atoms[o].at, unit([Math.cos(rad(109)) * dir[0] + Math.sin(rad(109)) * t[0], Math.cos(rad(109)) * dir[1] + Math.sin(rad(109)) * t[1], Math.cos(rad(109)) * dir[2] + Math.sin(rad(109)) * t[2]]), 0.96));
+    bond(o, h);
+  };
+  const ringH = (k: number) => {
+    const h = add("H", plus(ringAt(k), axial(k), 1.09));
+    bond(ring[k], h);
+  };
+
+  // C1 to C4 each carry one hydroxyl (equatorial) and one hydrogen (axial)
+  for (const k of [0, 1, 2, 3]) {
+    hydroxyl(ring[k], ringAt(k), equatorial(k), k);
+    ringH(k);
+  }
+  // C5 carries the CH2OH group (equatorial) and a hydrogen (axial)
+  const c6dir = equatorial(4);
+  const c6pos = plus(ringAt(4), c6dir, 1.52);
+  const c6 = add("C", c6pos);
+  bond(ring[4], c6);
+  ringH(4);
+  const arms = fan(c6dir, 30);
+  const o6 = add("O", plus(c6pos, arms[0], 1.43));
+  bond(c6, o6);
+  const h6o = add("H", plus(atoms[o6].at, unit(plus(arms[0], tangent(4), 0.9)), 0.96));
+  bond(o6, h6o);
+  for (const a of [arms[1], arms[2]]) {
+    const h = add("H", plus(c6pos, a, 1.09));
+    bond(c6, h);
+  }
+  return { id: "glucose", view: [-20, 22], atoms, bonds };
+}
+
+export const MOLECULES: MolDef[] = [water(), carbonDioxide(), methane(), ammonia(), oxygenGas(), hydrogenGas(), glucose()];
 
 /** The parts of a molecule: each element in the order it first appears, then the bonds. */
 export const partsOf = (m: MolDef): string[] => [...new Set(m.atoms.map((a) => ELEMENT[a.el].part)), "bonds"];

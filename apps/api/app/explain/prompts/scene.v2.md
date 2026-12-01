@@ -41,6 +41,7 @@ READY OBJECTS (object3d). When the question is about one of these things, use it
 - "ammonia" with parts: nitrogen, hydrogen, bonds
 - "oxygen-molecule" with parts: oxygen, bonds
 - "hydrogen-molecule" with parts: hydrogen, bonds
+- "glucose" with parts: carbon, oxygen, hydrogen, bonds
 For anything else, write a shape as described next.
 
 THE SHAPE LANGUAGE (object3d). A shape is {"version":1,"root":NODE}. A NODE is an object with a "kind" and its own keys. Units are free; the app rescales. y points up, angles are degrees.
