@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import * as three from "three";
 import { describe, expect, it } from "vitest";
 import { DEMO_OBJECTS, demoObjectWire } from "@/lib/jarvis/demo-shapes";
@@ -150,5 +152,12 @@ describe.each(PROCEDURAL.map((d) => [d.id, d] as const))("every built-by-maths o
     expect(sceneFromWire(w.scene)).not.toBeNull();
     expect(Object.keys(d!.parts).sort()).toEqual([...def.parts].sort());
     expect(w.scene.beats.some((b) => (b.acts?.length ?? 0) > 0)).toBe(true);
+  });
+});
+
+describe("the ready-object list is shared with the server", () => {
+  it("matches packages/shared/fixtures/scene_objects/objects.json exactly (same ids, same parts, same order)", () => {
+    const shared = JSON.parse(readFileSync(resolve(process.cwd(), "../../packages/shared/fixtures/scene_objects/objects.json"), "utf-8")) as Record<string, string[]>;
+    expect(Object.fromEntries(PROCEDURAL.map((p) => [p.id, [...p.parts]]))).toEqual(shared);
   });
 });

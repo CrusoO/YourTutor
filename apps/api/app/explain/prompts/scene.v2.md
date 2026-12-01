@@ -20,7 +20,8 @@ Output ONE JSON object and nothing else:
   "container": "name of the thing (structure only)",
   "left": "first thing (comparison only)",
   "right": "second thing (comparison only)",
-  "shape": { object3d only, see below },
+  "object": "object3d only: the id of a READY OBJECT (see below), instead of a shape",
+  "shape": { object3d only, see below; leave out when you use "object" },
   "items": [ { "part": "object3d only: a part id from the shape", "label": "2 to 4 words, 26 characters or fewer", "meaning": "one or two simple sentences, 240 characters or fewer", "when": "timeline only, 14 characters or fewer" } ],
   "rows": [ { "aspect": "26 characters or fewer", "left": "34 characters or fewer", "right": "34 characters or fewer", "meaning": "one or two simple sentences, 240 characters or fewer" } ],
   "narration": [ "flat kinds: one short spoken sentence per step, 220 characters or fewer" ]
@@ -28,6 +29,11 @@ Output ONE JSON object and nothing else:
 
 Rules for the flat kinds:
 - "narration" has exactly one sentence for each unit the diagram shows, in order: for "structure" one for the container then one per part; for "process" and "timeline" one per item; for "comparison" one per row (the first also introduces the two things).
+
+READY OBJECTS (object3d). When the question is about one of these things, use it: set "object" to its id, leave out "shape", and use exactly its part ids in "items" and in the beats (every part revealed once). It is a detailed, realistic model, much better than a shape you write.
+- "heart" with parts: right-atrium, right-ventricle, left-atrium, left-ventricle, aorta, pulmonary-artery, vena-cava
+- "lungs" with parts: trachea, right-lung, left-lung, diaphragm
+For anything else, write a shape as described next.
 
 THE SHAPE LANGUAGE (object3d). A shape is {"version":1,"root":NODE}. A NODE is an object with a "kind" and its own keys. Units are free; the app rescales. y points up, angles are degrees.
 - Solids: sphere {r}, box {size:[x,y,z]}, capsule {r,h}, cylinder {r,h}, cone {r,h} (wide at the bottom), torus {R,r}, ellipsoid {radii:[x,y,z]}. Sizes are 0.01 to 20.

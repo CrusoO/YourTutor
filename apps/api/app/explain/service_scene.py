@@ -21,6 +21,7 @@ from typing import Any
 
 from app.config import settings
 from app.explain import lesson_cache, scene_cache
+from app.explain.scene_objects import ready_objects
 from app.explain.service import Completer, ExplainProvider, Gate, precheck, unavailable
 from app.explain.shape_check import declared_parts, validate_shape
 from app.explain.story import extract_json
@@ -285,9 +286,19 @@ def _beats_3d(narration: Any, known: list[str], errs: list[str]) -> list[dict[st
 
 
 def _object3d(data: dict[str, Any], base: dict[str, Any], errs: list[str]) -> dict[str, Any] | None:
-    spec, shape_errors = validate_shape(data.get("shape"))
-    errs.extend(f"shape: {e}" for e in shape_errors)
-    known = declared_parts(spec) if spec is not None else []
+    named = data.get("object")
+    spec: dict[str, Any] | None = None
+    if isinstance(named, str) and data.get("shape") is None:
+        # a ready-made object by name: parts come from the shared list; the model draws nothing
+        ready = ready_objects()
+        if named not in ready:
+            errs.append("object: not one of the ready-made objects; write a shape instead.")
+        known = list(ready.get(named, ()))
+    else:
+        spec, shape_errors = validate_shape(data.get("shape"))
+        errs.extend(f"shape: {e}" for e in shape_errors)
+        known = declared_parts(spec) if spec is not None else []
+    ready_ok = isinstance(named, str) and named in ready_objects() and data.get("shape") is None
     if spec is not None and not _within(len(known), PARTS):
         errs.append(
             f"shape: must name {PARTS[0]} to {PARTS[1]} different parts with a part key, "
@@ -304,19 +315,21 @@ def _object3d(data: dict[str, Any], base: dict[str, Any], errs: list[str]) -> di
             pid = raw.get("part")
             label = _field(raw.get("label"), LABEL_MAX, f"{path}.label", errs)
             meaning = _field(raw.get("meaning"), MEANING_MAX, f"{path}.meaning", errs)
-            if not isinstance(pid, str) or (spec is not None and pid not in known):
+            if not isinstance(pid, str) or ((spec is not None or ready_ok) and pid not in known):
                 errs.append(f"{path}.part: must be a part name used in the shape.")
             elif any(p["id"] == pid for p in parts):
                 errs.append(f'{path}.part: "{pid}" is listed twice.')
             elif label is not None and meaning is not None:
                 parts.append({"id": pid, "label": label, "meaning": meaning})
-        if spec is not None:
+        if spec is not None or ready_ok:
             unlisted = [pid for pid in known if all(p["id"] != pid for p in parts)]
             if unlisted:
                 errs.append(f"items: no entry for these shape parts: {', '.join(unlisted)}.")
     beats = _beats_3d(data.get("narration"), known, errs)
-    if errs or spec is None or beats is None:
+    if errs or beats is None or (spec is None and not ready_ok):
         return None
+    if ready_ok:
+        return {**base, "object": named, "parts": parts, "beats": beats}
     return {**base, "shape": spec, "parts": parts, "beats": beats}
 
 
@@ -434,7 +447,10 @@ def _raw_from_scene(scene: dict[str, Any]) -> dict[str, Any] | None:
         parts = scene.get("parts")
         if not isinstance(parts, list) or not all(isinstance(p, dict) for p in parts):
             return None
-        raw["shape"] = scene.get("shape")
+        if isinstance(scene.get("object"), str):
+            raw["object"] = scene.get("object")
+        else:
+            raw["shape"] = scene.get("shape")
         raw["items"] = [
             {**{k: v for k, v in p.items() if k != "id"}, "part": p.get("id")} for p in parts
         ]

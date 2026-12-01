@@ -434,3 +434,58 @@ def test_a_saved_object3d_scene_revalidates_and_a_tampered_one_does_not() -> Non
     extra = copy.deepcopy(scene)
     extra["extra"] = 1
     assert ss.revalidate_scene(extra) is False
+
+
+# ── ready-made objects, named instead of drawn ───────────────────────────────
+
+
+def _ready(object_id: str = "lungs", **over: Any) -> dict[str, Any]:
+    from app.explain.scene_objects import ready_objects
+
+    parts = ready_objects()[object_id]
+    data: dict[str, Any] = {
+        "concept": "object3d",
+        "title": "How we breathe",
+        "object": object_id,
+        "items": [{"part": p, "label": p.replace("-", " "), "meaning": "A part."} for p in parts],
+        "narration": [
+            {
+                "say": f"This is the {p}.",
+                "reveals": [p],
+                **({"acts": [{"kind": "glow", "part": p}]} if i == 0 else {}),
+            }
+            for i, p in enumerate(parts)
+        ],
+    }
+    data.update(over)
+    return data
+
+
+def test_a_scene_can_name_a_ready_object_and_keeps_the_name() -> None:
+    scene, errs = ss.check_scene(_ready())
+    assert errs == [] and scene is not None
+    assert scene["object"] == "lungs" and "shape" not in scene
+    assert ss.revalidate_scene(scene)  # a saved scene still passes after the round trip
+
+
+def test_a_ready_object_name_we_do_not_have_is_refused() -> None:
+    scene, errs = ss.check_scene(_ready(object="dragon"))
+    assert scene is None and any("ready-made" in e for e in errs)
+
+
+def test_a_ready_object_scene_must_use_exactly_its_parts() -> None:
+    bad = _ready()
+    bad["items"][0]["part"] = "wing"
+    assert ss.check_scene(bad)[0] is None
+    short = _ready()
+    short["items"] = short["items"][:-1]
+    assert ss.check_scene(short)[0] is None
+
+
+def test_the_ready_object_list_matches_the_prompt() -> None:
+    from app.explain.scene_objects import ready_objects
+
+    text = ss.PROMPT_FILE.read_text(encoding="utf-8")
+    for oid, parts in ready_objects().items():
+        line = next(ln for ln in text.splitlines() if ln.startswith(f'- "{oid}" with parts:'))
+        assert [p.strip() for p in line.split("parts:")[1].split(",")] == list(parts)
