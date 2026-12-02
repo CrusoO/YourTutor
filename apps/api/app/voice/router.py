@@ -11,7 +11,10 @@ from pathlib import Path
 from fastapi import APIRouter, HTTPException, Response
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.auth.deps import ActorDep
+from app.auth.actor import Actor
+from app.auth.authz import FORBIDDEN
+from app.auth.consent import has_scope, is_guest
+from app.auth.deps import ActorDep, DbSession
 from app.config import settings
 from app.voice.service import MAX_CHARS, SpendLedger, VoiceService, VoiceUnavailable
 
@@ -38,12 +41,27 @@ def _service() -> VoiceService:
     )
 
 
+def voice_allowed(db: DbSession, actor: Actor) -> bool:
+    """Only a signed-in student whose guardian has given the tutoring consent, never a guest.
+
+    A guest has no guardian on record, so no consent for a speech service to process Brownie's
+    sentences. An admin may use it to test.
+    """
+    if actor.is_admin:
+        return True
+    if not actor.is_student or actor.student_id is None:
+        return False
+    return not is_guest(db, actor.student_id) and has_scope(db, actor.student_id, "tutoring")
+
+
 def get_service() -> VoiceService:
     return _service()
 
 
 @router.post("/speak")
-def speak(body: SpeakIn, actor: ActorDep) -> Response:
+def speak(body: SpeakIn, actor: ActorDep, db: DbSession) -> Response:
+    if not voice_allowed(db, actor):
+        raise FORBIDDEN
     try:
         audio = get_service().speak(body.text, body.lang)
     except VoiceUnavailable as exc:
