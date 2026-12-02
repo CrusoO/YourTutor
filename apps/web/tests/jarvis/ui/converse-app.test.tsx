@@ -76,6 +76,34 @@ describe("a live conversation turn", () => {
     expect(converse.mock.calls[0][2]).toEqual(expect.any(Array)); // the conversation so far goes with it
   });
 
+  it("a question asked in the middle of a lesson keeps the picture open, so Brownie can point at it", async () => {
+    window.localStorage.setItem("yt_jarvis_converse", "1");
+    const base = fakeDeps();
+    let calls = 0;
+    const converse = fakeConverse(turn({ intent: "part", say: ["The valve keeps blood moving one way."] }));
+    const user = userEvent.setup();
+    render(<JarvisApp deps={{ ...base, converse, route: (t, c) => (++calls === 1 ? base.route(t, c) : concept) }} />);
+    await say(user, "first problem");
+    await user.click(await screen.findByRole("button", { name: "Yes, that is right" }));
+    expect(await screen.findByTestId("jv-figure")).toBeInTheDocument();
+    await say(user, "I do not understand this part");
+    await waitFor(() => expect(converse).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(screen.getByTestId("jv-thread")).toHaveTextContent("The valve keeps blood moving one way."));
+    expect(screen.getByTestId("jv-figure")).toBeInTheDocument(); // the picture is still there
+  });
+
+  it("a new problem typed in the middle of a lesson still ends the old lesson", async () => {
+    window.localStorage.setItem("yt_jarvis_converse", "1");
+    const base = fakeDeps();
+    const user = userEvent.setup();
+    render(<JarvisApp deps={{ ...base, converse: fakeConverse() }} />);
+    await say(user, "first problem");
+    await user.click(await screen.findByRole("button", { name: "Yes, that is right" }));
+    expect(await screen.findByTestId("jv-figure")).toBeInTheDocument();
+    await say(user, "second problem");
+    await waitFor(() => expect(screen.queryByTestId("jv-figure")).toBeNull());
+  });
+
   it("a no keeps the older tap-to-ask flow and sends nothing", async () => {
     const converse = fakeConverse();
     const user = userEvent.setup();

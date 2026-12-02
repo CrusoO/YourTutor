@@ -471,6 +471,11 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
     setLesson(null);
     setSession(null);
   }
+  /** Stops the lesson's narration but leaves its picture open, for a question Brownie answers about what is on screen. */
+  function pauseLesson() {
+    runnerRef.current?.dispose();
+    runnerRef.current = null;
+  }
 
   function reset() {
     epochRef.current++;
@@ -581,6 +586,12 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
     try {
       const r = await deps.route(text, { screen: await screen(), prefer });
       if (epoch !== epochRef.current || !alive.current) return;
+      const talk = canConverse && readChoice(CONVERSE_KEY) !== false && (r.kind === "concept" || (r.kind === "unsure" && r.reason === "no_family" && !findGap(text)));
+      if (talk) pauseLesson();
+      else {
+        endLesson();
+        practiceRef.current = 0;
+      }
       if (r.kind === "solve" && r.problem) afterProblem(r.problem);
       else if (r.kind === "ambiguous" && r.choices?.length) {
         setStage({ k: "choose", choices: r.choices });
@@ -975,9 +986,8 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
       if (top) return pickTopic(top.id);
       if (!/\d/.test(text) && text.trim().split(/\s+/).length <= 3) return tell(say("ui.topic.unknown"));
     }
-    // Anything else is a new message: the old lesson stays in the thread as history and a new one can start.
-    endLesson();
-    practiceRef.current = 0;
+    // Anything else is a new message. The route decides: a new problem ends the old lesson (it stays in the thread as history),
+    // while a question for Brownie's AI keeps the picture open so it can be pointed at (see route).
     typedRef.current = text;
     setError(null);
     void route(text);
