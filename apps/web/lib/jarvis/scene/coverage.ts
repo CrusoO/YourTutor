@@ -28,15 +28,20 @@ const normalise = (text: string): string =>
  * with the most matches wins and a tie goes to the first listed, so the answer is the same every time.
  */
 export function findGap(text: string): Gap | null {
+  return findGapScored(text)?.gap ?? null;
+}
+
+/** The same, with how strong the match is: a phrase ("glass prism") counts double a single word, so a specific name can be told from a shared word. */
+export function findGapScored(text: string): { gap: Gap; score: number } | null {
   if (typeof text !== "string" || !text.trim()) return null;
   const hay = normalise(text);
   let best: { row: Row; n: number } | null = null;
   for (const row of ROWS) {
     if (!isUndrawn(row) || !row.words?.length || !row.name) continue;
-    const n = row.words.filter((w) => hay.includes(normalise(w))).length;
+    const n = row.words.reduce((sum, w) => (hay.includes(normalise(w)) ? sum + (w.includes(" ") ? 2 : 1) : sum), 0);
     if (n > 0 && (!best || n > best.n)) best = { row, n };
   }
-  return best ? { topicId: best.row.topicId, name: best.row.name! } : null;
+  return best ? { gap: { topicId: best.row.topicId, name: best.row.name! }, score: best.n } : null;
 }
 
 /** Every topic id the list knows: the only ids a request to the team may carry. */

@@ -10,6 +10,7 @@ import BrownieHang from "./BrownieHang";
 import ChatTop from "./ChatTop";
 import Rail from "./Rail";
 import { boardProgress, boardScript } from "@/lib/jarvis/ui/board-script";
+import { startRoute } from "@/lib/jarvis/ui/start-route";
 import StageModes, { type StageMode } from "./StageModes";
 import VideoStage from "./VideoStage";
 import WhiteBoard from "./WhiteBoard";
@@ -804,10 +805,14 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
     }
     // At the start, a short "maths" or "I want to learn light" picks the subject or the topic.
     if (st.k === "welcome") {
-      const top = matchTopic(text);
-      if (top) return pickTopic(top.id);
-      const sub = matchSubject(text);
-      if (sub) return pickSubject(sub);
+      const start = startRoute(text);
+      if (start.k === "gap") {
+        typedRef.current = text; // kept so a "tell the team" request can say what was asked
+        setError(null);
+        return showGap(start.gap);
+      }
+      if (start.k === "topic") return pickTopic(start.id);
+      if (start.k === "subject") return pickSubject(start.id);
     }
     if (st.k === "topic") {
       const top = matchTopic(text, st.subject);

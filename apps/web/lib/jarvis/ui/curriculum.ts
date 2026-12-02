@@ -98,13 +98,13 @@ TOPICS.push(
   explainer("watercycle", "other", ["water", "evaporation", "condensation", "precipitation", "rain", "cycle"]),
   explainer("inventions", "other", ["inventions", "invention", "timeline", "history", "inventors"]),
   explainer("circuit3d", "physics", ["bulb", "battery", "switch", "wires"]),
-  explainer("plantcell3d", "biology", ["chloroplast", "chloroplasts", "vacuole", "plant", "wall"]),
-  explainer("animalcell3d", "biology", ["cell", "cells", "organelle", "organelles", "nucleus", "mitochondria", "membrane", "cytoplasm", "golgi", "lysosome", "lysosomes", "reticulum", "endoplasmic", "animal"]),
+  explainer("plantcell3d", "biology", ["chloroplast", "chloroplasts", "vacuole", "plant", "wall", "plant cell", "plant cells"]),
+  explainer("animalcell3d", "biology", ["cell", "cells", "organelle", "organelles", "nucleus", "mitochondria", "membrane", "cytoplasm", "golgi", "lysosome", "lysosomes", "reticulum", "endoplasmic", "animal", "animal cell", "animal cells"]),
   explainer("heart3d", "biology", ["heart", "cardiac", "atrium", "ventricle", "aorta", "pulse", "heartbeat"]),
   explainer("lungs3d", "biology", ["lungs", "lung", "breathing", "respiration", "diaphragm", "trachea", "windpipe"]),
   explainer("earth3d", "other", ["earth", "crust", "mantle", "core", "layers", "planet"]),
   explainer("atom3d", "chemistry", ["atom", "atoms", "proton", "protons", "neutron", "neutrons", "electron", "electrons", "nucleus"]),
-  explainer("water3d", "chemistry", ["molecule", "molecules", "h2o", "oxygen", "hydrogen"]),
+  explainer("water3d", "chemistry", ["h2o", "oxygen", "hydrogen", "water molecule", "water molecules"]),
   explainer("flower3d", "biology", ["flower", "flowers", "petal", "petals", "stamen", "pollen", "sepal"]),
   explainer("solar3d", "physics", ["moon", "sun", "seasons", "orbit", "tilt", "solar", "day", "night"]),
   explainer("lever3d", "physics", ["lever", "levers", "fulcrum", "pivot", "machine", "machines"]),
@@ -166,12 +166,19 @@ export function matchSubject(text: string): SubjectId | null {
 
 /** Reads a short message as a topic, e.g. "light" or "I want to learn about mirrors". Limited to the subject when one is given. */
 export function matchTopic(text: string, subject?: SubjectId): Topic | null {
+  return matchTopicScored(text, subject)?.t ?? null;
+}
+
+/** The same, with the strength of the match (a phrase counts double a word). */
+export function matchTopicScored(text: string, subject?: SubjectId): { t: Topic; n: number } | null {
   const w = words(text);
   if (!w.length || w.length > 7 || /\d/.test(text)) return null;
   const pool = TOPICS.filter((t) => !subject || t.subject === subject);
+  const hay = ` ${w.join(" ")} `;
+  // a word with a space in it is a phrase ("plant cell"): it counts double, so a specific phrase beats a tie on one shared word
   const scored = pool
-    .map((t) => ({ t, n: w.filter((x) => t.words.includes(x)).length }))
+    .map((t) => ({ t, n: w.filter((x) => t.words.includes(x)).length + 2 * t.words.filter((p) => p.includes(" ") && hay.includes(` ${p} `)).length }))
     .filter((s) => s.n > 0)
     .sort((a, b) => b.n - a.n);
-  return scored[0]?.t ?? null;
+  return scored[0] ?? null;
 }
