@@ -169,3 +169,68 @@ def test_a_greeting_or_small_talk_is_not_followed_by_a_forced_question(
 ) -> None:
     fake(monkeypatch, json.dumps({"intent": "smalltalk", "say": ["Hello there."], "actions": []}))
     assert service_converse.build_converse("hello", "en", [], ON, SCREEN)["actions"] == []
+
+
+# ---- drawing: only when asked for, and only when the server has it switched on ----
+
+from app.explain.service_converse import draw_asked  # noqa: E402
+
+DRAW_TURN = json.dumps(
+    {
+        "intent": "explain",
+        "say": ["Here is a rocket."],
+        "actions": [{"t": "draw", "topic": "a rocket"}],
+    }
+)
+CAN_DRAW = ScreenContext(can_draw=True)
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "draw a rocket for me",
+        "can you sketch it",
+        "show me a diagram",
+        "please show me a picture of it",
+        "इसे बनाओ",
+    ],
+)
+def test_asking_for_a_drawing_counts(question: str) -> None:
+    assert draw_asked(question, [])
+
+
+def test_a_short_yes_counts_only_straight_after_an_offer_to_draw() -> None:
+    offer = [{"role": "assistant", "content": "Would you like me to draw a rocket?"}]
+    other = [{"role": "assistant", "content": "A rocket pushes gas out of the back."}]
+    assert draw_asked("yes please", offer)
+    assert not draw_asked("yes please", other)
+    assert not draw_asked(
+        "yes please, and also tell me all about the engines and the fuel and the history", offer
+    )
+
+
+def test_a_draw_action_the_learner_did_not_ask_for_is_dropped(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(settings, "explain_scene_enabled", True)
+    fake(monkeypatch, DRAW_TURN)
+    out = service_converse.build_converse("explain how a rocket works", "en", [], ON, CAN_DRAW)
+    assert [a for a in out["actions"] if a["t"] == "draw"] == []
+
+
+def test_a_draw_action_the_learner_asked_for_is_kept(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(settings, "explain_scene_enabled", True)
+    fake(monkeypatch, DRAW_TURN)
+    out = service_converse.build_converse("please draw that for me", "en", [], ON, CAN_DRAW)
+    assert [a for a in out["actions"] if a["t"] == "draw"] == [{"t": "draw", "topic": "a rocket"}]
+
+
+def test_when_the_server_has_drawing_off_the_model_is_told_and_a_draw_action_is_dropped(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(settings, "explain_scene_enabled", False)
+    seen: list[tuple[str, str]] = []
+    fake(monkeypatch, DRAW_TURN, seen)
+    out = service_converse.build_converse("please draw that for me", "en", [], ON, CAN_DRAW)
+    assert "Drawing a new picture is not available" in seen[0][0]
+    assert [a for a in out["actions"] if a["t"] == "draw"] == []

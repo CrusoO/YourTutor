@@ -8,9 +8,11 @@ are dropped.
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 from typing import Any
 
+from app.config import settings
 from app.conversation.voice import Register
 from app.explain.converse import ScreenContext, parse_turn, turn_rule
 from app.explain.service import Gate, unavailable
@@ -37,6 +39,35 @@ def ensure_followup(turn: dict[str, Any], language: str) -> dict[str, Any]:
     }
 
 
+_ASKS_TO_DRAW = re.compile(
+    r"\b(draw|sketch|diagram|illustrat\w*|picture|visuali[sz]e|paint|show me|whiteboard)\b"
+    r"|बनाओ|बनाइए|चित्र|दिखाओ|दिखाइए",
+    re.IGNORECASE,
+)
+_SAYS_YES = re.compile(
+    r"^\W*(yes|yeah|yep|yup|ok|okay|sure|please|go ahead|do it|sounds good|हाँ|हां|ठीक)\b",
+    re.IGNORECASE,
+)
+_OFFERED_TO_DRAW = re.compile(
+    r"\b(draw|sketch|picture|diagram|show you|illustrat\w*)\b|बना|चित्र|दिखा",
+    re.IGNORECASE,
+)
+
+
+def draw_asked(question: str, history: list[dict[str, Any]]) -> bool:
+    """Whether the learner asked for a drawing, or said yes to Brownie's offer of one.
+
+    A drawing costs a model call and replaces what is on the stage, so it is never started on the
+    model's own initiative: the words must be the learner's (or a short yes straight after an offer).
+    """
+    if _ASKS_TO_DRAW.search(question):
+        return True
+    if len(question.split()) <= 8 and _SAYS_YES.search(question):
+        last = next((m["content"] for m in reversed(history) if m.get("role") == "assistant"), "")
+        return bool(_OFFERED_TO_DRAW.search(str(last)))
+    return False
+
+
 def build_converse(
     question: str,
     language: str,
@@ -51,6 +82,10 @@ def build_converse(
     refuses what is harmful, sexual or hateful, and a distress message gets the distress reply
     before any model call.
     """
+    # Drawing is possible only when the page can do it AND the server has model-drawn scenes on.
+    screen = screen.model_copy(
+        update={"can_draw": screen.can_draw and settings.explain_scene_enabled}
+    )
     prepared = prepare_chat(
         question,
         language,
@@ -76,5 +111,7 @@ def build_converse(
     turn = parse_turn(text, screen)
     if turn is None:
         return unavailable("checks")
+    if not draw_asked(question, history):
+        turn["actions"] = [a for a in turn["actions"] if a["t"] != "draw"]
     turn["language"] = prepared.language
     return ensure_followup(turn, prepared.language)

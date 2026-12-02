@@ -254,3 +254,48 @@ def test_the_instruction_forbids_claiming_what_was_not_done() -> None:
     assert "Never describe a drawing or a board you did not make" in rule
     assert "The stage can show: board." in rule
     assert "The stage can show: unknown." in turn_rule(ScreenContext())
+
+
+# ---- a reply with code in it is never read out ----
+
+
+def test_a_sentence_before_the_json_is_ignored_and_the_json_is_used() -> None:
+    text = "Sorry about that.\n\n" + reply(
+        say=["I have opened the board."], actions=[{"t": "stage", "mode": "video"}]
+    )
+    out = parse_turn(text, HEART)
+    assert out is not None and out["say"] == ["I have opened the board."]
+
+
+def test_a_note_after_the_json_with_braces_in_it_does_not_break_it() -> None:
+    out = parse_turn(reply(say=["All good."]) + "\n\nNote: the {stage} is open.", HEART)
+    assert out is not None and out["say"] == ["All good."]
+
+
+def test_a_cut_off_reply_keeps_the_complete_sentences_and_never_shows_the_code() -> None:
+    cut = (
+        '{"intent":"open","say":["Sure, I will open the board now.",'
+        '"Tell me if you can see it.","And then we can dra'
+    )
+    out = parse_turn(cut, HEART)
+    assert out is not None
+    assert out["say"] == ["Sure, I will open the board now.", "Tell me if you can see it."]
+    assert out["actions"] == []
+    assert not any("{" in s or '"' in s for s in out["say"])
+
+
+def test_damaged_json_with_only_words_before_it_says_those_words() -> None:
+    out = parse_turn(
+        'Sorry, my last reply was wrong. I am bringing up the board. {"intent": "open", "say": [',
+        HEART,
+    )
+    assert out is not None
+    assert out["say"] == ["Sorry, my last reply was wrong.", "I am bringing up the board."]
+
+
+def test_nothing_that_looks_like_code_is_ever_said() -> None:
+    assert parse_turn('{"intent":"open","say":[', HEART) is None
+    assert parse_turn('{"say": ["' + "word " * 40 + '"]', HEART) is None
+    for text in ('{"intent":"x"', 'Here {"actions":[{"t":"do"'):
+        out = parse_turn(text, HEART)
+        assert out is None or not any("{" in s for s in out["say"])

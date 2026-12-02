@@ -167,15 +167,52 @@ _FENCE = re.compile(r"^```(?:json)?\s*|\s*```$", re.IGNORECASE)
 
 
 def _extract_json(text: str) -> dict[str, Any] | None:
+    """The first JSON object in the reply that looks like a turn, wherever it sits.
+
+    The model sometimes writes a sentence before the JSON or a note after it, so each `{` is tried
+    in turn and the text after a complete object is ignored.
+    """
     cleaned = _FENCE.sub("", text.strip())
-    start, end = cleaned.find("{"), cleaned.rfind("}")
-    if start == -1 or end <= start:
+    decoder = json.JSONDecoder()
+    pos = cleaned.find("{")
+    while pos != -1:
+        try:
+            value, _ = decoder.raw_decode(cleaned[pos:])
+        except ValueError:
+            value = None
+        if isinstance(value, dict) and ("say" in value or "intent" in value):
+            return value
+        pos = cleaned.find("{", pos + 1)
+    return None
+
+
+_LOOKS_LIKE_JSON = re.compile(r'\{\s*"(?:intent|say|actions)"')
+
+
+def _salvage(text: str) -> list[str] | None:
+    """The complete sentences of a damaged JSON reply (cut off, or with a stray character).
+
+    Reads the strings inside `"say": [ ... ]` one by one and stops at the first one that is not
+    complete, so a learner still gets what was whole and never sees the code.
+    """
+    match = re.search(r'"say"\s*:\s*\[', text)
+    if not match:
         return None
-    try:
-        value = json.loads(cleaned[start : end + 1])
-    except ValueError:
-        return None
-    return value if isinstance(value, dict) else None
+    decoder = json.JSONDecoder()
+    pos, out = match.end(), []
+    while True:
+        while pos < len(text) and text[pos] in " \t\r\n,":
+            pos += 1
+        if pos >= len(text) or text[pos] != '"':
+            break
+        try:
+            value, used = decoder.raw_decode(text[pos:])
+        except ValueError:
+            break  # a sentence that was cut off is not said
+        if isinstance(value, str):
+            out.append(value)
+        pos += used
+    return out or None
 
 
 _SENTENCE = re.compile(r"(?<=[.!?।])\s+")
@@ -256,7 +293,13 @@ def parse_turn(text: str, ctx: ScreenContext) -> dict[str, Any] | None:
     """
     data = _extract_json(text)
     if data is None:
-        say = _speak(text)
+        # Not a usable JSON turn. Anything that looks like code is never said: take the complete
+        # sentences out of it if there are any, otherwise only the plain words written before it.
+        code = _LOOKS_LIKE_JSON.search(text)
+        if code:
+            say = _speak(_salvage(text)) or _speak(text[: code.start()])
+        else:
+            say = _speak(text)
         return {"kind": "turn", "intent": "explain", "say": say, "actions": []} if say else None
     say = _speak(data.get("say"))
     actions = _actions(data.get("actions"), ctx, len(say))
