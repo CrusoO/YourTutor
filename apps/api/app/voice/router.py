@@ -7,8 +7,9 @@ from __future__ import annotations
 
 from functools import lru_cache
 from pathlib import Path
+from typing import Annotated
 
-from fastapi import APIRouter, HTTPException, Response
+from fastapi import APIRouter, Header, HTTPException, Response
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.auth.actor import Actor
@@ -41,17 +42,22 @@ def _service() -> VoiceService:
     )
 
 
-def voice_allowed(db: DbSession, actor: Actor) -> bool:
-    """Only a signed-in student whose guardian has given the tutoring consent, never a guest.
+def voice_allowed(db: DbSession, actor: Actor, notice_accepted: bool) -> bool:
+    """Anyone who has seen and accepted the on-device voice notice may use it, guest or not.
 
-    A guest has no guardian on record, so no consent for a speech service to process Brownie's
-    sentences. An admin may use it to test.
+    A signed-in learner also needs the tutoring consent on record, which for a minor is the
+    guardian's. A guest has no consent record (and may be anyone), so the notice, which says the
+    sentence goes to a speech service and asks a minor to have a guardian's OK, is what they accept.
+    The notice is self-declared on the device, so it is a lighter gate than the guardian consent.
+    An admin may test without it.
     """
     if actor.is_admin:
         return True
-    if not actor.is_student or actor.student_id is None:
+    if not notice_accepted or not actor.is_student or actor.student_id is None:
         return False
-    return not is_guest(db, actor.student_id) and has_scope(db, actor.student_id, "tutoring")
+    if is_guest(db, actor.student_id):
+        return True
+    return has_scope(db, actor.student_id, "tutoring")
 
 
 def get_service() -> VoiceService:
@@ -59,8 +65,13 @@ def get_service() -> VoiceService:
 
 
 @router.post("/speak")
-def speak(body: SpeakIn, actor: ActorDep, db: DbSession) -> Response:
-    if not voice_allowed(db, actor):
+def speak(
+    body: SpeakIn,
+    actor: ActorDep,
+    db: DbSession,
+    x_voice_notice: Annotated[str | None, Header()] = None,
+) -> Response:
+    if not voice_allowed(db, actor, x_voice_notice == "1"):
         raise FORBIDDEN
     try:
         audio = get_service().speak(body.text, body.lang)

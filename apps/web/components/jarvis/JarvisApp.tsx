@@ -30,7 +30,7 @@ import { buildDragMap } from "@/lib/jarvis/ui/drag";
 import { Listener, listenSupported, type ListenError, type MicEngine } from "@/lib/jarvis/ui/listen";
 import { DOWNLOAD_MB_ASR, LocalListener, localAsrCapable } from "@/lib/jarvis/ui/local-listen";
 import { DOWNLOAD_MB, neuralCapable, type NeuralState } from "@/lib/jarvis/ui/neural";
-import { LOCAL_LISTEN_KEY, MIC_OK_KEY, NEURAL_KEY, PACE_KEY, readChoice, readFlag, SLOW_RATE, TUTOR_ON_KEY, VOICE_KEY, writeFlag } from "@/lib/jarvis/ui/prefs";
+import { LIVE_VOICE_KEY, LOCAL_LISTEN_KEY, MIC_OK_KEY, NEURAL_KEY, PACE_KEY, readChoice, readFlag, SLOW_RATE, TUTOR_ON_KEY, VOICE_KEY, writeFlag } from "@/lib/jarvis/ui/prefs";
 import { LessonRunner } from "@/lib/jarvis/ui/runner";
 import { Speaker } from "@/lib/jarvis/ui/speech";
 import type { JarvisDeps } from "@/lib/jarvis/ui/deps";
@@ -121,6 +121,8 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
   const [localPct, setLocalPct] = useState<number | null>(null);
   const [neuralOffer, setNeuralOffer] = useState(false); // the one-time offer to download the natural voice
   const [neuralPct, setNeuralPct] = useState<number | null>(null); // download progress while it loads
+  const [liveOffer, setLiveOffer] = useState(false); // the one-time notice before the made-to-order voice is used
+  const liveRef = useRef<LiveVoice | null>(null); // made when the build turns it on; attached to the speaker only after a yes
   const neuralWanted = useRef(false); // this device can run it and the switch is on
   const [sending, setSending] = useState(false);
   const [draft, setDraft] = useState("");
@@ -183,6 +185,13 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [msgs.length, voiceReady]);
 
+  // The notice about the made-to-order voice, once, after the conversation has started (never on the first hello).
+  useEffect(() => {
+    if (!liveRef.current || liveOffer || msgs.length < 3 || !voiceReady) return;
+    if (readChoice(LIVE_VOICE_KEY) === null) setLiveOffer(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [msgs.length, voiceReady]);
+
   // time in view, counted in half-minutes; the nudge fires from nudgeRef when Brownie is free
   useEffect(() => {
     let active = 0;
@@ -232,7 +241,11 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
     const liveBudget = Number(process.env.NEXT_PUBLIC_LIVE_VOICE_MONTHLY_CHARS);
     if (liveOn && liveBudget > 0 && canSpeak) {
       const store = { get: (k: string) => { try { return window.localStorage.getItem(k); } catch { return null; } }, set: (k: string, v: string) => { try { window.localStorage.setItem(k, v); } catch { /* storage blocked: the budget then lasts one visit */ } } };
-      speaker.useLive(new LiveVoice(httpFetchAudio(authFetch), { monthlyChars: liveBudget, store }));
+      // every request carries the learner's acceptance of the notice; the server refuses without it
+      const send = (path: string, init: RequestInit) =>
+        authFetch(path, { ...init, headers: { ...(init.headers as Record<string, string>), "x-voice-notice": "1" } });
+      liveRef.current = new LiveVoice(httpFetchAudio(send), { monthlyChars: liveBudget, store });
+      if (readChoice(LIVE_VOICE_KEY) === true) speaker.useLive(liveRef.current);
     }
     // The natural voice: only offered where it is likely to run well. A learner who said yes before gets it loaded quietly.
     const nv = deps.neural;
@@ -1617,6 +1630,34 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
               <p className="jv-prep" role="status" data-testid="jv-local-progress">
                 {copy(say("ui.local.progress", { pct: localPct }))}
               </p>
+            ) : null}
+            {liveOffer ? (
+              <div className="jv-notice" role="group" aria-label={copy(say("ui.live.notice.label"))} data-testid="jv-live-notice">
+                <p>{copy(say("ui.live.notice"))}</p>
+                <div className="jv-acts">
+                  <button
+                    type="button"
+                    className="jv-btn pri"
+                    onClick={() => {
+                      writeFlag(LIVE_VOICE_KEY, true);
+                      setLiveOffer(false);
+                      if (liveRef.current) speaker.useLive(liveRef.current);
+                    }}
+                  >
+                    {copy(say("ui.live.yes"))}
+                  </button>
+                  <button
+                    type="button"
+                    className="jv-btn sec"
+                    onClick={() => {
+                      writeFlag(LIVE_VOICE_KEY, false);
+                      setLiveOffer(false);
+                    }}
+                  >
+                    {copy(say("ui.live.no"))}
+                  </button>
+                </div>
+              </div>
             ) : null}
             {neuralOffer && neuralPct === null ? (
               <div className="jv-notice" role="group" aria-label={copy(say("ui.neural.notice.label"))} data-testid="jv-neural-notice">

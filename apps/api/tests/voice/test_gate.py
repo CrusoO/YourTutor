@@ -1,4 +1,4 @@
-"""Who may reach the speech service: a guardian-consented student or an admin, never a guest."""
+"""Who may reach the speech service: anyone who accepted the notice, plus tutoring consent."""
 
 from __future__ import annotations
 
@@ -10,8 +10,10 @@ import pytest
 from app.auth.actor import Actor
 from app.voice import router as voice_router
 
+DB: Any = object()
 
-def student() -> Actor:
+
+def learner() -> Actor:
     return Actor(role="student", student_id=uuid.uuid4())
 
 
@@ -23,21 +25,27 @@ def consent(monkeypatch: pytest.MonkeyPatch) -> dict[str, bool]:
     return state
 
 
-def test_a_consented_student_may(consent: dict[str, bool]) -> None:
-    db: Any = object()
-    assert voice_router.voice_allowed(db, student())
+def test_a_consented_learner_who_accepted_the_notice_may(consent: dict[str, bool]) -> None:
+    assert voice_router.voice_allowed(DB, learner(), True)
 
 
-def test_a_guest_may_not(consent: dict[str, bool]) -> None:
+def test_nobody_but_an_admin_may_without_the_notice(consent: dict[str, bool]) -> None:
+    assert not voice_router.voice_allowed(DB, learner(), False)
     consent["guest"] = True
-    assert not voice_router.voice_allowed(object(), student())  # type: ignore[arg-type]
+    assert not voice_router.voice_allowed(DB, learner(), False)
+    assert voice_router.voice_allowed(DB, Actor(role="admin"), False)
 
 
-def test_a_student_without_the_guardian_consent_may_not(consent: dict[str, bool]) -> None:
+def test_a_guest_may_after_accepting_the_notice(consent: dict[str, bool]) -> None:
+    consent["guest"] = True
+    consent["scope"] = False  # a guest has no consent record, and that is fine
+    assert voice_router.voice_allowed(DB, learner(), True)
+
+
+def test_a_signed_in_learner_without_the_tutoring_consent_may_not(consent: dict[str, bool]) -> None:
     consent["scope"] = False
-    assert not voice_router.voice_allowed(object(), student())  # type: ignore[arg-type]
+    assert not voice_router.voice_allowed(DB, learner(), True)
 
 
-def test_an_admin_may_test_and_other_roles_may_not(consent: dict[str, bool]) -> None:
-    assert voice_router.voice_allowed(object(), Actor(role="admin"))  # type: ignore[arg-type]
-    assert not voice_router.voice_allowed(object(), Actor(role="parent"))  # type: ignore[arg-type]
+def test_other_roles_may_not(consent: dict[str, bool]) -> None:
+    assert not voice_router.voice_allowed(DB, Actor(role="parent"), True)
