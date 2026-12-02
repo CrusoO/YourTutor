@@ -1,6 +1,6 @@
 import { JARVIS_CSS } from "@/lib/jarvis/ui/css";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { parseAttempt } from "@/lib/jarvis/ui/attempt";
+import { parseAttempt, readReply } from "@/lib/jarvis/ui/attempt";
 import { buildDragMap, keyValue, snap, valueAtX } from "@/lib/jarvis/ui/drag";
 import { LessonRunner } from "@/lib/jarvis/ui/runner";
 import { FALLBACK_RULES, loadScreen, screenFromRules } from "@/lib/jarvis/ui/screen";
@@ -27,8 +27,23 @@ describe("parseAttempt", () => {
   it("takes the SI unit as it is", () => {
     expect(parseAttempt("0.12 m", cm)).toBe(0.12);
   });
-  it("is unreadable for words, other units and two numbers", () => {
-    expect(parseAttempt("twelve", cm)).toBeNull();
+  it("reads number words, filler and units of the same kind", () => {
+    expect(parseAttempt("twelve", cm)).toBe(0.12);
+    expect(parseAttempt("it is about twenty five", cm)).toBe(0.25);
+    expect(parseAttempt("two point five cm", cm)).toBe(0.025);
+    expect(parseAttempt("the answer is 3 cm.", cm)).toBe(0.03);
+    expect(parseAttempt("30 mm", cm)).toBeCloseTo(0.03);
+    expect(parseAttempt("1200 mA", { unit: "A", displayUnit: "A", scale: 1 })).toBeCloseTo(1.2);
+    expect(parseAttempt("half", { unit: "A", displayUnit: "A", scale: 1 })).toBe(0.5);
+  });
+  it("tells an answer from 'I don't know', a hint request, a question and a wrong unit", () => {
+    expect(readReply("I don't know", cm)).toEqual({ k: "stuck" });
+    expect(readReply("no idea", cm)).toEqual({ k: "stuck" });
+    expect(readReply("can I get a hint", cm)).toEqual({ k: "hint" });
+    expect(readReply("why does a mirror flip things", cm)).toEqual({ k: "words" });
+    expect(readReply("12 kg", cm)).toEqual({ k: "wrongUnit" });
+  });
+  it("is unreadable for other units and two numbers", () => {
     expect(parseAttempt("12 kg", cm)).toBeNull();
     expect(parseAttempt("12 and 13", cm)).toBeNull();
     expect(parseAttempt("", cm)).toBeNull();

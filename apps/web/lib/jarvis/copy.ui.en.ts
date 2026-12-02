@@ -278,6 +278,7 @@ export const uiCopy: Record<string, string> = {
   "ui.attempt.placeholder": "Type a number",
   "ui.attempt.send": "Check my answer",
   "ui.attempt.unreadable": "I could not read that as a number. Type just the number, for example 12.",
+  "ui.attempt.wrongunit": "That looks like a different kind of unit from the one I asked for. Check the unit in the question and try again, or type hint.",
   "ui.missing.unreadable": "I could not read that as a number. Type just the number, for example 12.",
 
   "ui.confirm.yes": "Yes, that is right",

@@ -203,7 +203,7 @@ describe("conversation thread", () => {
     render(<JarvisApp deps={fakeDeps()} />);
     await typeAndSend(user, "missing number");
     await waitFor(() => expect(line()).toHaveTextContent("How far is the candle, in cm?"));
-    await user.type(screen.getByLabelText("Your answer"), "words{Enter}");
+    await user.type(screen.getByLabelText("Your answer"), "12 and 13{Enter}");
     expect(screen.getByRole("alert")).toHaveTextContent(/could not read that as a number/);
     await user.type(screen.getByLabelText("Your answer"), "30 cm{Enter}");
     await waitFor(() => expect(line()).toHaveTextContent("I read:"));
@@ -238,12 +238,33 @@ describe("conversation thread", () => {
     await typeAndSend(user, "x");
     await yes(user);
     expect(line()).toHaveTextContent("How far is the image?");
-    await user.type(screen.getByLabelText("Your answer in cm"), "abc{Enter}");
+    await user.type(screen.getByLabelText("Your answer in cm"), "12 and 13{Enter}");
     expect(screen.getByRole("alert")).toHaveTextContent(/could not read/);
     expect(line()).toHaveTextContent("Not a number yet");
     await user.type(screen.getByLabelText("Your answer in cm"), "30 cm{Enter}");
     await waitFor(() => expect(line()).toHaveTextContent("Closer means bigger."));
     expect(deps.learnerFake.saved).toHaveLength(1);
+  });
+
+  it("accepts a number in words and a unit of the same kind in an answer", async () => {
+    const user = userEvent.setup();
+    const deps = fakeDeps({}, "attempt");
+    render(<JarvisApp deps={deps} />);
+    await typeAndSend(user, "x");
+    await yes(user);
+    await user.type(screen.getByLabelText("Your answer in cm"), "it is about thirty{Enter}");
+    await waitFor(() => expect(line()).toHaveTextContent("Closer means bigger."));
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("treats a question typed instead of an answer as a new message, not a failed number", async () => {
+    const user = userEvent.setup();
+    render(<JarvisApp deps={fakeDeps({}, "attempt")} />);
+    await typeAndSend(user, "x");
+    await yes(user);
+    await user.type(screen.getByLabelText("Your answer in cm"), "second problem{Enter}");
+    expect(screen.queryByRole("alert")).toBeNull();
+    await waitFor(() => expect(screen.getByTestId("jv-thread")).toHaveTextContent("second problem"));
   });
 
   it("starts a new lesson when a new problem is typed, and the old one stays in the history", async () => {

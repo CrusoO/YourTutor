@@ -16,7 +16,7 @@ import { startRoute } from "@/lib/jarvis/ui/start-route";
 import StageModes, { type StageMode } from "./StageModes";
 import VideoStage from "./VideoStage";
 import WhiteBoard from "./WhiteBoard";
-import { parseAttempt } from "@/lib/jarvis/ui/attempt";
+import { readReply } from "@/lib/jarvis/ui/attempt";
 import { isAskable, partSay } from "@/lib/jarvis/parts";
 import { sceneProblem } from "@/lib/jarvis/scene/family";
 import type { DrawResult } from "@/lib/jarvis/draw";
@@ -797,28 +797,37 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
       runCommand(cmd);
       return;
     }
+    // A reply in words (a question, a new request) is not an answer: it falls through and is treated as a new message below.
     if (st.k === "missing") {
       const m = st.problem.missing[0];
-      const value = parseAttempt(text, { unit: m.unit, displayUnit: m.displayUnit, scale: m.scale });
-      if (value === null) return setError(copy(say("ui.missing.unreadable")));
-      try {
-        afterProblem(deps.complete(st.problem, m.key, value));
-      } catch {
-        setStage({ k: "idle" });
-        tell(say("ui.error.generic"));
+      const r = readReply(text, { unit: m.unit, displayUnit: m.displayUnit, scale: m.scale });
+      if (r.k === "value") {
+        try {
+          afterProblem(deps.complete(st.problem, m.key, r.value));
+        } catch {
+          setStage({ k: "idle" });
+          tell(say("ui.error.generic"));
+        }
+        return;
       }
-      return;
-    }
-    if (st.k === "lesson" && ses?.phase === "attempt" && ses.attemptSpec) {
-      const value = parseAttempt(text, ses.attemptSpec);
-      if (value === null) {
-        setError(copy(say("ui.attempt.unreadable")));
-        runnerRef.current?.dispatch({ t: "attempt_unreadable" });
-      } else {
+      if (r.k !== "words") return setError(copy(say(r.k === "wrongUnit" ? "ui.attempt.wrongunit" : "ui.missing.unreadable")));
+    } else if (st.k === "lesson" && ses?.phase === "attempt" && ses.attemptSpec) {
+      const r = readReply(text, ses.attemptSpec);
+      if (r.k === "value") {
         setError(null);
-        runnerRef.current?.dispatch({ t: "attempt", value });
+        runnerRef.current?.dispatch({ t: "attempt", value: r.value });
+        return;
       }
-      return;
+      if (r.k === "stuck" || r.k === "hint") {
+        setError(null);
+        runnerRef.current?.dispatch({ t: r.k });
+        return;
+      }
+      if (r.k !== "words") {
+        setError(copy(say(r.k === "wrongUnit" ? "ui.attempt.wrongunit" : "ui.attempt.unreadable")));
+        runnerRef.current?.dispatch({ t: "attempt_unreadable" });
+        return;
+      }
     }
     // While a 3D picture is open, a short message that names one of its parts asks about that part, exactly like tapping it
     if (scene3d && lesson?.figure && st.k === "lesson") {
