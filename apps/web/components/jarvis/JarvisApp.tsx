@@ -186,13 +186,6 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [msgs.length, voiceReady]);
 
-  // The notice about the made-to-order voice, once, after the conversation has started (never on the first hello).
-  useEffect(() => {
-    if (!liveRef.current || liveOffer || msgs.length < 3 || !voiceReady) return;
-    if (readChoice(LIVE_VOICE_KEY) === null) setLiveOffer(true);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [msgs.length, voiceReady]);
-
   // time in view, counted in half-minutes; the nudge fires from nudgeRef when Brownie is free
   useEffect(() => {
     let active = 0;
@@ -246,7 +239,12 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
       const send = (path: string, init: RequestInit) =>
         authFetch(path, { ...init, headers: { ...(init.headers as Record<string, string>), "x-voice-notice": "1" } });
       liveRef.current = new LiveVoice(httpFetchAudio(send), { monthlyChars: liveBudget, store });
-      if (readChoice(LIVE_VOICE_KEY) === true) speaker.useLive(liveRef.current);
+      const chosen = readChoice(LIVE_VOICE_KEY);
+      if (chosen === true) speaker.useLive(liveRef.current);
+      else if (chosen === null) {
+        speaker.holdSpeech(true); // the welcome waits for the answer, so it is said in the voice they pick
+        setLiveOffer(true);
+      }
     }
     // The natural voice: only offered where it is likely to run well. A learner who said yes before gets it loaded quietly.
     const nv = deps.neural;
@@ -1643,6 +1641,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
                       writeFlag(LIVE_VOICE_KEY, true);
                       setLiveOffer(false);
                       if (liveRef.current) speaker.useLive(liveRef.current);
+                      speaker.holdSpeech(false);
                     }}
                   >
                     {copy(say("ui.live.yes"))}
@@ -1653,6 +1652,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
                     onClick={() => {
                       writeFlag(LIVE_VOICE_KEY, false);
                       setLiveOffer(false);
+                      speaker.holdSpeech(false);
                     }}
                   >
                     {copy(say("ui.live.no"))}

@@ -44,11 +44,9 @@ describe("the notice before the made-to-order voice", () => {
     vi.stubEnv("NEXT_PUBLIC_LIVE_VOICE_MONTHLY_CHARS", "1000");
     const user = userEvent.setup();
     render(<JarvisApp deps={fakeDeps()} />);
-    expect(screen.queryByTestId("jv-live-notice")).toBeNull(); // never on the first hello
-    await say(user, "hi there");
-    const notice = await screen.findByTestId("jv-live-notice");
+    const notice = await screen.findByTestId("jv-live-notice"); // asked at the start, before the welcome is spoken
     expect(notice).toHaveTextContent("never anything you type");
-    expect(notice).toHaveTextContent("speech service in India");
+    expect(notice).toHaveTextContent("sent over the internet to a speech service");
     expect(notice).toHaveTextContent("under 18");
     await user.click(within(notice).getByRole("button", { name: "Yes, turn it on" }));
     expect(screen.queryByTestId("jv-live-notice")).toBeNull();
@@ -61,12 +59,35 @@ describe("the notice before the made-to-order voice", () => {
     vi.stubEnv("NEXT_PUBLIC_LIVE_VOICE_MONTHLY_CHARS", "1000");
     const user = userEvent.setup();
     const { unmount } = render(<JarvisApp deps={fakeDeps()} />);
-    await say(user, "hi there");
     await user.click(within(await screen.findByTestId("jv-live-notice")).getByRole("button", { name: "No thanks" }));
     expect(window.localStorage.getItem("yt_jarvis_live_voice")).toBe("0");
     unmount();
     render(<JarvisApp deps={fakeDeps()} />);
     await say(user, "hi again");
     expect(screen.queryByTestId("jv-live-notice")).toBeNull();
+  });
+});
+
+describe("the welcome and the live voice", () => {
+  it("is held until the choice, then spoken with the live voice (a request goes out, no recording plays)", async () => {
+    stubDevice();
+    vi.stubEnv("NEXT_PUBLIC_LIVE_VOICE", "1");
+    vi.stubEnv("NEXT_PUBLIC_LIVE_VOICE_MONTHLY_CHARS", "1000");
+    const asked: string[] = [];
+    vi.stubGlobal("fetch", vi.fn(async (url: string, init?: RequestInit) => {
+      if (String(url).includes("/voice/speak")) {
+        asked.push(String(init?.body));
+        return new Response(new Blob(["x"]), { status: 200 });
+      }
+      return new Response("{}", { status: 200 });
+    }));
+    const user = userEvent.setup();
+    render(<JarvisApp deps={fakeDeps({ intro: true })} />);
+    const notice = await screen.findByTestId("jv-live-notice");
+    await new Promise((r) => setTimeout(r, 300));
+    expect(asked).toEqual([]); // nothing is sent before the choice
+    await user.click(within(notice).getByRole("button", { name: "Yes, turn it on" }));
+    await vi.waitFor(() => expect(asked.length).toBeGreaterThan(0), { timeout: 5000 });
+    expect(asked[0]).toContain("Brownie");
   });
 });

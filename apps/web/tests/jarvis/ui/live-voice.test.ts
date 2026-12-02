@@ -84,6 +84,47 @@ describe("httpFetchAudio", () => {
   });
 });
 
+describe("one voice", () => {
+  const rig = () => {
+    const played: string[] = [];
+    const p: ClipPlayer = { play: async (u) => (played.push(u), "ended"), stop: () => undefined };
+    const speak = vi.fn();
+    const sp = new Speaker({ speak, cancel: () => undefined, getVoices: () => [] } as unknown as SpeechSynthesis, "en");
+    return { sp, played, p, speak };
+  };
+  const recorded = { lookup: (t: string) => ({ url: `clip:${t}` }), load: async () => undefined } as unknown as import("@/lib/jarvis/ui/narration").NarrationClips;
+
+  it("says a recorded line with the live voice when it is on, not the recording", async () => {
+    const { sp, played, p } = rig();
+    sp.useClips(recorded, () => p);
+    sp.useLive(make(async () => blob()));
+    sp.set(true);
+    sp.say("Hi, I am Brownie and welcome.");
+    await vi.waitFor(() => expect(played).toHaveLength(1));
+    expect(played[0].startsWith("clip:")).toBe(false);
+  });
+  it("uses the recording when the live voice is not on", async () => {
+    const { sp, played, p } = rig();
+    sp.useClips(recorded, () => p);
+    sp.set(true);
+    sp.say("Hi, I am Brownie and welcome.");
+    await vi.waitFor(() => expect(played).toEqual(["clip:Hi, I am Brownie and welcome."]));
+  });
+  it("holds a line while a question is open and says it in the chosen voice afterwards", async () => {
+    const { sp, played, p } = rig();
+    sp.useClips(recorded, () => p);
+    sp.set(true);
+    sp.holdSpeech(true);
+    sp.say("Hi, I am Brownie and welcome.");
+    await new Promise((r) => setTimeout(r, 20));
+    expect(played).toEqual([]);
+    sp.useLive(make(async () => blob()));
+    sp.holdSpeech(false);
+    await vi.waitFor(() => expect(played).toHaveLength(1));
+    expect(played[0].startsWith("clip:")).toBe(false);
+  });
+});
+
 describe("Speaker with the made-to-order voice", () => {
   const player = () => {
     const played: string[] = [];

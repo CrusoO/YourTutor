@@ -70,7 +70,7 @@ export const uiCopy: Record<string, string> = {
   "ui.scene3d.uncut": "Close it",
   "ui.scene3d.turn": "Drag to turn it round",
   "ui.scene3d.alt": "3D model: {title}. Drag to turn it round.",
-  "ui.live.notice": "Brownie can say its replies in a more natural voice. To do that, each sentence Brownie says (never anything you type) is sent to a speech service in India, which may keep it for a short time. If you are under 18, please turn this on only with a parent or guardian's OK. Turn it on?",
+  "ui.live.notice": "Brownie can say its replies in a more natural voice. To do that, each sentence Brownie says (never anything you type) is sent over the internet to a speech service, which may keep it for a short time. If you are under 18, please turn this on only with a parent or guardian's OK. Turn it on?",
   "ui.live.notice.label": "A more natural voice, made online",
   "ui.live.yes": "Yes, turn it on",
   "ui.live.no": "No thanks",

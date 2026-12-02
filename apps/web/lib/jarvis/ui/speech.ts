@@ -25,6 +25,8 @@ export class Speaker {
   private player: Player | null = null;
   private readonly makePlayer: () => Player;
   private live: LiveVoice | null = null;
+  private held = false; // while a question is open (the voice notice), nothing is spoken; the latest line waits
+  private heldText: string | null = null;
   private clips: NarrationClips | null = null;
   private clipPlayer: ClipPlayer | null = null;
   private browserVoice = false; // the browser's own robotic voice is off: a line with no recording and no natural voice stays silent
@@ -91,6 +93,16 @@ export class Speaker {
     this.live = voice;
   }
 
+  /** Holds speech while the learner is deciding about the made-to-order voice, so the welcome is spoken in the voice they choose. */
+  holdSpeech(on: boolean): void {
+    this.held = on;
+    if (!on && this.heldText) {
+      const text = this.heldText;
+      this.heldText = null;
+      this.say(text);
+    }
+  }
+
   private usesNeural(): boolean {
     return !!this.neural?.ready && this.lang.toLowerCase().split("-")[0] === "en";
   }
@@ -102,8 +114,13 @@ export class Speaker {
       window.addEventListener("load", () => setTimeout(() => this.say(text), 600), { once: true });
       return;
     }
+    if (this.held) {
+      this.heldText = text;
+      return;
+    }
     const english = this.lang.toLowerCase().split("-")[0] === "en";
-    const clip = english ? this.clips?.lookup(text) : null;
+    // one voice: when the made-to-order voice is on it says every line, recorded or not (the recordings are the fallback)
+    const clip = english && !this.live?.ready ? this.clips?.lookup(text) : null;
     if (!clip && !this.live?.ready && !this.usesNeural() && (!this.browserVoice || !this.synth || typeof SpeechSynthesisUtterance === "undefined")) return;
     const mine = ++this.gen;
     this.cancelAll();
@@ -133,7 +150,7 @@ export class Speaker {
     this.onIdle?.();
   }
 
-  /** Sentences made to order: the next one is requested while the current one plays. A sentence that cannot be made is skipped in silence. */
+  /** Sentences made to order, all requested together and played in order. A sentence that cannot be made is skipped in silence. */
   private async sayMade(parts: string[], mine: number): Promise<void> {
     const live = this.live;
     if (!live) return;
@@ -141,11 +158,11 @@ export class Speaker {
       this.clipPlayer = this.makeClipPlayer();
       this.clipPlayer.setRate?.(this.rate);
     }
-    let pending = live.url(parts[0], this.lang);
+    // every sentence is asked for at once (they are short), so the next one is ready before the current one ends
+    const made = parts.map((part) => live.url(part, this.lang));
     for (let i = 0; i < parts.length; i++) {
-      const url = await pending;
+      const url = await made[i];
       if (mine !== this.gen) return;
-      if (i + 1 < parts.length) pending = live.url(parts[i + 1], this.lang);
       if (!url) continue;
       const result = await this.clipPlayer.play(url);
       if (mine !== this.gen || result === "stopped") return;
