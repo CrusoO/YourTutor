@@ -11,6 +11,7 @@
  */
 import { applyLexicon } from "./lexicon";
 import { AudioElementPlayer, type ClipPlayer, type NarrationClips } from "./narration";
+import type { LiveVoice } from "./live-voice";
 import { WebAudioPlayer, type NeuralVoice, type Player } from "./neural";
 import { pickVoice, sentences, speakable } from "./voice";
 
@@ -23,6 +24,7 @@ export class Speaker {
   private neural: NeuralVoice | null = null;
   private player: Player | null = null;
   private readonly makePlayer: () => Player;
+  private live: LiveVoice | null = null;
   private clips: NarrationClips | null = null;
   private clipPlayer: ClipPlayer | null = null;
   private browserVoice = false; // the browser's own robotic voice is off: a line with no recording and no natural voice stays silent
@@ -84,6 +86,11 @@ export class Speaker {
     this.neural = voice;
   }
 
+  /** Gives the speaker a made-to-order natural voice for lines with no recording. Silent, never robotic, when it cannot speak. */
+  useLive(voice: LiveVoice | null): void {
+    this.live = voice;
+  }
+
   private usesNeural(): boolean {
     return !!this.neural?.ready && this.lang.toLowerCase().split("-")[0] === "en";
   }
@@ -97,7 +104,7 @@ export class Speaker {
     }
     const english = this.lang.toLowerCase().split("-")[0] === "en";
     const clip = english ? this.clips?.lookup(text) : null;
-    if (!clip && !this.usesNeural() && (!this.browserVoice || !this.synth || typeof SpeechSynthesisUtterance === "undefined")) return;
+    if (!clip && !this.live?.ready && !this.usesNeural() && (!this.browserVoice || !this.synth || typeof SpeechSynthesisUtterance === "undefined")) return;
     const mine = ++this.gen;
     this.cancelAll();
     this.setActive(true);
@@ -108,7 +115,8 @@ export class Speaker {
   /** A line with no recording: the natural voice if it is ready, otherwise the browser's voice. */
   private sayLive(text: string, mine: number): void {
     const parts = sentences(applyLexicon(speakable(text), this.lang));
-    if (this.usesNeural()) void this.sayNeural(parts, mine);
+    if (this.live?.ready) void this.sayMade(parts, mine);
+    else if (this.usesNeural()) void this.sayNeural(parts, mine);
     else this.sayBrowser(parts, mine, 0);
   }
 
@@ -121,6 +129,27 @@ export class Speaker {
     const result = await this.clipPlayer.play(url);
     if (mine !== this.gen || result === "stopped") return;
     if (result === "failed") return this.sayLive(text, mine);
+    this.setActive(false);
+    this.onIdle?.();
+  }
+
+  /** Sentences made to order: the next one is requested while the current one plays. A sentence that cannot be made is skipped in silence. */
+  private async sayMade(parts: string[], mine: number): Promise<void> {
+    const live = this.live;
+    if (!live) return;
+    if (!this.clipPlayer) {
+      this.clipPlayer = this.makeClipPlayer();
+      this.clipPlayer.setRate?.(this.rate);
+    }
+    let pending = live.url(parts[0], this.lang);
+    for (let i = 0; i < parts.length; i++) {
+      const url = await pending;
+      if (mine !== this.gen) return;
+      if (i + 1 < parts.length) pending = live.url(parts[i + 1], this.lang);
+      if (!url) continue;
+      const result = await this.clipPlayer.play(url);
+      if (mine !== this.gen || result === "stopped") return;
+    }
     this.setActive(false);
     this.onIdle?.();
   }
