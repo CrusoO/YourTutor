@@ -58,7 +58,7 @@ def draw_asked(question: str, history: list[dict[str, Any]]) -> bool:
     """Whether the learner asked for a drawing, or said yes to Brownie's offer of one.
 
     A drawing costs a model call and replaces what is on the stage, so it is never started on the
-    model's own initiative: the words must be the learner's (or a short yes straight after an offer).
+    model's own initiative: the words must be the learner's (or a short yes after an offer).
     """
     if _ASKS_TO_DRAW.search(question):
         return True
