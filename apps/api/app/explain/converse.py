@@ -1,0 +1,164 @@
+"""A spoken conversation turn: what the learner said plus what is on screen, in; what Brownie
+says and does, out.
+
+The model chooses (what the learner means, what to say, which part to point at); code checks.
+Nothing here calls a model: this module builds the instruction, and reads and validates the
+model's JSON reply. A reply that is not valid JSON still works: its text becomes the spoken
+answer with no actions. An action that names a part or a scene that is not on the learner's
+screen or in the library is dropped, so the page never acts on something invented.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+from typing import Any, Literal
+
+from pydantic import BaseModel, ConfigDict, Field
+
+INTENTS = ("explain", "part", "followup", "open", "clarify", "smalltalk", "decline")
+STAGES = ("picture", "board", "video")
+MAX_SENTENCES = 4
+MAX_WORDS = 30  # a spoken sentence: short enough to say in one breath
+MAX_OPTIONS = 4
+
+
+class Ref(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    id: str = Field(min_length=1, max_length=60)
+    label: str = Field(default="", max_length=80)
+
+
+class ScreenContext(BaseModel):
+    """What the learner can see. Built by the page from its own lists, never from typed text."""
+
+    model_config = ConfigDict(extra="forbid")
+    picture: Ref | None = None  # the picture that is open
+    parts: list[Ref] = Field(default_factory=list, max_length=40)  # its tappable parts
+    tapped: str | None = Field(default=None, max_length=60)  # the part tapped last
+    stage: Literal["none", "picture", "board", "video"] = "none"
+    step: str | None = Field(default=None, max_length=120)  # the lesson step in progress
+    known_scenes: list[Ref] = Field(default_factory=list, max_length=60)  # pictures that exist
+
+
+_CLEAN = re.compile(r"[<>`\r\n]+")
+
+
+def _tidy(text: str, limit: int) -> str:
+    return _CLEAN.sub(" ", text).strip()[:limit]
+
+
+def turn_rule(ctx: ScreenContext, language: str = "en") -> str:
+    """The instruction added to the tutor prompt: the output contract and the learner's screen."""
+    parts = "; ".join(f"{p.id} = {_tidy(p.label, 60)}" for p in ctx.parts) or "none"
+    scenes = "; ".join(f"{s.id} = {_tidy(s.label, 60)}" for s in ctx.known_scenes) or "none"
+    now = f"{ctx.picture.id} ({_tidy(ctx.picture.label, 60)})" if ctx.picture else "nothing"
+    tapped = ctx.tapped or "none"
+    step = _tidy(ctx.step, 120) if ctx.step else "none"
+    lang = "Hindi (Devanagari)" if language == "hi" else "English"
+    return (
+        "You are speaking aloud with a learner, like a live tutor, so understand what they "
+        'mean even when they are vague or half-finished ("I don\'t get this part" means the '
+        'part they tapped last; "that" means what is on screen). '
+        "Reply with ONE JSON object and nothing else:\n"
+        '{"intent": one of explain|part|followup|open|clarify|smalltalk|decline,\n'
+        ' "say": [1 to 4 short spoken sentences, each at most 30 words, in '
+        + lang
+        + ", no lists, no symbols],\n"
+        ' "actions": [optional, at most 3, each one of:\n'
+        '   {"t":"focus_part","id":<a part id below>},\n'
+        '   {"t":"open_scene","id":<a picture id below>},\n'
+        '   {"t":"stage","mode":"picture"|"board"|"video"},\n'
+        '   {"t":"ask_back","options":[2 to 4 short choices]},\n'
+        '   {"t":"draw","topic":<a short topic to draw when no picture below fits>}]}\n'
+        "Rules: use only the ids listed below. If you are not sure what they mean, "
+        "use intent clarify, say one short question and give ask_back options. "
+        "Never state a number or a result you were not given. "
+        "Say it the way you would to one person, one idea at a time.\n"
+        f"On screen now: picture = {now}. Parts of it: {parts}. Last tapped part: {tapped}. "
+        f"Stage showing: {ctx.stage}. Lesson step: {step}.\n"
+        f"Pictures that exist: {scenes}."
+    )
+
+
+_FENCE = re.compile(r"^```(?:json)?\s*|\s*```$", re.IGNORECASE)
+
+
+def _extract_json(text: str) -> dict[str, Any] | None:
+    cleaned = _FENCE.sub("", text.strip())
+    start, end = cleaned.find("{"), cleaned.rfind("}")
+    if start == -1 or end <= start:
+        return None
+    try:
+        value = json.loads(cleaned[start : end + 1])
+    except ValueError:
+        return None
+    return value if isinstance(value, dict) else None
+
+
+_SENTENCE = re.compile(r"(?<=[.!?।])\s+")
+
+
+def _speak(items: Any) -> list[str]:
+    """The sentences to say: strings only, at most four, each short enough for one breath."""
+    if isinstance(items, str):
+        items = _SENTENCE.split(items.strip())
+    if not isinstance(items, list):
+        return []
+    out: list[str] = []
+    for raw in items:
+        if not isinstance(raw, str):
+            continue
+        for sentence in _SENTENCE.split(_tidy(raw, 400)):
+            sentence = sentence.strip()
+            if sentence and len(sentence.split()) <= MAX_WORDS:
+                out.append(
+                    sentence
+                )  # a sentence too long to say in one breath is dropped, not cut mid-thought
+    return out[:MAX_SENTENCES]
+
+
+def _actions(items: Any, ctx: ScreenContext) -> list[dict[str, Any]]:
+    if not isinstance(items, list):
+        return []
+    part_ids = {p.id for p in ctx.parts}
+    scene_ids = {s.id for s in ctx.known_scenes}
+    valid: list[dict[str, Any]] = []
+    for a in items[:8]:  # look at a few, keep the first three that are valid
+        if len(valid) == 3:
+            break
+        if not isinstance(a, dict):
+            continue
+        kind = a.get("t")
+        if kind == "focus_part" and a.get("id") in part_ids:
+            valid.append({"t": "focus_part", "id": a["id"]})
+        elif kind == "open_scene" and a.get("id") in scene_ids:
+            valid.append({"t": "open_scene", "id": a["id"]})
+        elif kind == "stage" and a.get("mode") in STAGES:
+            valid.append({"t": "stage", "mode": a["mode"]})
+        elif kind == "ask_back" and isinstance(a.get("options"), list):
+            opts = [_tidy(o, 40) for o in a["options"] if isinstance(o, str) and _tidy(o, 40)]
+            if len(opts) >= 2:
+                valid.append({"t": "ask_back", "options": opts[:MAX_OPTIONS]})
+        elif kind == "draw" and isinstance(a.get("topic"), str) and _tidy(a["topic"], 80):
+            valid.append({"t": "draw", "topic": _tidy(a["topic"], 80)})
+    return valid
+
+
+def parse_turn(text: str, ctx: ScreenContext) -> dict[str, Any] | None:
+    """The model's reply as a checked turn, or None when there is nothing sayable.
+
+    Valid JSON gives the intent, the sentences and the actions that survive the checks. Plain text
+    (the model ignored the format) still gives a spoken answer with no actions, so a learner is
+    never left without a reply.
+    """
+    data = _extract_json(text)
+    if data is None:
+        say = _speak(text)
+        return {"kind": "turn", "intent": "explain", "say": say, "actions": []} if say else None
+    say = _speak(data.get("say"))
+    actions = _actions(data.get("actions"), ctx)
+    if not say:
+        return None
+    intent = data.get("intent") if data.get("intent") in INTENTS else "explain"
+    return {"kind": "turn", "intent": intent, "say": say, "actions": actions}
