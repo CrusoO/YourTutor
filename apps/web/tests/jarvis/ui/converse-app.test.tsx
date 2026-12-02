@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import JarvisApp from "@/components/jarvis/JarvisApp";
 import type { ConverseFn, ConverseResult } from "@/lib/jarvis/converse";
+import { fakeDraw } from "@/lib/jarvis/drawFake";
 import { fakeDeps, s } from "./fixtures";
 
 vi.mock("@/lib/jarvis/copy", async (importOriginal) => {
@@ -199,6 +200,53 @@ describe("a live conversation turn", () => {
     await waitFor(() => expect(screen.getByTestId("jv-thread")).toHaveTextContent("Third one closes it all out."), { timeout: 12000 });
     vi.unstubAllGlobals();
   }, 30000);
+
+  it("opens the side board on its own, as a blank whiteboard, when asked (no lesson needed)", async () => {
+    window.localStorage.setItem("yt_jarvis_converse", "1");
+    const converse = fakeConverse(turn({ intent: "smalltalk", say: ["Here is the board on the right."], actions: [{ t: "stage", mode: "board" }] }));
+    const user = userEvent.setup();
+    render(<JarvisApp deps={fakeDeps({ route: () => concept, converse })} />);
+    expect(document.getElementById("jv-board")).toBeNull();
+    await say(user, "I can not see the board can you open it on the right side please");
+    await waitFor(() => expect(document.getElementById("jv-board")).not.toBeNull());
+    expect(screen.getByTestId("jv-thread")).toHaveTextContent("Here is the board on the right.");
+    // she was told the board can be opened, and that drawing is available
+    const ctx = converse.mock.calls[0][1];
+    expect(ctx.stages).toContain("board");
+  });
+
+  it("opens the board from a short request with no AI at all", async () => {
+    const converse = fakeConverse();
+    const user = userEvent.setup();
+    render(<JarvisApp deps={fakeDeps({ converse })} />);
+    await say(user, "open the whiteboard");
+    await waitFor(() => expect(document.getElementById("jv-board")).not.toBeNull());
+    expect(converse).not.toHaveBeenCalled();
+    await user.click(await screen.findByRole("button", { name: "Close the panel" }));
+    await waitFor(() => expect(document.getElementById("jv-board")).toBeNull()); // closing a blank board removes the panel
+  });
+
+  it("actually draws what the learner asked for, and does not just offer a button", async () => {
+    window.localStorage.setItem("yt_jarvis_converse", "1");
+    vi.stubEnv("NEXT_PUBLIC_JARVIS_MODEL", "true");
+    const draw = fakeDraw();
+    const converse = vi.fn<ConverseFn>(async (_t, ctx) => turn({ intent: "open", say: ["Okay, here comes a drawing of how rain forms."], actions: ctx.canDraw ? [{ t: "draw", topic: "how rain forms" }] : [] }));
+    const user = userEvent.setup();
+    render(<JarvisApp deps={fakeDeps({ route: () => concept, converse, draw })} />);
+    await say(user, "yes please draw that for me");
+    await waitFor(() => expect(draw.calls).toEqual(["how rain forms"])); // drawn straight away, no extra tap
+    expect(converse.mock.calls[0][1].canDraw).toBe(true);
+  });
+
+  it("is never asked to draw when drawing is not available", async () => {
+    window.localStorage.setItem("yt_jarvis_converse", "1");
+    const converse = vi.fn<ConverseFn>(async (_t, ctx) => turn({ say: ["I cannot draw that right now."], actions: ctx.canDraw ? [{ t: "draw", topic: "x" }] : [] }));
+    const user = userEvent.setup();
+    render(<JarvisApp deps={fakeDeps({ route: () => concept, converse, draw: undefined })} />);
+    await say(user, "draw a rocket");
+    await waitFor(() => expect(converse).toHaveBeenCalled());
+    expect(converse.mock.calls[0][1].canDraw).toBe(false);
+  });
 
   it("a no keeps the older tap-to-ask flow and sends nothing", async () => {
     const converse = fakeConverse();

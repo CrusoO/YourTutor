@@ -37,8 +37,10 @@ export interface ScreenCtx {
   knownScenes: Ref[];
   /** Quick-reply buttons on screen that may be pressed for the learner. */
   buttons: Ref[];
-  /** What the stage can show right now. */
+  /** What the stage can show right now (exact: a stage not listed is never asked for). */
   stages: Array<"picture" | "board" | "video">;
+  /** The page can draw a picture the learner asks for. */
+  canDraw: boolean;
   /** The open picture's view (null when no picture is open). */
   spinning: boolean | null;
   labels: boolean | null;
@@ -76,14 +78,14 @@ export function checkActions(raw: unknown, ctx: ScreenCtx, sentences = 0): Conve
       out.push(at === undefined ? { t: "focus_part", id: x.id } : { t: "focus_part", id: x.id, at });
     }
     else if (x.t === "open_scene" && typeof x.id === "string" && scenes.has(x.id)) out.push({ t: "open_scene", id: x.id });
-    else if (x.t === "stage" && (STAGES as readonly unknown[]).includes(x.mode) && (!ctx.stages.length || ctx.stages.includes(x.mode as (typeof STAGES)[number]))) out.push({ t: "stage", mode: x.mode as (typeof STAGES)[number] });
+    else if (x.t === "stage" && (STAGES as readonly unknown[]).includes(x.mode) && ctx.stages.includes(x.mode as (typeof STAGES)[number])) out.push({ t: "stage", mode: x.mode as (typeof STAGES)[number] });
     else if (x.t === "do" && isControlOp(x.op)) {
       if (!(isViewOp(x.op) && !ctx.picture)) out.push({ t: "do", op: x.op }); // a picture control with no picture open has nothing to act on
     } else if (x.t === "press" && typeof x.id === "string" && ctx.buttons.some((b) => b.id === x.id)) out.push({ t: "press", id: x.id });
     else if (x.t === "ask_back" && Array.isArray(x.options)) {
       const options = x.options.filter((o): o is string => typeof o === "string" && o.trim().length > 0).map((o) => o.trim().slice(0, 40));
       if (options.length >= 2) out.push({ t: "ask_back", options: options.slice(0, 4) });
-    } else if (x.t === "draw" && typeof x.topic === "string" && x.topic.trim()) out.push({ t: "draw", topic: x.topic.trim().slice(0, 80) });
+    } else if (x.t === "draw" && ctx.canDraw && typeof x.topic === "string" && x.topic.trim()) out.push({ t: "draw", topic: x.topic.trim().slice(0, 80) });
   }
   return out;
 }
@@ -127,6 +129,7 @@ export const converseBrownie: ConverseFn = async (utterance, ctx, history) => {
           known_scenes: ctx.knownScenes.slice(0, 60),
           buttons: ctx.buttons.slice(0, 16),
           stages: ctx.stages,
+          can_draw: ctx.canDraw,
           spinning: ctx.spinning,
           labels: ctx.labels,
           zoom: ctx.zoom,

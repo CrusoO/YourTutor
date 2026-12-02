@@ -22,6 +22,7 @@ const CTX: ScreenCtx = {
   spinning: true,
   labels: true,
   zoom: 1,
+  canDraw: true,
 };
 
 describe("checkActions", () => {

@@ -129,6 +129,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
   const [localPct, setLocalPct] = useState<number | null>(null);
   const [neuralOffer, setNeuralOffer] = useState(false); // the one-time offer to download the natural voice
   const [neuralPct, setNeuralPct] = useState<number | null>(null); // download progress while it loads
+  const [boardOpen, setBoardOpen] = useState(false); // the side panel was opened on its own (a blank whiteboard), with no lesson behind it
   const [view, setView] = useState<ViewState>(DEFAULT_VIEW); // how the open picture looks: turning or still, how far in, name tags
   const lastFiller = useRef(-1); // the thinking sound used last time, so it is never the same twice in a row
   const pressRef = useRef<BarAction[]>([]); // the buttons that were on screen when the learner asked, for "press" requests
@@ -786,11 +787,12 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
       picture: sceneObj ? { id: sceneObj.id, label: copy(sceneObj.title) } : null,
       parts: scene3d ? scene3d.parts.map((p) => ({ id: p.id, label: copy(p.label) })) : [],
       tapped: pickedPart,
-      stage: hasStage ? stageMode : "none",
+      stage: showStage ? stageMode : "none",
       step: null,
       knownScenes: SCENES.map((s) => ({ id: s.id, label: copy(s.title) })),
       buttons: pressable().map((a) => ({ id: a.id, label: copy(a.label) })),
-      stages: [...(hasVis ? (['picture', 'board'] as const) : boardOnly ? (['board'] as const) : []), ...(videoSrc ? (['video'] as const) : [])],
+      stages: [...(hasVis ? (['picture'] as const) : []), 'board' as const, ...(videoSrc ? (['video'] as const) : [])], // the board can always be opened (blank, to draw on)
+      canDraw: jarvisModelEnabled() && !!deps.draw, // drawing needs the model switch and a draw function, not the older ask button
       spinning: scene3d ? view.spin : null,
       labels: scene3d ? view.labels : null,
       zoom: scene3d ? view.zoom : null,
@@ -862,14 +864,13 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
         };
         if (a.at === undefined || a.at === 0) point(); // the part is named in the first sentence: the pointer is already there
         else pointers.push({ at: a.at, run: point });
-      } else if (a.t === "stage" && hasStage) {
-        setPicHidden(false);
-        setStageMode(a.mode);
+      } else if (a.t === "stage") {
+        runCommand(a.mode === "picture" ? { t: "picture", show: true } : { t: "stage", mode: a.mode }, true);
       } else if (a.t === "open_scene" && sceneById(a.id)) openId = a.id;
       else if (a.t === "ask_back") options = a.options;
       else if (a.t === "do") ops.push(a.op);
       else if (a.t === "press") presses.push(a.id);
-      else if (a.t === "draw" && canAsk) drawTopic = a.topic;
+      else if (a.t === "draw" && jarvisModelEnabled() && deps.draw) drawTopic = a.topic;
     }
     for (const op of ops) runCommand(opToCommand(op), true); // she does it as part of her answer, so no extra confirmation line
     // With a voice, the sentences appear as each is reached, so the words on screen and the voice stay together.
@@ -892,10 +893,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
 
     for (const id of presses) pressRef.current.find((b) => b.id === id)?.onPick();
     if (openId) return startScene(openId);
-    if (drawTopic) {
-      typedRef.current = drawTopic; // the older explicit "Draw it for me" tap, so a model-written picture is still labelled and consented
-      return setStage({ k: "concept", retry: false });
-    }
+    if (drawTopic) return void drawNow(drawTopic); // the learner asked for a drawing in words (or said yes to her offer): draw it now. It is still labelled as model-written
     // unless a pressed button or a new chat has already moved the screen on
     setStage((cur) => (cur.k === "asking" ? (options ? { k: "converse", options } : { k: "answered" }) : cur));
   }
@@ -913,14 +911,14 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
   }
 
   /** "Draw it for me": one tap sends the question; the reply is checked on the device and drawn, labelled as model-written. */
-  async function drawNow() {
+  async function drawNow(topic?: string) {
     if (!deps.draw) return;
     const epoch = epochRef.current;
     const mine = ++askRef.current;
     setStage({ k: "asking" });
     let result: DrawResult;
     try {
-      result = await deps.draw(typedRef.current);
+      result = await deps.draw(topic ?? typedRef.current);
     } catch {
       result = { ok: false, reason: "error" };
     }
@@ -1109,7 +1107,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
         speaker.setRate(cmd.slow ? SLOW_RATE : 1);
         return said(say(cmd.slow ? "ui.cmd.pace.slow" : "ui.cmd.pace.normal"));
       case "stage":
-        if (!hasStage) return said(say("ui.cmd.stage.none"));
+        if (!hasStage) setBoardOpen(true); // no lesson behind it: open the panel on its own, as a blank whiteboard (or the video area, which says honestly there is none yet)
         setPicHidden(false);
         setStageMode(cmd.mode);
         return said(say(cmd.mode === "board" ? "ui.cmd.stage.board" : "ui.cmd.stage.video"));
@@ -1617,6 +1615,8 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
   const solutionLines = lesson && session ? lesson.solution.steps.length : 0;
   const boardOnly = !hasVis && solutionLines > 0;
   const hasStage = hasVis || boardOnly;
+  const blankBoard = boardOpen && !(hasStage && lesson && session);
+  const showStage = (hasStage && lesson && session) || blankBoard;
   const stageKey = `${lesson?.id ?? ""}:${scene3d?.id ?? "flat"}`;
   const stageMode: StageMode = stagePick.key === stageKey ? stagePick.mode : hasVis ? "picture" : "board";
   const setStageMode = (m: StageMode) => setStagePick({ mode: m, key: stageKey });
@@ -1671,14 +1671,14 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
       <style>{JARVIS_CSS}</style>
       <Rail onNew={reset} />
       {head}
-      <div className={`jv-layout${hasStage ? " jv-has-vis" : ""}`}>
-        {hasStage && lesson && session ? (
+      <div className={`jv-layout${showStage ? " jv-has-vis" : ""}`}>
+        {showStage ? (
           <div className={`jv-vis${picHidden ? " is-hidden" : ""}`}>
             <div className="jv-askbar">
               <button type="button" className="jv-picbtn" aria-expanded={!picHidden} aria-controls="jv-board" onClick={() => setPicHidden(!picHidden)}>
                 {copy(say(picHidden ? "ui.pic.show" : "ui.pic.hide"))}
               </button>
-              {!picHidden ? (
+              {!picHidden && hasVis ? (
                 <button
                   type="button"
                   className={`jv-picbtn${askPic ? " on" : ""}`}
@@ -1699,7 +1699,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
                 </span>
                 {stageMode === "picture" && scene3d ? <span className="jv-board-live">{copy(say("ui.board.live"))}</span> : null}
                 <StageModes mode={stageMode} onChange={setStageMode} picture={hasVis} />
-                <button type="button" className="jv-win-btn" onClick={() => setPicHidden(true)} aria-label={copy(say("ui.stage.close"))} title={copy(say("ui.stage.close"))}>
+                <button type="button" className="jv-win-btn" onClick={() => { setPicHidden(true); setBoardOpen(false); }} aria-label={copy(say("ui.stage.close"))} title={copy(say("ui.stage.close"))}>
                   <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
                     <path d="M2 2l8 8M10 2l-8 8" />
                   </svg>
@@ -1711,14 +1711,14 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
                 {scene3d ? (
                   <Scene3D
                     scene={scene3d}
-                    cues={session.figureState.cues}
+                    cues={session?.figureState.cues ?? []}
                     pointAt={pointAt}
                     view={view}
                     ask={{
                       on: askPic,
                       picked: pickedPart,
                       onPart: (id) => {
-                        const s = lesson.figure ? partSay(lesson.figure, `n:${id}:3d`) : null;
+                        const s = lesson?.figure ? partSay(lesson.figure, `n:${id}:3d`) : null;
                         if (!s) return;
                         setPickedPart(id);
                         tell(s);

@@ -511,11 +511,12 @@ describe("speaking pace and the stage by command", () => {
     expect(window.localStorage.getItem("yt_jarvis_slow")).toBe("0");
   });
 
-  it("opens the board or the video when asked during a lesson, and says so when there is nothing to open", async () => {
+  it("opens the board on its own with no lesson (a blank whiteboard), and the board or the video during a lesson", async () => {
     const user = userEvent.setup();
     render(<JarvisApp deps={fakeDeps()} />);
     await typeAndSend(user, "show the whiteboard");
-    await waitFor(() => expect(line()).toHaveTextContent(/nothing to put on the board or play yet/));
+    await waitFor(() => expect(line()).toHaveTextContent("Here is the whiteboard.")); // no lesson needed: the panel opens, blank, to draw on
+    expect(screen.getByTestId("jv-whiteboard")).toBeInTheDocument();
     await typeAndSend(user, "x");
     await yes(user);
     await typeAndSend(user, "show the whiteboard");

@@ -19,6 +19,7 @@ const CTX: ScreenCtx = {
   spinning: true,
   labels: true,
   zoom: 1,
+  canDraw: true,
 };
 
 describe("the list of things Brownie may do", () => {
@@ -89,5 +90,16 @@ describe("what the page accepts from the model", () => {
   });
   it("asks only for a stage the screen can show", () => {
     expect(checkActions([{ t: "stage", mode: "video" }, { t: "stage", mode: "board" }], CTX)).toEqual([{ t: "stage", mode: "board" }]);
+  });
+});
+
+describe("the stage and drawing are only asked for when the screen can do them", () => {
+  it("drops a stage that is not on the list the page sent, even when the list is empty", () => {
+    expect(checkActions([{ t: "stage", mode: "video" }], CTX)).toEqual([]);
+    expect(checkActions([{ t: "stage", mode: "board" }], { ...CTX, stages: [] })).toEqual([]);
+  });
+  it("drops a draw request when drawing is not available", () => {
+    expect(checkActions([{ t: "draw", topic: "a rocket" }], { ...CTX, canDraw: false })).toEqual([]);
+    expect(checkActions([{ t: "draw", topic: "a rocket" }], CTX)).toEqual([{ t: "draw", topic: "a rocket" }]);
   });
 });
