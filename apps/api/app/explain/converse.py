@@ -66,7 +66,8 @@ def turn_rule(ctx: ScreenContext, language: str = "en") -> str:
         + lang
         + ", no lists, no symbols],\n"
         ' "actions": [optional, at most 3, each one of:\n'
-        '   {"t":"focus_part","id":<a part id below>},\n'
+        '   {"t":"focus_part","id":<a part id below>,"at":<optional: the number, from 0, of the '
+        "sentence you are saying when you point at it>},\n"
         '   {"t":"open_scene","id":<a picture id below>},\n'
         '   {"t":"stage","mode":"picture"|"board"|"video"},\n'
         '   {"t":"ask_back","options":[2 to 4 short choices]},\n'
@@ -121,7 +122,7 @@ def _speak(items: Any) -> list[str]:
     return out[:MAX_SENTENCES]
 
 
-def _actions(items: Any, ctx: ScreenContext) -> list[dict[str, Any]]:
+def _actions(items: Any, ctx: ScreenContext, sentences: int = 0) -> list[dict[str, Any]]:
     if not isinstance(items, list):
         return []
     part_ids = {p.id for p in ctx.parts}
@@ -134,7 +135,11 @@ def _actions(items: Any, ctx: ScreenContext) -> list[dict[str, Any]]:
             continue
         kind = a.get("t")
         if kind == "focus_part" and a.get("id") in part_ids:
-            valid.append({"t": "focus_part", "id": a["id"]})
+            action: dict[str, Any] = {"t": "focus_part", "id": a["id"]}
+            at = a.get("at")
+            if isinstance(at, int) and not isinstance(at, bool) and 0 <= at < sentences:
+                action["at"] = at  # point while that sentence is spoken
+            valid.append(action)
         elif kind == "open_scene" and a.get("id") in scene_ids:
             valid.append({"t": "open_scene", "id": a["id"]})
         elif kind == "stage" and a.get("mode") in STAGES:
@@ -160,7 +165,7 @@ def parse_turn(text: str, ctx: ScreenContext) -> dict[str, Any] | None:
         say = _speak(text)
         return {"kind": "turn", "intent": "explain", "say": say, "actions": []} if say else None
     say = _speak(data.get("say"))
-    actions = _actions(data.get("actions"), ctx)
+    actions = _actions(data.get("actions"), ctx, len(say))
     if not say:
         return None
     intent = data.get("intent") if data.get("intent") in INTENTS else "explain"

@@ -41,6 +41,12 @@ describe("checkActions", () => {
     expect(checkActions([{ t: "ask_back", options: ["only one"] }], CTX)).toEqual([]);
     expect(checkActions([{ t: "ask_back", options: ["a", "b", "c", "d", "e"] }], CTX)).toEqual([{ t: "ask_back", options: ["a", "b", "c", "d"] }]);
   });
+  it("keeps a sentence number for pointing only when that sentence exists", () => {
+    expect(checkActions([{ t: "focus_part", id: "aorta", at: 1 }], CTX, 3)).toEqual([{ t: "focus_part", id: "aorta", at: 1 }]);
+    expect(checkActions([{ t: "focus_part", id: "aorta", at: 3 }], CTX, 3)).toEqual([{ t: "focus_part", id: "aorta" }]);
+    expect(checkActions([{ t: "focus_part", id: "aorta", at: "1" }], CTX, 3)).toEqual([{ t: "focus_part", id: "aorta" }]);
+    expect(checkActions([{ t: "focus_part", id: "aorta", at: -1 }], CTX, 3)).toEqual([{ t: "focus_part", id: "aorta" }]);
+  });
   it("is empty for anything that is not a list", () => {
     expect(checkActions(null, CTX)).toEqual([]);
     expect(checkActions({}, CTX)).toEqual([]);

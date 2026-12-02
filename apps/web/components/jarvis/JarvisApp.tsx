@@ -123,6 +123,8 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
   const [localPct, setLocalPct] = useState<number | null>(null);
   const [neuralOffer, setNeuralOffer] = useState(false); // the one-time offer to download the natural voice
   const [neuralPct, setNeuralPct] = useState<number | null>(null); // download progress while it loads
+  const [pointAt, setPointAt] = useState<{ id: string; n: number } | null>(null); // Brownie is pointing at a part: the guide spark flies to it
+  const pointN = useRef(0);
   const [converseYes, setConverseYes] = useState(false); // the learner agreed to talk with Brownie's AI (the line under the box says so)
   const [converseAsk, setConverseAsk] = useState<string | null>(null); // the words waiting while the learner answers the AI-conversation notice
   const [liveOffer, setLiveOffer] = useState(false); // the one-time notice before the made-to-order voice is used
@@ -415,20 +417,21 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
     setMsgs((cur) => [...cur, { ...m, id }]);
   }
   /** Speaks a line when voice replies are on. A line that arrives while the mic is open closes the mic first, so Brownie never hears itself. */
-  function speakLine(text: string) {
+  function speakLine(text: string, lines?: { lines: string[]; onLine: (i: number) => void }) {
     if (!speaker.enabled) return;
     if (listenerRef.current?.active) {
       listenerRef.current.abort();
       setListening(false);
       reopenWaitRef.current = talkRef.current;
     }
-    speaker.say(text);
+    if (lines) speaker.sayLines(lines.lines, lines.onLine);
+    else speaker.say(text);
   }
   /** One of Brownie's lines: it joins the thread and is spoken if voice replies are on. */
-  function tell(content: Say | string, extra: Partial<Omit<Msg, "id" | "who" | "text">> = {}) {
+  function tell(content: Say | string, extra: Partial<Omit<Msg, "id" | "who" | "text">> = {}, lines?: { lines: string[]; onLine: (i: number) => void }) {
     const text = typeof content === "string" ? content : copy(content);
     push({ who: "brownie", text, ...extra });
-    speakLine(text);
+    speakLine(text, lines);
     if (voiceRef.current && voiceReady) {
       setHoldThinking(true);
       if (holdTimer.current) clearTimeout(holdTimer.current);
@@ -785,11 +788,19 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
     let options: string[] | null = null;
     let openId: string | null = null;
     let drawTopic: string | null = null;
+    const pointers: { at: number; run: () => void }[] = []; // pointing that waits for a later sentence
     for (const a of turn.actions) {
       if (a.t === "focus_part" && scene3d?.parts.some((p) => p.id === a.id)) {
         setPicHidden(false);
         setStageMode("picture");
-        setPickedPart(a.id);
+        const id = a.id;
+        const point = () => {
+          if (!alive.current) return;
+          setPickedPart(id);
+          setPointAt({ id, n: ++pointN.current });
+        };
+        if (a.at === undefined || a.at === 0) point(); // the part is named in the first sentence: the pointer is already there
+        else pointers.push({ at: a.at, run: point });
       } else if (a.t === "stage" && hasStage) {
         setPicHidden(false);
         setStageMode(a.mode);
@@ -797,7 +808,11 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
       else if (a.t === "ask_back") options = a.options;
       else if (a.t === "draw" && canAsk) drawTopic = a.topic;
     }
-    tell(turn.say.join(" "), { note: jarvisDemoEnabled() ? `${turn.label} ${copy(say("ui.demo.note"))}` : turn.label });
+    tell(
+      turn.say.join(" "),
+      { note: jarvisDemoEnabled() ? `${turn.label} ${copy(say("ui.demo.note"))}` : turn.label },
+      pointers.length ? { lines: turn.say, onLine: (i) => pointers.filter((p) => p.at === i).forEach((p) => p.run()) } : undefined,
+    );
     if (openId) return startScene(openId);
     if (drawTopic) {
       typedRef.current = drawTopic; // the older explicit "Draw it for me" tap, so a model-written picture is still labelled and consented
@@ -1597,6 +1612,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
                   <Scene3D
                     scene={scene3d}
                     cues={session.figureState.cues}
+                    pointAt={pointAt}
                     ask={{
                       on: askPic,
                       picked: pickedPart,

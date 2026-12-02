@@ -127,3 +127,19 @@ def test_nothing_sayable_gives_none() -> None:
 def test_an_unknown_intent_becomes_explain() -> None:
     out = parse_turn(reply(intent="hack"), HEART)
     assert out is not None and out["intent"] == "explain"
+
+
+def test_focus_part_keeps_a_valid_sentence_number_for_pointing() -> None:
+    out = parse_turn(
+        reply(
+            say=["One.", "Two.", "Three."], actions=[{"t": "focus_part", "id": "aorta", "at": 1}]
+        ),
+        HEART,
+    )
+    assert out is not None and out["actions"] == [{"t": "focus_part", "id": "aorta", "at": 1}]
+
+
+def test_a_sentence_number_that_does_not_exist_or_is_not_a_number_is_dropped() -> None:
+    for bad in (5, -1, True, "1", 1.5, None):
+        out = parse_turn(reply(actions=[{"t": "focus_part", "id": "aorta", "at": bad}]), HEART)
+        assert out is not None and out["actions"] == [{"t": "focus_part", "id": "aorta"}], bad

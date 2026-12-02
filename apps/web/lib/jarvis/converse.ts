@@ -12,7 +12,7 @@ import { askCopy } from "./copy.ask.en";
  * the server AND again here against the screen it was sent for, so the page never acts on a part or picture that is not there.
  */
 export type ConverseAction =
-  | { t: "focus_part"; id: string }
+  | { t: "focus_part"; id: string; at?: number } // `at`: point while this sentence (from 0) is spoken
   | { t: "open_scene"; id: string }
   | { t: "stage"; mode: "picture" | "board" | "video" }
   | { t: "ask_back"; options: string[] }
@@ -50,7 +50,7 @@ function fromStatus(status: number): ConverseResult {
 }
 
 /** The actions that are valid for THIS screen. Anything else is dropped (the server already did this; the device does it again). */
-export function checkActions(raw: unknown, ctx: ScreenCtx): ConverseAction[] {
+export function checkActions(raw: unknown, ctx: ScreenCtx, sentences = 0): ConverseAction[] {
   if (!Array.isArray(raw)) return [];
   const parts = new Set(ctx.parts.map((p) => p.id));
   const scenes = new Set(ctx.knownScenes.map((s) => s.id));
@@ -59,7 +59,10 @@ export function checkActions(raw: unknown, ctx: ScreenCtx): ConverseAction[] {
     if (out.length === 3) break;
     if (!a || typeof a !== "object") continue;
     const x = a as Record<string, unknown>;
-    if (x.t === "focus_part" && typeof x.id === "string" && parts.has(x.id)) out.push({ t: "focus_part", id: x.id });
+    if (x.t === "focus_part" && typeof x.id === "string" && parts.has(x.id)) {
+      const at = typeof x.at === "number" && Number.isInteger(x.at) && x.at >= 0 && x.at < sentences ? x.at : undefined;
+      out.push(at === undefined ? { t: "focus_part", id: x.id } : { t: "focus_part", id: x.id, at });
+    }
     else if (x.t === "open_scene" && typeof x.id === "string" && scenes.has(x.id)) out.push({ t: "open_scene", id: x.id });
     else if (x.t === "stage" && (STAGES as readonly unknown[]).includes(x.mode)) out.push({ t: "stage", mode: x.mode as (typeof STAGES)[number] });
     else if (x.t === "ask_back" && Array.isArray(x.options)) {
@@ -75,7 +78,7 @@ export function fromBody(body: unknown, ctx: ScreenCtx): ConverseResult {
   if (b.kind === "turn" && Array.isArray(b.say)) {
     const say = b.say.filter((s): s is string => typeof s === "string" && s.trim().length > 0).map((s) => s.trim());
     if (say.length) {
-      return { ok: true, intent: typeof b.intent === "string" ? b.intent : "explain", say, actions: checkActions(b.actions, ctx), label: askCopy["ask.label"] };
+      return { ok: true, intent: typeof b.intent === "string" ? b.intent : "explain", say, actions: checkActions(b.actions, ctx, say.length), label: askCopy["ask.label"] };
     }
   }
   if (b.kind === "unavailable") {

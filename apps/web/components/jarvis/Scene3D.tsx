@@ -25,6 +25,8 @@ interface Props {
   /** Cues turned on so far (one per beat); each part grows in when its beat's cue appears. */
   cues: string[];
   ask: { on: boolean; picked: string | null; onPart: (partId: string) => void };
+  /** Brownie points at a part: the guide spark flies to it. `n` changes for each new request, so the same part can be pointed at twice. */
+  pointAt?: { id: string; n: number } | null;
   /** The colour of each part, once built, so the words in the chat can be shown in the colour of what they name. */
   onColors?: (colors: Record<string, string>) => void;
   /** What to show when WebGL is not available or the 3D library could not load: the flat labelled diagram. */
@@ -44,7 +46,7 @@ const REDUCED = () => {
  * the learner drags to turn it, taps a part (in ask mode) to hear about it, and can cut it open. Three.js is loaded only now.
  * Anything that goes wrong (no WebGL, the library will not load) quietly shows the flat diagram instead.
  */
-export default function Scene3D({ scene, cues, ask, fallback, onColors }: Props) {
+export default function Scene3D({ scene, cues, ask, pointAt, fallback, onColors }: Props) {
   const hostRef = useRef<HTMLDivElement>(null);
   const [mode, setMode] = useState<"checking" | "3d" | "flat">("checking");
   const [cut, setCut] = useState(false);
@@ -55,6 +57,8 @@ export default function Scene3D({ scene, cues, ask, fallback, onColors }: Props)
   const cutRef = useRef(cut);
   cuesRef.current = cues;
   askRef.current = ask;
+  const pointRef = useRef(pointAt ?? null);
+  pointRef.current = pointAt ?? null;
   cutRef.current = cut;
   const proc = scene.shape ? undefined : proceduralById(scene.objectId);
   const def = scene.shape || proc ? undefined : objectById(scene.objectId);
@@ -166,6 +170,7 @@ export default function Scene3D({ scene, cues, ask, fallback, onColors }: Props)
       host.appendChild(spark);
 
       let lastCues: string[] = [];
+      let lastPoint = -1;
       // what the object does while the current beat is spoken (see Action in the scene types)
       let actBeat = -2;
       let flows: Array<{ group: import("three").Group; curve: import("three").CatmullRomCurve3; speed: number; via: string[]; n: number }> = [];
@@ -300,6 +305,14 @@ export default function Scene3D({ scene, cues, ask, fallback, onColors }: Props)
         pivot.position.set(st.pivotLift[0] * radius, st.pivotLift[1] * radius, st.pivotLift[2] * radius);
         pivot.rotation.y += st.spin - lastSpin; // a scripted spin: the change since last frame, exact for any frame rate
         lastSpin = st.spin;
+        const pt = pointRef.current;
+        if (pt && pt.n !== lastPoint && built.parts.has(pt.id)) {
+          lastPoint = pt.n;
+          spark.dataset.on = "1";
+          spark.dataset.for = pt.id;
+          if (sparkTimer) clearTimeout(sparkTimer);
+          sparkTimer = setTimeout(() => (spark.dataset.on = "0"), 4500);
+        }
         const added = now3.filter((c) => !lastCues.includes(c));
         lastCues = now3;
         const target = [...built.parts.keys()].filter((id) => added.includes(cueFor[id]));

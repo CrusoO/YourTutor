@@ -125,6 +125,52 @@ describe("one voice", () => {
   });
 });
 
+describe("sayLines: telling the page which line is being said", () => {
+  const rig = () => {
+    const played: string[] = [];
+    const p: ClipPlayer = { play: async (u) => (played.push(u), "ended"), stop: () => undefined };
+    const speak = vi.fn();
+    const sp = new Speaker({ speak, cancel: () => undefined, getVoices: () => [] } as unknown as SpeechSynthesis, "en");
+    sp.useClips(null, () => p);
+    return { sp, played, speak };
+  };
+
+  it("with the made-to-order voice, each line is reported as it starts playing, in order", async () => {
+    const { sp, played } = rig();
+    sp.useLive(make(async () => blob()));
+    sp.set(true);
+    const started: Array<{ i: number; playedSoFar: number }> = [];
+    sp.sayLines(["The aorta carries blood out.", "The valve keeps it moving one way.", "Now look at the left side."], (i) => started.push({ i, playedSoFar: played.length }));
+    await vi.waitFor(() => expect(played).toHaveLength(3));
+    expect(started.map((s) => s.i)).toEqual([0, 1, 2]);
+    expect(started.map((s) => s.playedSoFar)).toEqual([0, 1, 2]); // each is reported just before its own audio plays
+  });
+
+  it("a line that cannot be made (over budget) is still reported, so the pointer moves even in silence", async () => {
+    const { sp, played } = rig();
+    sp.useLive(make(async () => blob(), 5)); // a budget too small for these lines: nothing can be made
+    sp.set(true);
+    const started: number[] = [];
+    sp.sayLines(["One two three four five.", "Six seven eight."], (i) => started.push(i));
+    await vi.waitFor(() => expect(started).toEqual([0, 1]));
+    expect(played).toHaveLength(0);
+  });
+
+  it("with no live voice the lines are reported on an estimate from their length, and a new line cancels the old schedule", () => {
+    vi.useFakeTimers();
+    const { sp } = rig();
+    sp.set(true);
+    const started: number[] = [];
+    sp.sayLines(["one two three four five six seven eight", "nine ten"], (i) => started.push(i));
+    vi.advanceTimersByTime(100);
+    expect(started).toEqual([0]);
+    sp.stop(); // a newer line or Stop: the later report must not fire
+    vi.advanceTimersByTime(60000);
+    vi.useRealTimers();
+    expect(started).toEqual([0]);
+  });
+});
+
 describe("Speaker with the made-to-order voice", () => {
   const player = () => {
     const played: string[] = [];

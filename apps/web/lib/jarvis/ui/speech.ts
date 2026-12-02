@@ -93,6 +93,34 @@ export class Speaker {
     this.live = voice;
   }
 
+  /**
+   * Says a reply made of separate lines and tells the page when each one starts, so a pointer can move to what the line names.
+   * With the made-to-order voice the moment is exact (the line starts playing). With any other voice it is an estimate from the
+   * number of words, because those engines do not report where they are.
+   */
+  sayLines(lines: string[], onLine: (i: number) => void): void {
+    const text = lines.join(" ");
+    if (!this.on || !text.trim()) return;
+    const ready = typeof document === "undefined" || document.readyState === "complete";
+    if (this.live?.ready && !this.held && ready) {
+      const mine = ++this.gen;
+      this.cancelAll();
+      this.setActive(true);
+      void this.sayMade(lines.map((l) => applyLexicon(speakable(l), this.lang)), mine, onLine);
+      return;
+    }
+    this.say(text);
+    const mine = this.gen;
+    let words = 0;
+    lines.forEach((line, i) => {
+      const at = Math.round((words / 2.6) * 1000);
+      words += line.split(/\s+/).filter(Boolean).length;
+      setTimeout(() => {
+        if (this.gen === mine) onLine(i);
+      }, at);
+    });
+  }
+
   /** Holds speech while the learner is deciding about the made-to-order voice, so the welcome is spoken in the voice they choose. */
   holdSpeech(on: boolean): void {
     this.held = on;
@@ -151,7 +179,7 @@ export class Speaker {
   }
 
   /** Sentences made to order, all requested together and played in order. A sentence that cannot be made is skipped in silence. */
-  private async sayMade(parts: string[], mine: number): Promise<void> {
+  private async sayMade(parts: string[], mine: number, onPart?: (i: number) => void): Promise<void> {
     const live = this.live;
     if (!live) return;
     if (!this.clipPlayer) {
@@ -163,6 +191,7 @@ export class Speaker {
     for (let i = 0; i < parts.length; i++) {
       const url = await made[i];
       if (mine !== this.gen) return;
+      onPart?.(i); // the line is about to be heard: the page can point at what it names
       if (!url) continue;
       const result = await this.clipPlayer.play(url);
       if (mine !== this.gen || result === "stopped") return;
