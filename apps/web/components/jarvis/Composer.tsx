@@ -14,6 +14,8 @@ const Composer = forwardRef<
   HTMLTextAreaElement,
   {
     mode: ComposerMode;
+    /** True once the learner agreed to talk with Brownie's AI: the line under the box must then say their words can be sent. */
+    aiOn?: boolean;
     unit?: string;
     error?: string | null;
     value: string;
@@ -21,7 +23,7 @@ const Composer = forwardRef<
     onSubmit: (text: string) => void;
     mic: { listening: boolean; sending: boolean; onToggle: () => void } | null;
   }
->(function Composer({ mode, unit, error, value, onChange, onSubmit, mic }, ref) {
+>(function Composer({ mode, aiOn, unit, error, value, onChange, onSubmit, mic }, ref) {
   const labelKey = mode === "problem" ? "ui.composer.label" : mode === "attempt" ? "ui.attempt.label" : "ui.composer.missing.label";
   const phKey = mode === "problem" ? "ui.composer.placeholder" : mode === "attempt" ? "ui.attempt.placeholder" : "ui.composer.missing.placeholder";
   const btnKey = mode === "attempt" ? "ui.attempt.send" : "ui.composer.send";
@@ -70,7 +72,7 @@ const Composer = forwardRef<
           {error}
         </p>
       ) : null}
-      {mode === "problem" ? <p className="jv-priv">{copy({ key: "ui.composer.privacy" })}</p> : null}
+      {mode === "problem" ? <p className="jv-priv">{copy({ key: aiOn ? "ui.composer.privacy.ai" : "ui.composer.privacy" })}</p> : null}
     </form>
   );
 });

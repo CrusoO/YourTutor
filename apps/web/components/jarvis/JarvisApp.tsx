@@ -123,6 +123,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
   const [localPct, setLocalPct] = useState<number | null>(null);
   const [neuralOffer, setNeuralOffer] = useState(false); // the one-time offer to download the natural voice
   const [neuralPct, setNeuralPct] = useState<number | null>(null); // download progress while it loads
+  const [converseYes, setConverseYes] = useState(false); // the learner agreed to talk with Brownie's AI (the line under the box says so)
   const [converseAsk, setConverseAsk] = useState<string | null>(null); // the words waiting while the learner answers the AI-conversation notice
   const [liveOffer, setLiveOffer] = useState(false); // the one-time notice before the made-to-order voice is used
   const liveRef = useRef<LiveVoice | null>(null); // made when the build turns it on; attached to the speaker only after a yes
@@ -204,6 +205,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
   useEffect(() => {
     alive.current = true;
     setOn(readFlag(TUTOR_ON_KEY, true));
+    setConverseYes(readChoice(CONVERSE_KEY) === true);
     speaker.allowBrowserVoice(process.env.NEXT_PUBLIC_BROWSER_VOICE === "1");
     speaker.setRate(readFlag(PACE_KEY, false) ? SLOW_RATE : 1); // a learner who asked for slower still gets it next time
     const canSpeak = jarvisVoiceEnabled() && speaker.available;
@@ -1722,6 +1724,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
                     className="jv-btn pri"
                     onClick={() => {
                       writeFlag(CONVERSE_KEY, true);
+                      setConverseYes(true);
                       const waiting = converseAsk;
                       setConverseAsk(null);
                       if (waiting) void converseNow(waiting);
@@ -1837,6 +1840,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
             <Composer
               ref={inputRef}
               mode={mode}
+              aiOn={converseYes}
               unit={session?.attemptSpec?.displayUnit}
               error={error}
               value={draft}
