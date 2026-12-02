@@ -238,6 +238,22 @@ describe("a live conversation turn", () => {
     expect(converse.mock.calls[0][1].canDraw).toBe(true);
   });
 
+  it("stops promising drawings once the server says they are switched off", async () => {
+    window.localStorage.setItem("yt_jarvis_converse", "1");
+    vi.stubEnv("NEXT_PUBLIC_JARVIS_MODEL", "true");
+    const draw = fakeDraw({ kind: "unavailable", reason: "off" });
+    const converse = vi.fn<ConverseFn>(async (_t, ctx) => turn({ intent: "open", say: ["Okay, drawing it now."], actions: ctx.canDraw ? [{ t: "draw", topic: "a rocket" }] : [] }));
+    const user = userEvent.setup();
+    render(<JarvisApp deps={fakeDeps({ route: () => concept, converse, draw })} />);
+    await say(user, "please draw a rocket for me");
+    await waitFor(() => expect(draw.calls).toEqual(["a rocket"]));
+    await waitFor(() => expect(screen.getByTestId("jv-thread")).toHaveTextContent(/switched off here/));
+    await say(user, "please draw a rocket again");
+    await waitFor(() => expect(converse).toHaveBeenCalledTimes(2));
+    expect(converse.mock.calls[0][1].canDraw).toBe(true);
+    expect(converse.mock.calls[1][1].canDraw).toBe(false); // she is told, so she does not promise it again
+  });
+
   it("is never asked to draw when drawing is not available", async () => {
     window.localStorage.setItem("yt_jarvis_converse", "1");
     const converse = vi.fn<ConverseFn>(async (_t, ctx) => turn({ say: ["I cannot draw that right now."], actions: ctx.canDraw ? [{ t: "draw", topic: "x" }] : [] }));

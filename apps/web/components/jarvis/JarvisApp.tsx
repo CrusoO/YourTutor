@@ -129,6 +129,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
   const [localPct, setLocalPct] = useState<number | null>(null);
   const [neuralOffer, setNeuralOffer] = useState(false); // the one-time offer to download the natural voice
   const [neuralPct, setNeuralPct] = useState<number | null>(null); // download progress while it loads
+  const drawOff = useRef(false); // the server said model-drawn pictures are switched off: stop promising them
   const [boardOpen, setBoardOpen] = useState(false); // the side panel was opened on its own (a blank whiteboard), with no lesson behind it
   const [view, setView] = useState<ViewState>(DEFAULT_VIEW); // how the open picture looks: turning or still, how far in, name tags
   const lastFiller = useRef(-1); // the thinking sound used last time, so it is never the same twice in a row
@@ -792,7 +793,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
       knownScenes: SCENES.map((s) => ({ id: s.id, label: copy(s.title) })),
       buttons: pressable().map((a) => ({ id: a.id, label: copy(a.label) })),
       stages: [...(hasVis ? (['picture'] as const) : []), 'board' as const, ...(videoSrc ? (['video'] as const) : [])], // the board can always be opened (blank, to draw on)
-      canDraw: jarvisModelEnabled() && !!deps.draw, // drawing needs the model switch and a draw function, not the older ask button
+      canDraw: jarvisModelEnabled() && !!deps.draw && !drawOff.current, // needs the model switch and a draw function, and the server must not have said it is off
       spinning: scene3d ? view.spin : null,
       labels: scene3d ? view.labels : null,
       zoom: scene3d ? view.zoom : null,
@@ -940,7 +941,10 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
       return tell(say("ui.draw.error"));
     }
     setStage({ k: "idle" });
-    if (result.reason === "disabled") return tell(say("ui.ask.disabled"), { link: { href: "/brownie-chat", label: copy(say("ui.concept.link")) } });
+    if (result.reason === "disabled") {
+      drawOff.current = true;
+      return tell(say("ui.ask.disabled"), { link: { href: "/brownie-chat", label: copy(say("ui.concept.link")) } });
+    }
     if (result.reason === "declined") return tell(say("ui.draw.declined"));
     tell(say(result.reason === "consent" ? "ui.ask.consent" : "ui.ask.limit"));
   }
