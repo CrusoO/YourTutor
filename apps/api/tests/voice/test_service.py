@@ -62,7 +62,7 @@ def test_the_key_goes_only_in_the_header_and_the_language_is_mapped(tmp_path: Pa
     make(tmp_path, fake, key="secret").speak("नमस्ते दोस्तो।", "hi")
     assert fake.headers[0]["api-subscription-key"] == "secret"
     assert "secret" not in str(fake.calls[0])
-    assert fake.calls[0]["target_language_code"] == "hi-IN"
+    assert fake.calls[0]["language_code"] == "hi-IN"
 
 
 def test_personal_details_never_reach_the_vendor(tmp_path: Path) -> None:

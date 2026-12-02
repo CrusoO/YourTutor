@@ -154,7 +154,7 @@ class VoiceService:
             raise VoiceUnavailable("budget")
         body: dict[str, object] = {
             "text": clean,
-            "target_language_code": code,
+            "language_code": code,
             "speaker": self.speaker,
             "model": self.model,
         }
