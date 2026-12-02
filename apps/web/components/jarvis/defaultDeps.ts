@@ -1,6 +1,7 @@
 import { askBrownie } from "@/lib/jarvis/ask";
 import { askDemo, drawDemo } from "@/lib/jarvis/demo";
-import { jarvisDemoEnabled } from "@/lib/flags";
+import { jarvisConverseEnabled, jarvisDemoEnabled } from "@/lib/flags";
+import { converseBrownie } from "@/lib/jarvis/converse";
 import { drawBrownie } from "@/lib/jarvis/draw";
 import { FAMILIES } from "@/lib/jarvis/families";
 import { renderFigure } from "@/lib/jarvis/figures";
@@ -63,6 +64,7 @@ export function defaultDeps(): JarvisDeps {
     // Demo mode swaps the two model calls for one fixed example; everything after the call is the real code.
     ask: jarvisDemoEnabled() ? askDemo : askBrownie,
     draw: jarvisDemoEnabled() ? drawDemo : drawBrownie,
+    converse: jarvisConverseEnabled() ? converseBrownie : undefined,
     neural: new NeuralVoice(),
     clips: new NarrationClips(),
     intro: true,

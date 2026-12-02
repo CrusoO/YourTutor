@@ -1,0 +1,102 @@
+import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import JarvisApp from "@/components/jarvis/JarvisApp";
+import type { ConverseFn, ConverseResult } from "@/lib/jarvis/converse";
+import { fakeDeps, s } from "./fixtures";
+
+vi.mock("@/lib/jarvis/copy", async (importOriginal) => {
+  const o = await importOriginal<typeof import("@/lib/jarvis/copy")>();
+  const { TEST_COPY } = await import("./fixtures");
+  return { ...o, copy: (say: import("@/lib/jarvis/types").Say) => o.copy(say, { ...o.copyTables(), ...TEST_COPY }) };
+});
+vi.mock("next/link", () => ({ default: ({ href, children, ...r }: { href: string; children: React.ReactNode }) => <a href={href} {...r}>{children}</a> }));
+
+const concept = { kind: "concept" as const, reason: "no_family", say: s("t.hello") };
+type Turn = Extract<ConverseResult, { ok: true }>;
+const turn = (over: Partial<Turn> = {}): ConverseResult => ({
+  ok: true,
+  intent: "explain",
+  say: ["A rocket pushes gas down.", "So it goes up."],
+  actions: [],
+  label: "Written by Brownie's AI and not checked by code.",
+  ...over,
+});
+const fakeConverse = (result: ConverseResult = turn()) => vi.fn<ConverseFn>(async () => result);
+
+beforeEach(() => {
+  window.localStorage.clear();
+  vi.unstubAllEnvs();
+  vi.stubEnv("NEXT_PUBLIC_JARVIS_ENABLED", "true");
+  vi.stubEnv("NEXT_PUBLIC_JARVIS_CONVERSE", "true");
+  vi.stubEnv("NEXT_PUBLIC_JARVIS_MODEL", "true");
+});
+afterEach(cleanup);
+
+const say = async (user: ReturnType<typeof userEvent.setup>, text: string) => user.type(await screen.findByLabelText(/type your problem/i), `${text}{Enter}`);
+
+describe("a live conversation turn", () => {
+  it("asks once before anything is sent, then answers in Brownie's words with the AI label", async () => {
+    const converse = fakeConverse();
+    const user = userEvent.setup();
+    render(<JarvisApp deps={fakeDeps({ route: () => concept, converse })} />);
+    await say(user, "explain me about rockets");
+    const notice = await screen.findByTestId("jv-converse-notice");
+    expect(notice).toHaveTextContent("sent over the internet to Brownie's AI");
+    expect(notice).toHaveTextContent("under 18");
+    expect(converse).not.toHaveBeenCalled(); // nothing leaves before the yes
+    await user.click(within(notice).getByRole("button", { name: "Yes, turn it on" }));
+    await waitFor(() => expect(screen.getByTestId("jv-thread")).toHaveTextContent("A rocket pushes gas down. So it goes up."));
+    expect(converse).toHaveBeenCalledTimes(1);
+    const [text, ctx] = converse.mock.calls[0];
+    expect(text).toBe("explain me about rockets");
+    expect(ctx.knownScenes.length).toBeGreaterThan(5); // the model is told which pictures exist
+    expect(window.localStorage.getItem("yt_jarvis_converse")).toBe("1");
+    expect(screen.getByTestId("jv-thread")).toHaveTextContent("not checked by code");
+  });
+
+  it("does not ask again once the learner said yes, and the next question goes straight through", async () => {
+    window.localStorage.setItem("yt_jarvis_converse", "1");
+    const converse = fakeConverse();
+    const user = userEvent.setup();
+    render(<JarvisApp deps={fakeDeps({ route: () => concept, converse })} />);
+    await say(user, "why is the sky blue");
+    await waitFor(() => expect(converse).toHaveBeenCalledTimes(1));
+    expect(screen.queryByTestId("jv-converse-notice")).toBeNull();
+    expect(converse.mock.calls[0][2]).toEqual(expect.any(Array)); // the conversation so far goes with it
+  });
+
+  it("a no keeps the older tap-to-ask flow and sends nothing", async () => {
+    const converse = fakeConverse();
+    const user = userEvent.setup();
+    render(<JarvisApp deps={fakeDeps({ route: () => concept, converse, ask: async () => ({ ok: false, reason: "error" }) })} />);
+    await say(user, "explain rockets");
+    await user.click(within(await screen.findByTestId("jv-converse-notice")).getByRole("button", { name: "No thanks" }));
+    expect(converse).not.toHaveBeenCalled();
+    expect(window.localStorage.getItem("yt_jarvis_converse")).toBe("0");
+    expect(screen.queryByTestId("jv-converse-notice")).toBeNull();
+  });
+
+  it("an either-or question from Brownie shows as tap choices, and a tap is a new message", async () => {
+    window.localStorage.setItem("yt_jarvis_converse", "1");
+    const converse = fakeConverse(turn({ intent: "clarify", say: ["Do you mean the engine or the fuel?"], actions: [{ t: "ask_back", options: ["The engine", "The fuel"] }] }));
+    const user = userEvent.setup();
+    render(<JarvisApp deps={fakeDeps({ route: () => concept, converse })} />);
+    await say(user, "rockets");
+    await user.click(await screen.findByRole("button", { name: "The engine" }));
+    await waitFor(() => expect(converse).toHaveBeenCalledTimes(2));
+    expect(converse.mock.calls[1][0]).toBe("The engine");
+  });
+
+  it.each([
+    ["consent", /guardian's consent/],
+    ["limit", /answered a lot of questions/],
+    ["error", /could not answer that just now/],
+  ] as const)("says so plainly when it is %s", async (reason, text) => {
+    window.localStorage.setItem("yt_jarvis_converse", "1");
+    const user = userEvent.setup();
+    render(<JarvisApp deps={fakeDeps({ route: () => concept, converse: async () => ({ ok: false, reason }) })} />);
+    await say(user, "rockets");
+    await waitFor(() => expect(screen.getByTestId("jv-thread")).toHaveTextContent(text));
+  });
+});

@@ -112,6 +112,11 @@ export function jarvisModelEnabled(): boolean {
   return jarvisEnabled() && (process.env.NEXT_PUBLIC_JARVIS_MODEL === "true" || jarvisDemoEnabled());
 }
 
+/** A live spoken conversation with Brownie's AI (one turn: what was said plus what is on screen). Off unless exactly "true". */
+export function jarvisConverseEnabled(): boolean {
+  return jarvisEnabled() && process.env.NEXT_PUBLIC_JARVIS_CONVERSE === "true";
+}
+
 /**
  * Demo mode: tries the idea-question flow with a fixed example reply (one question about vaccines), no model and no key. The
  * screen says it is a demo. Off unless exactly "true"; never on by default, not even in `next dev`.

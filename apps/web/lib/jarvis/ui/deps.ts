@@ -1,6 +1,7 @@
 import type { FigureSpec, FigureState, FigureView, LearnerState, Lesson, ParsedProblem, Route, Say } from "../types";
 import type { Session, SessionEvent, StepResult } from "../session-types";
 import type { AskFn } from "../ask-types";
+import type { ConverseFn } from "../converse";
 import type { DrawFn } from "../draw";
 import type { Capture, LocalAsr } from "./local-listen";
 import type { NarrationClips } from "./narration";
@@ -38,6 +39,8 @@ export interface JarvisDeps {
   practice?(problem: ParsedProblem, n: number): ParsedProblem | null;
   /** Idea questions, answered by Brownie's model. Only ever called after the learner taps "Ask Brownie". Absent: no button is shown. */
   ask?: AskFn;
+  /** A live spoken turn with Brownie's AI, after the learner said yes to the one-time notice. Absent: the older tap-to-ask flow. */
+  converse?: ConverseFn;
   /** "Draw it for me": the same idea question drawn as a diagram. Same tap, same notice, same limits. Absent: no button. */
   draw?: DrawFn;
   /** "Tell the team": asks for a topic that is not drawn yet. Carries ONLY the topic id from the coverage list, never anything typed. Only called after the learner taps. Absent: no button. */

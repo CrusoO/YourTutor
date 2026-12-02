@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { copy } from "@/lib/jarvis/copy";
-import { jarvisDemoEnabled, jarvisListenEnabled, jarvisModelEnabled, jarvisNeuralVoiceEnabled, jarvisVoiceEnabled } from "@/lib/flags";
+import { jarvisConverseEnabled, jarvisDemoEnabled, jarvisListenEnabled, jarvisModelEnabled, jarvisNeuralVoiceEnabled, jarvisVoiceEnabled } from "@/lib/flags";
 import { currentLocale } from "@/lib/locale";
 import { JARVIS_CSS } from "@/lib/jarvis/ui/css";
 import BrownieHang from "./BrownieHang";
@@ -17,12 +17,13 @@ import StageModes, { type StageMode } from "./StageModes";
 import VideoStage from "./VideoStage";
 import WhiteBoard from "./WhiteBoard";
 import { readReply } from "@/lib/jarvis/ui/attempt";
+import type { ConverseResult, ScreenCtx } from "@/lib/jarvis/converse";
 import { authFetch } from "@/lib/api";
 import { httpFetchAudio, LiveVoice } from "@/lib/jarvis/ui/live-voice";
 import { isAskable, partSay } from "@/lib/jarvis/parts";
 import { sceneProblem } from "@/lib/jarvis/scene/family";
 import type { DrawResult } from "@/lib/jarvis/draw";
-import { sceneById } from "@/lib/jarvis/scene/library";
+import { SCENES, sceneById } from "@/lib/jarvis/scene/library";
 import { PROVENANCE_NOTE } from "@/lib/jarvis/scene/types";
 import { CLASSES, matchSubject, matchTopic, subjectById, SUBJECTS, topicById, type SubjectId, type Topic, type TopicId } from "@/lib/jarvis/ui/curriculum";
 import { screenCommand, type ScreenCommand } from "@/lib/jarvis/ui/commands";
@@ -30,7 +31,7 @@ import { buildDragMap } from "@/lib/jarvis/ui/drag";
 import { Listener, listenSupported, type ListenError, type MicEngine } from "@/lib/jarvis/ui/listen";
 import { DOWNLOAD_MB_ASR, LocalListener, localAsrCapable } from "@/lib/jarvis/ui/local-listen";
 import { DOWNLOAD_MB, neuralCapable, type NeuralState } from "@/lib/jarvis/ui/neural";
-import { LIVE_VOICE_KEY, LOCAL_LISTEN_KEY, MIC_OK_KEY, NEURAL_KEY, PACE_KEY, readChoice, readFlag, SLOW_RATE, TUTOR_ON_KEY, VOICE_KEY, writeFlag } from "@/lib/jarvis/ui/prefs";
+import { CONVERSE_KEY, LIVE_VOICE_KEY, LOCAL_LISTEN_KEY, MIC_OK_KEY, NEURAL_KEY, PACE_KEY, readChoice, readFlag, SLOW_RATE, TUTOR_ON_KEY, VOICE_KEY, writeFlag } from "@/lib/jarvis/ui/prefs";
 import { LessonRunner } from "@/lib/jarvis/ui/runner";
 import { Speaker } from "@/lib/jarvis/ui/speech";
 import type { JarvisDeps } from "@/lib/jarvis/ui/deps";
@@ -68,7 +69,8 @@ type Stage =
   | { k: "concept"; retry: boolean } // an idea question is waiting for the explicit "Ask Brownie" tap
   | { k: "gap"; gap: Gap; sent: boolean } // a topic we have not drawn yet: said honestly, no guessed picture
   | { k: "asking" }
-  | { k: "answered" };
+  | { k: "answered" }
+  | { k: "converse"; options: string[] }; // Brownie asked a short either-or question after a live turn
 
 const say = (key: string, params?: Record<string, string | number>): Say => (params ? { key, params } : { key });
 const BEAT_SPEECH_CAP_MS = 30000; // a beat never waits more than this for the voice, so a stuck voice cannot freeze a lesson
@@ -121,6 +123,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
   const [localPct, setLocalPct] = useState<number | null>(null);
   const [neuralOffer, setNeuralOffer] = useState(false); // the one-time offer to download the natural voice
   const [neuralPct, setNeuralPct] = useState<number | null>(null); // download progress while it loads
+  const [converseAsk, setConverseAsk] = useState<string | null>(null); // the words waiting while the learner answers the AI-conversation notice
   const [liveOffer, setLiveOffer] = useState(false); // the one-time notice before the made-to-order voice is used
   const liveRef = useRef<LiveVoice | null>(null); // made when the build turns it on; attached to the speaker only after a yes
   const neuralWanted = useRef(false); // this device can run it and the switch is on
@@ -577,8 +580,9 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
       else if (r.kind === "ambiguous" && r.choices?.length) {
         setStage({ k: "choose", choices: r.choices });
         tell(say("ui.choose.prompt"));
-      } else if (r.kind === "concept") offerAsk();
+      } else if (r.kind === "concept") conversation(text);
       else if (r.kind === "unsure" && r.reason === "no_family" && findGap(text)) showGap(findGap(text)!);
+      else if (r.kind === "unsure" && r.reason === "no_family" && canConverse) conversation(text);
       else {
         setStage({ k: "idle" });
         tell(r.say ?? say("ui.error.generic"));
@@ -721,6 +725,83 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
     if (!alive.current) return;
     if (ok) setStage({ k: "gap", gap, sent: true });
     tell(say(ok ? "ui.gap.sent" : "ui.gap.failed"));
+  }
+
+  // ---- live conversation: any words, understood against what is on screen ----
+  const canConverse = !!deps.converse && jarvisConverseEnabled();
+
+  /** What the learner can see, built from the page's own lists (never from typed text). */
+  function screenCtx(): ScreenCtx {
+    return {
+      picture: sceneObj ? { id: sceneObj.id, label: copy(sceneObj.title) } : null,
+      parts: scene3d ? scene3d.parts.map((p) => ({ id: p.id, label: copy(p.label) })) : [],
+      tapped: pickedPart,
+      stage: hasStage ? stageMode : "none",
+      step: null,
+      knownScenes: SCENES.map((s) => ({ id: s.id, label: copy(s.title) })),
+    };
+  }
+
+  /** An idea question or anything the device cannot read: ask first (once), then talk. A "no" keeps the older tap-to-ask flow. */
+  function conversation(text: string) {
+    const choice = readChoice(CONVERSE_KEY);
+    if (!canConverse || choice === false) return offerAsk();
+    if (choice === null) {
+      setStage({ k: "idle" });
+      setConverseAsk(text);
+      return;
+    }
+    void converseNow(text);
+  }
+
+  async function converseNow(text: string) {
+    if (!deps.converse) return offerAsk();
+    const epoch = epochRef.current;
+    const mine = ++askRef.current;
+    setStage({ k: "asking" });
+    const history = msgs
+      .filter((m) => m.who !== "echo")
+      .map((m) => ({ role: m.who === "you" ? ("user" as const) : ("assistant" as const), content: m.text }))
+      .slice(-9);
+    if (history.length && history[history.length - 1].role === "user" && history[history.length - 1].content === text) history.pop();
+    let result: ConverseResult;
+    try {
+      result = await deps.converse(text, screenCtx(), history);
+    } catch {
+      result = { ok: false, reason: "error" };
+    }
+    if (epoch !== epochRef.current || mine !== askRef.current || !alive.current) return;
+    if (result.ok) return runTurn(result);
+    if (result.reason === "disabled") return offerAsk();
+    setStage({ k: "idle" });
+    const key = result.reason === "consent" ? "ui.ask.consent" : result.reason === "limit" ? "ui.ask.limit" : result.reason === "declined" ? "ui.draw.declined" : "ui.ask.error";
+    tell(say(key));
+  }
+
+  /** Brownie's turn: the actions that point at the picture run first, so it is already showing when the voice starts. */
+  function runTurn(turn: Extract<ConverseResult, { ok: true }>) {
+    let options: string[] | null = null;
+    let openId: string | null = null;
+    let drawTopic: string | null = null;
+    for (const a of turn.actions) {
+      if (a.t === "focus_part" && scene3d?.parts.some((p) => p.id === a.id)) {
+        setPicHidden(false);
+        setStageMode("picture");
+        setPickedPart(a.id);
+      } else if (a.t === "stage" && hasStage) {
+        setPicHidden(false);
+        setStageMode(a.mode);
+      } else if (a.t === "open_scene" && sceneById(a.id)) openId = a.id;
+      else if (a.t === "ask_back") options = a.options;
+      else if (a.t === "draw" && canAsk) drawTopic = a.topic;
+    }
+    tell(turn.say.join(" "), { note: jarvisDemoEnabled() ? `${turn.label} ${copy(say("ui.demo.note"))}` : turn.label });
+    if (openId) return startScene(openId);
+    if (drawTopic) {
+      typedRef.current = drawTopic; // the older explicit "Draw it for me" tap, so a model-written picture is still labelled and consented
+      return setStage({ k: "concept", retry: false });
+    }
+    setStage(options ? { k: "converse", options } : { k: "answered" });
   }
 
   function offerAsk() {
@@ -1269,6 +1350,8 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
       ...(deps.draw ? [{ id: "draw", kind: "primary" as const, label: say(stage.retry ? "ui.draw.retry" : "ui.draw.button"), onPick: () => void drawNow() }] : []),
       { id: "ask", kind: deps.draw ? ("choice" as const) : ("primary" as const), label: say(stage.retry ? "ui.ask.retry" : "ui.concept.button"), onPick: () => void askNow() },
     ];
+  } else if (stage.k === "converse") {
+    actions = stage.options.map((o) => ({ id: `o:${o}`, kind: "choice" as const, label: say("ui.literal", { text: o }), onPick: () => submit(o) }));
   } else if (stage.k === "answered") {
     actions = [
       {
@@ -1629,6 +1712,36 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
               <p className="jv-prep" role="status" data-testid="jv-local-progress">
                 {copy(say("ui.local.progress", { pct: localPct }))}
               </p>
+            ) : null}
+            {converseAsk !== null ? (
+              <div className="jv-notice" role="group" aria-label={copy(say("ui.converse.notice.label"))} data-testid="jv-converse-notice">
+                <p>{copy(say("ui.converse.notice"))}</p>
+                <div className="jv-acts">
+                  <button
+                    type="button"
+                    className="jv-btn pri"
+                    onClick={() => {
+                      writeFlag(CONVERSE_KEY, true);
+                      const waiting = converseAsk;
+                      setConverseAsk(null);
+                      if (waiting) void converseNow(waiting);
+                    }}
+                  >
+                    {copy(say("ui.converse.yes"))}
+                  </button>
+                  <button
+                    type="button"
+                    className="jv-btn sec"
+                    onClick={() => {
+                      writeFlag(CONVERSE_KEY, false);
+                      setConverseAsk(null);
+                      offerAsk();
+                    }}
+                  >
+                    {copy(say("ui.converse.no"))}
+                  </button>
+                </div>
+              </div>
             ) : null}
             {liveOffer ? (
               <div className="jv-notice" role="group" aria-label={copy(say("ui.live.notice.label"))} data-testid="jv-live-notice">

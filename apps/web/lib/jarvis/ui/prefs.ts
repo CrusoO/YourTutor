@@ -13,6 +13,8 @@ export const LOCAL_LISTEN_KEY = "yt_jarvis_local_listen";
 export const MIC_OK_KEY = "yt_jarvis_mic_ok";
 /** The answer to the notice about the made-to-order voice: "1" Yes, "0" No thanks. Unset until chosen. */
 export const LIVE_VOICE_KEY = "yt_jarvis_live_voice";
+/** The answer to the notice about talking with Brownie's AI: "1" Yes, "0" No thanks. Unset until chosen. */
+export const CONVERSE_KEY = "yt_jarvis_converse";
 
 export function readFlag(key: string, fallback: boolean): boolean {
   try {
