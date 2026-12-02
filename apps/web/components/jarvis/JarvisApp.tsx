@@ -125,6 +125,8 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
   const [neuralPct, setNeuralPct] = useState<number | null>(null); // download progress while it loads
   const [pointAt, setPointAt] = useState<{ id: string; n: number } | null>(null); // Brownie is pointing at a part: the guide spark flies to it
   const pointN = useRef(0);
+  const silentAsked = useRef(false); // asked once this visit when a line had no voice to be heard in
+  const silentLine = useRef<string | null>(null); // that line, said when the learner turns the voice on
   const [converseYes, setConverseYes] = useState(false); // the learner agreed to talk with Brownie's AI (the line under the box says so)
   const [converseAsk, setConverseAsk] = useState<string | null>(null); // the words waiting while the learner answers the AI-conversation notice
   const [liveOffer, setLiveOffer] = useState(false); // the one-time notice before the made-to-order voice is used
@@ -423,6 +425,12 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
       listenerRef.current.abort();
       setListening(false);
       reopenWaitRef.current = talkRef.current;
+    }
+    // The learner said no to the made-to-order voice (or never saw the question) and nothing else can speak this line: ask once, plainly, instead of staying silent.
+    if (liveRef.current && !silentAsked.current && readChoice(LIVE_VOICE_KEY) === false && !speaker.willSpeak(text)) {
+      silentAsked.current = true;
+      silentLine.current = text;
+      setLiveOffer(true);
     }
     if (lines) speaker.sayLines(lines.lines, lines.onLine);
     else speaker.say(text);
@@ -1784,6 +1792,9 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
                       setLiveOffer(false);
                       if (liveRef.current) speaker.useLive(liveRef.current);
                       speaker.holdSpeech(false);
+                      const missed = silentLine.current; // the line that was silent while the voice was off
+                      silentLine.current = null;
+                      if (missed) speaker.say(missed);
                     }}
                   >
                     {copy(say("ui.live.yes"))}

@@ -121,6 +121,14 @@ export class Speaker {
     });
   }
 
+  /** True when this line would be heard by some voice: the made-to-order voice, a recording, the natural voice, or the browser voice if allowed. */
+  willSpeak(text: string): boolean {
+    if (!this.on) return false;
+    const english = this.lang.toLowerCase().split("-")[0] === "en";
+    const browser = this.browserVoice && !!this.synth && typeof SpeechSynthesisUtterance !== "undefined";
+    return !!(this.live?.ready || (english && this.clips?.lookup(text)) || this.usesNeural() || browser);
+  }
+
   /** Holds speech while the learner is deciding about the made-to-order voice, so the welcome is spoken in the voice they choose. */
   holdSpeech(on: boolean): void {
     this.held = on;

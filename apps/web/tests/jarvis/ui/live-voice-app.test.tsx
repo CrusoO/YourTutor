@@ -53,8 +53,9 @@ describe("the notice before the made-to-order voice", () => {
     expect(window.localStorage.getItem("yt_jarvis_live_voice")).toBe("1");
   });
 
-  it("No thanks is remembered and the notice does not return", async () => {
+  it("No thanks is remembered: nothing at the start, but when Brownie would be silent she asks once more, then not again this visit", async () => {
     stubDevice();
+    vi.stubEnv("NEXT_PUBLIC_BROWSER_VOICE", "0"); // as in the product: no browser voice, so a line with no other voice is silent
     vi.stubEnv("NEXT_PUBLIC_LIVE_VOICE", "1");
     vi.stubEnv("NEXT_PUBLIC_LIVE_VOICE_MONTHLY_CHARS", "1000");
     const user = userEvent.setup();
@@ -63,8 +64,13 @@ describe("the notice before the made-to-order voice", () => {
     expect(window.localStorage.getItem("yt_jarvis_live_voice")).toBe("0");
     unmount();
     render(<JarvisApp deps={fakeDeps()} />);
+    expect(screen.queryByTestId("jv-live-notice")).toBeNull(); // not at the start: the learner already answered
     await say(user, "hi again");
-    expect(screen.queryByTestId("jv-live-notice")).toBeNull();
+    const again = await screen.findByTestId("jv-live-notice"); // a reply with no voice to be heard in: ask once, plainly
+    await user.click(within(again).getByRole("button", { name: "No thanks" }));
+    await say(user, "hi once more");
+    await new Promise((r) => setTimeout(r, 300));
+    expect(screen.queryByTestId("jv-live-notice")).toBeNull(); // only once per visit
   });
 });
 
