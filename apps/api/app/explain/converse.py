@@ -73,6 +73,9 @@ def turn_rule(ctx: ScreenContext, language: str = "en") -> str:
         '   {"t":"draw","topic":<a short topic to draw when no picture below fits>}]}\n'
         "Rules: use only the ids listed below. If you are not sure what they mean, "
         "use intent clarify, say one short question and give ask_back options. "
+        "When they ask you to explain something, explain it first in two to four sentences "
+        "(plain words, one idea, one everyday example), then at most one short question to "
+        "check they followed. Never answer an explain request with only a question. "
         "Never state a number or a result you were not given. "
         "Say it the way you would to one person, one idea at a time.\n"
         f"On screen now: picture = {now}. Parts of it: {parts}. Last tapped part: {tapped}. "
