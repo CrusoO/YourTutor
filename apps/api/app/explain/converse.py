@@ -83,9 +83,10 @@ class ScreenContext(BaseModel):
     buttons: list[Ref] = Field(
         default_factory=list, max_length=16
     )  # quick-reply buttons on screen that may be pressed
-    stages: list[Literal["picture", "board", "video"]] = Field(
-        default_factory=list, max_length=3
-    )  # what the stage can show
+    # What the stage can show right now. None means the page did not say (anything is allowed); a
+    # list, even an empty one, is exact: a stage that is not in it is never asked for.
+    stages: list[Literal["picture", "board", "video"]] | None = Field(default=None, max_length=3)
+    can_draw: bool = False  # the page can draw a picture the learner asks for
     spinning: bool | None = None  # the open picture is turning by itself (None: no picture)
     labels: bool | None = None  # the open picture shows its name tags (None: no picture)
     zoom: float | None = Field(default=None, ge=0.1, le=10)  # how far in it is (1 is normal)
@@ -106,7 +107,13 @@ def turn_rule(ctx: ScreenContext, language: str = "en") -> str:
     tapped = ctx.tapped or "none"
     step = _tidy(ctx.step, 120) if ctx.step else "none"
     buttons = "; ".join(f"{b.id} = {_tidy(b.label, 60)}" for b in ctx.buttons) or "none"
-    stages = ", ".join(ctx.stages) or "none"
+    stages = "unknown" if ctx.stages is None else (", ".join(ctx.stages) or "none")
+    drawing = (
+        "available: use a draw action when the learner asks you to draw something, "
+        "or says yes to your offer to draw it"
+        if ctx.can_draw
+        else "not available right now"
+    )
     view = (
         f"turning by itself = {ctx.spinning}, name tags shown = {ctx.labels}, zoom = {ctx.zoom}"
         if ctx.picture
@@ -142,6 +149,9 @@ def turn_rule(ctx: ScreenContext, language: str = "en") -> str:
         "The picture ops (spin_off, spin_on, zoom_in, zoom_out, reset_view, labels_off, "
         "labels_on) work only while a picture is open. Press a button only when the learner "
         "clearly asked for exactly that. "
+        "Only say you did something if you gave the matching action; if you cannot do it right "
+        "now, say so plainly in one sentence and offer what you can do. Never describe a drawing "
+        "or a board you did not make. "
         "Never answer an explain request with only a question. "
         "Never state a number or a result you were not given. "
         "Say it the way you would to one person, one idea at a time.\n"
@@ -149,7 +159,7 @@ def turn_rule(ctx: ScreenContext, language: str = "en") -> str:
         f"Stage showing: {ctx.stage}. Lesson step: {step}.\n"
         f"Pictures that exist: {scenes}.\n"
         f"Picture view now: {view}. Buttons on screen you may press: {buttons}. "
-        f"The stage can show: {stages}."
+        f"The stage can show: {stages}. Drawing a new picture is {drawing}."
     )
 
 
@@ -214,7 +224,7 @@ def _actions(items: Any, ctx: ScreenContext, sentences: int = 0) -> list[dict[st
         elif (
             kind == "stage"
             and a.get("mode") in STAGES
-            and (not ctx.stages or a["mode"] in ctx.stages)
+            and (ctx.stages is None or a["mode"] in ctx.stages)
         ):
             valid.append({"t": "stage", "mode": a["mode"]})
         elif kind == "do" and a.get("op") in CONTROL_OPS:
@@ -227,7 +237,12 @@ def _actions(items: Any, ctx: ScreenContext, sentences: int = 0) -> list[dict[st
             opts = [_tidy(o, 40) for o in a["options"] if isinstance(o, str) and _tidy(o, 40)]
             if len(opts) >= 2:
                 valid.append({"t": "ask_back", "options": opts[:MAX_OPTIONS]})
-        elif kind == "draw" and isinstance(a.get("topic"), str) and _tidy(a["topic"], 80):
+        elif (
+            kind == "draw"
+            and ctx.can_draw
+            and isinstance(a.get("topic"), str)
+            and _tidy(a["topic"], 80)
+        ):
             valid.append({"t": "draw", "topic": _tidy(a["topic"], 80)})
     return valid
 
