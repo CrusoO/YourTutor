@@ -20,6 +20,8 @@ import { readReply } from "@/lib/jarvis/ui/attempt";
 import type { ConverseResult, ScreenCtx } from "@/lib/jarvis/converse";
 import { authFetch } from "@/lib/api";
 import { httpFetchAudio, LiveVoice } from "@/lib/jarvis/ui/live-voice";
+import { ensureSession } from "@/lib/jarvis/ui/session";
+import { startVoiceDebug, vlog } from "@/lib/jarvis/ui/voice-debug";
 import { isAskable, partSay } from "@/lib/jarvis/parts";
 import { sceneProblem } from "@/lib/jarvis/scene/family";
 import type { DrawResult } from "@/lib/jarvis/draw";
@@ -245,10 +247,13 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
     if (liveOn && liveBudget > 0 && canSpeak) {
       const store = { get: (k: string) => { try { return window.localStorage.getItem(k); } catch { return null; } }, set: (k: string, v: string) => { try { window.localStorage.setItem(k, v); } catch { /* storage blocked: the budget then lasts one visit */ } } };
       // every request carries the learner's acceptance of the notice; the server refuses without it
-      const send = (path: string, init: RequestInit) =>
-        authFetch(path, { ...init, headers: { ...(init.headers as Record<string, string>), "x-voice-notice": "1" } });
+      const send = async (path: string, init: RequestInit) => {
+        await ensureSession(); // a visitor with no session gets a guest one the first time the voice is used (after the yes)
+        return authFetch(path, { ...init, headers: { ...(init.headers as Record<string, string>), "x-voice-notice": "1" } });
+      };
       liveRef.current = new LiveVoice(httpFetchAudio(send), { monthlyChars: liveBudget, store });
       const chosen = readChoice(LIVE_VOICE_KEY);
+      startVoiceDebug({ canSpeak, voiceFlag: readFlag(VOICE_KEY, true), liveChoice: String(chosen), liveBudget, converseChoice: String(readChoice(CONVERSE_KEY)) });
       if (chosen === true) speaker.useLive(liveRef.current);
       else if (chosen === null) {
         speaker.holdSpeech(true); // the welcome waits for the answer, so it is said in the voice they pick
@@ -429,6 +434,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
     // The learner said no to the made-to-order voice (or never saw the question) and nothing else can speak this line: ask once, plainly, instead of staying silent.
     if (liveRef.current && !silentAsked.current && readChoice(LIVE_VOICE_KEY) === false && !speaker.willSpeak(text)) {
       silentAsked.current = true;
+      vlog("voice-silent", "a line had no voice to be heard in: asking again");
       silentLine.current = text;
       setLiveOffer(true);
     }
@@ -1789,6 +1795,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
                     className="jv-btn pri"
                     onClick={() => {
                       writeFlag(LIVE_VOICE_KEY, true);
+                      vlog("voice-notice", "answered yes");
                       setLiveOffer(false);
                       if (liveRef.current) speaker.useLive(liveRef.current);
                       speaker.holdSpeech(false);
@@ -1804,6 +1811,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
                     className="jv-btn sec"
                     onClick={() => {
                       writeFlag(LIVE_VOICE_KEY, false);
+                      vlog("voice-notice", "answered no");
                       setLiveOffer(false);
                       speaker.holdSpeech(false);
                     }}

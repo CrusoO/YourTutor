@@ -12,6 +12,7 @@
 import { applyLexicon } from "./lexicon";
 import { AudioElementPlayer, type ClipPlayer, type NarrationClips } from "./narration";
 import type { LiveVoice } from "./live-voice";
+import { vlog } from "./voice-debug";
 import { WebAudioPlayer, type NeuralVoice, type Player } from "./neural";
 import { pickVoice, sentences, speakable } from "./voice";
 
@@ -151,12 +152,14 @@ export class Speaker {
       return;
     }
     if (this.held) {
+      vlog("say-held", "waiting for the voice question");
       this.heldText = text;
       return;
     }
     const english = this.lang.toLowerCase().split("-")[0] === "en";
     // one voice: when the made-to-order voice is on it says every line, recorded or not (the recordings are the fallback)
     const clip = english && !this.live?.ready ? this.clips?.lookup(text) : null;
+    vlog("say", `live=${!!this.live?.ready} recording=${!!clip} natural=${this.usesNeural()} browser=${this.browserVoice} chars=${text.length}`);
     if (!clip && !this.live?.ready && !this.usesNeural() && (!this.browserVoice || !this.synth || typeof SpeechSynthesisUtterance === "undefined")) return;
     const mine = ++this.gen;
     this.cancelAll();
@@ -200,8 +203,12 @@ export class Speaker {
       const url = await made[i];
       if (mine !== this.gen) return;
       onPart?.(i); // the line is about to be heard: the page can point at what it names
-      if (!url) continue;
+      if (!url) {
+        vlog("live-line-silent", `line ${i}: no audio (budget, language or the service said no)`);
+        continue;
+      }
       const result = await this.clipPlayer.play(url);
+      if (result === "failed") vlog("live-line-failed", `line ${i}: the browser could not play it`);
       if (mine !== this.gen || result === "stopped") return;
     }
     this.setActive(false);

@@ -76,6 +76,8 @@ export interface ClipPlayer {
 }
 
 /** The real player: a plain audio element, which every browser (and every phone) can play. */
+import { vlog } from "./voice-debug";
+
 export class AudioElementPlayer implements ClipPlayer {
   private audio: HTMLAudioElement | null = null;
   private finish: ((r: ClipResult) => void) | null = null;
@@ -93,9 +95,22 @@ export class AudioElementPlayer implements ClipPlayer {
         (a as HTMLAudioElement & { preservesPitch?: boolean }).preservesPitch = true; // slower, not deeper
         this.audio = a;
         this.finish = resolve;
-        a.onended = () => this.done(a, "ended");
-        a.onerror = () => this.done(a, "failed");
-        void a.play().catch(() => this.done(a, "failed")); // blocked or missing: the caller speaks the line instead
+        a.onloadedmetadata = () => vlog("audio-loaded", `${a.duration.toFixed(1)}s muted=${a.muted} volume=${a.volume}`);
+        a.onended = () => {
+          vlog("audio-ended");
+          this.done(a, "ended");
+        };
+        a.onerror = () => {
+          vlog("audio-error", `code=${a.error?.code ?? "?"}`);
+          this.done(a, "failed");
+        };
+        void a.play().then(
+          () => vlog("audio-play-ok"),
+          (e: unknown) => {
+            vlog("audio-play-rejected", e instanceof Error ? e.name : String(e)); // NotAllowedError means the browser wants a tap first
+            this.done(a, "failed");
+          },
+        ); // blocked or missing: the caller speaks the line instead
       } catch {
         resolve("failed");
       }

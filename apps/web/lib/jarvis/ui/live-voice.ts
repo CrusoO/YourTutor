@@ -10,6 +10,8 @@
  *    not the real limit: the server in front of the service must enforce the budget that matters.
  *  - Failure is silent, not robotic: no browser voice takes over.
  */
+import { vlog } from "./voice-debug";
+
 export type FetchAudio = (text: string, lang: string) => Promise<Blob>;
 
 export interface BudgetStore {
@@ -86,7 +88,10 @@ export class LiveVoice {
         this.cache.set(key, url);
         return url;
       })
-      .catch(() => null)
+      .catch((e: unknown) => {
+        vlog("voice-fetch-failed", e instanceof Error ? e.message : String(e));
+        return null;
+      })
       .finally(() => this.inflight.delete(key));
     this.inflight.set(key, job);
     return job;
@@ -101,7 +106,10 @@ export function httpFetchAudio(send: (path: string, init: RequestInit) => Promis
       headers: { "content-type": "application/json" }, // the API reads the body as JSON only with this
       body: JSON.stringify({ text, lang }),
     });
-    if (!res.ok || res.status === 204) throw new Error(`voice ${res.status}`); // 204: the server chose silence (budget, language, off)
+    if (!res.ok || res.status === 204) {
+      vlog("voice-http", `${res.status} reason=${res.headers.get("x-voice-reason") ?? "-"}`);
+      throw new Error(`voice ${res.status}`); // 204: the server chose silence (budget, language, off)
+    }
     return res.blob();
   };
 }
