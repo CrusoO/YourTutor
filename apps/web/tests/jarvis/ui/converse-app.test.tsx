@@ -141,6 +141,44 @@ describe("a live conversation turn", () => {
     expect(converse.mock.calls[0][1].buttons.length).toBeGreaterThan(2); // she was told which buttons exist
   });
 
+  describe("the thinking sound", () => {
+    const stubVoice = () => {
+      const spoken: string[] = [];
+      vi.stubGlobal("SpeechSynthesisUtterance", class { onend?: () => void; constructor(public text: string) {} });
+      vi.stubGlobal("speechSynthesis", { speak: (u: { text: string; onend?: () => void }) => { spoken.push(u.text); setTimeout(() => u.onend?.(), 20); }, cancel: vi.fn(), getVoices: () => [] });
+      window.matchMedia = ((q: string) => ({ matches: false, media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, onchange: null, dispatchEvent: () => false })) as typeof window.matchMedia;
+      return spoken;
+    };
+
+    it("says a human 'hmm, let me think' while a slow answer is worked out, then the answer, in that order", async () => {
+      window.localStorage.setItem("yt_jarvis_converse", "1");
+      const spoken = stubVoice();
+      const converse = vi.fn<ConverseFn>(() => new Promise((r) => setTimeout(() => r(turn({ say: ["Carbon links to four things."] })), 900)));
+      const user = userEvent.setup();
+      render(<JarvisApp deps={fakeDeps({ route: () => concept, converse })} />);
+      await say(user, "explain organic chemistry it is hard");
+      await waitFor(() => expect(spoken.length).toBeGreaterThan(0), { timeout: 3000 });
+      const { ALL_FILLERS } = await import("@/lib/jarvis/ui/fillers");
+      expect(ALL_FILLERS.en.some((f) => f.startsWith(spoken[0]))).toBe(true); // a filler first (the voice says it a sentence at a time)
+      expect(spoken[0]).toMatch(/slowly|simple way/); // gentler, because the learner said it is hard
+      await waitFor(() => expect(spoken.some((t) => /Carbon links/.test(t))).toBe(true), { timeout: 4000 });
+      expect(spoken.findIndex((t) => /Carbon links/.test(t))).toBeGreaterThan(0); // the answer came after it, not instead of it
+      vi.unstubAllGlobals();
+    });
+
+    it("says nothing extra when the answer is already there", async () => {
+      window.localStorage.setItem("yt_jarvis_converse", "1");
+      const spoken = stubVoice();
+      const user = userEvent.setup();
+      render(<JarvisApp deps={fakeDeps({ route: () => concept, converse: fakeConverse(turn({ say: ["Football is a team game."] })) })} />);
+      await say(user, "tell me about my favourite football club");
+      await waitFor(() => expect(spoken.some((t) => /Football is a team game/.test(t)), JSON.stringify(spoken)).toBe(true), { timeout: 4000 });
+      const { ALL_FILLERS } = await import("@/lib/jarvis/ui/fillers");
+      expect(spoken.filter((t) => (ALL_FILLERS.en as readonly string[]).includes(t))).toEqual([]);
+      vi.unstubAllGlobals();
+    });
+  });
+
   it("a no keeps the older tap-to-ask flow and sends nothing", async () => {
     const converse = fakeConverse();
     const user = userEvent.setup();

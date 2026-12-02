@@ -21,6 +21,7 @@ import type { ConverseResult, ScreenCtx } from "@/lib/jarvis/converse";
 import { authFetch } from "@/lib/api";
 import { httpFetchAudio, LiveVoice } from "@/lib/jarvis/ui/live-voice";
 import { applyView, type ControlOp, DEFAULT_VIEW, opToCommand, type ViewState } from "@/lib/jarvis/ui/controls";
+import { FILLER_DELAY_MS, pickFiller } from "@/lib/jarvis/ui/fillers";
 import { ensureSession } from "@/lib/jarvis/ui/session";
 import { startVoiceDebug, vlog } from "@/lib/jarvis/ui/voice-debug";
 import { isAskable, partSay } from "@/lib/jarvis/parts";
@@ -129,6 +130,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
   const [neuralOffer, setNeuralOffer] = useState(false); // the one-time offer to download the natural voice
   const [neuralPct, setNeuralPct] = useState<number | null>(null); // download progress while it loads
   const [view, setView] = useState<ViewState>(DEFAULT_VIEW); // how the open picture looks: turning or still, how far in, name tags
+  const lastFiller = useRef(-1); // the thinking sound used last time, so it is never the same twice in a row
   const pressRef = useRef<BarAction[]>([]); // the buttons that were on screen when the learner asked, for "press" requests
   const [pointAt, setPointAt] = useState<{ id: string; n: number } | null>(null); // Brownie is pointing at a part: the guide spark flies to it
   const pointN = useRef(0);
@@ -812,12 +814,20 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
       .map((m) => ({ role: m.who === "you" ? ("user" as const) : ("assistant" as const), content: m.text }))
       .slice(-9);
     if (history.length && history[history.length - 1].role === "user" && history[history.length - 1].content === text) history.pop();
+    // While the answer is worked out, Brownie makes a small human sound ("hmm, let me think") instead of leaving a silence, unless the answer is already here.
+    let filler: ReturnType<typeof setTimeout> | null = setTimeout(() => {
+      filler = null;
+      const f = pickFiller(currentLocale(), text, lastFiller.current);
+      lastFiller.current = f.index;
+      speakLine(f.text);
+    }, FILLER_DELAY_MS);
     let result: ConverseResult;
     try {
       result = await deps.converse(text, screenCtx(), history);
     } catch {
       result = { ok: false, reason: "error" };
     }
+    if (filler) clearTimeout(filler);
     if (epoch !== epochRef.current || mine !== askRef.current || !alive.current) return;
     if (result.ok) return runTurn(result);
     if (result.reason === "disabled") return offerAsk();
