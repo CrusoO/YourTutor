@@ -21,9 +21,11 @@ from app.db.models import StudentRow
 from app.explain import proof
 from app.explain.answer_guard import enforce_no_leak, load_active_item
 from app.explain.chat_stream import final, stream_reply
+from app.explain.converse import ScreenContext
 from app.explain.scene_cache import SceneStore
 from app.explain.service import Gate, explain
 from app.explain.service_chat import build_chat, can_stream, prepare_chat
+from app.explain.service_converse import build_converse
 from app.explain.service_lesson import (
     build_lesson,
     build_opening,
@@ -276,6 +278,37 @@ def explain_chat(body: ChatIn, db: DbSession, actor: ActorDep) -> dict[str, Any]
     if _over_budget():
         return BUSY
     return _run_chat(_ChatTurn(body, db, actor), db)
+
+
+class ConverseIn(ChatIn):
+    """One spoken turn: what was said, the conversation so far, and what is on screen."""
+
+    screen: ScreenContext = Field(default_factory=ScreenContext)
+
+
+@router.post("/converse")
+def explain_converse(body: ConverseIn, db: DbSession, actor: ActorDep) -> dict[str, Any]:
+    """A live tutor turn: understand what the learner means given their screen, and answer.
+
+    Returns {kind:"turn", intent, say:[sentences], actions:[...], language} (every action already
+    checked against the screen sent), or the same gate and safety signals as POST /explain/chat.
+    """
+    if not actor.is_student or actor.student_id is None:
+        raise FORBIDDEN
+    if _over_budget():
+        return BUSY
+    turn = _ChatTurn(body, db, actor)
+    result = guarded_llm_route(
+        db,
+        turn.student_id,
+        "chat",
+        body.prompt,
+        body.language,
+        lambda: build_converse(
+            body.prompt, body.language, turn.history, turn.gate, body.screen, turn.register
+        ),
+    )
+    return turn.with_fallback(result)
 
 
 def _sse(event: dict[str, Any]) -> str:
