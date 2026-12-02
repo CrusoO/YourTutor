@@ -101,6 +101,7 @@ describe("Speaker with the natural voice", () => {
     const { synth, spoken } = browser();
     const { player, played, end } = fakePlayer();
     const sp = new Speaker(synth, "en", () => player);
+    sp.allowBrowserVoice(true);
     sp.set(true);
     const nv = new NeuralVoice(async () => engine());
     sp.useNeural(nv);
@@ -121,6 +122,7 @@ describe("Speaker with the natural voice", () => {
     const e = engine();
     const { player, played, end } = fakePlayer();
     const sp = new Speaker(undefined, "en", () => player);
+    sp.allowBrowserVoice(true);
     sp.set(true);
     sp.useNeural(await readyVoice(e));
     const idle = vi.fn();
@@ -142,6 +144,7 @@ describe("Speaker with the natural voice", () => {
   it("Stop and a newer line cut the old one at once", async () => {
     const { player, played } = fakePlayer();
     const sp = new Speaker(undefined, "en", () => player);
+    sp.allowBrowserVoice(true);
     sp.set(true);
     sp.useNeural(await readyVoice());
     const idle = vi.fn();
@@ -162,6 +165,7 @@ describe("Speaker with the natural voice", () => {
     const flaky = engine({ generate: async () => { if (++n === 4) throw new Error("oops"); return clip(); } }); // calls 1 and 2 are the speed check
     const { player, end } = fakePlayer();
     const sp = new Speaker(synth, "en", () => player);
+    sp.allowBrowserVoice(true);
     sp.set(true);
     sp.useNeural(await readyVoice(flaky));
     sp.say("First sentence is long enough. Second sentence follows it.");
@@ -175,6 +179,7 @@ describe("Speaker with the natural voice", () => {
   it("is used for English only", async () => {
     const e = engine();
     const sp = new Speaker(undefined, "hi", () => fakePlayer().player);
+    sp.allowBrowserVoice(true);
     sp.set(true);
     sp.useNeural(await readyVoice(e));
     expect(sp.natural).toBe(false);
@@ -186,6 +191,7 @@ describe("Speaker with the natural voice", () => {
   it("stays silent when switched off", async () => {
     const e = engine();
     const sp = new Speaker(undefined, "en", () => fakePlayer().player);
+    sp.allowBrowserVoice(true);
     sp.useNeural(await readyVoice(e));
     sp.say("Nobody is listening.");
     await flush();

@@ -82,6 +82,7 @@ describe("Speaker with recorded lines", () => {
     const { synth, spoken } = browser();
     const f = fakeClipPlayer();
     const sp = new Speaker(synth, "en");
+    sp.allowBrowserVoice(true);
     sp.set(true);
     sp.useClips(await loaded(), () => f.player);
     const idle = vi.fn();
@@ -106,6 +107,7 @@ describe("Speaker with recorded lines", () => {
     const setRate = vi.fn();
     const player: ClipPlayer = { play: () => new Promise<ClipResult>(() => undefined), stop: () => undefined, setRate };
     const sp = new Speaker(synth, "en");
+    sp.allowBrowserVoice(true);
     sp.set(true);
     sp.useClips(await loaded(), () => player);
     sp.say("A sentence nobody recorded.");
@@ -126,6 +128,7 @@ describe("Speaker with recorded lines", () => {
     const { synth, spoken } = browser();
     const f = fakeClipPlayer();
     const sp = new Speaker(synth, "en");
+    sp.allowBrowserVoice(true);
     sp.set(true);
     sp.useClips(await loaded(), () => f.player);
     sp.say("A sentence nobody recorded.");
@@ -140,6 +143,7 @@ describe("Speaker with recorded lines", () => {
     const { synth, spoken } = browser();
     const f = fakeClipPlayer();
     const sp = new Speaker(synth, "en");
+    sp.allowBrowserVoice(true);
     sp.set(true);
     sp.useClips(await loaded(), () => f.player);
     sp.say("Hello there.");
@@ -155,6 +159,7 @@ describe("Speaker with recorded lines", () => {
     const { synth } = browser();
     const f = fakeClipPlayer();
     const sp = new Speaker(synth, "en");
+    sp.allowBrowserVoice(true);
     sp.set(true);
     sp.useClips(await loaded(), () => f.player);
     const idle = vi.fn();
@@ -173,6 +178,7 @@ describe("Speaker with recorded lines", () => {
     const { synth, spoken } = browser();
     const f = fakeClipPlayer();
     const sp = new Speaker(synth, "hi");
+    sp.allowBrowserVoice(true);
     sp.set(true);
     sp.useClips(await loaded(), () => f.player);
     sp.say("Hello there.");
@@ -203,5 +209,20 @@ describe("the recordings match the words", () => {
       expect(m.lines[k].s).toBeGreaterThan(0.5);
       expect(m.lines[k].s).toBeLessThan(30);
     }
+  });
+});
+
+describe("the browser voice is off by default", () => {
+  it("stays silent for a line with no recording and no natural voice", () => {
+    const spoken: string[] = [];
+    const synth = { speak: (u: { text: string }) => spoken.push(u.text), cancel: () => undefined, getVoices: () => [] } as unknown as SpeechSynthesis;
+    (globalThis as { SpeechSynthesisUtterance?: unknown }).SpeechSynthesisUtterance = class {
+      constructor(public text: string) {}
+    };
+    const sp = new Speaker(synth, "en");
+    sp.set(true);
+    sp.say("Hello there.");
+    expect(spoken).toEqual([]);
+    expect(sp.speaking).toBe(false);
   });
 });

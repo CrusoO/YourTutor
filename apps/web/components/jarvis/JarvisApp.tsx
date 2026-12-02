@@ -196,6 +196,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
   useEffect(() => {
     alive.current = true;
     setOn(readFlag(TUTOR_ON_KEY, true));
+    speaker.allowBrowserVoice(process.env.NEXT_PUBLIC_BROWSER_VOICE === "1");
     speaker.setRate(readFlag(PACE_KEY, false) ? SLOW_RATE : 1); // a learner who asked for slower still gets it next time
     const canSpeak = jarvisVoiceEnabled() && speaker.available;
     setVoiceReady(canSpeak);

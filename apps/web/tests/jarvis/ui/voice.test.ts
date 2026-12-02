@@ -72,6 +72,7 @@ describe("Speaker", () => {
     stubUtterance();
     const { synth, spoken } = fakeSynth();
     const sp = new Speaker(synth, "en");
+    sp.allowBrowserVoice(true);
     const idle = vi.fn();
     sp.subscribe({ onIdle: idle });
     sp.set(true);
@@ -90,6 +91,7 @@ describe("Speaker", () => {
     stubUtterance();
     const { synth, spoken } = fakeSynth();
     const sp = new Speaker(synth, "en");
+    sp.allowBrowserVoice(true);
     sp.set(true);
     sp.say("First sentence is here. Second sentence follows.");
     sp.stop();

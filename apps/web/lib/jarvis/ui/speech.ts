@@ -3,7 +3,7 @@
  *  - a pre-recorded line (see narration.ts): the authored sentences of the explainer scenes, spoken once offline with the natural
  *    voice and shipped as small audio files, so every device hears the same warm voice at once;
  *  - the on-device natural voice (see neural.ts) once the learner has downloaded it, English only;
- *  - otherwise the browser's own voice, with the best installed voice chosen (see voice.ts).
+ *  - the browser's own voice only when a build switches it on (allowBrowserVoice); by default Brownie stays silent rather than sound robotic.
  * Either way text is said the way people say it, one sentence at a time. Voice replies are on by themselves; the learner can
  * say "turn off the voice" (browsers need a tap or a key first). Nothing is recorded or sent.
  * It also reports when it starts and finishes talking, which the stop control and "Talk mode" (mic reopens) use. Every
@@ -25,6 +25,7 @@ export class Speaker {
   private readonly makePlayer: () => Player;
   private clips: NarrationClips | null = null;
   private clipPlayer: ClipPlayer | null = null;
+  private browserVoice = false; // the browser's own robotic voice is off: a line with no recording and no natural voice stays silent
   private rate = 1; // 1 is normal; a learner can ask for slower, and it is kept on the device
   private makeClipPlayer: () => ClipPlayer = () => new AudioElementPlayer();
 
@@ -61,6 +62,11 @@ export class Speaker {
     if (!on) this.stop();
   }
 
+  /** Lets the browser's own voice speak lines that have no recording. Off unless a build or test turns it on. */
+  allowBrowserVoice(on: boolean): void {
+    this.browserVoice = on;
+  }
+
   /** How fast Brownie speaks, for live and recorded lines alike. */
   setRate(rate: number): void {
     this.rate = rate;
@@ -91,7 +97,7 @@ export class Speaker {
     }
     const english = this.lang.toLowerCase().split("-")[0] === "en";
     const clip = english ? this.clips?.lookup(text) : null;
-    if (!clip && !this.usesNeural() && (!this.synth || typeof SpeechSynthesisUtterance === "undefined")) return;
+    if (!clip && !this.usesNeural() && (!this.browserVoice || !this.synth || typeof SpeechSynthesisUtterance === "undefined")) return;
     const mine = ++this.gen;
     this.cancelAll();
     this.setActive(true);
@@ -145,8 +151,9 @@ export class Speaker {
   }
 
   private sayBrowser(parts: string[], mine: number, from: number): void {
-    if (!this.synth || typeof SpeechSynthesisUtterance === "undefined") {
+    if (!this.browserVoice || !this.synth || typeof SpeechSynthesisUtterance === "undefined") {
       this.setActive(false);
+      this.onIdle?.();
       return;
     }
     try {
