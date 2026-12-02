@@ -114,9 +114,11 @@ describe("Speaker with recorded lines", () => {
     await flush();
     expect(utterances[0]!.rate).toBeCloseTo(0.97, 5);
     sp.setRate(0.8);
+    sp.stop(); // the first line ends, so the next one starts at once
     sp.say("Another sentence nobody recorded.");
     await flush();
     expect(utterances[1]!.rate).toBeCloseTo(0.97 * 0.8, 5);
+    sp.stop();
     sp.say("Hello there."); // a recorded line: the player is made, told the rate, and plays it
     await flush();
     expect(setRate).toHaveBeenCalledWith(0.8);

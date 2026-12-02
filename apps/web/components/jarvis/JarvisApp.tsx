@@ -489,6 +489,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
   function pauseLesson() {
     runnerRef.current?.dispose();
     runnerRef.current = null;
+    speaker.stop(); // the old narration must not play over, or after, the answer
   }
 
   function reset() {
@@ -603,6 +604,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
       const talk = canConverse && readChoice(CONVERSE_KEY) !== false && (r.kind === "concept" || (r.kind === "unsure" && r.reason === "no_family" && !findGap(text)));
       if (talk) pauseLesson();
       else {
+        speaker.stop();
         endLesson();
         practiceRef.current = 0;
       }
@@ -929,6 +931,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
 
   function submit(text: string) {
     cancelSend();
+    speaker.stop(); // the learner spoke: Brownie's earlier words, spoken or waiting, end here
     askRef.current++;
     draftRef.current = "";
     setDraft("");
@@ -1694,7 +1697,16 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
           <Thread msgs={msgs} thinking={thinking} stream={{ on: voiceReady && streamOk, speaking }} terms={scene3d ? scene3d.parts.filter((p) => partColors[p.id]).map((p) => ({ word: copy(p.label), color: partColors[p.id]! })) : undefined} emotion={faceEmotion} />
           {stage.k === "lesson" && session?.chips.length ? <Chips chips={session.chips} /> : null}
           {deps.intro && introDone && stage.k === "welcome" ? <HomeCards onAsk={submit} /> : null}
-          <ActionBar ref={quickRef} actions={actions} />
+          <ActionBar
+            ref={quickRef}
+            actions={actions.map((a) => ({
+              ...a,
+              onPick: () => {
+                speaker.stop(); // a tap is the learner speaking: what Brownie was saying ends
+                a.onPick();
+              },
+            }))}
+          />
           {stage.k === "idle" && !lesson && showExamples ? <Starters onPick={submit} /> : null}
           <div className="jv-end" ref={endRef} aria-hidden="true" />
           <div className="jv-dock" ref={dockRef}>

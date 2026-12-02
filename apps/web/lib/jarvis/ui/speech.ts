@@ -16,10 +16,20 @@ import { vlog } from "./voice-debug";
 import { WebAudioPlayer, type NeuralVoice, type Player } from "./neural";
 import { pickVoice, sentences, speakable } from "./voice";
 
+/** One thing for Brownie to say. `lines` (with `onLine`) are the separate sentences of a reply, so a pointer can follow them. */
+interface Item {
+  text: string;
+  lines?: string[];
+  onLine?: (i: number) => void;
+}
+
+/** A line that has been "active" this long is treated as stuck, so one lost event can never block everything after it. */
+const STALE_MS = 90_000;
+
 export class Speaker {
   private on = false;
   private active = false;
-  private gen = 0; // a new line cancels the old one; only the newest utterance's events count
+  private gen = 0; // a stop or a new start ends the old utterance; only the newest utterance's events count
   private onSpeaking: ((speaking: boolean) => void) | null = null;
   private onIdle: (() => void) | null = null;
   private neural: NeuralVoice | null = null;
@@ -27,7 +37,9 @@ export class Speaker {
   private readonly makePlayer: () => Player;
   private live: LiveVoice | null = null;
   private held = false; // while a question is open (the voice notice), nothing is spoken; the latest line waits
-  private heldText: string | null = null;
+  private heldItem: Item | null = null;
+  private queue: Item[] = []; // Brownie's own lines wait their turn: a line never cuts off another
+  private startedAt = 0;
   private clips: NarrationClips | null = null;
   private clipPlayer: ClipPlayer | null = null;
   private browserVoice = false; // the browser's own robotic voice is off: a line with no recording and no natural voice stays silent
@@ -100,26 +112,7 @@ export class Speaker {
    * number of words, because those engines do not report where they are.
    */
   sayLines(lines: string[], onLine: (i: number) => void): void {
-    const text = lines.join(" ");
-    if (!this.on || !text.trim()) return;
-    const ready = typeof document === "undefined" || document.readyState === "complete";
-    if (this.live?.ready && !this.held && ready) {
-      const mine = ++this.gen;
-      this.cancelAll();
-      this.setActive(true);
-      void this.sayMade(lines.map((l) => applyLexicon(speakable(l), this.lang)), mine, onLine);
-      return;
-    }
-    this.say(text);
-    const mine = this.gen;
-    let words = 0;
-    lines.forEach((line, i) => {
-      const at = Math.round((words / 2.6) * 1000);
-      words += line.split(/\s+/).filter(Boolean).length;
-      setTimeout(() => {
-        if (this.gen === mine) onLine(i);
-      }, at);
-    });
+    this.submit({ text: lines.join(" "), lines, onLine });
   }
 
   /** True when this line would be heard by some voice: the made-to-order voice, a recording, the natural voice, or the browser voice if allowed. */
@@ -133,10 +126,10 @@ export class Speaker {
   /** Holds speech while the learner is deciding about the made-to-order voice, so the welcome is spoken in the voice they choose. */
   holdSpeech(on: boolean): void {
     this.held = on;
-    if (!on && this.heldText) {
-      const text = this.heldText;
-      this.heldText = null;
-      this.say(text);
+    if (!on && this.heldItem) {
+      const item = this.heldItem;
+      this.heldItem = null;
+      this.submit(item);
     }
   }
 
@@ -145,27 +138,82 @@ export class Speaker {
   }
 
   say(text: string): void {
-    if (!this.on || !text.trim()) return;
+    this.submit({ text });
+  }
+
+  /**
+   * A line from Brownie. Lines never cut each other off: one that arrives while another is being said waits its turn, so the
+   * learner hears everything that appears on the screen, in order. Only stop() (the learner typing, Stop, a new question) clears
+   * what is waiting.
+   */
+  private submit(item: Item): void {
+    if (!this.on || !item.text.trim()) return;
     // A line said before the page has finished loading is cut off by the page's own start-up, so it waits for the load, then a short settle.
     if (typeof document !== "undefined" && document.readyState !== "complete") {
-      window.addEventListener("load", () => setTimeout(() => this.say(text), 600), { once: true });
+      window.addEventListener("load", () => setTimeout(() => this.submit(item), 600), { once: true });
       return;
     }
     if (this.held) {
       vlog("say-held", "waiting for the voice question");
-      this.heldText = text;
+      this.heldItem = item;
       return;
     }
+    if (this.active && Date.now() - this.startedAt < STALE_MS) {
+      this.queue.push(item);
+      vlog("say-queued", `chars=${item.text.length} waiting=${this.queue.length}`);
+      return;
+    }
+    this.start(item);
+  }
+
+  private start(item: Item): void {
+    const text = item.text;
     const english = this.lang.toLowerCase().split("-")[0] === "en";
     // one voice: when the made-to-order voice is on it says every line, recorded or not (the recordings are the fallback)
     const clip = english && !this.live?.ready ? this.clips?.lookup(text) : null;
-    vlog("say", `live=${!!this.live?.ready} recording=${!!clip} natural=${this.usesNeural()} browser=${this.browserVoice} chars=${text.length}`);
-    if (!clip && !this.live?.ready && !this.usesNeural() && (!this.browserVoice || !this.synth || typeof SpeechSynthesisUtterance === "undefined")) return;
+    vlog("say", `live=${!!this.live?.ready} recording=${!!clip} natural=${this.usesNeural()} browser=${this.browserVoice} chars=${text.length} lines=${item.lines?.length ?? 1}`);
+    if (!clip && !this.live?.ready && !this.usesNeural() && (!this.browserVoice || !this.synth || typeof SpeechSynthesisUtterance === "undefined")) {
+      if (item.lines && item.onLine) this.estimate(item.lines, item.onLine, this.gen); // silent, but the pointer still follows
+      const next = this.queue.shift(); // nothing can say this one: go on to the next that is waiting
+      if (next) this.start(next);
+      return;
+    }
     const mine = ++this.gen;
     this.cancelAll();
     this.setActive(true);
+    this.startedAt = Date.now();
+    if (item.lines && item.onLine) {
+      if (this.live?.ready) {
+        void this.sayMade(item.lines.map((l) => applyLexicon(speakable(l), this.lang)), mine, item.onLine);
+        return;
+      }
+      this.estimate(item.lines, item.onLine, mine);
+    }
     if (clip) void this.sayClip(clip.url, text, mine);
     else this.sayLive(text, mine);
+  }
+
+  /** The moment each line starts, estimated from its length, for voices that do not report where they are. */
+  private estimate(lines: string[], onLine: (i: number) => void, mine: number): void {
+    let words = 0;
+    lines.forEach((line, i) => {
+      const at = Math.round((words / 2.6) * 1000);
+      words += line.split(/\s+/).filter(Boolean).length;
+      setTimeout(() => {
+        if (this.gen === mine) onLine(i);
+      }, at);
+    });
+  }
+
+  /** A line ended on its own: the next waiting one starts at once (no gap, no flicker); with none waiting, Brownie is quiet. */
+  private finishLine(): void {
+    const next = this.queue.shift();
+    if (next) {
+      this.start(next);
+      return;
+    }
+    this.setActive(false);
+    this.onIdle?.();
   }
 
   /** A line with no recording: the natural voice if it is ready, otherwise the browser's voice. */
@@ -185,8 +233,7 @@ export class Speaker {
     const result = await this.clipPlayer.play(url);
     if (mine !== this.gen || result === "stopped") return;
     if (result === "failed") return this.sayLive(text, mine);
-    this.setActive(false);
-    this.onIdle?.();
+    this.finishLine();
   }
 
   /** Sentences made to order, all requested together and played in order. A sentence that cannot be made is skipped in silence. */
@@ -211,8 +258,7 @@ export class Speaker {
       if (result === "failed") vlog("live-line-failed", `line ${i}: the browser could not play it`);
       if (mine !== this.gen || result === "stopped") return;
     }
-    this.setActive(false);
-    this.onIdle?.();
+    this.finishLine();
   }
 
   /** The natural voice: the next sentence is made while the current one plays, so there is no gap between them. */
@@ -236,14 +282,12 @@ export class Speaker {
       await this.player.play(clip);
       if (mine !== this.gen) return;
     }
-    this.setActive(false);
-    this.onIdle?.();
+    this.finishLine();
   }
 
   private sayBrowser(parts: string[], mine: number, from: number): void {
     if (!this.browserVoice || !this.synth || typeof SpeechSynthesisUtterance === "undefined") {
-      this.setActive(false);
-      this.onIdle?.();
+      this.finishLine();
       return;
     }
     try {
@@ -259,18 +303,17 @@ export class Speaker {
         utterance.onend = () => {
           if (mine !== this.gen) return;
           if (!last) return next(i + 1);
-          this.setActive(false);
-          this.onIdle?.();
+          this.finishLine();
         };
         utterance.onerror = () => {
           if (mine !== this.gen) return;
-          this.setActive(false);
+          this.finishLine();
         };
         this.synth?.speak(utterance);
       };
       next(from);
     } catch {
-      this.setActive(false);
+      this.finishLine();
     }
   }
 
@@ -303,6 +346,7 @@ export class Speaker {
 
   stop(): void {
     this.gen++;
+    this.queue = []; // what was waiting is dropped too: the learner interrupted
     this.cancelAll();
     this.setActive(false);
   }

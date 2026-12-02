@@ -110,6 +110,14 @@ describe("asking about a part by typing", () => {
   });
 });
 
+/** The browser voice finishes sentences one by one: end each in turn until the one we are waiting for has been started. */
+async function endUntil(spoken: Array<{ text: string; onend?: () => void }>, wanted: (text: string) => boolean) {
+  for (let i = 0; i < 10 && !spoken.some((u) => wanted(u.text)); i++) {
+    spoken[spoken.length - 1]?.onend?.();
+    await new Promise((r) => setTimeout(r, 80));
+  }
+}
+
 describe("a beat waits for the voice to finish", () => {
   it("does not start the next sentence while the last one is still being said, and goes on as soon as it ends", async () => {
     const spoken: Array<{ text: string; onend?: () => void }> = [];
@@ -119,6 +127,8 @@ describe("a beat waits for the voice to finish", () => {
     render(<JarvisApp deps={defaultDeps()} />);
     await user.click(screen.getByRole("button", { name: "Physics" }));
     await user.click(await screen.findByRole("button", { name: "A lever in 3D" }));
+    await waitFor(() => expect(spoken.length).toBeGreaterThan(0)); // Brownie's own intro line is heard first, in full
+    await endUntil(spoken, (t) => /stiff bar that can turn/.test(t));
     await waitFor(() => expect(spoken.some((u) => /stiff bar that can turn/.test(u.text))).toBe(true));
     const afterFirst = spoken.length;
     await new Promise((r) => setTimeout(r, 3400)); // longer than the beat's own minimum time
@@ -137,14 +147,20 @@ describe("recorded narration in a scene", () => {
     const urls: string[] = [];
     const ends: Array<() => void> = [];
     vi.stubGlobal("Audio", class { onended: (() => void) | null = null; onerror: (() => void) | null = null; constructor(public src: string) { urls.push(src); ends.push(() => this.onended?.()); } play() { return Promise.resolve(); } pause() {} });
-    const spoken: string[] = [];
-    vi.stubGlobal("SpeechSynthesisUtterance", class { constructor(public text: string) {} });
-    vi.stubGlobal("speechSynthesis", { speak: (u: { text: string }) => spoken.push(u.text), cancel: vi.fn(), getVoices: () => [] });
+    const utterances: Array<{ text: string; onend?: () => void }> = [];
+    const spoken = { filter: (f: (t: string) => boolean) => utterances.map((u) => u.text).filter(f) };
+    vi.stubGlobal("SpeechSynthesisUtterance", class { onend?: () => void; onerror?: () => void; constructor(public text: string) {} });
+    vi.stubGlobal("speechSynthesis", { speak: (u: { text: string; onend?: () => void }) => utterances.push(u), cancel: vi.fn(), getVoices: () => [] });
     const clips = new NarrationClips("/narration/en", (async () => ({ ok: true, json: async () => manifest })) as unknown as typeof fetch);
     const user = userEvent.setup();
     render(<JarvisApp deps={{ ...defaultDeps(), clips }} />);
     await user.click(screen.getByRole("button", { name: "Physics" }));
     await user.click(await screen.findByRole("button", { name: "A lever in 3D" }));
+    await waitFor(() => expect(utterances.length).toBeGreaterThan(0)); // Brownie's intro line (no recording) is heard first, in full
+    for (let i = 0; i < 10 && !urls.includes("/narration/en/one.mp3"); i++) {
+      utterances[utterances.length - 1]?.onend?.();
+      await new Promise((r) => setTimeout(r, 80));
+    }
     await waitFor(() => expect(urls).toContain("/narration/en/one.mp3"));
     expect(urls).not.toContain("/narration/en/two.mp3"); // the second waits for the first to finish
     ends[ends.length - 1]();

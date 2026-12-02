@@ -110,6 +110,7 @@ describe("Speaker with the natural voice", () => {
     expect(sp.natural).toBe(false);
     await nv.start();
     expect(sp.natural).toBe(true);
+    sp.stop(); // the first line is interrupted, so the next one is said by the natural voice at once
     sp.say("Second line.");
     await flush();
     expect(played).toHaveLength(1);

@@ -12,6 +12,8 @@
  */
 import { vlog } from "./voice-debug";
 
+const REQUEST_TIMEOUT_MS = 20_000;
+
 export type FetchAudio = (text: string, lang: string) => Promise<Blob>;
 
 export interface BudgetStore {
@@ -101,15 +103,22 @@ export class LiveVoice {
 /** The real fetcher: posts the sentence to the API's /voice/speak and gets audio back. The key stays on the server. */
 export function httpFetchAudio(send: (path: string, init: RequestInit) => Promise<Response>): FetchAudio {
   return async (text, lang) => {
-    const res = await send("/voice/speak", {
-      method: "POST",
-      headers: { "content-type": "application/json" }, // the API reads the body as JSON only with this
-      body: JSON.stringify({ text, lang }),
-    });
-    if (!res.ok || res.status === 204) {
-      vlog("voice-http", `${res.status} reason=${res.headers.get("x-voice-reason") ?? "-"}`);
-      throw new Error(`voice ${res.status}`); // 204: the server chose silence (budget, language, off)
+    const abort = new AbortController();
+    const timer = setTimeout(() => abort.abort(), REQUEST_TIMEOUT_MS); // a hung request must not hold up every line after it
+    try {
+      const res = await send("/voice/speak", {
+        signal: abort.signal,
+        method: "POST",
+        headers: { "content-type": "application/json" }, // the API reads the body as JSON only with this
+        body: JSON.stringify({ text, lang }),
+      });
+      if (!res.ok || res.status === 204) {
+        vlog("voice-http", `${res.status} reason=${res.headers.get("x-voice-reason") ?? "-"}`);
+        throw new Error(`voice ${res.status}`); // 204: the server chose silence (budget, language, off)
+      }
+      return await res.blob();
+    } finally {
+      clearTimeout(timer);
     }
-    return res.blob();
   };
 }
