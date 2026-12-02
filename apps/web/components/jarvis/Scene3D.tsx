@@ -27,6 +27,8 @@ interface Props {
   ask: { on: boolean; picked: string | null; onPart: (partId: string) => void };
   /** Brownie points at a part: the guide spark flies to it. `n` changes for each new request, so the same part can be pointed at twice. */
   pointAt?: { id: string; n: number } | null;
+  /** How the learner (or Brownie, on request) wants the picture: turning by itself or still, how far in, name tags on or off. */
+  view?: { spin: boolean; zoom: number; labels: boolean };
   /** The colour of each part, once built, so the words in the chat can be shown in the colour of what they name. */
   onColors?: (colors: Record<string, string>) => void;
   /** What to show when WebGL is not available or the 3D library could not load: the flat labelled diagram. */
@@ -46,7 +48,7 @@ const REDUCED = () => {
  * the learner drags to turn it, taps a part (in ask mode) to hear about it, and can cut it open. Three.js is loaded only now.
  * Anything that goes wrong (no WebGL, the library will not load) quietly shows the flat diagram instead.
  */
-export default function Scene3D({ scene, cues, ask, pointAt, fallback, onColors }: Props) {
+export default function Scene3D({ scene, cues, ask, pointAt, view, fallback, onColors }: Props) {
   const hostRef = useRef<HTMLDivElement>(null);
   const [mode, setMode] = useState<"checking" | "3d" | "flat">("checking");
   const [cut, setCut] = useState(false);
@@ -59,6 +61,8 @@ export default function Scene3D({ scene, cues, ask, pointAt, fallback, onColors 
   askRef.current = ask;
   const pointRef = useRef(pointAt ?? null);
   pointRef.current = pointAt ?? null;
+  const viewRef = useRef(view ?? { spin: true, zoom: 1, labels: true });
+  viewRef.current = view ?? { spin: true, zoom: 1, labels: true };
   cutRef.current = cut;
   const proc = scene.shape ? undefined : proceduralById(scene.objectId);
   const def = scene.shape || proc ? undefined : objectById(scene.objectId);
@@ -327,7 +331,7 @@ export default function Scene3D({ scene, cues, ask, pointAt, fallback, onColors 
 
         // a slow turn once everything has appeared (never while it is being built, dragged, asked about, or when motion is reduced)
         const allIn = [...built.parts.keys()].every((id) => (shown.get(id) ?? 0) >= 1);
-        if (allIn && !down && !reduced && !askRef.current.on && now - lastDrag > 4000) pivot.rotation.y += dt * 0.18;
+        if (allIn && viewRef.current.spin && !down && !reduced && !askRef.current.on && now - lastDrag > 4000) pivot.rotation.y += dt * 0.18;
 
         for (const [id, p] of built.parts) {
           const t = forceId && id === forceId ? 1 : (st.shown.get(id) ?? 0);
@@ -378,8 +382,9 @@ export default function Scene3D({ scene, cues, ask, pointAt, fallback, onColors 
 
         // focus: the camera drifts toward the part and zooms in a little; with no focus it drifts back (both come from the script's state)
         lookAt.set(st.look[0], st.look[1], st.look[2]).applyQuaternion(pivot.quaternion).multiplyScalar(0.5);
-        if (camera.zoom !== st.zoom) {
-          camera.zoom = st.zoom;
+        const wantZoom = st.zoom * viewRef.current.zoom; // the script's own zoom, times how far in the learner asked to be
+        if (camera.zoom !== wantZoom) {
+          camera.zoom = wantZoom;
           camera.updateProjectionMatrix();
         }
         camera.lookAt(lookAt);
@@ -388,7 +393,7 @@ export default function Scene3D({ scene, cues, ask, pointAt, fallback, onColors 
         for (const [id, pin] of pins) {
           const part = built.parts.get(id);
           const t = shown.get(id) ?? 0;
-          if (!part || t < 0.6) {
+          if (!part || t < 0.6 || !viewRef.current.labels) {
             pin.style.opacity = "0";
             pin.style.pointerEvents = "none";
             continue;

@@ -2,6 +2,7 @@ import { authFetch } from "@/lib/api";
 import { jarvisConverseEnabled } from "@/lib/flags";
 import { currentLocale } from "@/lib/locale";
 import { askCopy } from "./copy.ask.en";
+import { type ControlOp, isControlOp, isViewOp } from "./ui/controls";
 import { ensureSession } from "./ui/session";
 
 /**
@@ -16,6 +17,8 @@ export type ConverseAction =
   | { t: "focus_part"; id: string; at?: number } // `at`: point while this sentence (from 0) is spoken
   | { t: "open_scene"; id: string }
   | { t: "stage"; mode: "picture" | "board" | "video" }
+  | { t: "do"; op: ControlOp } // change the screen: one of a closed list of things the page already knows how to do
+  | { t: "press"; id: string } // press a button that is on screen
   | { t: "ask_back"; options: string[] }
   | { t: "draw"; topic: string };
 
@@ -32,6 +35,14 @@ export interface ScreenCtx {
   stage: "none" | "picture" | "board" | "video";
   step: string | null;
   knownScenes: Ref[];
+  /** Quick-reply buttons on screen that may be pressed for the learner. */
+  buttons: Ref[];
+  /** What the stage can show right now. */
+  stages: Array<"picture" | "board" | "video">;
+  /** The open picture's view (null when no picture is open). */
+  spinning: boolean | null;
+  labels: boolean | null;
+  zoom: number | null;
 }
 
 export type ConverseResult =
@@ -57,7 +68,7 @@ export function checkActions(raw: unknown, ctx: ScreenCtx, sentences = 0): Conve
   const scenes = new Set(ctx.knownScenes.map((s) => s.id));
   const out: ConverseAction[] = [];
   for (const a of raw.slice(0, 8)) {
-    if (out.length === 3) break;
+    if (out.length === 4) break;
     if (!a || typeof a !== "object") continue;
     const x = a as Record<string, unknown>;
     if (x.t === "focus_part" && typeof x.id === "string" && parts.has(x.id)) {
@@ -65,7 +76,10 @@ export function checkActions(raw: unknown, ctx: ScreenCtx, sentences = 0): Conve
       out.push(at === undefined ? { t: "focus_part", id: x.id } : { t: "focus_part", id: x.id, at });
     }
     else if (x.t === "open_scene" && typeof x.id === "string" && scenes.has(x.id)) out.push({ t: "open_scene", id: x.id });
-    else if (x.t === "stage" && (STAGES as readonly unknown[]).includes(x.mode)) out.push({ t: "stage", mode: x.mode as (typeof STAGES)[number] });
+    else if (x.t === "stage" && (STAGES as readonly unknown[]).includes(x.mode) && (!ctx.stages.length || ctx.stages.includes(x.mode as (typeof STAGES)[number]))) out.push({ t: "stage", mode: x.mode as (typeof STAGES)[number] });
+    else if (x.t === "do" && isControlOp(x.op)) {
+      if (!(isViewOp(x.op) && !ctx.picture)) out.push({ t: "do", op: x.op }); // a picture control with no picture open has nothing to act on
+    } else if (x.t === "press" && typeof x.id === "string" && ctx.buttons.some((b) => b.id === x.id)) out.push({ t: "press", id: x.id });
     else if (x.t === "ask_back" && Array.isArray(x.options)) {
       const options = x.options.filter((o): o is string => typeof o === "string" && o.trim().length > 0).map((o) => o.trim().slice(0, 40));
       if (options.length >= 2) out.push({ t: "ask_back", options: options.slice(0, 4) });
@@ -111,6 +125,11 @@ export const converseBrownie: ConverseFn = async (utterance, ctx, history) => {
           stage: ctx.stage,
           step: ctx.step,
           known_scenes: ctx.knownScenes.slice(0, 60),
+          buttons: ctx.buttons.slice(0, 16),
+          stages: ctx.stages,
+          spinning: ctx.spinning,
+          labels: ctx.labels,
+          zoom: ctx.zoom,
         },
       }),
     });

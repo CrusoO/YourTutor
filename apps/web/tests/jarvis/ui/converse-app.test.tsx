@@ -104,6 +104,43 @@ describe("a live conversation turn", () => {
     await waitFor(() => expect(screen.queryByTestId("jv-figure")).toBeNull());
   });
 
+  it("does what she is asked on the screen as part of her answer, with no extra confirmation line", async () => {
+    window.localStorage.setItem("yt_jarvis_converse", "1");
+    const converse = fakeConverse(turn({ intent: "smalltalk", say: ["Done, it is dark now."], actions: [{ t: "do", op: "theme_dark" }] }));
+    const user = userEvent.setup();
+    render(<JarvisApp deps={fakeDeps({ route: () => concept, converse })} />);
+    await say(user, "it hurts my eyes, can you make everything darker");
+    await waitFor(() => expect(document.documentElement.getAttribute("data-theme")).toBe("dark"));
+    await waitFor(() => expect(screen.getByTestId("jv-thread")).toHaveTextContent("Done, it is dark now."));
+    expect(screen.getByTestId("jv-thread")).not.toHaveTextContent("Dark mode is on."); // she said it herself, once
+    document.documentElement.removeAttribute("data-theme");
+  });
+
+  it("a short request is done on the device with no AI call, and she says what she did", async () => {
+    window.localStorage.setItem("yt_jarvis_converse", "1");
+    const converse = fakeConverse();
+    const user = userEvent.setup();
+    render(<JarvisApp deps={fakeDeps({ converse })} />);
+    await say(user, "dark mode");
+    await waitFor(() => expect(screen.getByTestId("jv-thread")).toHaveTextContent("Dark mode is on."));
+    expect(document.documentElement.getAttribute("data-theme")).toBe("dark");
+    expect(converse).not.toHaveBeenCalled();
+    document.documentElement.removeAttribute("data-theme");
+  });
+
+  it("presses a button that is on the screen when the learner asks for exactly that, and not one that is not", async () => {
+    window.localStorage.setItem("yt_jarvis_converse", "1");
+    const converse = vi.fn<ConverseFn>(async (_t, ctx) => {
+      const physics = ctx.buttons.find((b) => b.label === "Physics");
+      return turn({ intent: "open", say: ["Physics it is."], actions: [{ t: "press", id: physics?.id ?? "none" }, { t: "press", id: "delete_everything" }] });
+    });
+    const user = userEvent.setup();
+    render(<JarvisApp deps={fakeDeps({ route: () => concept, converse })} />);
+    await say(user, "I want to do physics today please can we start");
+    expect(await screen.findByRole("button", { name: "A lever in 3D" })).toBeInTheDocument(); // the Physics button was pressed for her
+    expect(converse.mock.calls[0][1].buttons.length).toBeGreaterThan(2); // she was told which buttons exist
+  });
+
   it("a no keeps the older tap-to-ask flow and sends nothing", async () => {
     const converse = fakeConverse();
     const user = userEvent.setup();

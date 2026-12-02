@@ -14,6 +14,14 @@ const CTX: ScreenCtx = {
     { id: "heart", label: "The heart" },
     { id: "lungs", label: "The lungs" },
   ],
+  buttons: [
+    { id: "replay", label: "Watch again" },
+    { id: "another", label: "Ask another" },
+  ],
+  stages: ["picture", "board"],
+  spinning: true,
+  labels: true,
+  zoom: 1,
 };
 
 describe("checkActions", () => {
@@ -35,9 +43,9 @@ describe("checkActions", () => {
       { t: "open_scene", id: "lungs" },
     ]);
   });
-  it("keeps at most three, and an either-or question needs two choices", () => {
+  it("keeps at most four, and an either-or question needs two choices", () => {
     const many = Array.from({ length: 6 }, () => ({ t: "stage", mode: "board" }));
-    expect(checkActions(many, CTX)).toHaveLength(3);
+    expect(checkActions(many, CTX)).toHaveLength(4);
     expect(checkActions([{ t: "ask_back", options: ["only one"] }], CTX)).toEqual([]);
     expect(checkActions([{ t: "ask_back", options: ["a", "b", "c", "d", "e"] }], CTX)).toEqual([{ t: "ask_back", options: ["a", "b", "c", "d"] }]);
   });

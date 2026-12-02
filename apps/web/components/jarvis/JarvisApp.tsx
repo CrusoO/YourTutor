@@ -20,6 +20,7 @@ import { readReply } from "@/lib/jarvis/ui/attempt";
 import type { ConverseResult, ScreenCtx } from "@/lib/jarvis/converse";
 import { authFetch } from "@/lib/api";
 import { httpFetchAudio, LiveVoice } from "@/lib/jarvis/ui/live-voice";
+import { applyView, type ControlOp, DEFAULT_VIEW, opToCommand, type ViewState } from "@/lib/jarvis/ui/controls";
 import { ensureSession } from "@/lib/jarvis/ui/session";
 import { startVoiceDebug, vlog } from "@/lib/jarvis/ui/voice-debug";
 import { isAskable, partSay } from "@/lib/jarvis/parts";
@@ -45,6 +46,7 @@ import ProgressTrack from "./ProgressTrack";
 import HomeCards from "./HomeCards";
 import Starters from "./Starters";
 import { emotionFor, MOOD_MS, SLEEPY_AFTER_MS, type Mood, statusKey } from "@/lib/jarvis/ui/emotion";
+import { applyComfort, readComfort, saveComfort } from "@/lib/comfort";
 import ActionBar, { type BarAction } from "./ActionBar";
 import Composer, { type ComposerMode } from "./Composer";
 import FigureCanvas from "./FigureCanvas";
@@ -75,6 +77,7 @@ type Stage =
   | { k: "converse"; options: string[] }; // Brownie asked a short either-or question after a live turn
 
 const say = (key: string, params?: Record<string, string | number>): Say => (params ? { key, params } : { key });
+const PRESS_DENY = new Set(["team", "ask", "draw"]); // tell the team (sends a topic id), ask Brownie's AI, draw a model-written picture
 const BEAT_SPEECH_CAP_MS = 30000; // a beat never waits more than this for the voice, so a stuck voice cannot freeze a lesson
 const SEND_BEAT_MS = 600; // the visible pause between a spoken message and sending it, so the learner can still change it
 const HELP_PHASES = ["predict", "test", "attempt", "explore"];
@@ -125,6 +128,8 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
   const [localPct, setLocalPct] = useState<number | null>(null);
   const [neuralOffer, setNeuralOffer] = useState(false); // the one-time offer to download the natural voice
   const [neuralPct, setNeuralPct] = useState<number | null>(null); // download progress while it loads
+  const [view, setView] = useState<ViewState>(DEFAULT_VIEW); // how the open picture looks: turning or still, how far in, name tags
+  const pressRef = useRef<BarAction[]>([]); // the buttons that were on screen when the learner asked, for "press" requests
   const [pointAt, setPointAt] = useState<{ id: string; n: number } | null>(null); // Brownie is pointing at a part: the guide spark flies to it
   const pointN = useRef(0);
   const silentAsked = useRef(false); // asked once this visit when a line had no voice to be heard in
@@ -762,6 +767,11 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
   // ---- live conversation: any words, understood against what is on screen ----
   const canConverse = !!deps.converse && jarvisConverseEnabled();
 
+  /** The buttons Brownie may press for the learner. Not the ones that send something out of the device or ask the AI: those stay an explicit tap. */
+  function pressable(): BarAction[] {
+    return actions.filter((a) => !PRESS_DENY.has(a.id));
+  }
+
   /** What the learner can see, built from the page's own lists (never from typed text). */
   function screenCtx(): ScreenCtx {
     return {
@@ -771,6 +781,11 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
       stage: hasStage ? stageMode : "none",
       step: null,
       knownScenes: SCENES.map((s) => ({ id: s.id, label: copy(s.title) })),
+      buttons: pressable().map((a) => ({ id: a.id, label: copy(a.label) })),
+      stages: [...(hasVis ? (['picture', 'board'] as const) : boardOnly ? (['board'] as const) : []), ...(videoSrc ? (['video'] as const) : [])],
+      spinning: scene3d ? view.spin : null,
+      labels: scene3d ? view.labels : null,
+      zoom: scene3d ? view.zoom : null,
     };
   }
 
@@ -791,6 +806,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
     const epoch = epochRef.current;
     const mine = ++askRef.current;
     setStage({ k: "asking" });
+    pressRef.current = pressable(); // the buttons the learner could see when they asked
     const history = msgs
       .filter((m) => m.who !== "echo")
       .map((m) => ({ role: m.who === "you" ? ("user" as const) : ("assistant" as const), content: m.text }))
@@ -815,6 +831,8 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
     let options: string[] | null = null;
     let openId: string | null = null;
     let drawTopic: string | null = null;
+    const ops: ControlOp[] = [];
+    const presses: string[] = [];
     const pointers: { at: number; run: () => void }[] = []; // pointing that waits for a later sentence
     for (const a of turn.actions) {
       if (a.t === "focus_part" && scene3d?.parts.some((p) => p.id === a.id)) {
@@ -833,19 +851,24 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
         setStageMode(a.mode);
       } else if (a.t === "open_scene" && sceneById(a.id)) openId = a.id;
       else if (a.t === "ask_back") options = a.options;
+      else if (a.t === "do") ops.push(a.op);
+      else if (a.t === "press") presses.push(a.id);
       else if (a.t === "draw" && canAsk) drawTopic = a.topic;
     }
+    for (const op of ops) runCommand(opToCommand(op), true); // she does it as part of her answer, so no extra confirmation line
     tell(
       turn.say.join(" "),
       { note: jarvisDemoEnabled() ? `${turn.label} ${copy(say("ui.demo.note"))}` : turn.label },
       pointers.length ? { lines: turn.say, onLine: (i) => pointers.filter((p) => p.at === i).forEach((p) => p.run()) } : undefined,
     );
+    for (const id of presses) pressRef.current.find((b) => b.id === id)?.onPick();
     if (openId) return startScene(openId);
     if (drawTopic) {
       typedRef.current = drawTopic; // the older explicit "Draw it for me" tap, so a model-written picture is still labelled and consented
       return setStage({ k: "concept", retry: false });
     }
-    setStage(options ? { k: "converse", options } : { k: "answered" });
+    // unless a pressed button or a new chat has already moved the screen on
+    setStage((cur) => (cur.k === "asking" ? (options ? { k: "converse", options } : { k: "answered" }) : cur));
   }
 
   function offerAsk() {
@@ -1018,45 +1041,60 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
   };
 
   /** Brownie acts on the screen when the learner asks, and says what it did. */
-  function runCommand(cmd: ScreenCommand) {
+  /** `quiet`: Brownie is doing it as part of an answer she is already saying, so she does not add a confirmation line of her own. */
+  function runCommand(cmd: ScreenCommand, quiet = false) {
     const hasPic = !!lesson?.figure;
+    const said = (c: Say) => {
+      if (!quiet) tell(c);
+    };
     switch (cmd.t) {
+      case "view":
+        if (!scene3d) return said(say("ui.cmd.view.none"));
+        setView((v) => applyView(v, cmd.op));
+        return said(say(`ui.cmd.view.${cmd.op}`));
+      case "theme": {
+        const next = { ...readComfort(), theme: cmd.mode };
+        applyComfort(next);
+        saveComfort(next);
+        return said(say(cmd.mode === "dark" ? "ui.cmd.theme.dark" : "ui.cmd.theme.light"));
+      }
       case "picture":
-        if (!hasPic) return tell(say("ui.cmd.pic.none"));
+        if (!hasPic) return said(say("ui.cmd.pic.none"));
         setPicHidden(!cmd.show);
         if (cmd.show) setStageMode("picture");
-        return tell(say(cmd.show ? "ui.cmd.pic.shown" : "ui.cmd.pic.hidden"));
+        return said(say(cmd.show ? "ui.cmd.pic.shown" : "ui.cmd.pic.hidden"));
       case "words":
-        if (cmd.show && !lesson) return tell(say("ui.cmd.words.none"));
+        if (cmd.show && !lesson) return said(say("ui.cmd.words.none"));
         setShowWords(cmd.show);
-        return tell(say(cmd.show ? "ui.cmd.words.shown" : "ui.cmd.words.hidden"));
+        return said(say(cmd.show ? "ui.cmd.words.shown" : "ui.cmd.words.hidden"));
       case "learner":
         setShowLearner(cmd.show);
-        return tell(say(cmd.show ? "ui.cmd.learner.shown" : "ui.cmd.learner.hidden"));
+        return said(say(cmd.show ? "ui.cmd.learner.shown" : "ui.cmd.learner.hidden"));
       case "voice":
-        if (!voiceReady) return tell(say("ui.cmd.voice.none"));
+        if (!voiceReady) return said(say("ui.cmd.voice.none"));
         setVoiceReplies(cmd.on);
+        if (quiet) return;
         return push({ who: "brownie", text: copy(say(cmd.on ? "ui.cmd.voice.on" : "ui.cmd.voice.off")) });
       case "pace":
         writeFlag(PACE_KEY, cmd.slow);
         speaker.setRate(cmd.slow ? SLOW_RATE : 1);
-        return tell(say(cmd.slow ? "ui.cmd.pace.slow" : "ui.cmd.pace.normal"));
+        return said(say(cmd.slow ? "ui.cmd.pace.slow" : "ui.cmd.pace.normal"));
       case "stage":
-        if (!hasStage) return tell(say("ui.cmd.stage.none"));
+        if (!hasStage) return said(say("ui.cmd.stage.none"));
         setPicHidden(false);
         setStageMode(cmd.mode);
-        return tell(say(cmd.mode === "board" ? "ui.cmd.stage.board" : "ui.cmd.stage.video"));
+        return said(say(cmd.mode === "board" ? "ui.cmd.stage.board" : "ui.cmd.stage.video"));
       case "askpic":
-        if (!hasPic) return tell(say("ui.cmd.pic.none"));
+        if (!hasPic) return said(say("ui.cmd.pic.none"));
         setPicHidden(false);
         setAskPic(true);
-        return tell(say("ui.ask.picture.on"));
+        return said(say("ui.ask.picture.on"));
       case "clean":
         setAskPic(false);
         setPicHidden(true);
         setShowWords(false);
         setShowLearner(false);
-        return tell(say("ui.cmd.clean"));
+        return said(say("ui.cmd.clean"));
       case "new":
         return reset();
     }
@@ -1539,6 +1577,9 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
   const sceneId = lesson?.figure?.id === "scene" ? String(lesson.figure.data?.sceneId ?? "") : "";
   const sceneObj = sceneId ? sceneById(sceneId) : undefined;
   const scene3d = sceneObj?.concept === "object3d" ? sceneObj : undefined;
+  useEffect(() => {
+    setView(DEFAULT_VIEW); // a new picture starts turning, at normal size, with its name tags
+  }, [scene3d?.id]);
   // The Director: what the stage shows. A picture lesson opens on the picture; a worked problem with no diagram opens on the board with
   // Brownie writing the verified steps; the learner can switch by hand, and that choice holds until the next lesson.
   const solutionLines = lesson && session ? lesson.solution.steps.length : 0;
@@ -1640,6 +1681,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
                     scene={scene3d}
                     cues={session.figureState.cues}
                     pointAt={pointAt}
+                    view={view}
                     ask={{
                       on: askPic,
                       picked: pickedPart,

@@ -4,6 +4,8 @@
  * so a real problem or question never gets mistaken for a command. Nothing is sent anywhere.
  */
 export type ScreenCommand =
+  | { t: "view"; op: import("./controls").ViewOp }
+  | { t: "theme"; mode: "dark" | "light" }
   | { t: "picture"; show: boolean }
   | { t: "words"; show: boolean }
   | { t: "learner"; show: boolean }
@@ -25,12 +27,30 @@ const VIDEOW = "(?:video|movie|clip|film)";
 const WORDS = "(?:steps|words|written steps|solution|working|workings|text|explanation|steps in words|written solution)";
 const LEARNER = "(?:progress|what you know|what you know about me|what you remember|what you remember about me|learner profile|my profile|my progress)";
 
+const SPIN = "(?:spinning|rotating|turning|moving|rotation|motion|spin|rotate)";
+const LABELS = "(?:labels|names|tags|name tags|the names|label)";
+const MODEL = "(?:model|picture|diagram|figure|object|image|it|this)";
+
 const rule = (body: string) => new RegExp(`^${POLITE}${body}${TAIL}$`);
 
 const HIDE = "(?:hide|remove|close|get rid of|take away|dismiss|clear|turn off)";
 const SHOW = "(?:show|bring back|open|display|put back|bring up|give|let me see|i want to see|see)(?: me)?";
 
 const RULES: Array<[RegExp, ScreenCommand]> = [
+  // the open 3D picture: how it looks
+  [rule(`(?:stop|quit|no more|pause) ${THE}${SPIN}`), { t: "view", op: "spin_off" }],
+  [rule(`(?:make|keep|hold|freeze|lock) ${THE}${MODEL}(?: still| steady| stable| fixed| frozen)`), { t: "view", op: "spin_off" }],
+  [rule(`(?:freeze|stop) ${THE}${MODEL}`), { t: "view", op: "spin_off" }],
+  [rule(`(?:do not|dont|don t|do nt|no) (?:rotate|spin|move|turn)(?: ${THE}${MODEL})?`), { t: "view", op: "spin_off" }],
+  [rule(`(?:start|resume|begin|let it|make it) ${THE}${SPIN}`), { t: "view", op: "spin_on" }],
+  [rule(`(?:spin|rotate|turn) ${THE}${MODEL}`), { t: "view", op: "spin_on" }],
+  [rule(`(?:zoom in|come closer|closer|bigger|make it bigger|enlarge(?: it)?)`), { t: "view", op: "zoom_in" }],
+  [rule(`(?:zoom out|further away|farther|smaller|make it smaller|shrink(?: it)?)`), { t: "view", op: "zoom_out" }],
+  [rule(`(?:reset|restore|normal) ${THE}(?:view|zoom|size|picture|model)`), { t: "view", op: "reset_view" }],
+  [rule(`${HIDE} ${THE}${LABELS}`), { t: "view", op: "labels_off" }],
+  [rule(`${SHOW} ${THE}${LABELS}`), { t: "view", op: "labels_on" }],
+  [rule(`(?:go dark|(?:switch to |go to |turn on |use |enable )?(?:dark|night) (?:mode|theme))`), { t: "theme", mode: "dark" }],
+  [rule(`(?:go light|(?:switch to |go to |turn on |use |enable )?(?:light|day|bright) (?:mode|theme))`), { t: "theme", mode: "light" }],
   [rule(`${HIDE} ${THE}${PICTURE}`), { t: "picture", show: false }],
   [rule(`${SHOW} ${THE}${PICTURE}`), { t: "picture", show: true }],
   [rule(`(?:${SHOW}|open|use|switch to|go to) ${THE}${WHITEBOARD}`), { t: "stage", mode: "board" }],
