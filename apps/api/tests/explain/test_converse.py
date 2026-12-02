@@ -97,9 +97,9 @@ def test_ask_back_needs_two_options_and_keeps_at_most_four() -> None:
 
 def test_sentences_are_capped_and_a_too_long_one_is_dropped() -> None:
     long = " ".join(["word"] * 40) + "."
-    out = parse_turn(reply(say=["One.", long, "Two.", "Three.", "Four.", "Five."]), HEART)
+    out = parse_turn(reply(say=["One.", long, "Two.", "Three.", "Four.", "Five.", "Six."]), HEART)
     assert out is not None
-    assert out["say"] == ["One.", "Two.", "Three.", "Four."]
+    assert out["say"] == ["One.", "Two.", "Three.", "Four.", "Five."]
 
 
 def test_json_in_a_code_fence_is_read() -> None:

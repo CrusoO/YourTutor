@@ -53,7 +53,8 @@ def test_a_valid_reply_comes_back_as_a_checked_turn(monkeypatch: pytest.MonkeyPa
     )
     out = service_converse.build_converse("I don't get this part", "en", [], ON, SCREEN)
     assert out["kind"] == "turn" and out["intent"] == "part" and out["language"] == "en"
-    assert out["actions"] == [{"t": "focus_part", "id": "aorta"}]  # the invented part is gone
+    point = [a for a in out["actions"] if a["t"] == "focus_part"]
+    assert point == [{"t": "focus_part", "id": "aorta"}]  # the invented part is gone
     system, user = seen[0]
     assert "Last tapped part: aorta" in system  # the model is told what is on screen
     assert "I don't get this part" in user
@@ -112,3 +113,59 @@ def test_a_provider_failure_is_unavailable_not_an_error(monkeypatch: pytest.Monk
 def test_an_unusable_reply_is_unavailable(monkeypatch: pytest.MonkeyPatch) -> None:
     fake(monkeypatch, json.dumps({"intent": "explain", "say": [], "actions": []}))
     assert service_converse.build_converse("hi there", "en", [], ON, SCREEN)["reason"] == "checks"
+
+
+def test_the_tutor_prompt_is_the_conversation_one_not_the_praise_first_socratic_one(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    seen: list[tuple[str, str]] = []
+    fake(
+        monkeypatch,
+        json.dumps({"intent": "explain", "say": ["Carbon links to four things."], "actions": []}),
+        seen,
+    )
+    service_converse.build_converse("explain me organic chemistry", "en", [], ON, SCREEN)
+    system = seen[0][0]
+    assert "from first principles" in system and "Find the real gap first" in system
+    assert "Give a little, then check" in system
+    assert "Never open with praise filler" in system
+    assert "Start by acknowledging" not in system  # the old praise-first rule is gone
+    assert "Nothing you say has been checked" in system  # never claims to be verified
+
+
+def test_an_explanation_always_ends_by_asking_what_is_unclear(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    fake(
+        monkeypatch,
+        json.dumps({"intent": "explain", "say": ["Carbon links to four things."], "actions": []}),
+    )
+    out = service_converse.build_converse("explain carbon", "en", [], ON, SCREEN)
+    asks = [a for a in out["actions"] if a["t"] == "ask_back"]
+    assert len(asks) == 1 and asks[0]["options"][-1] == "I'm lost"
+
+
+def test_the_models_own_choices_are_kept_and_other_languages_get_no_english_defaults(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    own = {
+        "intent": "explain",
+        "say": ["Carbon links to four things."],
+        "actions": [{"t": "ask_back", "options": ["A", "B"]}],
+    }
+    fake(monkeypatch, json.dumps(own))
+    out = service_converse.build_converse("explain carbon", "en", [], ON, SCREEN)
+    assert [a["options"] for a in out["actions"] if a["t"] == "ask_back"] == [["A", "B"]]
+    fake(
+        monkeypatch,
+        json.dumps({"intent": "explain", "say": ["कार्बन चार से जुड़ता है।"], "actions": []}),
+    )
+    hindi = service_converse.build_converse("कार्बन समझाओ", "hi", [], ON, SCREEN)
+    assert hindi["actions"] == []  # never a machine translation of the English choices
+
+
+def test_a_greeting_or_small_talk_is_not_followed_by_a_forced_question(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    fake(monkeypatch, json.dumps({"intent": "smalltalk", "say": ["Hello there."], "actions": []}))
+    assert service_converse.build_converse("hello", "en", [], ON, SCREEN)["actions"] == []

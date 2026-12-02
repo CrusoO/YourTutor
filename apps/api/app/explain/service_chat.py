@@ -51,10 +51,13 @@ def _register_rule(register: Register | None) -> str:
 
 
 def _build_system(
-    restricted: bool, register: Register | None = None, extra_rule: str | None = None
+    restricted: bool,
+    register: Register | None = None,
+    extra_rule: str | None = None,
+    prompt_file: Path | None = None,
 ) -> str:
     scope = SYLLABUS_SCOPE if restricted else OPEN_SCOPE
-    text = PROMPT_FILE.read_text(encoding="utf-8").strip()
+    text = (prompt_file or PROMPT_FILE).read_text(encoding="utf-8").strip()
     text = text.replace("{scope_rule}", scope).replace("{register_rule}", _register_rule(register))
     return f"{text}\n\n{extra_rule}" if extra_rule else text
 
@@ -149,6 +152,7 @@ def prepare_chat(
     restricted: bool = False,
     register: Register | None = None,
     extra_rule: str | None = None,
+    prompt_file: Path | None = None,
 ) -> ChatCall | dict[str, Any]:
     """Screen the student's message. Returns the reply to give at once (off, empty, refused,
     distress, no consent, no key) or the `ChatCall` to send to the model. No model is called."""
@@ -183,7 +187,7 @@ def prepare_chat(
         f"\n\n{lang_note}" if lang_note else ""
     )
     return ChatCall(
-        system=_build_system(restricted, register, extra_rule),
+        system=_build_system(restricted, register, extra_rule, prompt_file),
         history=_trim_history(history),
         user_message=user_msg,
         model=chosen,

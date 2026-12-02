@@ -8,6 +8,7 @@ are dropped.
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Any
 
 from app.conversation.voice import Register
@@ -15,6 +16,25 @@ from app.explain.converse import ScreenContext, parse_turn, turn_rule
 from app.explain.service import Gate, unavailable
 from app.explain.service_chat import _chat_complete, prepare_chat
 from app.llm.provider import ProviderError
+
+PROMPT_FILE = Path(__file__).parent / "prompts" / "converse.v1.md"
+
+# Offered after an explanation when the model gave no choices of its own, so the learner can always
+# say what is unclear. Authored English only: other languages get the model's own choices, never a
+# machine translation of these.
+FOLLOW_UP_CHOICES = ["Say it more simply", "Show me a picture", "I'm lost"]
+
+
+def ensure_followup(turn: dict[str, Any], language: str) -> dict[str, Any]:
+    """After an explanation the learner is asked what is unclear: add default choices if none."""
+    if language != "en" or turn.get("intent") not in ("explain", "part", "followup"):
+        return turn
+    if any(a.get("t") == "ask_back" for a in turn["actions"]):
+        return turn
+    return {
+        **turn,
+        "actions": [*turn["actions"][:2], {"t": "ask_back", "options": list(FOLLOW_UP_CHOICES)}],
+    }
 
 
 def build_converse(
@@ -39,6 +59,7 @@ def build_converse(
         restricted=False,
         register=register,
         extra_rule=turn_rule(screen, language),
+        prompt_file=PROMPT_FILE,
     )
     if isinstance(prepared, dict):
         return prepared  # off, empty, refused, distress, no consent or no key
@@ -56,4 +77,4 @@ def build_converse(
     if turn is None:
         return unavailable("checks")
     turn["language"] = prepared.language
-    return turn
+    return ensure_followup(turn, prepared.language)

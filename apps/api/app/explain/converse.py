@@ -18,7 +18,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 INTENTS = ("explain", "part", "followup", "open", "clarify", "smalltalk", "decline")
 STAGES = ("picture", "board", "video")
-MAX_SENTENCES = 4
+MAX_SENTENCES = 5  # a reaction, a short idea of two or three sentences, and the question
 MAX_WORDS = 30  # a spoken sentence: short enough to say in one breath
 MAX_OPTIONS = 4
 
@@ -62,7 +62,7 @@ def turn_rule(ctx: ScreenContext, language: str = "en") -> str:
         'part they tapped last; "that" means what is on screen). '
         "Reply with ONE JSON object and nothing else:\n"
         '{"intent": one of explain|part|followup|open|clarify|smalltalk|decline,\n'
-        ' "say": [1 to 4 short spoken sentences, each at most 30 words, in '
+        ' "say": [1 to 5 short spoken sentences, each at most 30 words, in '
         + lang
         + ", no lists, no symbols],\n"
         ' "actions": [optional, at most 3, each one of:\n'
@@ -74,9 +74,10 @@ def turn_rule(ctx: ScreenContext, language: str = "en") -> str:
         '   {"t":"draw","topic":<a short topic to draw when no picture below fits>}]}\n'
         "Rules: use only the ids listed below. If you are not sure what they mean, "
         "use intent clarify, say one short question and give ask_back options. "
-        "When they ask you to explain something, explain it first in two to four sentences "
-        "(plain words, one idea, one everyday example), then at most one short question to "
-        "check they followed. Never answer an explain request with only a question. "
+        "Give a little, then check: one idea in two or three short sentences, then one short "
+        "question that shows whether they have it. Always add an ask_back action with two to four "
+        'short choices, and make the last choice a way to say they are lost, such as "I\'m lost". '
+        "Never answer an explain request with only a question. "
         "Never state a number or a result you were not given. "
         "Say it the way you would to one person, one idea at a time.\n"
         f"On screen now: picture = {now}. Parts of it: {parts}. Last tapped part: {tapped}. "
