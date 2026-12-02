@@ -755,7 +755,6 @@ describe("microphone", () => {
 
   it.each([
     ["not-allowed", /cannot use the microphone/],
-    ["no-speech", /did not hear anything/],
     ["network", /listening service did not answer/],
     ["audio-capture", /could not hear that/],
   ])("says what went wrong in plain words for %s", async (code, expected) => {
@@ -817,7 +816,7 @@ describe("microphone", () => {
     vi.restoreAllMocks();
   });
 
-  it("Talk mode reopens the mic after Brownie finishes speaking, and stops after two silences", async () => {
+  it("stays on: it reopens after Brownie finishes speaking, and keeps listening through silences, saying nothing", async () => {
     stubMic();
     const spoken = stubSpeech();
     window.localStorage.setItem("yt_jarvis_mic_ok", "1");
@@ -830,20 +829,102 @@ describe("microphone", () => {
     act(() => latestRec().onend?.());
     await waitFor(() => expect(line()).toHaveTextContent("Hello there."));
     await waitFor(() => expect(spoken.map((u) => u.text)).toContain("Hello there."));
-    expect(FakeRec.all).toHaveLength(1); // not while Brownie is talking
+    const whileTalking = FakeRec.all.length; // the mic listened again while the message waited for its pause, then closed when Brownie began to speak
+    await new Promise((r) => setTimeout(r, 700));
+    expect(FakeRec.all).toHaveLength(whileTalking); // not while Brownie is talking
+    expect(screen.getByTestId("jv-mic-paused")).toBeInTheDocument(); // and it says the mic is still on
     act(() => spoken[spoken.length - 1].onend?.());
-    await waitFor(() => expect(FakeRec.all).toHaveLength(2));
+    await waitFor(() => expect(FakeRec.all).toHaveLength(whileTalking + 1));
     expect(latestRec().started).toBe(true);
     expect(screen.getByTestId("jv-listening")).toBeInTheDocument();
 
-    // silence once: it listens again; silence twice: it stops and says so
+    // silence, again and again: it just listens again, and never says it has given up
+    for (let n = 1; n <= 4; n++) {
+      const count = FakeRec.all.length;
+      await new Promise((r) => setTimeout(r, 700)); // a round that lasted a while, as a real silence does
+      act(() => latestRec().onend?.());
+      await waitFor(() => expect(FakeRec.all).toHaveLength(count + 1));
+    }
+    expect(line()).not.toHaveTextContent(/stop listening|quiet/);
+  }, 30000);
+
+  it("only the learner turns it off: the mic button, or saying 'stop listening'", async () => {
+    stubMic();
+    window.localStorage.setItem("yt_jarvis_mic_ok", "1");
+    const user = userEvent.setup();
+    const deps = fakeDeps();
+    render(<JarvisApp deps={deps} />);
+    await user.click(screen.getByRole("button", { name: "Talk to Brownie" }));
+    expect(FakeRec.all).toHaveLength(1);
+    // by voice
+    act(() => latestRec().onresult?.(heard("stop listening")));
+    await waitFor(() => expect(line()).toHaveTextContent(/stopped listening/), { timeout: 4000 });
+    await new Promise((r) => setTimeout(r, 600));
+    expect(screen.queryByTestId("jv-listening")).toBeNull();
+    expect(FakeRec.all.length).toBe(1); // it did not come back on by itself
+    // by the button, after turning it on again
+    await user.click(screen.getByRole("button", { name: "Talk to Brownie" }));
+    const before = FakeRec.all.length;
+    await user.click(screen.getByRole("button", { name: "Stop listening" }));
+    await new Promise((r) => setTimeout(r, 700));
+    expect(FakeRec.all.length).toBe(before);
+    expect(screen.queryByTestId("jv-listening")).toBeNull();
+  }, 20000);
+
+  it("phrases add up and only a pause sends them, so a sentence is never cut in half", async () => {
+    stubMic();
+    window.localStorage.setItem("yt_jarvis_mic_ok", "1");
+    const user = userEvent.setup();
+    const deps = fakeDeps();
+    render(<JarvisApp deps={deps} />);
+    await user.click(screen.getByRole("button", { name: "Talk to Brownie" }));
+    act(() => latestRec().onresult?.(heard("a candle at 20")));
+    await new Promise((r) => setTimeout(r, 700)); // a thinking pause, shorter than the beat
+    expect(deps.routed).toEqual([]);
+    act(() => latestRec().onresult?.(heard("cm from a mirror")));
+    expect(screen.getByLabelText(/type your problem/i)).toHaveValue("a candle at 20 cm from a mirror");
+    await waitFor(() => expect(deps.routed).toEqual(["a candle at 20 cm from a mirror"]), { timeout: 5000 });
+  }, 20000);
+
+  it("a round that ends does not drop a message that is waiting for its pause", async () => {
+    stubMic();
+    window.localStorage.setItem("yt_jarvis_mic_ok", "1");
+    const user = userEvent.setup();
+    const deps = fakeDeps();
+    render(<JarvisApp deps={deps} />);
+    await user.click(screen.getByRole("button", { name: "Talk to Brownie" }));
+    act(() => latestRec().onresult?.(heard("a candle at 20 cm")));
+    act(() => latestRec().onend?.()); // the browser closes the round and the mic reopens
+    await waitFor(() => expect(FakeRec.all.length).toBeGreaterThan(1));
+    await waitFor(() => expect(deps.routed).toEqual(["a candle at 20 cm"]), { timeout: 5000 });
+  }, 20000);
+
+  it("gives up with a plain message only when starting keeps failing straight away", async () => {
+    stubMic();
+    window.localStorage.setItem("yt_jarvis_mic_ok", "1");
+    const user = userEvent.setup();
+    render(<JarvisApp deps={fakeDeps()} />);
+    await user.click(screen.getByRole("button", { name: "Talk to Brownie" }));
+    for (let n = 2; n <= 5; n++) {
+      act(() => latestRec().onend?.()); // closes at once, with nothing heard
+      await waitFor(() => expect(FakeRec.all).toHaveLength(n), { timeout: 5000 });
+    }
     act(() => latestRec().onend?.());
-    await waitFor(() => expect(FakeRec.all).toHaveLength(3));
+    await waitFor(() => expect(line()).toHaveTextContent(/could not hear that/), { timeout: 5000 });
+  }, 30000);
+
+  it("switches itself off after a very long silence, and says so", async () => {
+    stubMic();
+    window.localStorage.setItem("yt_jarvis_mic_ok", "1");
+    const user = userEvent.setup();
+    render(<JarvisApp deps={fakeDeps()} />);
+    vi.useFakeTimers({ toFake: ["Date"], now: Date.now() });
+    await user.click(screen.getByRole("button", { name: "Talk to Brownie" }));
+    vi.setSystemTime(Date.now() + 16 * 60 * 1000);
     act(() => latestRec().onend?.());
-    await waitFor(() => expect(line()).toHaveTextContent(/stop listening/));
-    await new Promise((r) => setTimeout(r, 400));
-    expect(FakeRec.all).toHaveLength(3);
-  });
+    vi.useRealTimers();
+    await waitFor(() => expect(line()).toHaveTextContent(/quiet for a long time/));
+  }, 20000);
 
   it("a tap on the mic stops Brownie's speech at once", async () => {
     stubMic();

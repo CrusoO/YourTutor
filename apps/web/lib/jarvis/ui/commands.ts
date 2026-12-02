@@ -4,6 +4,7 @@
  * so a real problem or question never gets mistaken for a command. Nothing is sent anywhere.
  */
 export type ScreenCommand =
+  | { t: "mic"; on: false }
   | { t: "view"; op: import("./controls").ViewOp }
   | { t: "theme"; mode: "dark" | "light" }
   | { t: "picture"; show: boolean }
@@ -37,6 +38,11 @@ const HIDE = "(?:hide|remove|close|get rid of|take away|dismiss|clear|turn off)"
 const SHOW = "(?:show|bring back|open|display|put back|bring up|give|let me see|i want to see|see)(?: me)?";
 
 const RULES: Array<[RegExp, ScreenCommand]> = [
+  // the microphone stays on until the learner says so or taps it
+  [rule(`(?:stop|quit|end|cancel) (?:listening|the mic|the microphone|the mike|recording)`), { t: "mic", on: false }],
+  [rule(`(?:turn off|switch off|mute|disable|close) ${THE}(?:mic|microphone|mike|listening)`), { t: "mic", on: false }],
+  [rule(`(?:mic|microphone) off`), { t: "mic", on: false }],
+  [rule(`(?:you can )?stop listening(?: to me)?`), { t: "mic", on: false }],
   // the open 3D picture: how it looks
   [rule(`(?:stop|quit|no more|pause) ${THE}${SPIN}`), { t: "view", op: "spin_off" }],
   [rule(`(?:make|keep|hold|freeze|lock) ${THE}${MODEL}(?: still| steady| stable| fixed| frozen)`), { t: "view", op: "spin_off" }],

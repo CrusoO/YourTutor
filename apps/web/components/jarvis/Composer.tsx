@@ -21,7 +21,7 @@ const Composer = forwardRef<
     value: string;
     onChange: (text: string) => void;
     onSubmit: (text: string) => void;
-    mic: { listening: boolean; sending: boolean; onToggle: () => void } | null;
+    mic: { listening: boolean; sending: boolean; onToggle: () => void; paused?: boolean } | null;
   }
 >(function Composer({ mode, aiOn, unit, error, value, onChange, onSubmit, mic }, ref) {
   const labelKey = mode === "problem" ? "ui.composer.label" : mode === "attempt" ? "ui.attempt.label" : "ui.composer.missing.label";
@@ -62,6 +62,11 @@ const Composer = forwardRef<
           {copy({ key: btnKey })}
         </button>
       </div>
+      {mic?.paused && !listening ? (
+        <p className="jv-listen" role="status" data-testid="jv-mic-paused">
+          {copy({ key: "ui.mic.paused" })}
+        </p>
+      ) : null}
       {listening || mic?.sending ? (
         <p className="jv-listen" role="status" data-testid="jv-listening">
           {copy({ key: listening ? "ui.mic.listening" : "ui.mic.sending" })}

@@ -2,11 +2,14 @@
  * Speaking to Brownie with the browser's own speech recognition. The browser may send the audio to its maker, which is why the
  * screen asks once first. Only the transcript comes back here; it fills the message box and is read on the device.
  */
-type RecEvent = { resultIndex?: number; results: ArrayLike<ArrayLike<{ transcript: string }> & { isFinal?: boolean }> };
+import { pickBestAlternative, speechLang } from "./speech-pick";
+
+type RecEvent = { resultIndex?: number; results: ArrayLike<ArrayLike<{ transcript: string; confidence?: number }> & { isFinal?: boolean }> };
 type Recognition = {
   lang: string;
   interimResults: boolean;
   continuous?: boolean;
+  maxAlternatives?: number;
   onresult: ((e: RecEvent) => void) | null;
   onerror: ((e: { error?: string }) => void) | null;
   onend: (() => void) | null;
@@ -71,11 +74,17 @@ function errorKind(code: string | undefined): ListenError | null {
   return "other";
 }
 
+const EMPTY: ReadonlySet<string> = new Set();
+
 export class Listener {
   private rec: Recognition | null = null;
   private finished = false;
 
-  constructor(private readonly lang: string) {}
+  /** `hints` are the words on screen that are worth listening for (see speech-pick.ts); read again for every phrase. */
+  constructor(
+    private readonly lang: string,
+    private readonly hints: () => ReadonlySet<string> = () => EMPTY,
+  ) {}
 
   get active(): boolean {
     return !!this.rec && !this.finished;
@@ -94,16 +103,18 @@ export class Listener {
     };
     try {
       const r = new R();
-      r.lang = this.lang;
+      r.lang = speechLang(this.lang); // "en" becomes "en-IN": a bare "en" is read as US English and mishears Indian accents
       r.interimResults = true;
-      r.continuous = false;
+      r.continuous = true; // keeps listening across pauses; the screen reopens it whenever the browser closes it
+      r.maxAlternatives = 5; // several guesses for each phrase, so the best one for this page can be chosen
       r.onresult = (e) => {
         let interim = "";
         let final = "";
         const from = e.resultIndex ?? 0;
         for (let i = from; i < e.results.length; i++) {
           const res = e.results[i];
-          const t = res[0]?.transcript ?? "";
+          const alts = Array.from({ length: res.length }, (_, k) => ({ text: res[k]?.transcript ?? "", confidence: res[k]?.confidence ?? (k === 0 ? 0.9 : 0.5) }));
+          const t = res.isFinal === false ? (alts[0]?.text ?? "") : pickBestAlternative(alts, this.hints());
           // a result without the flag is taken as final (older engines)
           if (res.isFinal === false) interim += `${t} `;
           else final += `${t} `;

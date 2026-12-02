@@ -22,6 +22,7 @@ import { authFetch } from "@/lib/api";
 import { httpFetchAudio, LiveVoice } from "@/lib/jarvis/ui/live-voice";
 import { applyView, type ControlOp, DEFAULT_VIEW, opToCommand, type ViewState } from "@/lib/jarvis/ui/controls";
 import { FILLER_DELAY_MS, pickFiller } from "@/lib/jarvis/ui/fillers";
+import { hintWords } from "@/lib/jarvis/ui/speech-pick";
 import { ensureSession } from "@/lib/jarvis/ui/session";
 import { startVoiceDebug, vlog } from "@/lib/jarvis/ui/voice-debug";
 import { isAskable, partSay } from "@/lib/jarvis/parts";
@@ -80,7 +81,12 @@ type Stage =
 const say = (key: string, params?: Record<string, string | number>): Say => (params ? { key, params } : { key });
 const PRESS_DENY = new Set(["team", "ask", "draw"]); // tell the team (sends a topic id), ask Brownie's AI, draw a model-written picture
 const BEAT_SPEECH_CAP_MS = 30000; // a beat never waits more than this for the voice, so a stuck voice cannot freeze a lesson
-const SEND_BEAT_MS = 600; // the visible pause between a spoken message and sending it, so the learner can still change it
+const SEND_BEAT_MS = 600; // the visible pause between a typed-in-place message and sending it, so the learner can still change it
+const MIC_SEND_BEAT_MS = 1300; // after speech, a longer natural pause: people stop mid-thought, and a half-sentence must not be sent
+const MIC_IDLE_LIMIT_MS = 15 * 60 * 1000; // a mic left on with nobody speaking for this long switches itself off (privacy, battery)
+const MIC_FAST_FAIL_MS = 600; // a listening round that ends this fast without a word counts as a failed start
+const MIC_MAX_FAST_FAILS = 5; // this many in a row and it stops and says so, instead of looping
+const COMMAND_WORDS = "picture board whiteboard video zoom spin rotate still steady labels names hint continue replay another practice numbers dark light mode listening microphone slower faster voice steps explain draw show hide stop";
 const HELP_PHASES = ["predict", "test", "attempt", "explore"];
 
 function reducedMotion(): boolean {
@@ -180,7 +186,12 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
   const sendTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const listenerRef = useRef<MicEngine | null>(null);
   const localRef = useRef(false); // listening runs on the device instead of in the browser's service
-  const talkRef = useRef(false); // Talk mode: the mic reopens after Brownie finishes speaking
+  const talkRef = useRef(false); // the learner turned the mic on: it stays on (reopening after Brownie speaks) until they say or tap it off
+  const spokenRef = useRef(""); // what has been heard since the last send, phrase by phrase
+  const micStartedAt = useRef(0);
+  const micHeardAt = useRef(0);
+  const micFastFails = useRef(0);
+  const hintsRef = useRef<ReadonlySet<string>>(new Set()); // the words on screen worth listening for
   const silentRef = useRef(0);
   const deniedRef = useRef(0); // how many times the browser refused the microphone this visit
   const reopenWaitRef = useRef(false);
@@ -512,16 +523,18 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
     askRef.current++;
     endLesson();
     speaker.stop();
+    const keepMic = talkRef.current; // a new chat is not the learner turning the mic off
     listenerRef.current?.abort();
     listenerRef.current = null;
-    talkRef.current = false;
     reopenWaitRef.current = false;
+    spokenRef.current = "";
     cancelSend();
     typedRef.current = "";
     lastLineRef.current = null;
     draftRef.current = "";
     setDraft("");
     setListening(false);
+    if (keepMic) setTimeout(() => reopenRef.current(), 400);
     setMicNotice(false);
     setError(null);
     setPicHidden(false);
@@ -1079,6 +1092,13 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
       if (!quiet) tell(c);
     };
     switch (cmd.t) {
+      case "mic":
+        talkRef.current = false; // the learner said to stop listening
+        reopenWaitRef.current = false;
+        spokenRef.current = "";
+        listenerRef.current?.abort();
+        setListening(false);
+        return said(say("ui.cmd.mic.off"));
       case "view":
         if (!scene3d) return said(say("ui.cmd.view.none"));
         setView((v) => applyView(v, cmd.op));
@@ -1144,34 +1164,22 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
   }
 
   // ---- the microphone ----
-  function scheduleSend() {
+  function scheduleSend(beat = SEND_BEAT_MS) {
     cancelSend();
     setSending(true);
     sendTimer.current = setTimeout(() => {
       sendTimer.current = null;
       setSending(false);
       const text = draftRef.current;
+      spokenRef.current = "";
       if (alive.current && text.trim()) submitRef.current(text);
-    }, SEND_BEAT_MS);
+    }, beat);
   }
 
   function micFailed(kind: ListenError, l: MicEngine) {
     if (listenerRef.current !== l || !alive.current) return;
     setListening(false);
-    if (kind === "silent") {
-      if (talkRef.current) {
-        silentRef.current += 1;
-        if (silentRef.current < 2) {
-          setTimeout(() => reopenRef.current(), 250); // after the browser has closed this round
-          return;
-        }
-        talkRef.current = false;
-        tell(say("ui.mic.silent.talk"));
-        return;
-      }
-      tell(say("ui.mic.silent"));
-      return;
-    }
+    if (kind === "silent") return; // quiet is normal while the mic stays on: the round ends and onEnd listens again, saying nothing
     talkRef.current = false;
     // A service that cannot be reached will fail the same way every time, so stop offering a mic that only leads to errors.
     if (kind === "network") {
@@ -1243,43 +1251,78 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
       if (fromTap) setMicNotice(true); // the first time, the notice comes before the microphone
       return;
     }
-    speaker.stop(); // the mic stops speech at once
-    cancelSend();
+    if (fromTap) {
+      speaker.stop(); // the learner tapping the mic stops speech at once; a mic reopening on its own never cuts Brownie off
+      cancelSend(); // and a pending send is dropped; a reopening mic must not drop one that is waiting for its pause
+    }
     listenerRef.current?.abort();
-    const l: MicEngine = localRef.current && deps.local ? new LocalListener(deps.local, currentLocale(), deps.capture) : new Listener(currentLocale());
+    const l: MicEngine = localRef.current && deps.local ? new LocalListener(deps.local, currentLocale(), deps.capture) : new Listener(currentLocale(), () => hintsRef.current);
     listenerRef.current = l;
     reopenWaitRef.current = false;
     if (fromTap) {
-      talkRef.current = voiceRef.current && speaker.available; // started by mic with voice replies on: Talk mode
+      talkRef.current = true; // from here the mic stays on until the learner says or taps it off
       silentRef.current = 0;
+      micFastFails.current = 0;
+      micHeardAt.current = Date.now();
+      spokenRef.current = "";
     }
+    micStartedAt.current = Date.now();
     setMicNotice(false);
     setListening(true);
     l.start({
       onInterim: (t) => {
         if (listenerRef.current === l) {
-          draftRef.current = t;
-          setDraft(t);
+          const shown = spokenRef.current ? `${spokenRef.current} ${t}` : t;
+          draftRef.current = shown;
+          setDraft(shown);
+          if (sendTimer.current) scheduleSend(MIC_SEND_BEAT_MS); // still talking: the send waits for the next natural pause
         }
       },
       onFinal: (t) => {
         if (listenerRef.current !== l) return;
         silentRef.current = 0;
-        draftRef.current = t;
-        setDraft(t);
-        scheduleSend();
+        micFastFails.current = 0;
+        micHeardAt.current = Date.now();
+        spokenRef.current = spokenRef.current ? `${spokenRef.current} ${t}` : t; // phrases add up; only a pause sends them
+        draftRef.current = spokenRef.current;
+        setDraft(spokenRef.current);
+        scheduleSend(MIC_SEND_BEAT_MS);
       },
       onError: (kind) => micFailed(kind, l),
       onEnd: () => {
-        if (listenerRef.current === l) setListening(false);
+        if (listenerRef.current !== l) return;
+        setListening(false);
+        if (talkRef.current) keepMicOn(); // the browser closed this round (a pause, a time limit): listen again
       },
     });
   }
 
-  function toggleMic() {
-    if (listenerRef.current?.active) {
+  /** The mic is meant to stay on: a round that ended is followed by another, unless it has been quiet far too long or starting keeps failing. */
+  function keepMicOn() {
+    if (!talkRef.current || !alive.current) return;
+    if (Date.now() - micHeardAt.current > MIC_IDLE_LIMIT_MS) {
       talkRef.current = false;
-      listenerRef.current.stop();
+      push({ who: "brownie", text: copy(say("ui.mic.idle.off")) });
+      return;
+    }
+    if (Date.now() - micStartedAt.current < MIC_FAST_FAIL_MS) {
+      micFastFails.current += 1;
+      if (micFastFails.current >= MIC_MAX_FAST_FAILS) {
+        talkRef.current = false;
+        tell(say("ui.mic.error"));
+        return;
+      }
+    } else micFastFails.current = 0;
+    setTimeout(() => reopenRef.current(), Math.min(1500, 250 * (micFastFails.current + 1)));
+  }
+
+  function toggleMic() {
+    if (listenerRef.current?.active || talkRef.current) {
+      talkRef.current = false; // the learner turned it off
+      reopenWaitRef.current = false;
+      spokenRef.current = "";
+      listenerRef.current?.stop();
+      setListening(false);
       return;
     }
     beginListening(true);
@@ -1319,7 +1362,6 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
     writeFlag(VOICE_KEY, next);
     speaker.set(next);
     if (!next) {
-      talkRef.current = false;
       reopenWaitRef.current = false;
       return;
     }
@@ -1579,6 +1621,11 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
     </header>
   );
 
+  // the words on screen worth listening for: the open picture and its parts, the buttons, and what Brownie understands
+  const hintScene = lesson?.figure?.id === "scene" ? sceneById(String(lesson.figure.data?.sceneId ?? "")) : undefined;
+  const hintObject = hintScene?.concept === "object3d" ? hintScene : undefined;
+  hintsRef.current = hintWords(COMMAND_WORDS, hintObject ? copy(hintObject.title) : "", ...(hintObject?.parts.map((p) => copy(p.label)) ?? []), ...actions.map((a) => copy(a.label)));
+
   // a new picture starts turning, at normal size, with its name tags (a hook, so it stays above the early return below)
   const viewKey = lesson?.figure?.id === "scene" ? String(lesson.figure.data?.sceneId ?? "") : "";
   useEffect(() => {
@@ -1802,8 +1849,8 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
                 type="button"
                 className="jv-btn sec jv-stop"
                 onClick={() => {
-                  talkRef.current = false;
                   speaker.stop();
+                  if (talkRef.current) reopenRef.current(); // the mic stays on: it listens again now that Brownie has stopped
                 }}
               >
                 {copy(say("ui.voice.stop"))}
@@ -1981,7 +2028,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
               value={draft}
               onChange={onDraft}
               onSubmit={submit}
-              mic={micReady ? { listening, sending, onToggle: toggleMic } : null}
+              mic={micReady ? { listening, sending, onToggle: toggleMic, paused: talkRef.current && !listening && speaking } : null}
             />
             </BrownieHang>
           </div>
