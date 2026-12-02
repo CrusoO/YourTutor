@@ -181,6 +181,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
   // Offer the natural voice once, after the conversation has started (never on the first hello).
   useEffect(() => {
     if (!neuralWanted.current || neuralOffer || msgs.length < 3 || !voiceReady) return;
+    if (liveRef.current && readChoice(LIVE_VOICE_KEY) !== false) return; // the made-to-order voice is on or still being asked: one voice question at a time
     if (readChoice(NEURAL_KEY) === null && deps.neural && !deps.neural.ready && deps.neural.state === "idle") setNeuralOffer(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [msgs.length, voiceReady]);

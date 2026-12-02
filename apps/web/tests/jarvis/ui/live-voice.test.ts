@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { LiveVoice, scrubForVoice, sentenceKey, type BudgetStore } from "@/lib/jarvis/ui/live-voice";
+import { httpFetchAudio, LiveVoice, scrubForVoice, sentenceKey, type BudgetStore } from "@/lib/jarvis/ui/live-voice";
 import { Speaker } from "@/lib/jarvis/ui/speech";
 import type { ClipPlayer } from "@/lib/jarvis/ui/narration";
 
@@ -66,6 +66,21 @@ describe("LiveVoice", () => {
   it("keys a sentence by language and text", () => {
     expect(sentenceKey("en", "a")).not.toBe(sentenceKey("hi", "a"));
     expect(sentenceKey("en", "a")).toBe(sentenceKey("en", "a"));
+  });
+});
+
+describe("httpFetchAudio", () => {
+  it("posts the sentence as JSON with a JSON content type to /voice/speak", async () => {
+    const send = vi.fn(async () => new Response(new Blob(["x"]), { status: 200 }));
+    await httpFetchAudio(send)("Good try.", "en");
+    const [path, init] = send.mock.calls[0] as unknown as [string, RequestInit];
+    expect(path).toBe("/voice/speak");
+    expect(init.method).toBe("POST");
+    expect((init.headers as Record<string, string>)["content-type"]).toBe("application/json");
+    expect(JSON.parse(init.body as string)).toEqual({ text: "Good try.", lang: "en" });
+  });
+  it("treats a 204 (the server chose silence) as a failure, so nothing plays", async () => {
+    await expect(httpFetchAudio(async () => new Response(null, { status: 204 }))("Hi.", "ne")).rejects.toThrow();
   });
 });
 
