@@ -145,7 +145,7 @@ def test_a_sentence_number_that_does_not_exist_or_is_not_a_number_is_dropped() -
         assert out is not None and out["actions"] == [{"t": "focus_part", "id": "aorta"}], bad
 
 
-# ---- Brownie controls the screen: a closed list of things she may do, checked against the screen ----
+# ---- Brownie controls the screen: a closed list of things she may do ----
 
 CTRL = ScreenContext(
     picture=Ref(id="heart", label="The heart"),

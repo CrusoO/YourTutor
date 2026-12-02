@@ -18,8 +18,9 @@ from pydantic import BaseModel, ConfigDict, Field
 
 INTENTS = ("explain", "part", "followup", "open", "clarify", "smalltalk", "decline")
 # What Brownie may DO on the screen. A closed list: the page maps each name to one thing it
-# already knows how to do, and nothing outside it runs. Mirrored in the page (lib/jarvis/ui/controls.ts); the shared fixture
-# packages/shared/fixtures/ui_control_ops.json holds the list both sides are tested against.
+# already knows how to do, and nothing outside it runs. Mirrored in the page
+# (lib/jarvis/ui/controls.ts); the shared fixture packages/shared/fixtures/ui_control_ops.json
+# holds the list both sides are tested against.
 CONTROL_OPS = (
     "picture_show",
     "picture_hide",
