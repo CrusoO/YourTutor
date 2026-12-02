@@ -301,6 +301,8 @@ export default function Scene3D({ scene, cues, ask, pointAt, fallback, onColors 
         for (const id of partIds) noteWant(log, secs, id, now3.includes(cueFor[id]));
         const st = stateAt(log, scene, partIds, anchorsLocal, secs);
         for (const [id, v] of st.shown) shown.set(id, v);
+        const forceId = pointRef.current?.id; // a part Brownie points at is shown even if the lesson has not drawn it yet
+        if (forceId && built.parts.has(forceId)) shown.set(forceId, 1);
 
         pivot.position.set(st.pivotLift[0] * radius, st.pivotLift[1] * radius, st.pivotLift[2] * radius);
         pivot.rotation.y += st.spin - lastSpin; // a scripted spin: the change since last frame, exact for any frame rate
@@ -328,7 +330,7 @@ export default function Scene3D({ scene, cues, ask, pointAt, fallback, onColors 
         if (allIn && !down && !reduced && !askRef.current.on && now - lastDrag > 4000) pivot.rotation.y += dt * 0.18;
 
         for (const [id, p] of built.parts) {
-          const t = st.shown.get(id) ?? 0;
+          const t = forceId && id === forceId ? 1 : (st.shown.get(id) ?? 0);
           const grow = t <= 0 ? 0.0001 : t >= 1 ? 1 : 1 - Math.pow(1 - t, 3);
           p.group.visible = t > 0.001;
           p.group.scale.setScalar(Math.max(0.0001, grow * (st.grow.get(id) ?? 1)));

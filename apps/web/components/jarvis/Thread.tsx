@@ -135,6 +135,28 @@ export function Thread({ msgs, thinking, emotion = "neutral", stream, terms }: {
       el.removeEventListener("scroll", check);
     };
   }, [msgs.length, thinking]);
+  // The thread is its own scroll box: it follows the newest message, and keeps following while that message grows (words
+  // streaming in) unless the learner has scrolled up to read earlier lines.
+  const stick = useRef(true);
+  useEffect(() => {
+    stick.current = true; // a new message (or the thinking dots) always brings the learner back to the end
+    const el = scroller.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [msgs.length, thinking]);
+  useEffect(() => {
+    const el = scroller.current;
+    if (!el) return;
+    const onScroll = () => {
+      stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
+    };
+    el.addEventListener("scroll", onScroll, { passive: true });
+    const mo = typeof MutationObserver !== "undefined" ? new MutationObserver(() => stick.current && (el.scrollTop = el.scrollHeight)) : null;
+    mo?.observe(el, { childList: true, subtree: true, characterData: true });
+    return () => {
+      el.removeEventListener("scroll", onScroll);
+      mo?.disconnect();
+    };
+  }, []);
   let lastBrownie = -1;
   msgs.forEach((m, i) => {
     if (m.who === "brownie") lastBrownie = i;
