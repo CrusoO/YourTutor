@@ -240,6 +240,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
       onSpeaking: (v) => {
         setSpeaking(v);
         if (v) setHoldThinking(false);
+        else revealAll(); // the voice stopped (finished, or the learner stopped it): nothing stays hidden
       },
       onIdle: () => reopenRef.current(),
     });
@@ -493,6 +494,11 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
     setSession(null);
   }
   /** Stops the lesson's narration but leaves its picture open, for a question Brownie answers about what is on screen. */
+  /** Show every sentence of every reply that was being revealed in step with the voice. */
+  function revealAll() {
+    setMsgs((cur) => (cur.some((m) => m.lines && (m.reveal ?? 0) < m.lines.length) ? cur.map((m) => (m.lines && (m.reveal ?? 0) < m.lines.length ? { ...m, reveal: m.lines.length } : m)) : cur));
+  }
+
   function pauseLesson() {
     runnerRef.current?.dispose();
     runnerRef.current = null;
@@ -866,11 +872,24 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
       else if (a.t === "draw" && canAsk) drawTopic = a.topic;
     }
     for (const op of ops) runCommand(opToCommand(op), true); // she does it as part of her answer, so no extra confirmation line
+    // With a voice, the sentences appear as each is reached, so the words on screen and the voice stay together.
+    const synced = speaker.enabled && turn.say.length > 1;
+    const mine = idRef.current + 1; // the id this reply is about to get
     tell(
       turn.say.join(" "),
-      { note: jarvisDemoEnabled() ? `${turn.label} ${copy(say("ui.demo.note"))}` : turn.label },
-      pointers.length ? { lines: turn.say, onLine: (i) => pointers.filter((p) => p.at === i).forEach((p) => p.run()) } : undefined,
+      { note: jarvisDemoEnabled() ? `${turn.label} ${copy(say("ui.demo.note"))}` : turn.label, ...(synced ? { lines: turn.say, reveal: 1 } : {}) },
+      synced || pointers.length
+        ? {
+            lines: turn.say,
+            onLine: (i) => {
+              if (synced) setMsgs((cur) => cur.map((m) => (m.id === mine && m.lines ? { ...m, reveal: Math.max(m.reveal ?? 0, i + 1) } : m)));
+              pointers.filter((p) => p.at === i).forEach((p) => p.run());
+            },
+          }
+        : undefined,
     );
+    if (synced) setTimeout(revealAll, Math.max(8000, (turn.say.join(" ").split(/\s+/).length / 2) * 1000 + 6000)); // a safety net: nothing stays hidden if the voice never reports
+
     for (const id of presses) pressRef.current.find((b) => b.id === id)?.onPick();
     if (openId) return startScene(openId);
     if (drawTopic) {
@@ -1558,6 +1577,12 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
     </header>
   );
 
+  // a new picture starts turning, at normal size, with its name tags (a hook, so it stays above the early return below)
+  const viewKey = lesson?.figure?.id === "scene" ? String(lesson.figure.data?.sceneId ?? "") : "";
+  useEffect(() => {
+    setView(DEFAULT_VIEW);
+  }, [viewKey]);
+
   if (!on) {
     return (
       <main className="jv jv-off">
@@ -1587,9 +1612,6 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
   const sceneId = lesson?.figure?.id === "scene" ? String(lesson.figure.data?.sceneId ?? "") : "";
   const sceneObj = sceneId ? sceneById(sceneId) : undefined;
   const scene3d = sceneObj?.concept === "object3d" ? sceneObj : undefined;
-  useEffect(() => {
-    setView(DEFAULT_VIEW); // a new picture starts turning, at normal size, with its name tags
-  }, [scene3d?.id]);
   // The Director: what the stage shows. A picture lesson opens on the picture; a worked problem with no diagram opens on the board with
   // Brownie writing the verified steps; the learner can switch by hand, and that choice holds until the next lesson.
   const solutionLines = lesson && session ? lesson.solution.steps.length : 0;

@@ -16,6 +16,15 @@ export interface Msg {
   link?: { href: string; label: string };
   /** "How I read it" lines, shown as a folded list inside the bubble. */
   notes?: string[];
+  /** The reply's separate sentences, and how many of them have been reached by the voice so far. With these, the text appears as it is
+   *  spoken, sentence by sentence, so what is on screen and what is heard stay together. Without them, the whole text is shown. */
+  lines?: string[];
+  reveal?: number;
+}
+
+/** The text of a message as it should be shown now. */
+export function shownText(m: Msg): string {
+  return m.lines && m.reveal !== undefined ? m.lines.slice(0, Math.max(1, m.reveal)).join(" ") : m.text;
 }
 
 /** The whole conversation, oldest first. It is a log, so a screen reader hears each new line once. Quick replies sit outside it.
@@ -202,10 +211,10 @@ export function Thread({ msgs, thinking, emotion = "neutral", stream, terms }: {
           <div key={m.id} className="jv-para">
             <span className="jv-sr">{copy({ key: "ui.brownie" })}</span>
             {hero && stream && i === lastBrownie ? (
-              <StreamLine text={m.text} on={stream.on} speaking={stream.speaking} testId="jv-line" terms={terms} />
+              <StreamLine text={shownText(m)} on={stream.on} speaking={stream.speaking} testId="jv-line" terms={terms} />
             ) : (
               <p className="jv-line" data-testid={i === lastBrownie ? "jv-line" : undefined}>
-                {withTerms(m.text, terms)}
+                {withTerms(shownText(m), terms)}
               </p>
             )}
             {m.notes?.length ? (

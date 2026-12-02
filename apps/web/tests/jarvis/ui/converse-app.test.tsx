@@ -179,6 +179,27 @@ describe("a live conversation turn", () => {
     });
   });
 
+  it("with a voice, the sentences appear one by one as they are reached, and all of them show once it has finished", async () => {
+    window.localStorage.setItem("yt_jarvis_converse", "1");
+    const spoken: Array<{ text: string; onend?: () => void }> = [];
+    vi.stubGlobal("SpeechSynthesisUtterance", class { onend?: () => void; constructor(public text: string) {} });
+    vi.stubGlobal("speechSynthesis", { speak: (u: { text: string; onend?: () => void }) => spoken.push(u), cancel: vi.fn(), getVoices: () => [] });
+    window.matchMedia = ((q: string) => ({ matches: false, media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, onchange: null, dispatchEvent: () => false })) as typeof window.matchMedia;
+    const converse = fakeConverse(turn({ say: ["First one is here now.", "Second one comes a bit later on.", "Third one closes it all out."] }));
+    const user = userEvent.setup();
+    render(<JarvisApp deps={fakeDeps({ route: () => concept, converse })} />);
+    await say(user, "tell me about my favourite football club");
+    await waitFor(() => expect(screen.getByTestId("jv-thread")).toHaveTextContent("First one is here now."));
+    expect(screen.getByTestId("jv-thread")).not.toHaveTextContent("Third one closes it all out."); // not yet reached
+    await waitFor(() => expect(screen.getByTestId("jv-thread")).toHaveTextContent("Second one comes a bit later on."), { timeout: 5000 });
+    expect(screen.getByTestId("jv-thread")).not.toHaveTextContent("Third one closes it all out.");
+    // the voice stops (finished, or the learner pressed Stop): nothing stays hidden
+    for (const u of [...spoken]) u.onend?.();
+    await user.click(await screen.findByRole("button", { name: /stop speaking/i }).catch(() => document.body));
+    await waitFor(() => expect(screen.getByTestId("jv-thread")).toHaveTextContent("Third one closes it all out."), { timeout: 12000 });
+    vi.unstubAllGlobals();
+  }, 30000);
+
   it("a no keeps the older tap-to-ask flow and sends nothing", async () => {
     const converse = fakeConverse();
     const user = userEvent.setup();
