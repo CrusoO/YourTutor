@@ -93,11 +93,11 @@ export class LiveVoice {
   }
 }
 
-/** The real fetcher: posts the sentence to the build's own voice address and gets audio back. The key stays on that server. */
-export function httpFetchAudio(address: string): FetchAudio {
+/** The real fetcher: posts the sentence to the API's /voice/speak and gets audio back. The key stays on the server. */
+export function httpFetchAudio(send: (path: string, init: RequestInit) => Promise<Response>): FetchAudio {
   return async (text, lang) => {
-    const res = await fetch(address, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text, lang }) });
-    if (!res.ok) throw new Error(`voice ${res.status}`);
+    const res = await send("/voice/speak", { method: "POST", body: JSON.stringify({ text, lang }) });
+    if (!res.ok || res.status === 204) throw new Error(`voice ${res.status}`); // 204: the server chose silence (budget, language, off)
     return res.blob();
   };
 }

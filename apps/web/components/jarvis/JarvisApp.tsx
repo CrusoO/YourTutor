@@ -17,6 +17,7 @@ import StageModes, { type StageMode } from "./StageModes";
 import VideoStage from "./VideoStage";
 import WhiteBoard from "./WhiteBoard";
 import { readReply } from "@/lib/jarvis/ui/attempt";
+import { authFetch } from "@/lib/api";
 import { httpFetchAudio, LiveVoice } from "@/lib/jarvis/ui/live-voice";
 import { isAskable, partSay } from "@/lib/jarvis/parts";
 import { sceneProblem } from "@/lib/jarvis/scene/family";
@@ -226,12 +227,12 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
       speaker.useClips(deps.clips);
       void deps.clips.load();
     }
-    // Made-to-order voice for lines with no recording: only when the build gives it an address and a monthly budget (off by default).
-    const liveAddress = process.env.NEXT_PUBLIC_LIVE_VOICE_URL;
+    // Made-to-order voice for lines with no recording: only when the build turns it on and gives a monthly budget (off by default).
+    const liveOn = process.env.NEXT_PUBLIC_LIVE_VOICE === "1";
     const liveBudget = Number(process.env.NEXT_PUBLIC_LIVE_VOICE_MONTHLY_CHARS);
-    if (liveAddress && liveBudget > 0 && canSpeak) {
+    if (liveOn && liveBudget > 0 && canSpeak) {
       const store = { get: (k: string) => { try { return window.localStorage.getItem(k); } catch { return null; } }, set: (k: string, v: string) => { try { window.localStorage.setItem(k, v); } catch { /* storage blocked: the budget then lasts one visit */ } } };
-      speaker.useLive(new LiveVoice(httpFetchAudio(liveAddress), { monthlyChars: liveBudget, store }));
+      speaker.useLive(new LiveVoice(httpFetchAudio(authFetch), { monthlyChars: liveBudget, store }));
     }
     // The natural voice: only offered where it is likely to run well. A learner who said yes before gets it loaded quietly.
     const nv = deps.neural;
