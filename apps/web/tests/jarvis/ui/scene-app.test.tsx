@@ -11,6 +11,7 @@ import type { Route } from "@/lib/jarvis/types";
 import { renderFigure } from "@/lib/jarvis/figures";
 import { isAskable, partSay } from "@/lib/jarvis/parts";
 import { copy } from "@/lib/jarvis/copy";
+import { SCENES } from "@/lib/jarvis/scene/library";
 import type { FigureSpec } from "@/lib/jarvis/types";
 
 vi.mock("next/link", () => ({ default: ({ href, children, ...r }: { href: string; children: React.ReactNode }) => <a href={href} {...r}>{children}</a> }));
@@ -88,6 +89,24 @@ describe("3D explainers (no WebGL here, so the flat diagram stands in)", () => {
       await user.type(await screen.findByLabelText(/type your problem/i), `${typed}{Enter}`);
       expect(await screen.findByTestId("jv-figure")).toHaveAccessibleName(title);
     }
+  });
+});
+
+describe("asking about a part by typing", () => {
+  it("a message naming a part of the open picture answers like a tap, and one that names none goes on as usual", async () => {
+    const user = userEvent.setup();
+    render(<JarvisApp deps={defaultDeps()} />);
+    await user.click(screen.getByRole("button", { name: "Physics" }));
+    await user.click(await screen.findByRole("button", { name: "A jet engine in 3D" }));
+    await screen.findByTestId("jv-figure");
+    const scene = SCENES.find((s) => s.id === "jetengine3d")!;
+    const part = (scene as unknown as { parts: Array<{ id: string; label: unknown; meaning: unknown }> }).parts.find((p) => /turbine/i.test(copy(p.label as never)))!;
+    expect(part, "the jet engine has a turbine part").toBeDefined();
+    const before = screen.getByTestId("jv-thread").textContent!.length;
+    await user.type(screen.getByLabelText(/type your problem/i), `what does the turbine do{Enter}`);
+    await waitFor(() => expect(screen.getByTestId("jv-thread")).toHaveTextContent(copy(part.meaning as never)));
+    expect(screen.getByTestId("jv-thread").textContent!.length).toBeGreaterThan(before);
+    expect(screen.queryByText(/Reading your problem/)).toBeNull(); // answered on the device, not routed as a new problem
   });
 });
 

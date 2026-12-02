@@ -11,6 +11,7 @@ import ChatTop from "./ChatTop";
 import Rail from "./Rail";
 import { boardProgress, boardScript } from "@/lib/jarvis/ui/board-script";
 import { BREAK_TICK_MS, shouldNudge } from "@/lib/jarvis/ui/break-nudge";
+import { partInText } from "@/lib/jarvis/ui/part-in-text";
 import { startRoute } from "@/lib/jarvis/ui/start-route";
 import StageModes, { type StageMode } from "./StageModes";
 import VideoStage from "./VideoStage";
@@ -817,6 +818,17 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
         runnerRef.current?.dispatch({ t: "attempt", value });
       }
       return;
+    }
+    // While a 3D picture is open, a short message that names one of its parts asks about that part, exactly like tapping it
+    if (scene3d && lesson?.figure && st.k === "lesson") {
+      const id = partInText(text, scene3d.parts.map((p) => ({ id: p.id, label: copy(p.label) })));
+      const said = id ? partSay(lesson.figure, `n:${id}:3d`) : null;
+      if (id && said) {
+        setError(null);
+        setPicHidden(false);
+        setPickedPart(id);
+        return tell(said);
+      }
     }
     // At the start, a short "maths" or "I want to learn light" picks the subject or the topic.
     if (st.k === "welcome") {
