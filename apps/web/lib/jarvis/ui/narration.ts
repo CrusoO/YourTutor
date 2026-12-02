@@ -71,17 +71,26 @@ export type ClipResult = "ended" | "failed" | "stopped";
 export interface ClipPlayer {
   play(url: string): Promise<ClipResult>;
   stop(): void;
+  /** How fast recordings play, 1 for normal. Optional: a test player can ignore it. */
+  setRate?(rate: number): void;
 }
 
 /** The real player: a plain audio element, which every browser (and every phone) can play. */
 export class AudioElementPlayer implements ClipPlayer {
   private audio: HTMLAudioElement | null = null;
   private finish: ((r: ClipResult) => void) | null = null;
+  private rate = 1;
+
+  setRate(rate: number): void {
+    this.rate = rate;
+  }
 
   play(url: string): Promise<ClipResult> {
     return new Promise((resolve) => {
       try {
         const a = new Audio(url);
+        a.playbackRate = this.rate;
+        (a as HTMLAudioElement & { preservesPitch?: boolean }).preservesPitch = true; // slower, not deeper
         this.audio = a;
         this.finish = resolve;
         a.onended = () => this.done(a, "ended");

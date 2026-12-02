@@ -98,6 +98,29 @@ describe("Speaker with recorded lines", () => {
     vi.unstubAllGlobals();
   });
 
+  it("speaks more slowly when asked, for a live line and for a recording", async () => {
+    vi.unstubAllGlobals();
+    const utterances: Array<{ text: string; rate: number }> = [];
+    vi.stubGlobal("SpeechSynthesisUtterance", class { onend?: () => void; onerror?: () => void; lang = ""; rate = 1; pitch = 1; voice: unknown; constructor(public text: string) { utterances.push(this as unknown as { text: string; rate: number }); } });
+    const synth = { speak: vi.fn(), cancel: vi.fn(), getVoices: () => [] } as unknown as SpeechSynthesis;
+    const setRate = vi.fn();
+    const player: ClipPlayer = { play: () => new Promise<ClipResult>(() => undefined), stop: () => undefined, setRate };
+    const sp = new Speaker(synth, "en");
+    sp.set(true);
+    sp.useClips(await loaded(), () => player);
+    sp.say("A sentence nobody recorded.");
+    await flush();
+    expect(utterances[0]!.rate).toBeCloseTo(0.97, 5);
+    sp.setRate(0.8);
+    sp.say("Another sentence nobody recorded.");
+    await flush();
+    expect(utterances[1]!.rate).toBeCloseTo(0.97 * 0.8, 5);
+    sp.say("Hello there."); // a recorded line: the player is made, told the rate, and plays it
+    await flush();
+    expect(setRate).toHaveBeenCalledWith(0.8);
+    vi.unstubAllGlobals();
+  });
+
   it("speaks a line with no recording the usual way", async () => {
     vi.unstubAllGlobals();
     const { synth, spoken } = browser();

@@ -22,6 +22,15 @@ describe("screenCommand", () => {
     ["clean the screen", { t: "clean" }],
     ["hide everything", { t: "clean" }],
     ["new problem", { t: "new" }],
+    ["slow down", { t: "pace", slow: true }],
+    ["please speak slower", { t: "pace", slow: true }],
+    ["talk more slowly", { t: "pace", slow: true }],
+    ["normal speed", { t: "pace", slow: false }],
+    ["speed up", { t: "pace", slow: false }],
+    ["show the whiteboard", { t: "stage", mode: "board" }],
+    ["open the board please", { t: "stage", mode: "board" }],
+    ["play the video", { t: "stage", mode: "video" }],
+    ["show me the video", { t: "stage", mode: "video" }],
     ["start over", { t: "new" }],
   ])("reads %s", (text, cmd) => {
     expect(screenCommand(text)).toEqual(cmd);

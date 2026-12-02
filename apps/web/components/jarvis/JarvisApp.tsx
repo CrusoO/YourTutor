@@ -27,7 +27,7 @@ import { buildDragMap } from "@/lib/jarvis/ui/drag";
 import { Listener, listenSupported, type ListenError, type MicEngine } from "@/lib/jarvis/ui/listen";
 import { DOWNLOAD_MB_ASR, LocalListener, localAsrCapable } from "@/lib/jarvis/ui/local-listen";
 import { DOWNLOAD_MB, neuralCapable, type NeuralState } from "@/lib/jarvis/ui/neural";
-import { LOCAL_LISTEN_KEY, MIC_OK_KEY, NEURAL_KEY, readChoice, readFlag, TUTOR_ON_KEY, VOICE_KEY, writeFlag } from "@/lib/jarvis/ui/prefs";
+import { LOCAL_LISTEN_KEY, MIC_OK_KEY, NEURAL_KEY, PACE_KEY, readChoice, readFlag, SLOW_RATE, TUTOR_ON_KEY, VOICE_KEY, writeFlag } from "@/lib/jarvis/ui/prefs";
 import { LessonRunner } from "@/lib/jarvis/ui/runner";
 import { Speaker } from "@/lib/jarvis/ui/speech";
 import type { JarvisDeps } from "@/lib/jarvis/ui/deps";
@@ -195,6 +195,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
   useEffect(() => {
     alive.current = true;
     setOn(readFlag(TUTOR_ON_KEY, true));
+    speaker.setRate(readFlag(PACE_KEY, false) ? SLOW_RATE : 1); // a learner who asked for slower still gets it next time
     const canSpeak = jarvisVoiceEnabled() && speaker.available;
     setVoiceReady(canSpeak);
     setStreamOk(streamingOk());
@@ -855,6 +856,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
       case "picture":
         if (!hasPic) return tell(say("ui.cmd.pic.none"));
         setPicHidden(!cmd.show);
+        if (cmd.show) setStageMode("picture");
         return tell(say(cmd.show ? "ui.cmd.pic.shown" : "ui.cmd.pic.hidden"));
       case "words":
         if (cmd.show && !lesson) return tell(say("ui.cmd.words.none"));
@@ -867,6 +869,15 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
         if (!voiceReady) return tell(say("ui.cmd.voice.none"));
         setVoiceReplies(cmd.on);
         return push({ who: "brownie", text: copy(say(cmd.on ? "ui.cmd.voice.on" : "ui.cmd.voice.off")) });
+      case "pace":
+        writeFlag(PACE_KEY, cmd.slow);
+        speaker.setRate(cmd.slow ? SLOW_RATE : 1);
+        return tell(say(cmd.slow ? "ui.cmd.pace.slow" : "ui.cmd.pace.normal"));
+      case "stage":
+        if (!hasStage) return tell(say("ui.cmd.stage.none"));
+        setPicHidden(false);
+        setStageMode(cmd.mode);
+        return tell(say(cmd.mode === "board" ? "ui.cmd.stage.board" : "ui.cmd.stage.video"));
       case "askpic":
         if (!hasPic) return tell(say("ui.cmd.pic.none"));
         setPicHidden(false);

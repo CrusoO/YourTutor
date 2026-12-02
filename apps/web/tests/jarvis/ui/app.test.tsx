@@ -477,6 +477,38 @@ describe("example cards and lesson tracker", () => {
   });
 });
 
+describe("speaking pace and the stage by command", () => {
+  it("understands slow down and normal speed, and keeps the choice on the device", async () => {
+    const user = userEvent.setup();
+    window.localStorage.removeItem("yt_jarvis_slow");
+    render(<JarvisApp deps={fakeDeps()} />);
+    await typeAndSend(user, "slow down");
+    await waitFor(() => expect(line()).toHaveTextContent("Okay, I will speak more slowly."));
+    expect(window.localStorage.getItem("yt_jarvis_slow")).toBe("1");
+    await typeAndSend(user, "normal speed");
+    await waitFor(() => expect(line()).toHaveTextContent("Okay, back to my normal speed."));
+    expect(window.localStorage.getItem("yt_jarvis_slow")).toBe("0");
+  });
+
+  it("opens the board or the video when asked during a lesson, and says so when there is nothing to open", async () => {
+    const user = userEvent.setup();
+    render(<JarvisApp deps={fakeDeps()} />);
+    await typeAndSend(user, "show the whiteboard");
+    await waitFor(() => expect(line()).toHaveTextContent(/nothing to put on the board or play yet/));
+    await typeAndSend(user, "x");
+    await yes(user);
+    await typeAndSend(user, "show the whiteboard");
+    await waitFor(() => expect(line()).toHaveTextContent("Here is the whiteboard."));
+    expect(screen.getByTestId("jv-whiteboard")).toBeInTheDocument();
+    await typeAndSend(user, "play the video");
+    await waitFor(() => expect(line()).toHaveTextContent("Here is the video area."));
+    expect(screen.getByTestId("jv-video")).toBeInTheDocument();
+    await typeAndSend(user, "show the picture");
+    await waitFor(() => expect(line()).toHaveTextContent(/picture/i));
+    expect(screen.queryByTestId("jv-video")).toBeNull();
+  });
+});
+
 describe("the break nudge", () => {
   it("says one kind line after a long stretch, and not again straight away", () => {
     vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });

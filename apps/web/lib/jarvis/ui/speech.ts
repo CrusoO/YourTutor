@@ -25,6 +25,7 @@ export class Speaker {
   private readonly makePlayer: () => Player;
   private clips: NarrationClips | null = null;
   private clipPlayer: ClipPlayer | null = null;
+  private rate = 1; // 1 is normal; a learner can ask for slower, and it is kept on the device
   private makeClipPlayer: () => ClipPlayer = () => new AudioElementPlayer();
 
   constructor(
@@ -58,6 +59,12 @@ export class Speaker {
   set(on: boolean): void {
     this.on = on;
     if (!on) this.stop();
+  }
+
+  /** How fast Brownie speaks, for live and recorded lines alike. */
+  setRate(rate: number): void {
+    this.rate = rate;
+    this.clipPlayer?.setRate?.(rate);
   }
 
   /** Gives the speaker the recorded lines. `player` is for tests. */
@@ -101,7 +108,10 @@ export class Speaker {
 
   /** A recorded line. If the file cannot be played (missing, blocked, a bad connection) the line is spoken live instead. */
   private async sayClip(url: string, text: string, mine: number): Promise<void> {
-    this.clipPlayer ??= this.makeClipPlayer();
+    if (!this.clipPlayer) {
+      this.clipPlayer = this.makeClipPlayer();
+      this.clipPlayer.setRate?.(this.rate);
+    }
     const result = await this.clipPlayer.play(url);
     if (mine !== this.gen || result === "stopped") return;
     if (result === "failed") return this.sayLive(text, mine);
@@ -146,7 +156,7 @@ export class Speaker {
         const utterance = new SpeechSynthesisUtterance(parts[i]);
         utterance.lang = voice?.lang ?? this.lang;
         if (voice) utterance.voice = voice;
-        utterance.rate = 0.97;
+        utterance.rate = 0.97 * this.rate;
         utterance.pitch = 1;
         const last = i === parts.length - 1;
         utterance.onend = () => {

@@ -9,6 +9,8 @@ export type ScreenCommand =
   | { t: "learner"; show: boolean }
   | { t: "voice"; on: boolean }
   | { t: "askpic" }
+  | { t: "pace"; slow: boolean }
+  | { t: "stage"; mode: "board" | "video" }
   | { t: "clean" }
   | { t: "new" };
 
@@ -17,7 +19,9 @@ const MAX_WORDS = 9;
 const POLITE = "(?:please |pls |can you |could you |will you |brownie )*";
 const THE = "(?:the |this |that |my |a |an )?";
 const TAIL = "(?: please| now| for me| again)?";
-const PICTURE = "(?:picture|pic|figure|diagram|drawing|image|board|visual|illustration|sketch)";
+const PICTURE = "(?:picture|pic|figure|diagram|drawing|image|visual|illustration|sketch)";
+const WHITEBOARD = "(?:whiteboard|white board|board)";
+const VIDEOW = "(?:video|movie|clip|film)";
 const WORDS = "(?:steps|words|written steps|solution|working|workings|text|explanation|steps in words|written solution)";
 const LEARNER = "(?:progress|what you know|what you know about me|what you remember|what you remember about me|learner profile|my profile|my progress)";
 
@@ -29,6 +33,10 @@ const SHOW = "(?:show|bring back|open|display|put back|bring up|give|let me see|
 const RULES: Array<[RegExp, ScreenCommand]> = [
   [rule(`${HIDE} ${THE}${PICTURE}`), { t: "picture", show: false }],
   [rule(`${SHOW} ${THE}${PICTURE}`), { t: "picture", show: true }],
+  [rule(`(?:${SHOW}|open|use|switch to|go to) ${THE}${WHITEBOARD}`), { t: "stage", mode: "board" }],
+  [rule(`(?:play|watch|${SHOW}|open|switch to|go to) ${THE}${VIDEOW}`), { t: "stage", mode: "video" }],
+  [rule(`(?:slow down|slower|more slowly|(?:speak|talk|go|read)(?: a bit| a little)? (?:more )?(?:slower|slowly))`), { t: "pace", slow: true }],
+  [rule(`(?:normal speed|speak normally|talk normally|speed up|faster|speak faster|talk faster|normal pace)`), { t: "pace", slow: false }],
   [rule(`${HIDE} ${THE}${WORDS}`), { t: "words", show: false }],
   [rule(`${SHOW} ${THE}${WORDS}`), { t: "words", show: true }],
   [rule(`show me in words`), { t: "words", show: true }],

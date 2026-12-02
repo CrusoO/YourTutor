@@ -1,5 +1,8 @@
 /** Per-device switches only (never anything typed). Storage can be blocked: every call is guarded. */
 export const TUTOR_ON_KEY = "yt_jarvis_on";
+/** A learner asked for slower speech; kept on the device only. */
+export const PACE_KEY = "yt_jarvis_slow";
+export const SLOW_RATE = 0.8;
 /** The learner's answer to the microphone notice: "1" Continue, "0" Not now. Unset until they choose. */
 /** Voice replies are on by default. This holds the learner's choice only once they say "turn off the voice" (or turn it back on). */
 export const VOICE_KEY = "yt_jarvis_voice";
