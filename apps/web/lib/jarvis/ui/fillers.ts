@@ -7,7 +7,13 @@
  * and not approved, and they avoid anything that gives Brownie a grammatical gender. Each line is short and is spoken once, then cached
  * as audio, so the cost of all of them together is a few hundred characters.
  */
-export const FILLER_DELAY_MS = 350;
+/** Wait this long for the answer before filling the silence: a quick answer should not be preceded by a thinking sound. */
+export const FILLER_DELAY_MS = 800;
+
+/** A very short message ("yes", "ok", "hint") gets its answer without a thinking sound, as a person would answer it. */
+export function wantsFiller(learnerSaid: string): boolean {
+  return learnerSaid.trim().split(/\s+/).filter(Boolean).length >= 4;
+}
 
 const EN = ["Hmm, good one. Let me think.", "Okay, give me a second.", "Mm, let me think how to put this.", "Right, let me think about that.", "Hmm, interesting. One moment."];
 const EN_LOST = ["That's okay, we'll take it slowly. One moment.", "Hmm, let me find a simple way in."];

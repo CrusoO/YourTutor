@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ALL_FILLERS, FILLER_DELAY_MS, pickFiller } from "@/lib/jarvis/ui/fillers";
+import { ALL_FILLERS, FILLER_DELAY_MS, pickFiller, wantsFiller } from "@/lib/jarvis/ui/fillers";
 
 describe("the sounds Brownie makes while she thinks", () => {
   it("never repeats the last one, whatever the dice say", () => {
@@ -38,7 +38,12 @@ describe("the sounds Brownie makes while she thinks", () => {
   });
 
   it("waits a moment first, so a quick answer is not preceded by a filler", () => {
-    expect(FILLER_DELAY_MS).toBeGreaterThanOrEqual(250);
-    expect(FILLER_DELAY_MS).toBeLessThanOrEqual(600);
+    expect(FILLER_DELAY_MS).toBeGreaterThanOrEqual(600);
+    expect(FILLER_DELAY_MS).toBeLessThanOrEqual(1100);
+  });
+
+  it("is not made for a very short message: a person just answers \"yes\"", () => {
+    for (const t of ["yes", "ok", "no thanks", "hint please", "  "]) expect(wantsFiller(t)).toBe(false);
+    for (const t of ["explain how a rocket works", "I do not understand this part", "why is the sky blue"]) expect(wantsFiller(t)).toBe(true);
   });
 });

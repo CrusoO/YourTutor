@@ -21,7 +21,8 @@ import type { ConverseResult, ScreenCtx } from "@/lib/jarvis/converse";
 import { authFetch } from "@/lib/api";
 import { httpFetchAudio, LiveVoice } from "@/lib/jarvis/ui/live-voice";
 import { applyView, type ControlOp, DEFAULT_VIEW, opToCommand, type ViewState } from "@/lib/jarvis/ui/controls";
-import { FILLER_DELAY_MS, pickFiller } from "@/lib/jarvis/ui/fillers";
+import { pauseBeat } from "@/lib/jarvis/ui/endpoint";
+import { FILLER_DELAY_MS, pickFiller, wantsFiller } from "@/lib/jarvis/ui/fillers";
 import { hintWords } from "@/lib/jarvis/ui/speech-pick";
 import { ensureSession } from "@/lib/jarvis/ui/session";
 import { startVoiceDebug, vlog } from "@/lib/jarvis/ui/voice-debug";
@@ -57,7 +58,7 @@ import HeaderMenu from "./HeaderMenu";
 import HintBar from "./HintBar";
 import LearnerPanel from "./LearnerPanel";
 import WordsPanel from "./WordsPanel";
-import { Chips, Thread, type Msg } from "./Thread";
+import { Chips, historyText, Thread, type Msg } from "./Thread";
 import { KNOWN_TOPIC_IDS, findGap, type Gap } from "@/lib/jarvis/scene/coverage";
 
 /** Where the conversation is. The lesson itself (when there is one) is kept beside this, so an old lesson never leaks into a new turn. */
@@ -138,6 +139,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
   const drawOff = useRef(false); // the server said model-drawn pictures are switched off: stop promising them
   const [boardOpen, setBoardOpen] = useState(false); // the side panel was opened on its own (a blank whiteboard), with no lesson behind it
   const [view, setView] = useState<ViewState>(DEFAULT_VIEW); // how the open picture looks: turning or still, how far in, name tags
+  const submitAt = useRef(0); // when the learner's message was sent, to measure how long until Brownie is heard
   const lastFiller = useRef(-1); // the thinking sound used last time, so it is never the same twice in a row
   const pressRef = useRef<BarAction[]>([]); // the buttons that were on screen when the learner asked, for "press" requests
   const [pointAt, setPointAt] = useState<{ id: string; n: number } | null>(null); // Brownie is pointing at a part: the guide spark flies to it
@@ -255,7 +257,10 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
         if (v) setHoldThinking(false);
         else revealAll(); // the voice stopped (finished, or the learner stopped it): nothing stays hidden
       },
-      onIdle: () => reopenRef.current(),
+      onIdle: () => {
+        markHeard(); // a line that ended on its own was heard to the end
+        reopenRef.current();
+      },
     });
     // Recorded lines: the authored sentences are spoken from small audio files, the same warm voice on every device.
     if (deps.clips && canSpeak) {
@@ -507,6 +512,11 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
     setSession(null);
   }
   /** Stops the lesson's narration but leaves its picture open, for a question Brownie answers about what is on screen. */
+  /** Everything that was being spoken was heard to the end (it finished on its own, nobody interrupted). */
+  function markHeard() {
+    setMsgs((cur) => (cur.some((m) => m.lines && (m.heard ?? 0) < m.lines.length) ? cur.map((m) => (m.lines && (m.heard ?? 0) < m.lines.length ? { ...m, heard: m.lines.length } : m)) : cur));
+  }
+
   /** Show every sentence of every reply that was being revealed in step with the voice. */
   function revealAll() {
     setMsgs((cur) => (cur.some((m) => m.lines && (m.reveal ?? 0) < m.lines.length) ? cur.map((m) => (m.lines && (m.reveal ?? 0) < m.lines.length ? { ...m, reveal: m.lines.length } : m)) : cur));
@@ -831,13 +841,14 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
     const mine = ++askRef.current;
     setStage({ k: "asking" });
     pressRef.current = pressable(); // the buttons the learner could see when they asked
+    const askedAt = Date.now();
     const history = msgs
       .filter((m) => m.who !== "echo")
-      .map((m) => ({ role: m.who === "you" ? ("user" as const) : ("assistant" as const), content: m.text }))
+      .map((m) => ({ role: m.who === "you" ? ("user" as const) : ("assistant" as const), content: m.who === "you" ? m.text : historyText(m) }))
       .slice(-9);
     if (history.length && history[history.length - 1].role === "user" && history[history.length - 1].content === text) history.pop();
     // While the answer is worked out, Brownie makes a small human sound ("hmm, let me think") instead of leaving a silence, unless the answer is already here.
-    let filler: ReturnType<typeof setTimeout> | null = setTimeout(() => {
+    let filler: ReturnType<typeof setTimeout> | null = !wantsFiller(text) ? null : setTimeout(() => {
       filler = null;
       const f = pickFiller(currentLocale(), text, lastFiller.current);
       lastFiller.current = f.index;
@@ -850,6 +861,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
       result = { ok: false, reason: "error" };
     }
     if (filler) clearTimeout(filler);
+    vlog("latency", `model answered ${Date.now() - askedAt}ms after the question was asked`);
     if (epoch !== epochRef.current || mine !== askRef.current || !alive.current) return;
     if (result.ok) return runTurn(result);
     if (result.reason === "disabled") return offerAsk();
@@ -892,12 +904,13 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
     const mine = idRef.current + 1; // the id this reply is about to get
     tell(
       turn.say.join(" "),
-      { note: jarvisDemoEnabled() ? `${turn.label} ${copy(say("ui.demo.note"))}` : turn.label, ...(synced ? { lines: turn.say, reveal: 1 } : {}) },
+      { note: jarvisDemoEnabled() ? `${turn.label} ${copy(say("ui.demo.note"))}` : turn.label, ...(synced ? { lines: turn.say, reveal: 1, heard: 0 } : {}) },
       synced || pointers.length
         ? {
             lines: turn.say,
             onLine: (i) => {
-              if (synced) setMsgs((cur) => cur.map((m) => (m.id === mine && m.lines ? { ...m, reveal: Math.max(m.reveal ?? 0, i + 1) } : m)));
+              if (i === 0) vlog("latency", `first line heard ${Date.now() - submitAt.current}ms after the learner's message was sent`);
+              if (synced) setMsgs((cur) => cur.map((m) => (m.id === mine && m.lines ? { ...m, reveal: Math.max(m.reveal ?? 0, i + 1), heard: Math.max(m.heard ?? 0, i + 1) } : m)));
               pointers.filter((p) => p.at === i).forEach((p) => p.run());
             },
           }
@@ -997,6 +1010,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
   }
 
   function submit(text: string) {
+    submitAt.current = Date.now();
     cancelSend();
     speaker.stop(); // the learner spoke: Brownie's earlier words, spoken or waiting, end here
     askRef.current++;
@@ -1275,7 +1289,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
           const shown = spokenRef.current ? `${spokenRef.current} ${t}` : t;
           draftRef.current = shown;
           setDraft(shown);
-          if (sendTimer.current) scheduleSend(MIC_SEND_BEAT_MS); // still talking: the send waits for the next natural pause
+          if (sendTimer.current) scheduleSend(pauseBeat(shown)); // still talking: the send waits for the next natural pause
         }
       },
       onFinal: (t) => {
@@ -1286,7 +1300,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
         spokenRef.current = spokenRef.current ? `${spokenRef.current} ${t}` : t; // phrases add up; only a pause sends them
         draftRef.current = spokenRef.current;
         setDraft(spokenRef.current);
-        scheduleSend(MIC_SEND_BEAT_MS);
+        scheduleSend(pauseBeat(spokenRef.current)); // a finished sentence goes sooner; one that trails off waits longer
       },
       onError: (kind) => micFailed(kind, l),
       onEnd: () => {

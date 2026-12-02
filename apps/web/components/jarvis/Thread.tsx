@@ -20,6 +20,19 @@ export interface Msg {
    *  spoken, sentence by sentence, so what is on screen and what is heard stay together. Without them, the whole text is shown. */
   lines?: string[];
   reveal?: number;
+  /** How many of those sentences the voice has started. If the learner interrupts, the rest were only on screen. */
+  heard?: number;
+}
+
+/**
+ * Brownie's message as the model should remember it. If the learner cut her off, the history says where, so she does not carry on as if
+ * the learner had heard it all (they can still read the rest on screen, so nothing is removed). A message that was heard to the end, or
+ * that had no voice, is just its text.
+ */
+export function historyText(m: Msg): string {
+  if (!m.lines || m.heard === undefined || m.heard >= m.lines.length) return m.text;
+  const k = Math.max(0, m.heard);
+  return [m.lines.slice(0, k).join(" "), "[the learner interrupted here]", m.lines.slice(k).join(" ")].filter(Boolean).join(" ");
 }
 
 /** The text of a message as it should be shown now. */

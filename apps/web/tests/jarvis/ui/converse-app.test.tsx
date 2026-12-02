@@ -154,7 +154,7 @@ describe("a live conversation turn", () => {
     it("says a human 'hmm, let me think' while a slow answer is worked out, then the answer, in that order", async () => {
       window.localStorage.setItem("yt_jarvis_converse", "1");
       const spoken = stubVoice();
-      const converse = vi.fn<ConverseFn>(() => new Promise((r) => setTimeout(() => r(turn({ say: ["Carbon links to four things."] })), 900)));
+      const converse = vi.fn<ConverseFn>(() => new Promise((r) => setTimeout(() => r(turn({ say: ["Carbon links to four things."] })), 1800)));
       const user = userEvent.setup();
       render(<JarvisApp deps={fakeDeps({ route: () => concept, converse })} />);
       await say(user, "explain organic chemistry it is hard");
@@ -164,6 +164,19 @@ describe("a live conversation turn", () => {
       expect(spoken[0]).toMatch(/slowly|simple way/); // gentler, because the learner said it is hard
       await waitFor(() => expect(spoken.some((t) => /Carbon links/.test(t))).toBe(true), { timeout: 4000 });
       expect(spoken.findIndex((t) => /Carbon links/.test(t))).toBeGreaterThan(0); // the answer came after it, not instead of it
+      vi.unstubAllGlobals();
+    });
+
+    it("a very short message gets its answer with no thinking sound, even when the answer is slow", async () => {
+      window.localStorage.setItem("yt_jarvis_converse", "1");
+      const spoken = stubVoice();
+      const converse = vi.fn<ConverseFn>(() => new Promise((r) => setTimeout(() => r(turn({ say: ["Glad that helped."] })), 1500)));
+      const user = userEvent.setup();
+      render(<JarvisApp deps={fakeDeps({ route: () => concept, converse })} />);
+      await say(user, "yes please");
+      await waitFor(() => expect(spoken.some((t) => /Glad that helped/.test(t))).toBe(true), { timeout: 6000 });
+      const { ALL_FILLERS } = await import("@/lib/jarvis/ui/fillers");
+      expect(spoken.filter((t) => ALL_FILLERS.en.some((f) => f.startsWith(t)))).toEqual([]);
       vi.unstubAllGlobals();
     });
 
@@ -262,6 +275,51 @@ describe("a live conversation turn", () => {
     await say(user, "draw a rocket");
     await waitFor(() => expect(converse).toHaveBeenCalled());
     expect(converse.mock.calls[0][1].canDraw).toBe(false);
+  });
+
+  describe("what the model is told after the learner interrupts", () => {
+    const stubUtterances = (autoEnd: boolean) => {
+      const utter: Array<{ text: string; onend?: () => void }> = [];
+      vi.stubGlobal("SpeechSynthesisUtterance", class { onend?: () => void; constructor(public text: string) {} });
+      vi.stubGlobal("speechSynthesis", { speak: (u: { text: string; onend?: () => void }) => { utter.push(u); if (autoEnd) setTimeout(() => u.onend?.(), 15); }, cancel: vi.fn(), getVoices: () => [] });
+      window.matchMedia = ((q: string) => ({ matches: false, media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, onchange: null, dispatchEvent: () => false })) as typeof window.matchMedia;
+      return utter;
+    };
+    const lines = ["First sentence of the answer.", "Second sentence of the answer.", "Third sentence of the answer."];
+
+    it("marks where she was cut off, so she does not carry on as if everything was heard", async () => {
+      window.localStorage.setItem("yt_jarvis_converse", "1");
+      stubUtterances(false); // the voice never finishes by itself
+      const converse = fakeConverse(turn({ say: lines }));
+      const user = userEvent.setup();
+      render(<JarvisApp deps={fakeDeps({ route: () => concept, converse })} />);
+      await say(user, "tell me about my favourite football club");
+      await waitFor(() => expect(screen.getByTestId("jv-thread")).toHaveTextContent("First sentence of the answer."));
+      await user.click(await screen.findByRole("button", { name: /stop speaking/i })); // the learner interrupts
+      await say(user, "wait what did you just say about the club");
+      await waitFor(() => expect(converse).toHaveBeenCalledTimes(2));
+      const history = converse.mock.calls[1][2];
+      const assistant = [...history].reverse().find((m) => m.role === "assistant")?.content ?? "";
+      expect(assistant).toContain("[the learner interrupted here]");
+      expect(assistant).toContain("Third sentence of the answer."); // nothing is removed: they can read it
+      vi.unstubAllGlobals();
+    });
+
+    it("does not mark anything when the whole answer was heard", async () => {
+      window.localStorage.setItem("yt_jarvis_converse", "1");
+      stubUtterances(true); // every sentence finishes on its own
+      const converse = fakeConverse(turn({ say: lines }));
+      const user = userEvent.setup();
+      render(<JarvisApp deps={fakeDeps({ route: () => concept, converse })} />);
+      await say(user, "tell me about my favourite football club");
+      await waitFor(() => expect(screen.getByTestId("jv-thread")).toHaveTextContent("Third sentence of the answer."), { timeout: 8000 });
+      await new Promise((r) => setTimeout(r, 400)); // let the last sentence finish
+      await say(user, "and what about the other club down the road");
+      await waitFor(() => expect(converse).toHaveBeenCalledTimes(2));
+      const assistant = [...converse.mock.calls[1][2]].reverse().find((m) => m.role === "assistant")?.content ?? "";
+      expect(assistant).not.toContain("interrupted");
+      vi.unstubAllGlobals();
+    });
   });
 
   it("a no keeps the older tap-to-ask flow and sends nothing", async () => {
