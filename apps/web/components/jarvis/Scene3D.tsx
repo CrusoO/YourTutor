@@ -442,7 +442,7 @@ export default function Scene3D({ scene, cues, ask, pointAt, view, fallback, onC
   if (mode === "flat") return <>{fallback}</>;
   const canCut = !!shape || (!!def && def.cut.at < 50);
   return (
-    <div className="jv-3d" ref={hostRef} role="img" aria-label={copy({ key: "ui.scene3d.alt", params: { title: copy(scene.title) } })} data-testid="jv-figure3d">
+    <div className="jv-3d" ref={hostRef} role="img" aria-label={copy({ key: "ui.scene3d.alt", params: { title: copy(scene.title) } })} data-testid="jv-figure3d" data-spin={view?.spin === false ? "0" : "1"} data-zoom={view?.zoom ?? 1} data-labels={view?.labels === false ? "0" : "1"}>
       {mode === "3d" ? (
         <div className="jv-3d-tools">
           <span className="jv-3d-hint">{copy({ key: "ui.scene3d.turn" })}</span>
