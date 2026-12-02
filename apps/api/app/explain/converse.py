@@ -17,6 +17,46 @@ from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 INTENTS = ("explain", "part", "followup", "open", "clarify", "smalltalk", "decline")
+# What Brownie may DO on the screen. A closed list: the page maps each name to one thing it
+# already knows how to do, and nothing outside it runs. Mirrored in the page (lib/jarvis/ui/controls.ts); the shared fixture
+# packages/shared/fixtures/ui_control_ops.json holds the list both sides are tested against.
+CONTROL_OPS = (
+    "picture_show",
+    "picture_hide",
+    "words_show",
+    "words_hide",
+    "progress_show",
+    "progress_hide",
+    "voice_on",
+    "voice_off",
+    "slower",
+    "normal_speed",
+    "stage_picture",
+    "stage_board",
+    "stage_video",
+    "tap_parts",
+    "clean_screen",
+    "new_chat",
+    "theme_dark",
+    "theme_light",
+    "spin_off",
+    "spin_on",
+    "zoom_in",
+    "zoom_out",
+    "reset_view",
+    "labels_off",
+    "labels_on",
+)
+VIEW_OPS = (
+    "spin_off",
+    "spin_on",
+    "zoom_in",
+    "zoom_out",
+    "reset_view",
+    "labels_off",
+    "labels_on",
+)  # need an open picture
+MAX_ACTIONS = 4
 STAGES = ("picture", "board", "video")
 MAX_SENTENCES = 5  # a reaction, a short idea of two or three sentences, and the question
 MAX_WORDS = 30  # a spoken sentence: short enough to say in one breath
@@ -39,6 +79,15 @@ class ScreenContext(BaseModel):
     stage: Literal["none", "picture", "board", "video"] = "none"
     step: str | None = Field(default=None, max_length=120)  # the lesson step in progress
     known_scenes: list[Ref] = Field(default_factory=list, max_length=60)  # pictures that exist
+    buttons: list[Ref] = Field(
+        default_factory=list, max_length=16
+    )  # quick-reply buttons on screen that may be pressed
+    stages: list[Literal["picture", "board", "video"]] = Field(
+        default_factory=list, max_length=3
+    )  # what the stage can show
+    spinning: bool | None = None  # the open picture is turning by itself (None: no picture)
+    labels: bool | None = None  # the open picture shows its name tags (None: no picture)
+    zoom: float | None = Field(default=None, ge=0.1, le=10)  # how far in it is (1 is normal)
 
 
 _CLEAN = re.compile(r"[<>`\r\n]+")
@@ -55,6 +104,13 @@ def turn_rule(ctx: ScreenContext, language: str = "en") -> str:
     now = f"{ctx.picture.id} ({_tidy(ctx.picture.label, 60)})" if ctx.picture else "nothing"
     tapped = ctx.tapped or "none"
     step = _tidy(ctx.step, 120) if ctx.step else "none"
+    buttons = "; ".join(f"{b.id} = {_tidy(b.label, 60)}" for b in ctx.buttons) or "none"
+    stages = ", ".join(ctx.stages) or "none"
+    view = (
+        f"turning by itself = {ctx.spinning}, name tags shown = {ctx.labels}, zoom = {ctx.zoom}"
+        if ctx.picture
+        else "no picture is open"
+    )
     lang = "Hindi (Devanagari)" if language == "hi" else "English"
     return (
         "You are speaking aloud with a learner, like a live tutor, so understand what they "
@@ -65,11 +121,13 @@ def turn_rule(ctx: ScreenContext, language: str = "en") -> str:
         ' "say": [1 to 5 short spoken sentences, each at most 30 words, in '
         + lang
         + ", no lists, no symbols],\n"
-        ' "actions": [optional, at most 3, each one of:\n'
+        ' "actions": [optional, at most 4, each one of:\n'
         '   {"t":"focus_part","id":<a part id below>,"at":<optional: the number, from 0, of the '
         "sentence you are saying when you point at it>},\n"
         '   {"t":"open_scene","id":<a picture id below>},\n'
         '   {"t":"stage","mode":"picture"|"board"|"video"},\n'
+        '   {"t":"do","op":<one of: ' + ", ".join(CONTROL_OPS) + ">},\n"
+        '   {"t":"press","id":<a button id listed below>},\n'
         '   {"t":"ask_back","options":[2 to 4 short choices]},\n'
         '   {"t":"draw","topic":<a short topic to draw when no picture below fits>}]}\n'
         "Rules: use only the ids listed below. If you are not sure what they mean, "
@@ -77,12 +135,20 @@ def turn_rule(ctx: ScreenContext, language: str = "en") -> str:
         "Give a little, then check: one idea in two or three short sentences, then one short "
         "question that shows whether they have it. Always add an ask_back action with two to four "
         'short choices, and make the last choice a way to say they are lost, such as "I\'m lost". '
+        "When the learner asks you to change something on the screen, DO it with an action, "
+        "say in one short sentence what you did, and do not ask a check question about it. "
+        "Never say you cannot control the screen when one of the actions above can do it. "
+        "The picture ops (spin_off, spin_on, zoom_in, zoom_out, reset_view, labels_off, "
+        "labels_on) work only while a picture is open. Press a button only when the learner "
+        "clearly asked for exactly that. "
         "Never answer an explain request with only a question. "
         "Never state a number or a result you were not given. "
         "Say it the way you would to one person, one idea at a time.\n"
         f"On screen now: picture = {now}. Parts of it: {parts}. Last tapped part: {tapped}. "
         f"Stage showing: {ctx.stage}. Lesson step: {step}.\n"
-        f"Pictures that exist: {scenes}."
+        f"Pictures that exist: {scenes}.\n"
+        f"Picture view now: {view}. Buttons on screen you may press: {buttons}. "
+        f"The stage can show: {stages}."
     )
 
 
@@ -129,8 +195,9 @@ def _actions(items: Any, ctx: ScreenContext, sentences: int = 0) -> list[dict[st
     part_ids = {p.id for p in ctx.parts}
     scene_ids = {s.id for s in ctx.known_scenes}
     valid: list[dict[str, Any]] = []
-    for a in items[:8]:  # look at a few, keep the first three that are valid
-        if len(valid) == 3:
+    button_ids = {b.id for b in ctx.buttons}
+    for a in items[:10]:  # look at a few, keep the first four that are valid
+        if len(valid) == MAX_ACTIONS:
             break
         if not isinstance(a, dict):
             continue
@@ -143,8 +210,18 @@ def _actions(items: Any, ctx: ScreenContext, sentences: int = 0) -> list[dict[st
             valid.append(action)
         elif kind == "open_scene" and a.get("id") in scene_ids:
             valid.append({"t": "open_scene", "id": a["id"]})
-        elif kind == "stage" and a.get("mode") in STAGES:
+        elif (
+            kind == "stage"
+            and a.get("mode") in STAGES
+            and (not ctx.stages or a["mode"] in ctx.stages)
+        ):
             valid.append({"t": "stage", "mode": a["mode"]})
+        elif kind == "do" and a.get("op") in CONTROL_OPS:
+            if a["op"] in VIEW_OPS and ctx.picture is None:
+                continue  # a picture control with no picture open: nothing to act on
+            valid.append({"t": "do", "op": a["op"]})
+        elif kind == "press" and a.get("id") in button_ids:
+            valid.append({"t": "press", "id": a["id"]})
         elif kind == "ask_back" and isinstance(a.get("options"), list):
             opts = [_tidy(o, 40) for o in a["options"] if isinstance(o, str) and _tidy(o, 40)]
             if len(opts) >= 2:
