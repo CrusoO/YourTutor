@@ -10,6 +10,7 @@ import BrownieHang from "./BrownieHang";
 import ChatTop from "./ChatTop";
 import Rail from "./Rail";
 import { boardProgress, boardScript } from "@/lib/jarvis/ui/board-script";
+import { BREAK_TICK_MS, shouldNudge } from "@/lib/jarvis/ui/break-nudge";
 import { startRoute } from "@/lib/jarvis/ui/start-route";
 import StageModes, { type StageMode } from "./StageModes";
 import VideoStage from "./VideoStage";
@@ -100,6 +101,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
   const [speaking, setSpeaking] = useState(false);
   const [holdThinking, setHoldThinking] = useState(false); // the face keeps "thinking" from the reply until the voice begins, so there is no dead moment
   const holdTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const nudgeRef = useRef<() => boolean>(() => false);
   const boardMax = useRef({ key: "", lines: 0, answer: false }); // the most of the worked solution that has been on the board, so lines never vanish
   const [listening, setListening] = useState(false);
   // Brownie's face: a short mood after something happens, and sleepy when nothing has happened for a while
@@ -177,6 +179,18 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
     if (readChoice(NEURAL_KEY) === null && deps.neural && !deps.neural.ready && deps.neural.state === "idle") setNeuralOffer(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [msgs.length, voiceReady]);
+
+  // time in view, counted in half-minutes; the nudge fires from nudgeRef when Brownie is free
+  useEffect(() => {
+    let active = 0;
+    let last: number | null = null;
+    const id = setInterval(() => {
+      if (typeof document !== "undefined" && document.visibilityState !== "visible") return;
+      active += BREAK_TICK_MS;
+      if (shouldNudge(active, last) && nudgeRef.current()) last = active;
+    }, BREAK_TICK_MS);
+    return () => clearInterval(id);
+  }, []);
 
   useEffect(() => {
     alive.current = true;
@@ -827,6 +841,12 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
     void route(text);
   }
   submitRef.current = submit;
+  // a gentle nudge to rest after long use; only when Brownie is not busy or speaking, so it never cuts across a lesson step
+  nudgeRef.current = () => {
+    if (stage.k === "busy" || stage.k === "asking" || speaking) return false;
+    tell(say("ui.break.nudge"));
+    return true;
+  };
 
   /** Brownie acts on the screen when the learner asks, and says what it did. */
   function runCommand(cmd: ScreenCommand) {

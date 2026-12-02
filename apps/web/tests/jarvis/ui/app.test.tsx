@@ -477,6 +477,26 @@ describe("example cards and lesson tracker", () => {
   });
 });
 
+describe("the break nudge", () => {
+  it("says one kind line after a long stretch, and not again straight away", () => {
+    vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
+    try {
+      render(<JarvisApp deps={fakeDeps()} />);
+      expect(screen.getByTestId("jv-thread").textContent).not.toMatch(/sip of water/);
+      act(() => {
+        vi.advanceTimersByTime(41 * 60 * 1000);
+      });
+      expect(screen.getByTestId("jv-thread")).toHaveTextContent(/A short stretch and a sip of water can help/);
+      act(() => {
+        vi.advanceTimersByTime(10 * 60 * 1000);
+      });
+      expect(screen.getByTestId("jv-thread").textContent?.match(/sip of water/g)).toHaveLength(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
+
 describe("the stage's board", () => {
   it("can be switched to beside the picture, and gives nothing away while the learner is still guessing", async () => {
     const user = userEvent.setup();
