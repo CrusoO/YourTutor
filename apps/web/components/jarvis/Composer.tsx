@@ -21,9 +21,11 @@ const Composer = forwardRef<
     value: string;
     onChange: (text: string) => void;
     onSubmit: (text: string) => void;
-    mic: { listening: boolean; sending: boolean; onToggle: () => void; paused?: boolean } | null;
+    mic: { listening: boolean; sending: boolean; onToggle: () => void; paused?: boolean; lang?: "en" | "hi"; onLang?: () => void } | null;
+    /** Brownie's voice is switched off: say so on screen, with one tap to turn it back on. */
+    voiceOff?: { onTurnOn: () => void } | null;
   }
->(function Composer({ mode, aiOn, unit, error, value, onChange, onSubmit, mic }, ref) {
+>(function Composer({ mode, aiOn, unit, error, value, onChange, onSubmit, mic, voiceOff }, ref) {
   const labelKey = mode === "problem" ? "ui.composer.label" : mode === "attempt" ? "ui.attempt.label" : "ui.composer.missing.label";
   const phKey = mode === "problem" ? "ui.composer.placeholder" : mode === "attempt" ? "ui.attempt.placeholder" : "ui.composer.missing.placeholder";
   const btnKey = mode === "attempt" ? "ui.attempt.send" : "ui.composer.send";
@@ -58,10 +60,23 @@ const Composer = forwardRef<
           autoComplete="off"
         />
         {mic ? <MicButton listening={mic.listening} onToggle={mic.onToggle} /> : null}
+        {mic?.onLang ? (
+          <button type="button" className="jv-btn sec jv-miclang" onClick={mic.onLang} aria-label={copy({ key: mic.lang === "hi" ? "ui.mic.lang.label.hi" : "ui.mic.lang.label.en" })} data-testid="jv-miclang">
+            {copy({ key: mic.lang === "hi" ? "ui.mic.lang.hi" : "ui.mic.lang.en" })}
+          </button>
+        ) : null}
         <button type="submit" className="jv-btn pri jv-send">
           {copy({ key: btnKey })}
         </button>
       </div>
+      {voiceOff ? (
+        <p className="jv-listen" role="status" data-testid="jv-voice-off">
+          {copy({ key: "ui.voice.off.note" })}{" "}
+          <button type="button" className="jv-btn sec" onClick={voiceOff.onTurnOn}>
+            {copy({ key: "ui.voice.off.on" })}
+          </button>
+        </p>
+      ) : null}
       {mic?.paused && !listening ? (
         <p className="jv-listen" role="status" data-testid="jv-mic-paused">
           {copy({ key: "ui.mic.paused" })}

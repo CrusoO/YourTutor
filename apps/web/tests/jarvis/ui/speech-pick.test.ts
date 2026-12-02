@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Listener } from "@/lib/jarvis/ui/listen";
 import { screenCommand } from "@/lib/jarvis/ui/commands";
-import { hintWords, pickBestAlternative, speechLang } from "@/lib/jarvis/ui/speech-pick";
+import { hintWords, isEcho, pickBestAlternative, speechLang } from "@/lib/jarvis/ui/speech-pick";
 
 describe("choosing the right words from the engine's guesses", () => {
   const hints = hintWords("Zoom in", "Left ventricle", "Make it still", "Aorta");
@@ -13,7 +13,7 @@ describe("choosing the right words from the engine's guesses", () => {
   it("prefers the guess that matches the page when the engine is nearly as sure of it", () => {
     const alts = [
       { text: "make it steel", confidence: 0.82 },
-      { text: "make it still", confidence: 0.76 },
+      { text: "make it still", confidence: 0.79 },
     ];
     expect(pickBestAlternative(alts, hints)).toBe("make it still"); // "still" is a word Brownie understands
   });
@@ -88,7 +88,7 @@ describe("the listener", () => {
     vi.stubGlobal("webkitSpeechRecognition", Rec);
     const h = handlers();
     new Listener("en", () => hintWords("make it still")).start(h);
-    const res = Object.assign([{ transcript: "make it steel", confidence: 0.8 }, { transcript: "make it still", confidence: 0.74 }], { isFinal: true });
+    const res = Object.assign([{ transcript: "make it steel", confidence: 0.8 }, { transcript: "make it still", confidence: 0.77 }], { isFinal: true });
     Rec.last!.onresult?.({ resultIndex: 0, results: [res] });
     expect(h.final).toEqual(["make it still"]);
   });
@@ -110,5 +110,38 @@ describe("telling it to stop listening", () => {
   });
   it("does not mistake a question or a sentence about listening for the command", () => {
     for (const q of ["why do we stop listening to music in class", "is the mic on", "what is a microphone", "I am listening to you"]) expect(screenCommand(q)).toBeNull();
+  });
+});
+
+describe("the re-rank never overrules an engine that is sure", () => {
+  const hints = hintWords("Zoom in", "Left ventricle", "Make it still", "Aorta", "show hide stop explain draw");
+  it("keeps a clearly more confident guess even when another guess has page words in it", () => {
+    const alts = [
+      { text: "what is the weather today", confidence: 0.9 },
+      { text: "show hide the aorta", confidence: 0.7 }, // three page words, but the engine is much less sure
+    ];
+    expect(pickBestAlternative(alts, hints)).toBe("what is the weather today");
+  });
+});
+
+describe("telling Brownie's own voice from the learner", () => {
+  const said = ["The blood leaves the right ventricle through the pulmonary artery.", "Think of the ventricle as a pump."];
+
+  it("drops what is mostly her own words coming back through the mic", () => {
+    expect(isEcho("blood leaves the right ventricle through the pulmonary", said)).toBe(true);
+    expect(isEcho("think of the ventricle as a pump", said)).toBe(true);
+  });
+
+  it("keeps anything the learner really said, including when it shares a few words with hers", () => {
+    expect(isEcho("why does the blood go to the lungs", said)).toBe(false);
+    expect(isEcho("what is the pulmonary artery", said)).toBe(false);
+  });
+
+  it("never judges a very short phrase, so yes, no and a command always get through", () => {
+    for (const t of ["yes", "stop listening", "zoom in", "the pump", "think of the ventricle"]) expect(isEcho(t, said)).toBe(false);
+  });
+
+  it("does nothing when Brownie has said nothing", () => {
+    expect(isEcho("blood leaves the right ventricle", [])).toBe(false);
   });
 });

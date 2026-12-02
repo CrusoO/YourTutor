@@ -23,7 +23,7 @@ import { httpFetchAudio, LiveVoice } from "@/lib/jarvis/ui/live-voice";
 import { applyView, type ControlOp, DEFAULT_VIEW, opToCommand, type ViewState } from "@/lib/jarvis/ui/controls";
 import { pauseBeat } from "@/lib/jarvis/ui/endpoint";
 import { FILLER_DELAY_MS, pickFiller, wantsFiller } from "@/lib/jarvis/ui/fillers";
-import { hintWords } from "@/lib/jarvis/ui/speech-pick";
+import { hintWords, isEcho } from "@/lib/jarvis/ui/speech-pick";
 import { ensureSession } from "@/lib/jarvis/ui/session";
 import { startVoiceDebug, vlog } from "@/lib/jarvis/ui/voice-debug";
 import { isAskable, partSay } from "@/lib/jarvis/parts";
@@ -37,7 +37,7 @@ import { buildDragMap } from "@/lib/jarvis/ui/drag";
 import { Listener, listenSupported, type ListenError, type MicEngine } from "@/lib/jarvis/ui/listen";
 import { DOWNLOAD_MB_ASR, LocalListener, localAsrCapable } from "@/lib/jarvis/ui/local-listen";
 import { DOWNLOAD_MB, neuralCapable, type NeuralState } from "@/lib/jarvis/ui/neural";
-import { CONVERSE_KEY, LIVE_VOICE_KEY, LOCAL_LISTEN_KEY, MIC_OK_KEY, NEURAL_KEY, PACE_KEY, readChoice, readFlag, SLOW_RATE, TUTOR_ON_KEY, VOICE_KEY, writeFlag } from "@/lib/jarvis/ui/prefs";
+import { CONVERSE_KEY, LIVE_VOICE_KEY, LOCAL_LISTEN_KEY, MIC_LANG_KEY, MIC_OK_KEY, NEURAL_KEY, PACE_KEY, readChoice, readFlag, SLOW_RATE, TUTOR_ON_KEY, VOICE_KEY, writeFlag } from "@/lib/jarvis/ui/prefs";
 import { LessonRunner } from "@/lib/jarvis/ui/runner";
 import { Speaker } from "@/lib/jarvis/ui/speech";
 import type { JarvisDeps } from "@/lib/jarvis/ui/deps";
@@ -188,6 +188,9 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
   const sendTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const listenerRef = useRef<MicEngine | null>(null);
   const localRef = useRef(false); // listening runs on the device instead of in the browser's service
+  const [micLang, setMicLang] = useState<"en" | "hi">("en"); // what the microphone listens for; read after mount
+  const recentSaid = useRef<string[]>([]); // Brownie's last sentences, to tell her own voice coming back from the learner
+  const speechEndedAt = useRef(0); // when Brownie last stopped, so the mic does not open on the tail of her voice
   const talkRef = useRef(false); // the learner turned the mic on: it stays on (reopening after Brownie speaks) until they say or tap it off
   const spokenRef = useRef(""); // what has been heard since the last send, phrase by phrase
   const micStartedAt = useRef(0);
@@ -234,6 +237,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
     alive.current = true;
     setOn(readFlag(TUTOR_ON_KEY, true));
     setConverseYes(readChoice(CONVERSE_KEY) === true);
+    setMicLang(readChoice(MIC_LANG_KEY) === true ? "hi" : currentLocale() === "hi" && readChoice(MIC_LANG_KEY) === null ? "hi" : "en");
     speaker.allowBrowserVoice(process.env.NEXT_PUBLIC_BROWSER_VOICE === "1");
     speaker.setRate(readFlag(PACE_KEY, false) ? SLOW_RATE : 1); // a learner who asked for slower still gets it next time
     const canSpeak = jarvisVoiceEnabled() && speaker.available;
@@ -258,6 +262,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
         else revealAll(); // the voice stopped (finished, or the learner stopped it): nothing stays hidden
       },
       onIdle: () => {
+        speechEndedAt.current = Date.now();
         markHeard(); // a line that ended on its own was heard to the end
         reopenRef.current();
       },
@@ -452,6 +457,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
   /** Speaks a line when voice replies are on. A line that arrives while the mic is open closes the mic first, so Brownie never hears itself. */
   function speakLine(text: string, lines?: { lines: string[]; onLine: (i: number) => void }) {
     if (!speaker.enabled) return;
+    recentSaid.current = [...recentSaid.current, text].slice(-6); // what her voice may bring back into the mic
     if (listenerRef.current?.active) {
       listenerRef.current.abort();
       setListening(false);
@@ -1137,7 +1143,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
         return said(say(cmd.show ? "ui.cmd.learner.shown" : "ui.cmd.learner.hidden"));
       case "voice":
         if (!voiceReady) return said(say("ui.cmd.voice.none"));
-        setVoiceReplies(cmd.on);
+        setVoiceReplies(cmd.on, false); // for this visit only: a mis-heard word must never switch her off for good
         if (quiet) return;
         return push({ who: "brownie", text: copy(say(cmd.on ? "ui.cmd.voice.on" : "ui.cmd.voice.off")) });
       case "pace":
@@ -1270,7 +1276,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
       cancelSend(); // and a pending send is dropped; a reopening mic must not drop one that is waiting for its pause
     }
     listenerRef.current?.abort();
-    const l: MicEngine = localRef.current && deps.local ? new LocalListener(deps.local, currentLocale(), deps.capture) : new Listener(currentLocale(), () => hintsRef.current);
+    const l: MicEngine = localRef.current && deps.local ? new LocalListener(deps.local, micLang, deps.capture) : new Listener(micLang, () => hintsRef.current);
     listenerRef.current = l;
     reopenWaitRef.current = false;
     if (fromTap) {
@@ -1294,6 +1300,11 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
       },
       onFinal: (t) => {
         if (listenerRef.current !== l) return;
+        if (isEcho(t, recentSaid.current)) {
+          vlog("mic-echo-dropped", "what the mic heard was Brownie's own voice");
+          return; // not the learner
+        }
+        if (process.env.NEXT_PUBLIC_VOICE_DEBUG === "2") vlog("mic-heard", `lang=${micLang} chose=${JSON.stringify(t).slice(0, 220)}`);
         silentRef.current = 0;
         micFastFails.current = 0;
         micHeardAt.current = Date.now();
@@ -1330,6 +1341,19 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
     setTimeout(() => reopenRef.current(), Math.min(1500, 250 * (micFastFails.current + 1)));
   }
 
+  /** English or Hindi: the engine listens for one language at a time, and Hindi spoken to an English engine comes out as the wrong words. */
+  function switchMicLang() {
+    const next = micLang === "en" ? "hi" : "en";
+    setMicLang(next);
+    writeFlag(MIC_LANG_KEY, next === "hi");
+    if (listenerRef.current?.active) {
+      listenerRef.current.abort();
+      listenerRef.current = null;
+      setListening(false);
+      setTimeout(() => reopenRef.current(), 200); // listens again in the new language
+    }
+  }
+
   function toggleMic() {
     if (listenerRef.current?.active || talkRef.current) {
       talkRef.current = false; // the learner turned it off
@@ -1345,6 +1369,11 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
   /** Talk mode: after Brownie finishes speaking, the mic opens again when an answer is expected. */
   function reopen() {
     if (!talkRef.current || !alive.current || listenerRef.current?.active || speaker.speaking) return;
+    const settle = 700 - (Date.now() - speechEndedAt.current); // her last words still ring in the room for a moment
+    if (settle > 0) {
+      setTimeout(() => reopenRef.current(), settle);
+      return;
+    }
     const st = stageRef.current;
     const ses = sessionRef.current;
     const waiting = st.k === "busy" || st.k === "asking" || (st.k === "lesson" && ses?.phase === "reveal");
@@ -1370,10 +1399,10 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
   }
 
   // ---- voice replies ----
-  function setVoiceReplies(next: boolean) {
+  function setVoiceReplies(next: boolean, persist = true) {
     voiceRef.current = next;
     setVoice(next);
-    writeFlag(VOICE_KEY, next);
+    if (persist) writeFlag(VOICE_KEY, next);
     speaker.set(next);
     if (!next) {
       reopenWaitRef.current = false;
@@ -2042,7 +2071,8 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
               value={draft}
               onChange={onDraft}
               onSubmit={submit}
-              mic={micReady ? { listening, sending, onToggle: toggleMic, paused: talkRef.current && !listening && speaking } : null}
+              mic={micReady ? { listening, sending, onToggle: toggleMic, paused: talkRef.current && !listening && speaking, lang: micLang, onLang: switchMicLang } : null}
+              voiceOff={voiceReady && !voice ? { onTurnOn: () => setVoiceReplies(true) } : null}
             />
             </BrownieHang>
           </div>

@@ -10,8 +10,8 @@ export interface Alt {
 }
 
 /** How much one matching word is worth, in confidence points. Small: it breaks near ties, it does not overrule a sure engine. */
-const WORD_BONUS = 0.12;
-const MAX_MATCHES = 3;
+const WORD_BONUS = 0.05;
+const MAX_MATCHES = 2; // at most 0.10 in all: enough to settle a near tie, never to overrule an engine that is sure
 
 const wordsOf = (s: string): string[] =>
   s
@@ -26,6 +26,29 @@ export function hintWords(...labels: Array<string | undefined | null>): Set<stri
   const out = new Set<string>();
   for (const l of labels) if (l) for (const w of wordsOf(l)) out.add(w);
   return out;
+}
+
+/**
+ * Whether what the microphone heard is really Brownie's own voice coming back (a speaker next to the mic, a room echo). An echo repeats a
+ * long run of her exact words in order, so that is what is looked for: a learner who only reuses her terms ("what is the pulmonary
+ * artery") is never mistaken for it. A short phrase is never judged, so "yes" and "zoom in" always get through.
+ */
+export function isEcho(heard: string, recentlySaid: readonly string[]): boolean {
+  const all = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, " ").split(/\s+/).filter(Boolean);
+  const h = all(heard);
+  if (h.length < 5) return false;
+  const said = recentlySaid.map(all).filter((s) => s.length);
+  let longest = 0;
+  for (const s of said) {
+    for (let i = 0; i < h.length; i++) {
+      for (let j = 0; j < s.length; j++) {
+        let k = 0;
+        while (i + k < h.length && j + k < s.length && h[i + k] === s[j + k]) k++;
+        if (k > longest) longest = k;
+      }
+    }
+  }
+  return longest >= 4 && longest / h.length >= 0.6;
 }
 
 /** The guess to use: the one with the best confidence, plus a small bonus for each word the page knows (at most three). */

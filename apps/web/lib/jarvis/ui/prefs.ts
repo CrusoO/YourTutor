@@ -4,8 +4,13 @@ export const TUTOR_ON_KEY = "yt_jarvis_on";
 export const PACE_KEY = "yt_jarvis_slow";
 export const SLOW_RATE = 0.8;
 /** The learner's answer to the microphone notice: "1" Continue, "0" Not now. Unset until they choose. */
-/** Voice replies are on by default. This holds the learner's choice only once they say "turn off the voice" (or turn it back on). */
-export const VOICE_KEY = "yt_jarvis_voice";
+/**
+ * Voice replies are on by default. This is for a choice the learner made on purpose with the on-screen switch; a spoken or typed command only
+ * changes it for this visit. (The old key, "yt_jarvis_voice", could be switched off by a word the microphone mis-heard, and then stayed off.)
+ */
+export const VOICE_KEY = "yt_jarvis_voice_pref";
+/** Which language the microphone listens for: "en" or "hi". */
+export const MIC_LANG_KEY = "yt_jarvis_mic_lang";
 /** The learner's answer to the natural-voice download offer: "1" Download, "0" Not now. Unset until they choose. */
 export const NEURAL_KEY = "yt_jarvis_neural";
 /** The learner's answer to the on-device listening offer: "1" Download, "0" Not now. Unset until they choose. */

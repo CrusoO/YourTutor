@@ -633,7 +633,7 @@ describe("voice replies", () => {
     expect(screen.queryByRole("button", { name: "Stop speaking" })).toBeNull();
   });
 
-  it("goes quiet only when the learner says so, remembers it, and comes back when asked", async () => {
+  it("goes quiet only when the learner says so, for this visit only, and comes back when asked", async () => {
     const user = userEvent.setup();
     const spoken = stubSpeech();
     const { unmount } = render(<JarvisApp deps={fakeDeps()} />);
@@ -646,7 +646,8 @@ describe("voice replies", () => {
     render(<JarvisApp deps={fakeDeps()} />);
     await typeAndSend(user, "hi again");
     await waitFor(() => expect(line()).toHaveTextContent("Hello there."));
-    expect(spoken.map((u) => u.text)).not.toContain("Hello there."); // still off after a reload
+    await waitFor(() => expect(spoken.map((u) => u.text)).toContain("Hello there.")); // a command never silences her for good
+    await typeAndSend(user, "turn off the voice");
     await typeAndSend(user, "turn the voice on");
     expect(screen.getByText(/Voice is on/)).toBeInTheDocument();
   });
@@ -1051,4 +1052,90 @@ describe("idea questions", () => {
     await user.click(await screen.findByRole("button", { name: "Ask Brownie" }));
     await waitFor(() => expect(line()).toHaveTextContent(/could not answer that just now/));
   });
+});
+
+describe("the voice and the mic cannot be switched off by accident", () => {
+  it("a spoken or typed 'be quiet' silences Brownie for this visit only, says so on screen, and one tap brings her back", async () => {
+    stubSpeech();
+    const user = userEvent.setup();
+    render(<JarvisApp deps={fakeDeps()} />);
+    await typeAndSend(user, "be quiet");
+    await waitFor(() => expect(screen.getByTestId("jv-voice-off")).toBeInTheDocument());
+    expect(window.localStorage.getItem("yt_jarvis_voice_pref")).toBeNull(); // not saved: the next visit starts with her voice on
+    await user.click(within(screen.getByTestId("jv-voice-off")).getByRole("button", { name: "Turn the voice on" }));
+    await waitFor(() => expect(screen.queryByTestId("jv-voice-off")).toBeNull());
+  });
+
+  it("forgets a 'voice off' saved by the old code, so nobody stays silenced by a mis-heard word", async () => {
+    const spoken = stubSpeech();
+    window.localStorage.setItem("yt_jarvis_voice", "0"); // the old key, as it was left in the owner's browser
+    const user = userEvent.setup();
+    render(<JarvisApp deps={fakeDeps()} />);
+    await typeAndSend(user, "hi there");
+    await waitFor(() => expect(spoken.map((u) => u.text)).toContain("Hello there."));
+    expect(screen.queryByTestId("jv-voice-off")).toBeNull();
+  });
+
+  it("a bare 'mute' or 'quiet' (easy to mis-hear) is not a voice-off command any more", async () => {
+    stubSpeech();
+    const user = userEvent.setup();
+    render(<JarvisApp deps={fakeDeps()} />);
+    await typeAndSend(user, "quiet");
+    await new Promise((r) => setTimeout(r, 300));
+    expect(screen.queryByTestId("jv-voice-off")).toBeNull();
+  });
+
+  it("the mic listens for English or Hindi, and the choice moves the live listener to the other language", async () => {
+    stubMic();
+    window.localStorage.setItem("yt_jarvis_mic_ok", "1");
+    const user = userEvent.setup();
+    render(<JarvisApp deps={fakeDeps()} />);
+    expect(screen.getByTestId("jv-miclang")).toHaveAccessibleName(/English/);
+    await user.click(screen.getByRole("button", { name: "Talk to Brownie" }));
+    expect(latestRec().lang).toBe("en-IN");
+    await user.click(screen.getByTestId("jv-miclang"));
+    expect(screen.getByTestId("jv-miclang")).toHaveAccessibleName(/Hindi/);
+    await waitFor(() => expect(latestRec().lang).toBe("hi-IN"), { timeout: 3000 });
+    expect(window.localStorage.getItem("yt_jarvis_mic_lang")).toBe("1"); // remembered
+  });
+
+  it("drops what the mic hears when it is Brownie's own voice coming back, and keeps what the learner says", async () => {
+    stubMic();
+    const spoken = stubSpeech();
+    vi.stubEnv("NEXT_PUBLIC_JARVIS_CONVERSE", "true");
+    vi.stubEnv("NEXT_PUBLIC_JARVIS_MODEL", "true");
+    window.localStorage.setItem("yt_jarvis_mic_ok", "1");
+    window.localStorage.setItem("yt_jarvis_converse", "1");
+    const user = userEvent.setup();
+    const concept = { kind: "concept" as const, reason: "no_family", say: { key: "t.hello" } };
+    const converse = vi.fn(async () => ({ ok: true as const, intent: "explain", say: ["A rocket pushes hot gas out of its back very fast."], actions: [], label: "AI" }));
+    render(<JarvisApp deps={fakeDeps({ route: () => concept, converse })} />);
+    await user.click(screen.getByRole("button", { name: "Talk to Brownie" }));
+    act(() => latestRec().onresult?.(heard("tell me about my favourite football club please")));
+    await waitFor(() => expect(spoken.map((u) => u.text)).toContain("A rocket pushes hot gas out of its back very fast."), { timeout: 10000 });
+    for (const u of [...spoken]) act(() => u.onend?.());
+    await waitFor(() => expect(FakeRec.all.length).toBeGreaterThan(1), { timeout: 6000 });
+    // her words come back through the speaker
+    act(() => latestRec().onresult?.(heard("a rocket pushes hot gas out of its back")));
+    expect(screen.getByLabelText(/type your problem/i)).toHaveValue("");
+    // the learner speaks
+    act(() => latestRec().onresult?.(heard("why does it go up and not sideways")));
+    expect(screen.getByLabelText(/type your problem/i)).toHaveValue("why does it go up and not sideways");
+  }, 40000);
+
+  it("does not open the mic on the tail of Brownie's voice: it waits a moment after she stops", async () => {
+    stubMic();
+    const spoken = stubSpeech();
+    window.localStorage.setItem("yt_jarvis_mic_ok", "1");
+    const user = userEvent.setup();
+    render(<JarvisApp deps={fakeDeps()} />);
+    await user.click(screen.getByRole("button", { name: "Talk to Brownie" }));
+    act(() => latestRec().onresult?.(heard("hi there")));
+    await waitFor(() => expect(spoken.map((u) => u.text)).toContain("Hello there."), { timeout: 5000 });
+    const before = FakeRec.all.length;
+    act(() => spoken[spoken.length - 1].onend?.());
+    await new Promise((r) => setTimeout(r, 350));
+    expect(FakeRec.all.length).toBe(before); // still settling
+    await waitFor(() => expect(FakeRec.all.length).toBe(before + 1), { timeout: 4000 });
+  }, 25000);
 });

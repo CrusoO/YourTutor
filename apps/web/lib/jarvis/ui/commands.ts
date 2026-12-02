@@ -71,7 +71,7 @@ const RULES: Array<[RegExp, ScreenCommand]> = [
   [rule(`what (?:do you|have you) (?:know|learned|learnt|remember)(?: about me)?`), { t: "learner", show: true }],
   [rule(`(?:turn |switch )?(?:off|mute) ${THE}(?:voice|sound|speaking|speaker|voice replies)`), { t: "voice", on: false }],
   [rule(`(?:turn |switch )(?:the )?(?:voice|sound|speaker|voice replies) off`), { t: "voice", on: false }],
-  [rule(`(?:stop talking|be quiet|quiet|mute|silence|stop speaking)`), { t: "voice", on: false }],
+  [rule(`(?:stop talking|be quiet|stop speaking)`), { t: "voice", on: false }], // not a bare "mute" or "quiet": one word is too easy to mis-hear
   [rule(`(?:turn |switch )?on ${THE}(?:voice|sound|speaking|speaker|voice replies)`), { t: "voice", on: true }],
   [rule(`(?:turn |switch )(?:the )?(?:voice|sound|speaker|voice replies) on`), { t: "voice", on: true }],
   [rule(`(?:talk to me|speak to me|unmute|read it out|read it aloud)`), { t: "voice", on: true }],
