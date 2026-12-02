@@ -207,6 +207,13 @@ class Settings(BaseSettings):
     # Unset: 100% in development, 0% in production (reply text can repeat the learner's words), so
     # production stores reply text only when someone sets a rate on purpose. See review_sample_rate.
     llm_review_sample_rate: float | None = None
+    # --- made-to-order speech (Sarvam Bulbul) for unrecorded lines; off until key + budget set
+    sarvam_api_key: str = ""  # env: SARVAM_API_KEY; never logged, never sent to the page
+    voice_monthly_budget_inr: float = 0  # env: VOICE_MONTHLY_BUDGET_INR; 0 = off
+    voice_inr_per_10k_chars: float = 30  # env: VOICE_INR_PER_10K_CHARS; vendor list price
+    voice_model: str = "bulbul:v3"  # env: VOICE_MODEL
+    voice_speaker: str = "shubh"  # env: VOICE_SPEAKER
+    voice_data_dir: str = "~/.yourtutor/voice"  # env: VOICE_DATA_DIR; spend file + sentence cache
     cors_extra_origins: str = ""  # env: CORS_EXTRA_ORIGINS, comma separated (LAN preview)
     trusted_proxies: str = (
         ""  # env: TRUSTED_PROXIES, addresses or CIDR ranges; empty ignores X-Forwarded-For

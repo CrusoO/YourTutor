@@ -45,6 +45,7 @@ from app.records.router import router as records_router
 from app.registries.startup import validate_startup_config
 from app.research.router import router as research_router
 from app.video_jobs.router import router as video_jobs_router
+from app.voice.router import router as voice_router
 
 logger = logging.getLogger("yourtutor.access")
 
@@ -211,6 +212,7 @@ app.include_router(metrics_router)
 app.include_router(admin_router)
 app.include_router(dev_router)
 app.include_router(video_jobs_router)
+app.include_router(voice_router)
 app.include_router(explain_router)
 app.include_router(doubt_router)
 app.include_router(practice_router)
