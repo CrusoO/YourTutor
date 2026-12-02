@@ -68,6 +68,7 @@ body:has(.jv){background:${BIT_BLUE.light.ground};background-image:none}
 .jv .jv-board-live{font-family:var(--ff-display,ui-monospace,Consolas,monospace);font-size:.72rem;opacity:.92}
 .jv .jv-avatar{--av-body:var(--bb-ghost);--av-eye:var(--bb-ghost-ink)}
 .jv .jv-avatar svg{filter:none;image-rendering:pixelated}
+.jv .jv-avatar .av-hand{stroke:none}
 .jv .jv-avatar .av-hand rect{fill:var(--bb-edge,#14171F)}
 .jv .jv-read div,.jv details h3,.jv summary{font-family:var(--ff-label)}
 .jv textarea,.jv input[type="text"]{border:1px solid var(--bb-edge);border-radius:8px;background:var(--c-surface);color:var(--c-text)}
@@ -92,7 +93,7 @@ body:has(.jv){background:${BIT_BLUE.light.ground};background-image:none}
 .jv .jv-chat .jv-thread{padding-bottom:34px}
 .jv .jv-hero{position:relative;display:flex;align-items:flex-end;gap:10px;margin-top:0;max-width:min(94%,40rem)}
 .jv .jv-thread>*{flex-shrink:0}
-.jv .jv-avatar.mini{position:static;flex:none;width:46px;height:40px;margin-bottom:2px;filter:none}
+.jv .jv-avatar.mini{position:static;flex:none;width:40px;height:34px;margin-bottom:2px;filter:none}
 .jv .jv-avatar.mini svg{filter:none}
 .jv .jv-card2,.jv .jv-msg.old{position:relative;background:var(--bb-bub);border:2px solid var(--bb-bub-edge);border-radius:14px;box-shadow:3px 3px 0 var(--bb-bub-shadow);padding:10px 14px;color:var(--bb-bub-ink);font-size:.92rem;min-height:0}
 .jv .jv-bub.you{position:relative;background:var(--bb-bub-you);border:2px solid var(--bb-bub-edge);border-radius:14px;box-shadow:3px 3px 0 var(--bb-bub-shadow);padding:10px 14px;font-size:.92rem;font-weight:500;color:var(--bb-bub-ink);margin-bottom:6px}
@@ -111,7 +112,7 @@ body:has(.jv){background:${BIT_BLUE.light.ground};background-image:none}
 .jv .jv-status{display:inline-flex;align-items:center;gap:7px;flex:none;margin-top:2px;padding:5px 12px;border:2px solid var(--bb-edge);border-radius:999px;background:var(--c-surface);font-size:.78rem;font-weight:600;color:var(--c-muted);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif}
 .jv .jv-status i{width:8px;height:8px;border-radius:50%;background:#2FA04A}
 .jv .jv-hang{position:relative;margin-top:52px}
-.jv .jv-hang .jv-avatar{position:absolute;left:auto;right:84px;top:-48px;width:88px;height:56px;pointer-events:none}
+.jv .jv-hang .jv-avatar{position:absolute;left:auto;right:92px;top:-44px;width:80px;height:51px;pointer-events:none}
 .jv .jv-hang .jv-avatar.back{z-index:1}
 .jv .jv-hang .jv-avatar.front{z-index:3}
 .jv .jv-hang .jv-form{position:relative;z-index:2}
@@ -187,7 +188,6 @@ body:has(.jv){background:${BIT_BLUE.light.ground};background-image:none}
 @keyframes jv-write{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.jv .jv-wb-notes li,.jv .jv-wb-answer{animation:none}}
 .jv .jv-avatar .av-leg{stroke:var(--av-eye);stroke-width:6;stroke-linecap:round}
-.jv .jv-avatar .av-hand{fill:var(--av-body);stroke:var(--av-eye);stroke-width:3}
 .jv .jv-avatar .av-foot{fill:var(--av-eye)}
 .jv .jv-who{display:none}
 .jv .jv-para+.jv-para{margin-top:8px}

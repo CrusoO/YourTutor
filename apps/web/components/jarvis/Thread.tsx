@@ -216,7 +216,7 @@ export function Thread({ msgs, thinking, emotion = "neutral", stream, terms }: {
         if (!hero) {
           return (
             <div key={turn.items[0]!.m.id} className="jv-hero old">
-              <BrownieFace emotion="neutral" layer="mini" />
+              <BrownieFace emotion="happy" layer="mini" />
               <div className="jv-col">
                 <div className="jv-msg brownie old">{bodies}</div>
                 {noteEls}
@@ -226,7 +226,7 @@ export function Thread({ msgs, thinking, emotion = "neutral", stream, terms }: {
         }
         return (
           <div key={turn.items[0]!.m.id} className="jv-hero jv-pop">
-            <BrownieFace emotion={emotion} layer="mini" />
+            <BrownieFace emotion={emotion === "neutral" ? "happy" : emotion} layer="mini" />
             <div className="jv-col">
               <div className="jv-card2">
                 <p className="jv-who">{copy({ key: "ui.brownie" })}</p>
