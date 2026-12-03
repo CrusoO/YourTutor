@@ -47,6 +47,7 @@ import type { Session, SessionEvent } from "@/lib/jarvis/session-types";
 import type { AskResult } from "@/lib/jarvis/ask-types";
 import ProgressTrack from "./ProgressTrack";
 import HomeCards from "./HomeCards";
+import { QUESTIONS, gapOf, gapsFound, summary } from "@/lib/jarvis/probe/light10";
 import Starters from "./Starters";
 import { emotionFor, MOOD_MS, SLEEPY_AFTER_MS, type Mood, statusKey } from "@/lib/jarvis/ui/emotion";
 import { applyComfort, readComfort, saveComfort } from "@/lib/comfort";
@@ -68,6 +69,7 @@ type Stage =
   | { k: "focus"; topic: TopicId } // a problem I am stuck on, or my class flow?
   | { k: "class"; topic: TopicId }
   | { k: "idle" }
+  | { k: "probe"; q: number } // the three-question "where are you" check on Class 10 light
   | { k: "busy" }
   | { k: "missing"; problem: ParsedProblem }
   | { k: "confirm"; problem: ParsedProblem }
@@ -149,6 +151,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
   const [converseYes, setConverseYes] = useState(false); // the learner agreed to talk with Brownie's AI (the line under the box says so)
   const [converseAsk, setConverseAsk] = useState<string | null>(null); // the words waiting while the learner answers the AI-conversation notice
   const [liveOffer, setLiveOffer] = useState(false); // the one-time notice before the made-to-order voice is used
+  const probeAnswers = useRef<Record<string, string>>({});
   const [gender, setGender] = useState<VoiceGender>("male"); // which made-to-order voice Brownie speaks in
   const liveRef = useRef<LiveVoice | null>(null); // made when the build turns it on; attached to the speaker only after a yes
   const neuralWanted = useRef(false); // this device can run it and the switch is on
@@ -1371,6 +1374,29 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
     }
   }
 
+  /** The short "where are you" check: ask one question at a time; each wrong tap names the gap, plainly and kindly. */
+  function startProbe() {
+    probeAnswers.current = {};
+    setStage({ k: "probe", q: 0 });
+    tell(say("ui.probe.intro"));
+    tell(QUESTIONS[0].ask);
+  }
+  function pickProbe(q: number, optionId: string) {
+    const question = QUESTIONS[q];
+    probeAnswers.current[question.id] = optionId;
+    const gap = gapOf(question.id, optionId);
+    tell(gap ? `Not quite, and that is a very common idea. ${gap.fix}` : question.right);
+    if (q + 1 < QUESTIONS.length) {
+      setStage({ k: "probe", q: q + 1 });
+      tell(QUESTIONS[q + 1].ask);
+      return;
+    }
+    setStage({ k: "idle" });
+    const found = gapsFound(probeAnswers.current);
+    vlog("probe-done", `gaps=${found.map((g) => g.id).join(",") || "none"}`);
+    tell(summary(probeAnswers.current));
+  }
+
   function switchMicLang() {
     const next = micLang === "en" ? "hi" : "en";
     setMicLang(next);
@@ -1471,6 +1497,9 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
   let actions: BarAction[] = [];
   if (stage.k === "welcome") {
     actions = SUBJECTS.map((s) => ({ id: s.id, kind: "choice", label: say(`ui.subject.${s.id}`), onPick: () => pickSubject(s.id) }));
+  } else if (stage.k === "probe") {
+    const q = stage.q; // the label is the choice's own words: copy() hands back a key it does not know as it is
+    actions = QUESTIONS[q].options.map((o) => ({ id: o.id, kind: "choice", label: { key: o.text }, onPick: () => pickProbe(q, o.id) }));
   } else if (stage.k === "topic") {
     const sub = subjectById(stage.subject);
     actions = [
@@ -1895,7 +1924,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
           ) : null}
           <Thread msgs={msgs} thinking={thinking} stream={{ on: voiceReady && streamOk, speaking }} terms={scene3d ? scene3d.parts.filter((p) => partColors[p.id]).map((p) => ({ word: copy(p.label), color: partColors[p.id]! })) : undefined} emotion={faceEmotion} />
           {stage.k === "lesson" && session?.chips.length ? <Chips chips={session.chips} /> : null}
-          {deps.intro && introDone && stage.k === "welcome" ? <HomeCards onAsk={submit} /> : null}
+          {deps.intro && introDone && stage.k === "welcome" ? <HomeCards onAsk={submit} onProbe={startProbe} /> : null}
           <ActionBar
             ref={quickRef}
             actions={actions.map((a) => ({

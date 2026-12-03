@@ -8,6 +8,8 @@ import { copy } from "@/lib/jarvis/copy";
  */
 export interface HomeCardsProps {
   onAsk: (text: string) => void;
+  /** A short check of what the learner already knows (Class 10 light). Left out when not given. */
+  onProbe?: () => void;
 }
 
 function Icon({ name }: { name: "mic" | "cube" | "pencil" }) {
@@ -32,7 +34,7 @@ function Icon({ name }: { name: "mic" | "cube" | "pencil" }) {
   );
 }
 
-export default function HomeCards({ onAsk }: HomeCardsProps) {
+export default function HomeCards({ onAsk, onProbe }: HomeCardsProps) {
   return (
     <section className="jv-cards" aria-label={copy({ key: "ui.cards.label" })} data-testid="jv-cards">
       <ul>
@@ -54,6 +56,17 @@ export default function HomeCards({ onAsk }: HomeCardsProps) {
             <span className="jv-card-t">{copy({ key: "ui.card.prob.title" })}</span>
           </button>
         </li>
+        {onProbe ? (
+          <li>
+            <button type="button" className="jv-card" onClick={onProbe} data-testid="jv-card-probe">
+              <span className="jv-card-ic">
+                <Icon name="pencil" />
+              </span>
+              <span className="jv-card-tag">{copy({ key: "ui.card.probe.tag" })}</span>
+              <span className="jv-card-t">{copy({ key: "ui.card.probe.title" })}</span>
+            </button>
+          </li>
+        ) : null}
       </ul>
     </section>
   );

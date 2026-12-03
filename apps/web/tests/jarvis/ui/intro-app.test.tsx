@@ -56,6 +56,21 @@ describe("the warm start", () => {
     expect(screen.queryByTestId("jv-skip")).toBeNull();
   });
 
+  it("the Class 10 light check names the gap behind a wrong tap and ends with a plain summary", async () => {
+    const user = userEvent.setup();
+    render(<JarvisApp deps={fakeDeps({ intro: true })} />);
+    await user.click(await screen.findByTestId("jv-skip"));
+    await user.click(screen.getByTestId("jv-card-probe"));
+    const thread = screen.getByTestId("jv-thread");
+    expect(thread).toHaveTextContent("A torch beam hits a flat mirror");
+    await user.click(screen.getByRole("button", { name: "It goes straight back to the torch" }));
+    expect(thread).toHaveTextContent("does not bounce straight back");
+    await user.click(await screen.findByRole("button", { name: "1 metre behind the mirror" }));
+    await user.click(await screen.findByRole("button", { name: "Light changes direction when it goes from water into air" }));
+    expect(thread).toHaveTextContent("The thing to fix first is which way reflected light goes");
+    expect(screen.queryByTestId("jv-quick")).toBeNull();
+  });
+
   it("a card sends its question, and the cards go away", async () => {
     const user = userEvent.setup();
     render(<JarvisApp deps={fakeDeps({ intro: true })} />);
