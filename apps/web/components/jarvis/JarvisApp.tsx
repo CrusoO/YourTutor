@@ -24,6 +24,7 @@ import { applyView, type ControlOp, DEFAULT_VIEW, opToCommand, type ViewState } 
 import { pauseBeat } from "@/lib/jarvis/ui/endpoint";
 import { FILLER_DELAY_MS, pickFiller, wantsFiller } from "@/lib/jarvis/ui/fillers";
 import { hintWords, isEcho } from "@/lib/jarvis/ui/speech-pick";
+import { startThinkingSound } from "@/lib/jarvis/ui/thinking-sound";
 import { ensureSession } from "@/lib/jarvis/ui/session";
 import { startVoiceDebug, vlog } from "@/lib/jarvis/ui/voice-debug";
 import { isAskable, partSay } from "@/lib/jarvis/parts";
@@ -860,12 +861,14 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
       lastFiller.current = f.index;
       speakLine(f.text);
     }, FILLER_DELAY_MS);
+    const hum = speaker.enabled && wantsFiller(text) ? startThinkingSound() : null; // a soft "thinking" sound while she works it out
     let result: ConverseResult;
     try {
       result = await deps.converse(text, screenCtx(), history);
     } catch {
       result = { ok: false, reason: "error" };
     }
+    hum?.stop();
     if (filler) clearTimeout(filler);
     vlog("latency", `model answered ${Date.now() - askedAt}ms after the question was asked`);
     if (epoch !== epochRef.current || mine !== askRef.current || !alive.current) return;

@@ -51,7 +51,7 @@ describe("the view of the open picture", () => {
     expect(v.zoom).toBe(ZOOM_MAX);
     for (let i = 0; i < 40; i++) v = applyView(v, "zoom_out");
     expect(v.zoom).toBe(ZOOM_MIN);
-    expect(applyView({ spin: false, zoom: 2, labels: false }, "reset_view")).toEqual(DEFAULT_VIEW);
+    expect(applyView({ ...DEFAULT_VIEW, spin: false, zoom: 2, labels: false, yaw: 90, pitch: 30 }, "reset_view")).toEqual(DEFAULT_VIEW);
   });
 });
 
@@ -101,5 +101,19 @@ describe("the stage and drawing are only asked for when the screen can do them",
   it("drops a draw request when drawing is not available", () => {
     expect(checkActions([{ t: "draw", topic: "a rocket" }], { ...CTX, canDraw: false })).toEqual([]);
     expect(checkActions([{ t: "draw", topic: "a rocket" }], CTX)).toEqual([{ t: "draw", topic: "a rocket" }]);
+  });
+});
+
+describe("turning and tipping the picture", () => {
+  it("turns in steps, tips within limits, and goes back on reset", () => {
+    let v = applyView(DEFAULT_VIEW, "turn_right");
+    expect(v.yaw).toBe(45);
+    v = applyView(applyView(v, "turn_left"), "turn_left");
+    expect(v.yaw).toBe(-45);
+    for (let i = 0; i < 10; i++) v = applyView(v, "tilt_down");
+    expect(v.pitch).toBe(70);
+    for (let i = 0; i < 10; i++) v = applyView(v, "tilt_up");
+    expect(v.pitch).toBe(-70);
+    expect(applyView(v, "reset_view")).toEqual(DEFAULT_VIEW);
   });
 });

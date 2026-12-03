@@ -121,6 +121,7 @@ class VoiceService:
         cache_dir: Path,
         post: PostFn = sarvam_post,
         url: str = "https://api.sarvam.ai/text-to-speech",
+        temperature: float = 0.3,
     ) -> None:
         self.api_key = api_key
         self.limit_chars = (
@@ -128,6 +129,7 @@ class VoiceService:
         )
         self.model = model
         self.speaker = speaker
+        self.temperature = temperature  # low = one steady voice (the default varies line to line)
         self.ledger = ledger
         self.cache_dir = cache_dir
         self.post = post
@@ -146,7 +148,8 @@ class VoiceService:
         clean = scrub(text)[:MAX_CHARS]
         if not clean:
             raise VoiceUnavailable("empty")
-        key = hashlib.sha256(f"{self.model}|{self.speaker}|{code}|{clean}".encode()).hexdigest()
+        ident = f"{self.model}|{self.speaker}|{self.temperature}|{code}|{clean}"
+        key = hashlib.sha256(ident.encode()).hexdigest()
         cached = self.cache_dir / f"{key}.wav"
         if cached.exists():
             return cached.read_bytes()  # paid for already
@@ -157,6 +160,7 @@ class VoiceService:
             "language_code": code,
             "speaker": self.speaker,
             "model": self.model,
+            "temperature": self.temperature,
         }
         try:
             audio = self.post(

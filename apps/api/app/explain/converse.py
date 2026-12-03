@@ -47,6 +47,10 @@ CONTROL_OPS = (
     "reset_view",
     "labels_off",
     "labels_on",
+    "turn_left",
+    "turn_right",
+    "tilt_up",
+    "tilt_down",
 )
 VIEW_OPS = (
     "spin_off",
@@ -56,6 +60,10 @@ VIEW_OPS = (
     "reset_view",
     "labels_off",
     "labels_on",
+    "turn_left",
+    "turn_right",
+    "tilt_up",
+    "tilt_down",
 )  # need an open picture
 MAX_ACTIONS = 4
 STAGES = ("picture", "board", "video")
@@ -147,7 +155,9 @@ def turn_rule(ctx: ScreenContext, language: str = "en") -> str:
         "say in one short sentence what you did, and do not ask a check question about it. "
         "Never say you cannot control the screen when one of the actions above can do it. "
         "The picture ops (spin_off, spin_on, zoom_in, zoom_out, reset_view, labels_off, "
-        "labels_on) work only while a picture is open. Press a button only when the learner "
+        "labels_on, turn_left, turn_right, tilt_up, tilt_down) work only while a picture is open. "
+        "Use turn_* and tilt_* to show the other side, the top or the underside of the picture. "
+        "Press a button only when the learner "
         "clearly asked for exactly that. "
         "Only say you did something if you gave the matching action; if you cannot do it right "
         "now, say so plainly in one sentence and offer what you can do. Never describe a drawing "

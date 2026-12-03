@@ -31,11 +31,15 @@ export const CONTROL_OPS = [
   "reset_view",
   "labels_off",
   "labels_on",
+  "turn_left",
+  "turn_right",
+  "tilt_up",
+  "tilt_down",
 ] as const;
 export type ControlOp = (typeof CONTROL_OPS)[number];
 
 /** The ones that change how the open 3D picture looks. They need a picture to be open. */
-export const VIEW_OPS = ["spin_off", "spin_on", "zoom_in", "zoom_out", "reset_view", "labels_off", "labels_on"] as const;
+export const VIEW_OPS = ["spin_off", "spin_on", "zoom_in", "zoom_out", "reset_view", "labels_off", "labels_on", "turn_left", "turn_right", "tilt_up", "tilt_down"] as const;
 export type ViewOp = (typeof VIEW_OPS)[number];
 
 export const isControlOp = (x: unknown): x is ControlOp => typeof x === "string" && (CONTROL_OPS as readonly string[]).includes(x);
@@ -46,8 +50,13 @@ export interface ViewState {
   spin: boolean; // it turns slowly by itself
   zoom: number; // 1 is normal
   labels: boolean; // the name tags are shown
+  yaw: number; // degrees the learner (or Brownie) has turned it sideways from where it started
+  pitch: number; // degrees tipped up or down
 }
-export const DEFAULT_VIEW: ViewState = { spin: true, zoom: 1, labels: true };
+export const DEFAULT_VIEW: ViewState = { spin: true, zoom: 1, labels: true, yaw: 0, pitch: 0 };
+export const TURN_STEP = 45;
+export const TILT_STEP = 30;
+export const TILT_MAX = 70;
 export const ZOOM_MIN = 0.5;
 export const ZOOM_MAX = 2.5;
 const ZOOM_STEP = 1.25;
@@ -68,6 +77,14 @@ export function applyView(v: ViewState, op: ViewOp): ViewState {
       return { ...v, labels: false };
     case "labels_on":
       return { ...v, labels: true };
+    case "turn_left":
+      return { ...v, yaw: v.yaw - TURN_STEP };
+    case "turn_right":
+      return { ...v, yaw: v.yaw + TURN_STEP };
+    case "tilt_up":
+      return { ...v, pitch: Math.max(-TILT_MAX, v.pitch - TILT_STEP) };
+    case "tilt_down":
+      return { ...v, pitch: Math.min(TILT_MAX, v.pitch + TILT_STEP) };
   }
 }
 

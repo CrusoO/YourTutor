@@ -28,7 +28,7 @@ interface Props {
   /** Brownie points at a part: the guide spark flies to it. `n` changes for each new request, so the same part can be pointed at twice. */
   pointAt?: { id: string; n: number } | null;
   /** How the learner (or Brownie, on request) wants the picture: turning by itself or still, how far in, name tags on or off. */
-  view?: { spin: boolean; zoom: number; labels: boolean };
+  view?: { spin: boolean; zoom: number; labels: boolean; yaw?: number; pitch?: number };
   /** The colour of each part, once built, so the words in the chat can be shown in the colour of what they name. */
   onColors?: (colors: Record<string, string>) => void;
   /** What to show when WebGL is not available or the 3D library could not load: the flat labelled diagram. */
@@ -170,7 +170,10 @@ export default function Scene3D({ scene, cues, ask, pointAt, view, fallback, onC
       const spark = document.createElement("div");
       spark.className = "jv-cursor3d";
       spark.setAttribute("aria-hidden", "true");
-      spark.innerHTML = '<svg viewBox="-10 -10 20 20" width="20" height="20"><path d="M0 -9 L2.4 -2.6 L9 0 L2.4 2.6 L0 9 L-2.4 2.6 L-9 0 L-2.4 -2.6 Z"/></svg>';
+      // a ring that pulses on the spot, an arrow pointing at it, and the part's name, so "here" is never a guess
+      spark.innerHTML =
+        '<span class="jv-ring"></span><svg class="jv-arrow" viewBox="0 0 30 30" width="30" height="30"><path d="M2 2 L26 12 L15 15 L12 26 Z"/></svg><span class="jv-cursor-label"></span>';
+      const sparkLabel = spark.querySelector(".jv-cursor-label") as HTMLElement;
       host.appendChild(spark);
 
       let lastCues: string[] = [];
@@ -210,7 +213,10 @@ export default function Scene3D({ scene, cues, ask, pointAt, view, fallback, onC
           flows.push({ group, curve: new three.CatmullRomCurve3(pts), speed: SPEED[a.speed ?? "normal"], via: a.via, n });
         }
       };
+      let yawDone = 0; // how much of the asked-for turn and tip has been applied so far
+      let pitchDone = 0;
       let sparkTimer: ReturnType<typeof setTimeout> | null = null;
+      let pointedId: string | null = null; // the part Brownie is pointing at glows while the pointer is shown
       let w = 0;
       let h = 0;
       const resize = () => {
@@ -311,13 +317,28 @@ export default function Scene3D({ scene, cues, ask, pointAt, view, fallback, onC
         pivot.position.set(st.pivotLift[0] * radius, st.pivotLift[1] * radius, st.pivotLift[2] * radius);
         pivot.rotation.y += st.spin - lastSpin; // a scripted spin: the change since last frame, exact for any frame rate
         lastSpin = st.spin;
+        // Brownie (or the learner) asked to turn or tip it: ease toward that angle, then stay there
+        {
+          const k = Math.min(1, dt * 6);
+          const dy = ((viewRef.current.yaw ?? 0) * Math.PI) / 180 - yawDone;
+          const dp = ((viewRef.current.pitch ?? 0) * Math.PI) / 180 - pitchDone;
+          pivot.rotation.y += dy * k;
+          pivot.rotation.x += dp * k;
+          yawDone += dy * k;
+          pitchDone += dp * k;
+        }
         const pt = pointRef.current;
         if (pt && pt.n !== lastPoint && built.parts.has(pt.id)) {
           lastPoint = pt.n;
           spark.dataset.on = "1";
           spark.dataset.for = pt.id;
+          sparkLabel.textContent = pins.get(pt.id)?.textContent ?? "";
+          pointedId = pt.id;
           if (sparkTimer) clearTimeout(sparkTimer);
-          sparkTimer = setTimeout(() => (spark.dataset.on = "0"), 4500);
+          sparkTimer = setTimeout(() => {
+            spark.dataset.on = "0";
+            pointedId = null;
+          }, 10000);
         }
         const added = now3.filter((c) => !lastCues.includes(c));
         lastCues = now3;
@@ -325,6 +346,8 @@ export default function Scene3D({ scene, cues, ask, pointAt, view, fallback, onC
         if (target.length) {
           spark.dataset.on = "1";
           spark.dataset.for = target[target.length - 1];
+          sparkLabel.textContent = "";
+          pointedId = null;
           if (sparkTimer) clearTimeout(sparkTimer);
           sparkTimer = setTimeout(() => (spark.dataset.on = "0"), 3200);
         }
@@ -363,6 +386,9 @@ export default function Scene3D({ scene, cues, ask, pointAt, view, fallback, onC
             if (picked) {
               m.emissive.setHex(0x335599);
               m.emissiveIntensity = 0.9;
+            } else if (pointedId === id) {
+              m.emissive.setHex(0xffb020);
+              m.emissiveIntensity = 0.55;
             } else if (glowNow) {
               m.emissive.set(roleColor(glowNow.tone as Parameters<typeof roleColor>[0], palette));
               m.emissiveIntensity = 0.15 + 0.75 * glowNow.k;
@@ -407,7 +433,7 @@ export default function Scene3D({ scene, cues, ask, pointAt, view, fallback, onC
           const part = built.parts.get(spark.dataset.for);
           if (part) {
             const p = project(part.anchor);
-            spark.style.transform = `translate(${p.x + 10}px, ${p.y + 8}px)`;
+            spark.style.transform = `translate(${p.x}px, ${p.y}px)`;
           }
           spark.style.opacity = spark.dataset.on === "1" ? "1" : "0";
         }

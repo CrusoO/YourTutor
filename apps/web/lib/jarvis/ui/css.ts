@@ -222,8 +222,14 @@ export const JARVIS_CSS = `
 .jv .jv-3d-tools .jv-picbtn.jv-picbtn{pointer-events:auto;margin:0;width:auto;flex:none}
 .jv-3d-hint{font-size:.78rem;color:var(--c-muted)}
 .jv .jv-pin3d.jv-pin3d{position:absolute;left:0;top:0;width:auto;min-width:0;min-height:0;height:auto;max-width:none;padding:3px 9px;margin:0;border-radius:999px;border:1px solid var(--c-line);background:color-mix(in srgb,var(--c-surface) 92%,transparent);color:var(--c-text);font:600 12px var(--ff-body,system-ui),sans-serif;text-transform:none;letter-spacing:0;line-height:1.3;white-space:nowrap;opacity:0;transition:opacity .3s;box-shadow:0 4px 12px -6px rgba(0,0,0,.5);cursor:default}
-.jv-cursor3d{position:absolute;left:0;top:0;width:20px;height:20px;margin:-10px 0 0 -10px;pointer-events:none;opacity:0;transition:transform .55s cubic-bezier(.4,0,.2,1),opacity .6s}
-.jv-cursor3d path{fill:var(--c-warning);stroke:var(--c-bg);stroke-width:1;filter:drop-shadow(0 1px 3px rgba(0,0,0,.35))}
+.jv-cursor3d{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;opacity:0;transition:transform .55s cubic-bezier(.4,0,.2,1),opacity .6s;z-index:5}
+.jv-cursor3d .jv-ring{position:absolute;left:-22px;top:-22px;width:44px;height:44px;border-radius:50%;border:3px solid var(--c-warning);background:color-mix(in srgb,var(--c-warning) 22%,transparent);box-shadow:0 0 0 2px var(--c-bg),0 0 14px 2px var(--c-warning);animation:jv-ring 1.2s ease-in-out infinite}
+.jv-cursor3d .jv-arrow{position:absolute;left:12px;top:12px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}
+.jv-cursor3d .jv-arrow path{fill:var(--c-warning);stroke:var(--c-bg);stroke-width:2;stroke-linejoin:round}
+.jv-cursor3d .jv-cursor-label{position:absolute;left:38px;top:34px;padding:3px 9px;border-radius:999px;background:var(--c-warning);color:#1a1200;font:700 12px var(--ff-body,system-ui),sans-serif;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.jv-cursor3d .jv-cursor-label:empty{display:none}
+@keyframes jv-ring{0%,100%{transform:scale(.85);opacity:.9}50%{transform:scale(1.15);opacity:1}}
+@media (prefers-reduced-motion:reduce){.jv-cursor3d .jv-ring{animation:none}}
 @media (prefers-reduced-motion:reduce){.jv-cursor3d{transition:none}.jv-pin3d{transition:none}}
 :root[data-motion="reduce"] :is(.jv-cursor3d,.jv-pin3d){transition:none}
 .jv-askhit{fill:transparent;stroke:transparent;cursor:help}

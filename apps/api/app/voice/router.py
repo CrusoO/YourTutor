@@ -39,6 +39,7 @@ def _service() -> VoiceService:
         inr_per_10k_chars=settings.voice_inr_per_10k_chars,
         model=settings.voice_model,
         speaker=settings.voice_speaker,
+        temperature=settings.voice_temperature,
         ledger=SpendLedger(base / "budget.json"),
         cache_dir=base / "cache",
     )

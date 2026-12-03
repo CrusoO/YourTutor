@@ -213,6 +213,7 @@ class Settings(BaseSettings):
     voice_inr_per_10k_chars: float = 30  # env: VOICE_INR_PER_10K_CHARS; vendor list price
     voice_model: str = "bulbul:v3"  # env: VOICE_MODEL
     voice_speaker: str = "shubh"  # env: VOICE_SPEAKER
+    voice_temperature: float = 0.3  # env: VOICE_TEMPERATURE; lower = steadier from line to line
     voice_debug: bool = (
         False  # env: VOICE_DEBUG; a local log of voice events, never text; never in production
     )
