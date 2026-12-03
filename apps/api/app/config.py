@@ -211,9 +211,9 @@ class Settings(BaseSettings):
     sarvam_api_key: str = ""  # env: SARVAM_API_KEY; never logged, never sent to the page
     voice_monthly_budget_inr: float = 0  # env: VOICE_MONTHLY_BUDGET_INR; 0 = off
     voice_inr_per_10k_chars: float = 30  # env: VOICE_INR_PER_10K_CHARS; vendor list price
-    voice_model: str = "bulbul:v3"  # env: VOICE_MODEL
-    voice_speaker: str = "shubh"  # env: VOICE_SPEAKER; the male voice, and the default
-    voice_speaker_female: str = "ritu"  # env: VOICE_SPEAKER_FEMALE; the female choice
+    voice_model: str = "bulbul:v4-flash"  # env: VOICE_MODEL; the companion voices need this model
+    voice_speaker: str = "shubh_enhi_companion"  # env: VOICE_SPEAKER; male, English and Hindi
+    voice_speaker_female: str = "roopa_hi_companion"  # env: VOICE_SPEAKER_FEMALE; the female choice
     voice_temperature: float = 0.3  # env: VOICE_TEMPERATURE; lower = steadier from line to line
     voice_debug: bool = (
         False  # env: VOICE_DEBUG; a local log of voice events, never text; never in production

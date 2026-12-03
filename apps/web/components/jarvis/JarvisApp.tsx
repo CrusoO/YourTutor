@@ -70,7 +70,6 @@ type Stage =
   | { k: "focus"; topic: TopicId } // a problem I am stuck on, or my class flow?
   | { k: "class"; topic: TopicId }
   | { k: "idle" }
-  | { k: "remember"; gaps: string[] } // asked once: may Brownie keep these notes on this device?
   | { k: "warm"; gap: string; q: ProbeQuestion } // the quick check from last time
   | { k: "probe"; q: number } // the three-question "where are you" check on Class 10 light
   | { k: "busy" }
@@ -1402,8 +1401,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
       setStage({ k: "idle" });
       return;
     }
-    setStage({ k: "remember", gaps: found.map((g) => g.id) });
-    tell(say("ui.remember.ask"));
+    keepNotes(found.map((g) => g.id)); // always noted on this device, so Brownie can start from it next time; the learner can delete it
   }
   const store = () => window.localStorage;
   useEffect(() => {
@@ -1544,12 +1542,6 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
   let actions: BarAction[] = [];
   if (stage.k === "welcome") {
     actions = SUBJECTS.map((s) => ({ id: s.id, kind: "choice", label: say(`ui.subject.${s.id}`), onPick: () => pickSubject(s.id) }));
-  } else if (stage.k === "remember") {
-    const gaps = stage.gaps;
-    actions = [
-      { id: "yes", kind: "primary", label: say("ui.remember.yes"), onPick: () => keepNotes(gaps) },
-      { id: "no", kind: "secondary", label: say("ui.remember.no"), onPick: () => { setStage({ k: "idle" }); tell(say("ui.remember.skipped")); } },
-    ];
   } else if (stage.k === "warm") {
     const { gap, q } = stage;
     actions = q.options.map((o) => ({ id: o.id, kind: "choice", label: { key: o.text }, onPick: () => pickWarm(gap, q, o.id) }));
