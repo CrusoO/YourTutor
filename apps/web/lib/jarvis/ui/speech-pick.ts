@@ -51,6 +51,23 @@ export function isEcho(heard: string, recentlySaid: readonly string[]): boolean 
   return longest >= 4 && longest / h.length >= 0.6;
 }
 
+/**
+ * While Brownie is speaking, the mic can hear her own voice from the speakers. A speech engine writes that down with small mistakes, so
+ * this is looser than isEcho: if most of the words heard are words she has just said, it is her. Used only while she is speaking.
+ */
+export function isEchoLoose(heard: string, recentlySaid: readonly string[]): boolean {
+  const all = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, " ").split(/\s+/).filter(Boolean);
+  const h = all(heard);
+  if (!h.length) return true;
+  const said = new Set(recentlySaid.flatMap(all));
+  if (!said.size) return false;
+  return h.filter((w) => said.has(w)).length / h.length >= 0.6;
+}
+
+/** Words that mean "stop, I want to say something", which always interrupt even if she happened to say the same word. */
+const INTERRUPT = /^(?:stop|wait|hold on|hang on|pause|one (?:sec|second|moment|minute)|just a (?:sec|second|moment|minute)|excuse me|sorry|listen|रुको|रुकिए|ठहरो|सुनो)(?![\p{L}])/iu;
+export const isInterrupt = (heard: string): boolean => INTERRUPT.test(heard.trim());
+
 /** The guess to use: the one with the best confidence, plus a small bonus for each word the page knows (at most three). */
 export function pickBestAlternative(alts: readonly Alt[], hints: ReadonlySet<string>): string {
   let best = "";

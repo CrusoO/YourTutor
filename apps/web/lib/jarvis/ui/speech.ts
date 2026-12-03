@@ -244,11 +244,25 @@ export class Speaker {
       this.clipPlayer = this.makeClipPlayer();
       this.clipPlayer.setRate?.(this.rate);
     }
-    // every sentence is asked for at once (they are short), so the next one is ready before the current one ends
-    const made = parts.map((part) => live.url(part, this.lang));
+    // Ask for the next sentences a little ahead, not all at once: a burst of requests made every one slow, so the first line
+    // arrived late and the later ones timed out. Two ahead keeps the next sentence ready without crowding the service.
+    const AHEAD = 2;
+    const made: Promise<string | null>[] = [];
+    const ask = (i: number) => {
+      if (i < parts.length && !made[i]) made[i] = live.url(parts[i], this.lang);
+    };
+    for (let k = 0; k <= AHEAD; k++) ask(k);
     for (let i = 0; i < parts.length; i++) {
-      const url = await made[i];
+      ask(i);
+      let url = await made[i];
       if (mine !== this.gen) return;
+      if (!url && live.ready) {
+        // one more try: a single slow or dropped request must not leave a hole in what she says
+        vlog("live-line-retry", `line ${i}`);
+        url = await live.url(parts[i], this.lang);
+        if (mine !== this.gen) return;
+      }
+      ask(i + 1 + AHEAD);
       onPart?.(i); // the line is about to be heard: the page can point at what it names
       if (!url) {
         vlog("live-line-silent", `line ${i}: no audio (budget, language or the service said no)`);

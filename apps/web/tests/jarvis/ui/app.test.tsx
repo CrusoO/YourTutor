@@ -830,14 +830,17 @@ describe("microphone", () => {
     act(() => latestRec().onend?.());
     await waitFor(() => expect(line()).toHaveTextContent("Hello there."));
     await waitFor(() => expect(spoken.map((u) => u.text)).toContain("Hello there."));
-    const whileTalking = FakeRec.all.length; // the mic listened again while the message waited for its pause, then closed when Brownie began to speak
-    await new Promise((r) => setTimeout(r, 700));
-    expect(FakeRec.all).toHaveLength(whileTalking); // not while Brownie is talking
-    expect(screen.getByTestId("jv-mic-paused")).toBeInTheDocument(); // and it says the mic is still on
-    act(() => spoken[spoken.length - 1].onend?.());
-    await waitFor(() => expect(FakeRec.all).toHaveLength(whileTalking + 1));
-    expect(latestRec().started).toBe(true);
+    // the mic stays on while she talks, so the learner can cut in
+    await waitFor(() => expect(latestRec().started).toBe(true));
+    expect(screen.queryByTestId("jv-mic-paused")).toBeNull();
     expect(screen.getByTestId("jv-listening")).toBeInTheDocument();
+    const cancels = (window.speechSynthesis.cancel as ReturnType<typeof vi.fn>).mock.calls.length;
+    act(() => latestRec().onresult?.(heard("hello there"))); // her own voice coming back through the speakers: ignored
+    expect((window.speechSynthesis.cancel as ReturnType<typeof vi.fn>).mock.calls.length).toBe(cancels);
+    act(() => latestRec().onresult?.(heard("wait, what about the valve")));
+    await waitFor(() => expect((window.speechSynthesis.cancel as ReturnType<typeof vi.fn>).mock.calls.length).toBeGreaterThan(cancels));
+    act(() => latestRec().onend?.());
+    await waitFor(() => expect(latestRec().started).toBe(true));
 
     // silence, again and again: it just listens again, and never says it has given up
     for (let n = 1; n <= 4; n++) {
@@ -1123,7 +1126,7 @@ describe("the voice and the mic cannot be switched off by accident", () => {
     expect(screen.getByLabelText(/type your problem/i)).toHaveValue("why does it go up and not sideways");
   }, 40000);
 
-  it("does not open the mic on the tail of Brownie's voice: it waits a moment after she stops", async () => {
+  it("keeps the mic open while she speaks, and her own words do not interrupt her", async () => {
     stubMic();
     const spoken = stubSpeech();
     window.localStorage.setItem("yt_jarvis_mic_ok", "1");
@@ -1132,10 +1135,7 @@ describe("the voice and the mic cannot be switched off by accident", () => {
     await user.click(screen.getByRole("button", { name: "Talk to Brownie" }));
     act(() => latestRec().onresult?.(heard("hi there")));
     await waitFor(() => expect(spoken.map((u) => u.text)).toContain("Hello there."), { timeout: 5000 });
-    const before = FakeRec.all.length;
-    act(() => spoken[spoken.length - 1].onend?.());
-    await new Promise((r) => setTimeout(r, 350));
-    expect(FakeRec.all.length).toBe(before); // still settling
-    await waitFor(() => expect(FakeRec.all.length).toBe(before + 1), { timeout: 4000 });
+    await waitFor(() => expect(latestRec().started).toBe(true), { timeout: 9000 });
+    expect(screen.queryByTestId("jv-mic-paused")).toBeNull();
   }, 25000);
 });

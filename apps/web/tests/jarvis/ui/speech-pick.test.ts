@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Listener } from "@/lib/jarvis/ui/listen";
 import { screenCommand } from "@/lib/jarvis/ui/commands";
-import { hintWords, isEcho, pickBestAlternative, speechLang } from "@/lib/jarvis/ui/speech-pick";
+import { hintWords, isEcho, isEchoLoose, isInterrupt, pickBestAlternative, speechLang } from "@/lib/jarvis/ui/speech-pick";
 
 describe("choosing the right words from the engine's guesses", () => {
   const hints = hintWords("Zoom in", "Left ventricle", "Make it still", "Aorta");
@@ -143,5 +143,20 @@ describe("telling Brownie's own voice from the learner", () => {
 
   it("does nothing when Brownie has said nothing", () => {
     expect(isEcho("blood leaves the right ventricle", [])).toBe(false);
+  });
+});
+
+describe("barge-in helpers", () => {
+  const said = ["The heart pumps blood around your body."];
+  it("treats her own words coming back as an echo, loosely", () => {
+    expect(isEchoLoose("heart pumps blood", said)).toBe(true);
+    expect(isEchoLoose("what about the lungs", said)).toBe(false);
+    expect(isEchoLoose("anything", [])).toBe(false);
+  });
+  it("recognises a plain interruption", () => {
+    expect(isInterrupt("wait, what is that")).toBe(true);
+    expect(isInterrupt("Stop")).toBe(true);
+    expect(isInterrupt("रुको")).toBe(true);
+    expect(isInterrupt("how does the valve work")).toBe(false);
   });
 });

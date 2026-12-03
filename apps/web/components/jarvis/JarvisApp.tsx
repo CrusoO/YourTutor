@@ -23,8 +23,7 @@ import { httpFetchAudio, LiveVoice } from "@/lib/jarvis/ui/live-voice";
 import { applyView, type ControlOp, DEFAULT_VIEW, opToCommand, type ViewState } from "@/lib/jarvis/ui/controls";
 import { pauseBeat } from "@/lib/jarvis/ui/endpoint";
 import { FILLER_DELAY_MS, pickFiller, wantsFiller } from "@/lib/jarvis/ui/fillers";
-import { hintWords, isEcho } from "@/lib/jarvis/ui/speech-pick";
-import { startThinkingSound } from "@/lib/jarvis/ui/thinking-sound";
+import { hintWords, isEcho, isEchoLoose, isInterrupt } from "@/lib/jarvis/ui/speech-pick";
 import { ensureSession } from "@/lib/jarvis/ui/session";
 import { startVoiceDebug, vlog } from "@/lib/jarvis/ui/voice-debug";
 import { isAskable, partSay } from "@/lib/jarvis/parts";
@@ -192,6 +191,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
   const [micLang, setMicLang] = useState<"en" | "hi">("en"); // what the microphone listens for; read after mount
   const recentSaid = useRef<string[]>([]); // Brownie's last sentences, to tell her own voice coming back from the learner
   const speechEndedAt = useRef(0); // when Brownie last stopped, so the mic does not open on the tail of her voice
+  const drawBlock = useRef(false); // a drawing just failed: do not promise another one
   const talkRef = useRef(false); // the learner turned the mic on: it stays on (reopening after Brownie speaks) until they say or tap it off
   const spokenRef = useRef(""); // what has been heard since the last send, phrase by phrase
   const micStartedAt = useRef(0);
@@ -823,7 +823,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
       knownScenes: SCENES.map((s) => ({ id: s.id, label: copy(s.title) })),
       buttons: pressable().map((a) => ({ id: a.id, label: copy(a.label) })),
       stages: [...(hasVis ? (['picture'] as const) : []), 'board' as const, ...(videoSrc ? (['video'] as const) : [])], // the board can always be opened (blank, to draw on)
-      canDraw: jarvisModelEnabled() && !!deps.draw && !drawOff.current, // needs the model switch and a draw function, and the server must not have said it is off
+      canDraw: jarvisModelEnabled() && !!deps.draw && !drawOff.current && !drawBlock.current, // needs the model switch and a draw function, and the server must not have said it is off
       spinning: scene3d ? view.spin : null,
       labels: scene3d ? view.labels : null,
       zoom: scene3d ? view.zoom : null,
@@ -861,14 +861,12 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
       lastFiller.current = f.index;
       speakLine(f.text);
     }, FILLER_DELAY_MS);
-    const hum = speaker.enabled && wantsFiller(text) ? startThinkingSound() : null; // a soft "thinking" sound while she works it out
     let result: ConverseResult;
     try {
       result = await deps.converse(text, screenCtx(), history);
     } catch {
       result = { ok: false, reason: "error" };
     }
-    hum?.stop();
     if (filler) clearTimeout(filler);
     vlog("latency", `model answered ${Date.now() - askedAt}ms after the question was asked`);
     if (epoch !== epochRef.current || mine !== askRef.current || !alive.current) return;
@@ -949,6 +947,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
   /** "Draw it for me": one tap sends the question; the reply is checked on the device and drawn, labelled as model-written. */
   async function drawNow(topic?: string) {
     if (!deps.draw) return;
+    drawBlock.current = false; // trying again: the model may offer to draw once more
     const epoch = epochRef.current;
     const mine = ++askRef.current;
     setStage({ k: "asking" });
@@ -972,6 +971,8 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
       return;
     }
     if (result.reason === "error") {
+      vlog("draw-failed", "the drawing could not be made");
+      drawBlock.current = true; // until the learner tries again, the model is told it cannot draw, so it does not promise a picture it cannot make
       setStage({ k: "concept", retry: true });
       return tell(say("ui.draw.error"));
     }
@@ -1295,6 +1296,12 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
     l.start({
       onInterim: (t) => {
         if (listenerRef.current === l) {
+          if (speaker.speaking) {
+            // The mic stays on while she talks. Her own voice coming back is ignored; anything else is the learner, and she stops for them.
+            if (!isInterrupt(t) && (isEchoLoose(t, recentSaid.current) || t.trim().split(/\s+/).length < 2)) return;
+            vlog("barge-in", "the learner spoke over Brownie: she stops");
+            speaker.stop();
+          }
           const shown = spokenRef.current ? `${spokenRef.current} ${t}` : t;
           draftRef.current = shown;
           setDraft(shown);
@@ -1303,7 +1310,11 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
       },
       onFinal: (t) => {
         if (listenerRef.current !== l) return;
-        if (isEcho(t, recentSaid.current)) {
+        if (speaker.speaking) {
+          if (!isInterrupt(t) && isEchoLoose(t, recentSaid.current)) return; // her own voice, heard through the speakers
+          vlog("barge-in", "the learner spoke over Brownie: she stops");
+          speaker.stop();
+        } else if (isEcho(t, recentSaid.current)) {
           vlog("mic-echo-dropped", "what the mic heard was Brownie's own voice");
           return; // not the learner
         }
@@ -1371,7 +1382,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
 
   /** Talk mode: after Brownie finishes speaking, the mic opens again when an answer is expected. */
   function reopen() {
-    if (!talkRef.current || !alive.current || listenerRef.current?.active || speaker.speaking) return;
+    if (!talkRef.current || !alive.current || listenerRef.current?.active) return; // the mic listens while she speaks too, so the learner can cut in
     const settle = 700 - (Date.now() - speechEndedAt.current); // her last words still ring in the room for a moment
     if (settle > 0) {
       setTimeout(() => reopenRef.current(), settle);
@@ -1390,7 +1401,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
   reopenRef.current = reopen;
 
   useEffect(() => {
-    if (reopenWaitRef.current && talkRef.current && !speaker.speaking) reopen();
+    if (reopenWaitRef.current && talkRef.current) reopen();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stage, session?.phase]);
 
@@ -1549,7 +1560,9 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
   } else if (stage.k === "concept" && canAsk) {
     actions = [
       ...(deps.draw ? [{ id: "draw", kind: "primary" as const, label: say(stage.retry ? "ui.draw.retry" : "ui.draw.button"), onPick: () => void drawNow() }] : []),
-      { id: "ask", kind: deps.draw ? ("choice" as const) : ("primary" as const), label: say(stage.retry ? "ui.ask.retry" : "ui.concept.button"), onPick: () => void askNow() },
+      stage.retry && canConverse
+        ? { id: "words", kind: "choice" as const, label: say("ui.draw.words"), onPick: () => { const said = copy(say("ui.draw.words.said")); push({ who: "you", text: said }); void converseNow(said); } } // after a failed drawing: keep talking, in words
+        : { id: "ask", kind: deps.draw ? ("choice" as const) : ("primary" as const), label: say(stage.retry ? "ui.ask.retry" : "ui.concept.button"), onPick: () => void askNow() },
     ];
   } else if (stage.k === "converse") {
     actions = stage.options.map((o) => ({ id: `o:${o}`, kind: "choice" as const, label: say("ui.literal", { text: o }), onPick: () => submit(o) }));
