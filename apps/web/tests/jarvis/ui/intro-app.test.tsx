@@ -68,7 +68,51 @@ describe("the warm start", () => {
     await user.click(await screen.findByRole("button", { name: "1 metre behind the mirror" }));
     await user.click(await screen.findByRole("button", { name: "Light changes direction when it goes from water into air" }));
     expect(thread).toHaveTextContent("The thing to fix first is which way reflected light goes");
-    expect(screen.queryByTestId("jv-quick")).toBeNull();
+    expect(screen.getByRole("button", { name: "Yes, remember it" })).toBeInTheDocument(); // asked, never assumed
+  });
+
+  it("keeps a note only after a yes, shows it on the start screen, checks it next time, and can forget it", async () => {
+    const user = userEvent.setup();
+    const { unmount } = render(<JarvisApp deps={fakeDeps({ intro: true })} />);
+    await user.click(await screen.findByTestId("jv-skip"));
+    await user.click(screen.getByTestId("jv-card-probe"));
+    await user.click(screen.getByRole("button", { name: "It goes straight back to the torch" }));
+    await user.click(await screen.findByRole("button", { name: "1 metre behind the mirror" }));
+    await user.click(await screen.findByRole("button", { name: "Light changes direction when it goes from water into air" }));
+    expect(screen.getByTestId("jv-thread")).toHaveTextContent("remember this for next time");
+    expect(window.localStorage.getItem("yt_jarvis_notebook")).toBeNull(); // nothing kept before the yes
+    await user.click(screen.getByRole("button", { name: "Yes, remember it" }));
+    const kept = JSON.parse(window.localStorage.getItem("yt_jarvis_notebook") ?? "[]");
+    expect(kept.map((n: { gap: string }) => n.gap)).toEqual(["light-straight-back"]);
+    unmount();
+
+    render(<JarvisApp deps={fakeDeps({ intro: true })} />);
+    await user.click(await screen.findByTestId("jv-skip"));
+    expect(screen.getByTestId("jv-notebook")).toHaveTextContent("which way reflected light goes");
+    await user.click(screen.getByTestId("jv-notebook-check"));
+    expect(screen.getByTestId("jv-thread")).toHaveTextContent("Light arrives at a flat mirror 40 degrees");
+    await user.click(screen.getByRole("button", { name: "Leaves 40 degrees from that line, on the other side" }));
+    expect(JSON.parse(window.localStorage.getItem("yt_jarvis_notebook") ?? "[]")[0].rightDays).toHaveLength(1);
+  });
+
+  it("a No keeps nothing, and Forget everything empties the notebook", async () => {
+    const user = userEvent.setup();
+    render(<JarvisApp deps={fakeDeps({ intro: true })} />);
+    await user.click(await screen.findByTestId("jv-skip"));
+    await user.click(screen.getByTestId("jv-card-probe"));
+    await user.click(screen.getByRole("button", { name: "It goes straight back to the torch" }));
+    await user.click(await screen.findByRole("button", { name: "1 metre behind the mirror" }));
+    await user.click(await screen.findByRole("button", { name: "Light changes direction when it goes from water into air" }));
+    await user.click(screen.getByRole("button", { name: "No, don't keep it" }));
+    expect(window.localStorage.getItem("yt_jarvis_notebook")).toBeNull();
+    cleanup();
+    window.localStorage.setItem("yt_jarvis_notebook", JSON.stringify([{ gap: "light-sticks", since: new Date().toISOString().slice(0, 10), seen: new Date().toISOString().slice(0, 10), rightDays: [] }]));
+    render(<JarvisApp deps={fakeDeps({ intro: true })} />);
+    await user.click(await screen.findByTestId("jv-skip"));
+    expect(screen.getByTestId("jv-notebook")).toHaveTextContent("what a mirror does to light");
+    await user.click(screen.getByTestId("jv-notebook-clear"));
+    expect(screen.queryByTestId("jv-notebook")).toBeNull();
+    expect(window.localStorage.getItem("yt_jarvis_notebook")).toBe("[]");
   });
 
   it("a card sends its question, and the cards go away", async () => {

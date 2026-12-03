@@ -47,7 +47,8 @@ import type { Session, SessionEvent } from "@/lib/jarvis/session-types";
 import type { AskResult } from "@/lib/jarvis/ask-types";
 import ProgressTrack from "./ProgressTrack";
 import HomeCards from "./HomeCards";
-import { QUESTIONS, gapOf, gapsFound, summary } from "@/lib/jarvis/probe/light10";
+import { GAPS, QUESTIONS, gapOf, gapsFound, summary, twinFor, type ProbeQuestion } from "@/lib/jarvis/probe/light10";
+import { activeNotes, addNotes, forget, forgetAll, readNotes, recordCheck, type Note } from "@/lib/jarvis/probe/notebook";
 import Starters from "./Starters";
 import { emotionFor, MOOD_MS, SLEEPY_AFTER_MS, type Mood, statusKey } from "@/lib/jarvis/ui/emotion";
 import { applyComfort, readComfort, saveComfort } from "@/lib/comfort";
@@ -69,6 +70,8 @@ type Stage =
   | { k: "focus"; topic: TopicId } // a problem I am stuck on, or my class flow?
   | { k: "class"; topic: TopicId }
   | { k: "idle" }
+  | { k: "remember"; gaps: string[] } // asked once: may Brownie keep these notes on this device?
+  | { k: "warm"; gap: string; q: ProbeQuestion } // the quick check from last time
   | { k: "probe"; q: number } // the three-question "where are you" check on Class 10 light
   | { k: "busy" }
   | { k: "missing"; problem: ParsedProblem }
@@ -151,6 +154,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
   const [converseYes, setConverseYes] = useState(false); // the learner agreed to talk with Brownie's AI (the line under the box says so)
   const [converseAsk, setConverseAsk] = useState<string | null>(null); // the words waiting while the learner answers the AI-conversation notice
   const [liveOffer, setLiveOffer] = useState(false); // the one-time notice before the made-to-order voice is used
+  const [notes, setNotes] = useState<Note[]>([]);
   const probeAnswers = useRef<Record<string, string>>({});
   const [gender, setGender] = useState<VoiceGender>("male"); // which made-to-order voice Brownie speaks in
   const liveRef = useRef<LiveVoice | null>(null); // made when the build turns it on; attached to the speaker only after a yes
@@ -1391,10 +1395,53 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
       tell(QUESTIONS[q + 1].ask);
       return;
     }
-    setStage({ k: "idle" });
     const found = gapsFound(probeAnswers.current);
     vlog("probe-done", `gaps=${found.map((g) => g.id).join(",") || "none"}`);
     tell(summary(probeAnswers.current));
+    if (!found.length) {
+      setStage({ k: "idle" });
+      return;
+    }
+    setStage({ k: "remember", gaps: found.map((g) => g.id) });
+    tell(say("ui.remember.ask"));
+  }
+  const store = () => window.localStorage;
+  useEffect(() => {
+    try {
+      setNotes(activeNotes(readNotes(store()), new Date()));
+    } catch {
+      /* storage blocked: no notebook */
+    }
+  }, []);
+  function keepNotes(gaps: string[]) {
+    setNotes(activeNotes(addNotes(store(), gaps, new Date()), new Date()));
+    setStage({ k: "idle" });
+    tell(say("ui.remember.saved"));
+  }
+  /** One quick question from last time, on the first idea still open. */
+  function startWarm() {
+    for (const n of notes) {
+      const q = twinFor(n.gap);
+      if (!q) continue;
+      setStage({ k: "warm", gap: n.gap, q });
+      tell(`Last time we found something to work on: ${GAPS[n.gap]?.name ?? "an idea"}. One quick question.`);
+      tell(q.ask);
+      return;
+    }
+  }
+  function pickWarm(gap: string, q: ProbeQuestion, optionId: string) {
+    const wrong = q.options.find((o) => o.id === optionId)?.gap; // the gap behind a wrong choice, if any
+    const correct = !wrong;
+    setNotes(activeNotes(recordCheck(store(), gap, correct, new Date()), new Date()));
+    setStage({ k: "idle" });
+    const fix = wrong ? GAPS[wrong]?.fix : "";
+    tell(correct ? `${q.right} That is one step towards sorting it for good.` : `Not quite, and that is okay. ${fix ?? ""}`);
+  }
+  function forgetNote(gap: string) {
+    setNotes(activeNotes(forget(store(), gap), new Date()));
+  }
+  function forgetEverything() {
+    setNotes(activeNotes(forgetAll(store()), new Date()));
   }
 
   function switchMicLang() {
@@ -1497,6 +1544,15 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
   let actions: BarAction[] = [];
   if (stage.k === "welcome") {
     actions = SUBJECTS.map((s) => ({ id: s.id, kind: "choice", label: say(`ui.subject.${s.id}`), onPick: () => pickSubject(s.id) }));
+  } else if (stage.k === "remember") {
+    const gaps = stage.gaps;
+    actions = [
+      { id: "yes", kind: "primary", label: say("ui.remember.yes"), onPick: () => keepNotes(gaps) },
+      { id: "no", kind: "secondary", label: say("ui.remember.no"), onPick: () => { setStage({ k: "idle" }); tell(say("ui.remember.skipped")); } },
+    ];
+  } else if (stage.k === "warm") {
+    const { gap, q } = stage;
+    actions = q.options.map((o) => ({ id: o.id, kind: "choice", label: { key: o.text }, onPick: () => pickWarm(gap, q, o.id) }));
   } else if (stage.k === "probe") {
     const q = stage.q; // the label is the choice's own words: copy() hands back a key it does not know as it is
     actions = QUESTIONS[q].options.map((o) => ({ id: o.id, kind: "choice", label: { key: o.text }, onPick: () => pickProbe(q, o.id) }));
@@ -1924,7 +1980,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
           ) : null}
           <Thread msgs={msgs} thinking={thinking} stream={{ on: voiceReady && streamOk, speaking }} terms={scene3d ? scene3d.parts.filter((p) => partColors[p.id]).map((p) => ({ word: copy(p.label), color: partColors[p.id]! })) : undefined} emotion={faceEmotion} />
           {stage.k === "lesson" && session?.chips.length ? <Chips chips={session.chips} /> : null}
-          {deps.intro && introDone && stage.k === "welcome" ? <HomeCards onAsk={submit} onProbe={startProbe} /> : null}
+          {deps.intro && introDone && stage.k === "welcome" ? <HomeCards onAsk={submit} onProbe={startProbe} notebook={{ items: notes.map((n) => ({ gap: n.gap, text: GAPS[n.gap]?.name ?? n.gap })), onCheck: startWarm, onForget: forgetNote, onForgetAll: forgetEverything }} /> : null}
           <ActionBar
             ref={quickRef}
             actions={actions.map((a) => ({

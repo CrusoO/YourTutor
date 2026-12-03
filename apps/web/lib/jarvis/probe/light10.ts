@@ -15,6 +15,8 @@ export interface ProbeQuestion {
   options: ProbeOption[];
   /** Said after a right answer. */
   right: string;
+  /** Another question on the same idea in a different setting, for the quick check next time. */
+  twin?: ProbeQuestion;
 }
 export interface Gap {
   id: string;
@@ -66,6 +68,16 @@ export const QUESTIONS: ProbeQuestion[] = [
       { id: "b", text: "It goes straight back to the torch", gap: "light-straight-back" },
       { id: "c", text: "It sticks to the mirror and spreads out", gap: "light-sticks" },
     ],
+    twin: {
+      id: "reflect2",
+      ask: "Light arrives at a flat mirror 40 degrees from the straight line standing up from it. What does the reflected light do?",
+      right: "Yes. It leaves 40 degrees from that line, on the other side.",
+      options: [
+        { id: "a", text: "Leaves 40 degrees from that line, on the other side" },
+        { id: "b", text: "Goes back along the path it came", gap: "light-straight-back" },
+        { id: "c", text: "Stays on the mirror's surface", gap: "light-sticks" },
+      ],
+    },
   },
   {
     id: "image",
@@ -76,6 +88,16 @@ export const QUESTIONS: ProbeQuestion[] = [
       { id: "b", text: "On the surface of the mirror", gap: "image-on-surface" },
       { id: "c", text: "2 metres behind the mirror", gap: "image-double-distance" },
     ],
+    twin: {
+      id: "image2",
+      ask: "You stand 2 metres from a flat mirror. How far are you from your image?",
+      right: "Right. Your image is 2 metres behind the glass, so it is 4 metres from you.",
+      options: [
+        { id: "a", text: "4 metres" },
+        { id: "b", text: "2 metres", gap: "image-on-surface" },
+        { id: "c", text: "6 metres", gap: "image-double-distance" },
+      ],
+    },
   },
   {
     id: "bent",
@@ -86,6 +108,16 @@ export const QUESTIONS: ProbeQuestion[] = [
       { id: "b", text: "The water really bends the pencil", gap: "object-really-bends" },
       { id: "c", text: "The water magnifies the pencil", gap: "water-magnifies" },
     ],
+    twin: {
+      id: "bent2",
+      ask: "A straw in a glass of water looks broken at the water line. What is really happening?",
+      right: "Yes. The straw is fine; the light changes direction.",
+      options: [
+        { id: "a", text: "Light changes direction between the water and the air" },
+        { id: "b", text: "The straw really is bent by the water", gap: "object-really-bends" },
+        { id: "c", text: "The water makes the straw look bigger", gap: "water-magnifies" },
+      ],
+    },
   },
 ];
 
@@ -116,4 +148,12 @@ export function summary(answers: Record<string, string>): string {
   const names = gaps.map((g) => g.name);
   const list = names.length === 1 ? names[0] : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
   return `Good, now I know where to start. The thing to fix first is ${list}. That is quite normal, and it is quick to put right.`;
+}
+
+/** The other-setting question for a gap, used for the quick check next time. */
+export function twinFor(gapId: string): ProbeQuestion | null {
+  for (const q of QUESTIONS) {
+    if (q.options.some((o) => o.gap === gapId)) return q.twin ?? null;
+  }
+  return null;
 }

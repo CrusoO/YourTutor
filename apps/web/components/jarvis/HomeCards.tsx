@@ -10,6 +10,8 @@ export interface HomeCardsProps {
   onAsk: (text: string) => void;
   /** A short check of what the learner already knows (Class 10 light). Left out when not given. */
   onProbe?: () => void;
+  /** What Brownie was allowed to keep on this device. Shown in full, each note can be deleted. */
+  notebook?: { items: { gap: string; text: string }[]; onCheck: () => void; onForget: (gap: string) => void; onForgetAll: () => void } | null;
 }
 
 function Icon({ name }: { name: "mic" | "cube" | "pencil" }) {
@@ -34,7 +36,7 @@ function Icon({ name }: { name: "mic" | "cube" | "pencil" }) {
   );
 }
 
-export default function HomeCards({ onAsk, onProbe }: HomeCardsProps) {
+export default function HomeCards({ onAsk, onProbe, notebook }: HomeCardsProps) {
   return (
     <section className="jv-cards" aria-label={copy({ key: "ui.cards.label" })} data-testid="jv-cards">
       <ul>
@@ -68,6 +70,30 @@ export default function HomeCards({ onAsk, onProbe }: HomeCardsProps) {
           </li>
         ) : null}
       </ul>
+      {notebook && notebook.items.length ? (
+        <div className="jv-notebook" data-testid="jv-notebook">
+          <h3>{copy({ key: "ui.notebook.title" })}</h3>
+          <p>{copy({ key: "ui.notebook.sub" })}</p>
+          <div className="jv-notes">
+            {notebook.items.map((n) => (
+              <div className="jv-note" key={n.gap}>
+                <span>{n.text}</span>
+                <button type="button" className="jv-btn sec" onClick={() => notebook.onForget(n.gap)} aria-label={copy({ key: "ui.notebook.forget" }) + ": " + n.text}>
+                  {copy({ key: "ui.notebook.forget" })}
+                </button>
+              </div>
+            ))}
+          </div>
+          <div className="jv-acts">
+            <button type="button" className="jv-btn pri" onClick={notebook.onCheck} data-testid="jv-notebook-check">
+              {copy({ key: "ui.notebook.check" })}
+            </button>
+            <button type="button" className="jv-btn sec" onClick={notebook.onForgetAll} data-testid="jv-notebook-clear">
+              {copy({ key: "ui.notebook.clear" })}
+            </button>
+          </div>
+        </div>
+      ) : null}
     </section>
   );
 }
