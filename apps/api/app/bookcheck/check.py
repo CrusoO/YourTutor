@@ -6,6 +6,7 @@ Verdicts: agree | not_found | possible_conflict | needs_human. Reasons:
   key_terms_not_in_book  the correct answer's content words are not in the best-matching passages
   distractor_also_stated a wrong option's words sit with the question's terms in one book passage
   numeric_answer         the answer is a bare number; only the constants check could apply
+  number_not_in_book     a number in our claim (year, count) is not in the passages with its words
   nothing_checkable      no check could be run
 Limits: this is word matching, not understanding. Paraphrase, synonyms, tables, diagrams and
 formulas laid out in several lines will give not_found or needs_human. Treat verdicts as a
@@ -144,11 +145,15 @@ def check_item(
     book_facts: list[dict[str, Any]],
     coverage: dict[str, Any] | None,
     chapter_of: dict[str, str],
+    book_scopes: dict[str, tuple[str, int, int]] | None = None,
 ) -> dict[str, Any]:
     reasons: list[str] = []
     passed = False
     evidence: Passage | None = None
-    scope, absent = _scope_for(item, coverage, chapter_of)
+    if item.book_file and book_scopes and item.book_file in book_scopes:
+        scope, absent = book_scopes[item.book_file], False  # we were told which book file to read
+    else:
+        scope, absent = _scope_for(item, coverage, chapter_of)
     stem_terms = content_words(item.stem)
     answer_terms = content_words(item.correct)
 
@@ -171,6 +176,16 @@ def check_item(
                 passed = True
         elif answer_terms:
             reasons.append("numeric_answer")
+        if item.kind == "fact":
+            # a claim with a year or a count: the number must sit in the passages with its words
+            numbers = [t for t in words(item.stem) if t.isdigit() and len(t) >= 2]
+            carried = {t for p in hits for t in p[2]}
+            if (
+                numbers
+                and "key_terms_not_in_book" not in reasons
+                and any(n not in carried for n in numbers)
+            ):
+                reasons.append("number_not_in_book")
         stem_hits = searcher.top(stem_terms, scope) if stem_terms else []
         correct_set = {stem(t) for t in answer_terms}
         for wrong in item.wrong:
@@ -190,7 +205,7 @@ def check_item(
     if conflict_found:
         reasons.append("distractor_also_stated")
 
-    hard = {"constant_mismatch", "distractor_also_stated"}
+    hard = {"constant_mismatch", "distractor_also_stated", "number_not_in_book"}
     if hard & set(reasons):
         verdict = "possible_conflict"
     elif {"topic_absent", "key_terms_not_in_book"} & set(reasons):
@@ -203,6 +218,7 @@ def check_item(
             reasons.append("nothing_checkable")
     row: dict[str, Any] = {
         "item_id": item.id,
+        "kind": item.kind,
         "topic": item.topic,
         "verdict": verdict,
         "reason": reasons[0] if reasons else "ok",
@@ -226,9 +242,10 @@ def run_check(
     coverage = read_json(settings.out_dir / "coverage" / f"{grade}-{subject}.json")
     searcher = Searcher(build_passages(settings, books))
     facts = book_consts(settings, books)
+    book_scopes = {Path(b.file).name: (b.sha, 1, b.pages) for b in books}
     rows = []
     for item in items:
-        row = check_item(item, searcher, facts, coverage, chapter_of)
+        row = check_item(item, searcher, facts, coverage, chapter_of, book_scopes)
         row.update({"class": grade, "subject": subject})
         rows.append(row)
     write_jsonl(settings.out_dir / "findings" / f"{grade}-{subject}.jsonl", rows)

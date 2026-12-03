@@ -24,6 +24,8 @@ class OurItem:
     correct: str
     wrong: list[str]
     texts: dict[str, str] = field(default_factory=dict)  # field name -> text, for the copy check
+    kind: str = "item"  # "item", or "fact" for one of our own claims (see load_claims)
+    book_file: str = ""  # a claim may name the one book file (a pointer, not text) to search
 
 
 @dataclass
@@ -136,8 +138,42 @@ def _compiled_item(path: Path) -> list[OurItem]:
     ]
 
 
+def load_claims(content_root: Path, grade: int, subject: str) -> list[OurItem]:
+    """Our own fact layer: `<root>/cbse/<class>/<subject>/facts/*.yaml`, one short claim per
+    entry, in our words. A claim is read as an item whose stem and answer are the claim itself,
+    so the same comparison and the same copy detector cover it."""
+    folder = content_root / BOARD_DIR / str(grade) / subject / "facts"
+    claims: list[OurItem] = []
+    for path in sorted(folder.glob("*.yaml")) if folder.is_dir() else []:
+        data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+        chapter = str(data.get("chapter", ""))
+        book_file = str(data.get("book_file", ""))
+        for raw in data.get("facts", []) or []:
+            text = _en(raw.get("claim"))
+            if not text:
+                continue
+            claims.append(
+                OurItem(
+                    id=str(raw.get("id") or f"{path.stem}#{len(claims) + 1}"),
+                    topic=str(raw.get("topic", "")),
+                    chapter=chapter,
+                    stem=text,
+                    correct=text,
+                    wrong=[],
+                    texts={"claim": text},
+                    kind="fact",
+                    book_file=str(raw.get("book_file") or book_file),
+                )
+            )
+    return claims
+
+
 def load_items(content_root: Path, grade: int, subject: str, which: str = "all") -> list[OurItem]:
     items: list[OurItem] = []
+    if which in ("claims", "all"):
+        items.extend(load_claims(content_root, grade, subject))
+    if which == "claims":
+        return items
     if which in ("drafts", "all"):
         folder = content_root / "authoring" / "drafts" / str(grade) / subject
         for path in sorted(folder.glob("*.yaml")) if folder.is_dir() else []:
@@ -150,9 +186,13 @@ def load_items(content_root: Path, grade: int, subject: str, which: str = "all")
 
 
 def discover_scopes(content_root: Path) -> list[tuple[int, str]]:
-    """(class, subject) pairs that have drafts or compiled items."""
+    """(class, subject) pairs that have drafts, compiled items or facts."""
     found: set[tuple[int, str]] = set()
-    for pattern in ("authoring/drafts/*/*/*.yaml", f"{BOARD_DIR}/*/*/items/**/*.yaml"):
+    for pattern in (
+        "authoring/drafts/*/*/*.yaml",
+        f"{BOARD_DIR}/*/*/items/**/*.yaml",
+        f"{BOARD_DIR}/*/*/facts/*.yaml",
+    ):
         for path in content_root.glob(pattern):
             parts = path.relative_to(content_root).parts
             grade_index = 2 if parts[0] == "authoring" else 1

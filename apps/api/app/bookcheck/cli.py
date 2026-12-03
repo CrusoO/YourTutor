@@ -41,7 +41,12 @@ def _parser() -> argparse.ArgumentParser:
     scope(cov, True)
     chk = sub.add_parser("check", help="compare our items with the books")
     scope(chk, True)
-    chk.add_argument("--items", choices=("drafts", "compiled", "all"), default="all")
+    chk.add_argument("--items", choices=("drafts", "compiled", "claims", "all"), default="all")
+    clm = sub.add_parser(
+        "claims",
+        help="compare OUR fact layer (content/cbse/<class>/<subject>/facts) with the books",
+    )
+    scope(clm, True)
     ovl = sub.add_parser("overlap", help="copy detector (exit 1 when a copy is found)")
     scope(ovl, False)
     ovl.add_argument("--n", type=int, default=overlap.DEFAULT_N)
@@ -144,6 +149,8 @@ def main(argv: list[str] | None = None) -> int:
                 )
             case "check":
                 _check(settings, root, args.grade, args.subject, args.items)
+            case "claims":
+                _check(settings, root, args.grade, args.subject, "claims")
             case "overlap":
                 if args.grade and args.subject:
                     scopes = [(args.grade, args.subject)]

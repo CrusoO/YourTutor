@@ -1,0 +1,96 @@
+# Brownie's own fact layer for Class 9 biology, chapter "The fundamental unit of life".
+# One claim per entry, in our own words, never copied from a book. `status: draft` until a person
+# has read the claim against the textbook and approved it. Check with:
+#   python -m app.bookcheck claims --class 9 --subject biology
+# (the textbook text stays in a private folder outside the repository; only our ids and a verdict come back)
+chapter: fundamental_unit_of_life
+book_file: 02_iesc102.pdf  # which book file holds this chapter (a pointer only; the text stays outside the repo)
+facts:
+  # --- discovery of the cell and the cell theory
+  - id: bio9-cell-hooke
+    topic: cell_discovery
+    claim: "In 1665 Robert Hooke looked at a thin slice of cork through a simple microscope and saw many tiny box-like compartments, which he called cells."
+  - id: bio9-cell-leeuwenhoek
+    topic: cell_discovery
+    claim: "Anton van Leeuwenhoek was the first person to see living single cells, in pond water, in 1674."
+  - id: bio9-cell-brown-nucleus
+    topic: cell_discovery
+    claim: "Robert Brown discovered the nucleus of the cell in 1831."
+  - id: bio9-cell-purkinje
+    topic: cell_discovery
+    claim: "In 1839 Purkinje used the word protoplasm for the living fluid material inside a cell."
+  - id: bio9-cell-theory
+    topic: cell_discovery
+    claim: "Matthias Schleiden in 1838 and Theodor Schwann in 1839 put forward the cell theory: all plants and animals are made of cells, and the cell is the basic unit of life."
+  - id: bio9-cell-virchow
+    topic: cell_discovery
+    claim: "Rudolf Virchow added in 1855 that every new cell comes from a cell that already exists."
+  - id: bio9-cell-unit
+    topic: cell_discovery
+    claim: "A cell is the smallest part of a living thing that can carry out the activities of life, so it is called the structural and functional unit of life."
+  - id: bio9-unicellular-multicellular
+    topic: cell_discovery
+    claim: "Amoeba, Paramecium and bacteria are single cells, while a human body or a tree is made of very many cells working together."
+  # --- cell organelles
+  - id: bio9-membrane-boundary
+    topic: cell_organelles
+    claim: "Every cell is wrapped in a thin plasma membrane that separates the inside of the cell from its surroundings."
+  - id: bio9-nucleus-membrane
+    topic: cell_organelles
+    claim: "The nucleus is enclosed by a double-layered nuclear membrane with tiny pores through which materials pass between the nucleus and the cytoplasm."
+  - id: bio9-nucleus-chromosomes
+    topic: cell_organelles
+    claim: "Inside the nucleus are thread-like chromosomes, made of DNA and protein, that carry the instructions for passing features from parents to their young."
+  - id: bio9-nucleus-role
+    topic: cell_organelles
+    claim: "The nucleus directs the activities of the cell and is needed when a cell divides to make new cells."
+  - id: bio9-prokaryote-eukaryote
+    topic: cell_organelles
+    claim: "A prokaryotic cell has no nuclear membrane, so its genetic material lies open in a region called the nucleoid, while a eukaryotic cell has a true nucleus bounded by a membrane."
+  - id: bio9-cytoplasm
+    topic: cell_organelles
+    claim: "The cytoplasm is the jelly-like fluid between the plasma membrane and the nucleus, and the organelles float in it."
+  - id: bio9-er
+    topic: cell_organelles
+    claim: "The endoplasmic reticulum is a network of membrane-covered tubes and sheets; the rough kind has ribosomes on it and the smooth kind helps make fats and lipids."
+  - id: bio9-ribosomes
+    topic: cell_organelles
+    claim: "Ribosomes are tiny particles on which the cell builds proteins."
+  - id: bio9-golgi
+    topic: cell_organelles
+    claim: "The Golgi apparatus stores, changes and packs substances made in the cell and sends them to where they are needed."
+  - id: bio9-lysosomes
+    topic: cell_organelles
+    claim: "Lysosomes are small sacs of digestive enzymes that break down worn-out cell parts and foreign material, so they act as the waste disposal system of the cell."
+  - id: bio9-mitochondria
+    topic: cell_organelles
+    claim: "Mitochondria release energy from food in the form of ATP, which is why they are called the powerhouses of the cell; each one has two membranes and its own DNA."
+  - id: bio9-plastids
+    topic: cell_organelles
+    claim: "Plastids are found only in plant cells, and the green ones, chloroplasts, hold chlorophyll and carry out photosynthesis."
+  - id: bio9-vacuoles
+    topic: cell_organelles
+    claim: "Vacuoles are storage sacs for water, food and waste; a plant cell usually has one large central vacuole, while an animal cell has only small ones."
+  - id: bio9-cell-wall
+    topic: cell_organelles
+    claim: "A plant cell has a rigid cell wall made mainly of cellulose outside its plasma membrane, which gives it strength and keeps it from bursting when it takes in water."
+  # --- plasma membrane and transport
+  - id: bio9-membrane-selective
+    topic: plasma_membrane_transport
+    claim: "The plasma membrane lets some substances pass and keeps others out, so it is called selectively permeable."
+  - id: bio9-diffusion
+    topic: plasma_membrane_transport
+    claim: "Diffusion is the spreading of a substance from where there is more of it to where there is less, as oxygen and carbon dioxide move into and out of a cell."
+  - id: bio9-osmosis
+    topic: plasma_membrane_transport
+    claim: "Osmosis is the movement of water through a selectively permeable membrane from the side where water is more plentiful to the side where it is less plentiful."
+  - id: bio9-tonicity
+    topic: plasma_membrane_transport
+    claim: "A cell placed in a more dilute solution takes in water and swells, in a more concentrated solution it loses water and shrinks, and in a solution of equal strength there is no overall movement of water."
+  # --- plant cells and animal cells
+  - id: bio9-plant-vs-animal
+    topic: plant_vs_animal_cells
+    claim: "Plant cells have a cell wall, plastids and usually a large vacuole; animal cells have no cell wall and no plastids."
+  - id: bio9-organelles-membrane-bound
+    topic: plant_vs_animal_cells
+    claim: "In plant and animal cells alike, organelles such as the nucleus, mitochondria and Golgi apparatus are each enclosed by their own membrane, which keeps their different jobs apart."
