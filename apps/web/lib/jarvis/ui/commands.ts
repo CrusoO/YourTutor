@@ -48,6 +48,13 @@ const RULES: Array<[RegExp, ScreenCommand]> = [
   [rule(`(?:make|keep|hold|freeze|lock) ${THE}${MODEL}(?: still| steady| stable| fixed| frozen)`), { t: "view", op: "spin_off" }],
   [rule(`(?:freeze|stop) ${THE}${MODEL}`), { t: "view", op: "spin_off" }],
   [rule(`(?:do not|dont|don t|do nt|no) (?:rotate|spin|move|turn)(?: ${THE}${MODEL})?`), { t: "view", op: "spin_off" }],
+  // a quarter-turn to one side, or tipped to see the top or the underside (a direction is always said, so a bare "turn it" still means spin)
+  [rule(`(?:turn|rotate|swing|move|spin|show) ${THE}${MODEL}?(?: a bit| a little| around)?(?: to)?(?: the)? ?left`), { t: "view", op: "turn_left" }],
+  [rule(`(?:turn|rotate|swing|move|spin|show) ${THE}${MODEL}?(?: a bit| a little| around)?(?: to)?(?: the)? ?right`), { t: "view", op: "turn_right" }],
+  [rule(`(?:tilt|tip|lean|turn|rotate) ${THE}${MODEL}?(?: a bit| a little)? ?(?:up|upward|upwards)(?: a bit| a little)?`), { t: "view", op: "tilt_up" }],
+  [rule(`(?:tilt|tip|lean|turn|rotate) ${THE}${MODEL}?(?: a bit| a little)? ?(?:down|downward|downwards)(?: a bit| a little)?`), { t: "view", op: "tilt_down" }],
+  [rule(`(?:show|let me see|look at)(?: me)? ${THE}${MODEL}? ?(?:from )?(?:the )?(?:above|top|from above)`), { t: "view", op: "tilt_down" }],
+  [rule(`(?:show|let me see|look at)(?: me)? ${THE}${MODEL}? ?(?:from )?(?:the )?(?:below|bottom|underneath|underside|from below)`), { t: "view", op: "tilt_up" }],
   [rule(`(?:start|resume|begin|let it|make it) ${THE}${SPIN}`), { t: "view", op: "spin_on" }],
   [rule(`(?:spin|rotate|turn) ${THE}${MODEL}`), { t: "view", op: "spin_on" }],
   [rule(`(?:zoom in|come closer|closer|bigger|make it bigger|enlarge(?: it)?)`), { t: "view", op: "zoom_in" }],
