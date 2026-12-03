@@ -37,7 +37,7 @@ import { buildDragMap } from "@/lib/jarvis/ui/drag";
 import { Listener, listenSupported, type ListenError, type MicEngine } from "@/lib/jarvis/ui/listen";
 import { DOWNLOAD_MB_ASR, LocalListener, localAsrCapable } from "@/lib/jarvis/ui/local-listen";
 import { DOWNLOAD_MB, neuralCapable, type NeuralState } from "@/lib/jarvis/ui/neural";
-import { CONVERSE_KEY, LIVE_VOICE_KEY, LOCAL_LISTEN_KEY, MIC_LANG_KEY, MIC_OK_KEY, NEURAL_KEY, PACE_KEY, readChoice, readFlag, SLOW_RATE, TUTOR_ON_KEY, VOICE_KEY, writeFlag } from "@/lib/jarvis/ui/prefs";
+import { CONVERSE_KEY, LIVE_VOICE_KEY, LOCAL_LISTEN_KEY, MIC_LANG_KEY, MIC_OK_KEY, NEURAL_KEY, PACE_KEY, readChoice, readFlag, readGender, SLOW_RATE, TUTOR_ON_KEY, VOICE_KEY, writeFlag, writeGender, type VoiceGender } from "@/lib/jarvis/ui/prefs";
 import { LessonRunner } from "@/lib/jarvis/ui/runner";
 import { Speaker } from "@/lib/jarvis/ui/speech";
 import type { JarvisDeps } from "@/lib/jarvis/ui/deps";
@@ -149,6 +149,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
   const [converseYes, setConverseYes] = useState(false); // the learner agreed to talk with Brownie's AI (the line under the box says so)
   const [converseAsk, setConverseAsk] = useState<string | null>(null); // the words waiting while the learner answers the AI-conversation notice
   const [liveOffer, setLiveOffer] = useState(false); // the one-time notice before the made-to-order voice is used
+  const [gender, setGender] = useState<VoiceGender>("male"); // which made-to-order voice Brownie speaks in
   const liveRef = useRef<LiveVoice | null>(null); // made when the build turns it on; attached to the speaker only after a yes
   const neuralWanted = useRef(false); // this device can run it and the switch is on
   const [sending, setSending] = useState(false);
@@ -285,6 +286,9 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
       };
       liveRef.current = new LiveVoice(httpFetchAudio(send), { monthlyChars: liveBudget, store });
       const chosen = readChoice(LIVE_VOICE_KEY);
+      const g = readGender();
+      if (g) liveRef.current.setVoice(g);
+      setGender(g ?? "male");
       startVoiceDebug({ canSpeak, voiceFlag: readFlag(VOICE_KEY, true), liveChoice: String(chosen), liveBudget, converseChoice: String(readChoice(CONVERSE_KEY)) });
       if (chosen === true) speaker.useLive(liveRef.current);
       else if (chosen === null) {
@@ -1356,6 +1360,17 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
   }
 
   /** English or Hindi: the engine listens for one language at a time, and Hindi spoken to an English engine comes out as the wrong words. */
+  /** Pick Brownie's voice: a woman's or a man's. Says one short line so the learner hears it at once. */
+  function chooseGender(g: VoiceGender, sample: boolean) {
+    writeGender(g);
+    setGender(g);
+    liveRef.current?.setVoice(g);
+    if (sample) {
+      speaker.stop();
+      speaker.say(copy(say("ui.voice.pick.sample")));
+    }
+  }
+
   function switchMicLang() {
     const next = micLang === "en" ? "hi" : "en";
     setMicLang(next);
@@ -1986,10 +2001,16 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
               <div className="jv-notice" role="group" aria-label={copy(say("ui.live.notice.label"))} data-testid="jv-live-notice">
                 <p>{copy(say("ui.live.notice"))}</p>
                 <div className="jv-acts">
+                  {(["female", "male"] as const).map((g) => (
                   <button
+                    key={g}
                     type="button"
                     className="jv-btn pri"
+                    data-testid={`jv-live-yes-${g}`}
                     onClick={() => {
+                      writeGender(g);
+                      setGender(g);
+                      liveRef.current?.setVoice(g);
                       writeFlag(LIVE_VOICE_KEY, true);
                       vlog("voice-notice", "answered yes");
                       setLiveOffer(false);
@@ -2000,8 +2021,9 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
                       if (missed) speaker.say(missed);
                     }}
                   >
-                    {copy(say("ui.live.yes"))}
+                    {copy(say(g === "female" ? "ui.live.yes.female" : "ui.live.yes.male"))}
                   </button>
+                  ))}
                   <button
                     type="button"
                     className="jv-btn sec"
@@ -2087,6 +2109,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
               value={draft}
               onChange={onDraft}
               onSubmit={submit}
+              voicePick={liveRef.current && readChoice(LIVE_VOICE_KEY) === true && !liveOffer ? { gender, onToggle: () => chooseGender(gender === "female" ? "male" : "female", true) } : null}
               mic={micReady ? { listening, sending, onToggle: toggleMic, paused: talkRef.current && !listening && speaking, lang: micLang, onLang: switchMicLang } : null}
               voiceOff={voiceReady && !voice ? { onTurnOn: () => setVoiceReplies(true) } : null}
             />

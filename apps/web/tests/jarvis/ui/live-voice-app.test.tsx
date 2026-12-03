@@ -48,9 +48,25 @@ describe("the notice before the made-to-order voice", () => {
     expect(notice).toHaveTextContent("never anything you type");
     expect(notice).toHaveTextContent("sent over the internet to a speech service");
     expect(notice).toHaveTextContent("under 18");
-    await user.click(within(notice).getByRole("button", { name: "Yes, turn it on" }));
+    await user.click(within(notice).getByRole("button", { name: "Yes, a man's voice" }));
     expect(screen.queryByTestId("jv-live-notice")).toBeNull();
     expect(window.localStorage.getItem("yt_jarvis_live_voice")).toBe("1");
+  });
+
+  it("lets the learner pick a woman's voice at the start, remembers it, and can switch later", async () => {
+    stubDevice();
+    vi.stubEnv("NEXT_PUBLIC_LIVE_VOICE", "1");
+    vi.stubEnv("NEXT_PUBLIC_LIVE_VOICE_MONTHLY_CHARS", "1000");
+    const user = userEvent.setup();
+    render(<JarvisApp deps={fakeDeps()} />);
+    const notice = await screen.findByTestId("jv-live-notice");
+    await user.click(within(notice).getByRole("button", { name: "Yes, a woman's voice" }));
+    expect(window.localStorage.getItem("yt_jarvis_voice_gender")).toBe("female");
+    const pick = await screen.findByTestId("jv-voicepick");
+    expect(pick).toHaveTextContent("Voice: woman");
+    await user.click(pick);
+    expect(window.localStorage.getItem("yt_jarvis_voice_gender")).toBe("male");
+    expect(screen.getByTestId("jv-voicepick")).toHaveTextContent("Voice: man");
   });
 
   it("No thanks is remembered: nothing at the start, but when Brownie would be silent she asks once more, then not again this visit", async () => {
@@ -92,7 +108,7 @@ describe("the welcome and the live voice", () => {
     const notice = await screen.findByTestId("jv-live-notice");
     await new Promise((r) => setTimeout(r, 300));
     expect(asked).toEqual([]); // nothing is sent before the choice
-    await user.click(within(notice).getByRole("button", { name: "Yes, turn it on" }));
+    await user.click(within(notice).getByRole("button", { name: "Yes, a man's voice" }));
     await vi.waitFor(() => expect(asked.length).toBeGreaterThan(0), { timeout: 5000 });
     expect(asked[0]).toContain("Brownie");
   });

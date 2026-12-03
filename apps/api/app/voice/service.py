@@ -117,6 +117,7 @@ class VoiceService:
         inr_per_10k_chars: float,
         model: str,
         speaker: str,
+        speaker_female: str | None = None,
         ledger: SpendLedger,
         cache_dir: Path,
         post: PostFn = sarvam_post,
@@ -129,6 +130,7 @@ class VoiceService:
         )
         self.model = model
         self.speaker = speaker
+        self.speaker_female = speaker_female or speaker
         self.temperature = temperature  # low = one steady voice (the default varies line to line)
         self.ledger = ledger
         self.cache_dir = cache_dir
@@ -139,7 +141,7 @@ class VoiceService:
     def enabled(self) -> bool:
         return bool(self.api_key) and self.limit_chars > 0
 
-    def speak(self, text: str, lang: str) -> bytes:
+    def speak(self, text: str, lang: str, voice: str | None = None) -> bytes:
         if not self.enabled:
             raise VoiceUnavailable("off")
         code = LANGUAGE_CODES.get(lang.lower().split("-")[0])
@@ -148,7 +150,8 @@ class VoiceService:
         clean = scrub(text)[:MAX_CHARS]
         if not clean:
             raise VoiceUnavailable("empty")
-        ident = f"{self.model}|{self.speaker}|{self.temperature}|{code}|{clean}"
+        speaker = self.speaker_female if voice == "female" else self.speaker
+        ident = f"{self.model}|{speaker}|{self.temperature}|{code}|{clean}"
         key = hashlib.sha256(ident.encode()).hexdigest()
         cached = self.cache_dir / f"{key}.wav"
         if cached.exists():
@@ -158,7 +161,7 @@ class VoiceService:
         body: dict[str, object] = {
             "text": clean,
             "language_code": code,
-            "speaker": self.speaker,
+            "speaker": speaker,
             "model": self.model,
             "temperature": self.temperature,
         }

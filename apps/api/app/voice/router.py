@@ -8,7 +8,7 @@ from __future__ import annotations
 import time
 from functools import lru_cache
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Header, HTTPException, Response
 from pydantic import BaseModel, ConfigDict, Field
@@ -28,6 +28,7 @@ class SpeakIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
     text: str = Field(min_length=1, max_length=MAX_CHARS)
     lang: str = Field(default="en", min_length=2, max_length=8)
+    voice: Literal["male", "female"] | None = None  # the learner's choice; none = the default voice
 
 
 @lru_cache(maxsize=1)
@@ -39,6 +40,7 @@ def _service() -> VoiceService:
         inr_per_10k_chars=settings.voice_inr_per_10k_chars,
         model=settings.voice_model,
         speaker=settings.voice_speaker,
+        speaker_female=settings.voice_speaker_female,
         temperature=settings.voice_temperature,
         ledger=SpendLedger(base / "budget.json"),
         cache_dir=base / "cache",
@@ -119,7 +121,7 @@ def speak(
     started = time.monotonic()
     log = get_debug_log()
     try:
-        audio = get_service().speak(body.text, body.lang)
+        audio = get_service().speak(body.text, body.lang, body.voice)
     except VoiceUnavailable as exc:
         # 204: nothing to play. The page stays silent. The reason is a word, never the text.
         log.write(

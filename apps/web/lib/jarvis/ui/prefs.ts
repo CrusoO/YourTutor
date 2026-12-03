@@ -19,6 +19,24 @@ export const MIC_OK_KEY = "yt_jarvis_mic_ok";
 /** The answer to the notice about the made-to-order voice: "1" Yes, "0" No thanks. Unset until chosen. */
 export const LIVE_VOICE_KEY = "yt_jarvis_live_voice";
 /** The answer to the notice about talking with Brownie's AI: "1" Yes, "0" No thanks. Unset until chosen. */
+/** Which voice the learner picked for Brownie: "female" or "male". Kept on the device only. */
+export const VOICE_GENDER_KEY = "yt_jarvis_voice_gender";
+export type VoiceGender = "female" | "male";
+export function readGender(): VoiceGender | null {
+  try {
+    const v = window.localStorage.getItem(VOICE_GENDER_KEY);
+    return v === "female" || v === "male" ? v : null;
+  } catch {
+    return null;
+  }
+}
+export function writeGender(g: VoiceGender): void {
+  try {
+    window.localStorage.setItem(VOICE_GENDER_KEY, g);
+  } catch {
+    /* storage blocked: the choice then lasts this visit */
+  }
+}
 export const CONVERSE_KEY = "yt_jarvis_converse";
 
 export function readFlag(key: string, fallback: boolean): boolean {

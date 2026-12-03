@@ -31,6 +31,7 @@ def make(tmp_path: Path, fake: Fake, *, key: str = "k", inr: float = 1000) -> Vo
         inr_per_10k_chars=30,
         model="bulbul:v3",
         speaker="shubh",
+        speaker_female="ritu",
         ledger=SpendLedger(tmp_path / "budget.json"),
         cache_dir=tmp_path / "cache",
         post=fake,
@@ -102,3 +103,13 @@ def test_a_language_the_vendor_lacks_stays_silent(tmp_path: Path) -> None:
     with pytest.raises(VoiceUnavailable) as e:
         make(tmp_path, Fake()).speak("नमस्ते", "ne")
     assert e.value.reason == "language"
+
+
+def test_male_or_female_voice_choice_is_cached_apart(tmp_path: Path) -> None:
+    fake = Fake()
+    svc = make(tmp_path, fake)
+    svc.speak("Good try.", "en")  # no choice: the default voice
+    svc.speak("Good try.", "en", "female")
+    svc.speak("Good try.", "en", "female")  # cached
+    svc.speak("Good try.", "en", "male")  # same as the default, cached
+    assert [c["speaker"] for c in fake.calls] == ["shubh", "ritu"]

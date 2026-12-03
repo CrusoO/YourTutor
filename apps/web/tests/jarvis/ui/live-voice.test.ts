@@ -8,7 +8,7 @@ const memory = (): BudgetStore => {
   return { get: (k) => m.get(k) ?? null, set: (k, v) => void m.set(k, v) };
 };
 const blob = () => new Blob(["x"]);
-const make = (fetchAudio: (t: string, l: string) => Promise<Blob>, monthlyChars = 1000, store = memory()) =>
+const make = (fetchAudio: (t: string, l: string, v?: "female" | "male") => Promise<Blob>, monthlyChars = 1000, store = memory()) =>
   new LiveVoice(fetchAudio, { monthlyChars, store, makeUrl: () => `blob:${Math.random()}`, now: () => new Date("2026-12-02T10:00:00Z") });
 
 describe("scrubForVoice", () => {
@@ -61,7 +61,7 @@ describe("LiveVoice", () => {
     const fetchAudio = vi.fn(async () => blob());
     const v = make(fetchAudio);
     await v.url("Mail a@b.com now.", "en");
-    expect(fetchAudio).toHaveBeenCalledWith("Mail now.", "en");
+    expect(fetchAudio).toHaveBeenCalledWith("Mail now.", "en", "male");
   });
   it("keys a sentence by language and text", () => {
     expect(sentenceKey("en", "a")).not.toBe(sentenceKey("hi", "a"));
@@ -69,18 +69,30 @@ describe("LiveVoice", () => {
   });
 });
 
+describe("the learner's choice of voice", () => {
+  it("asks the service for the chosen voice and keeps each voice's sentences apart", async () => {
+    const fetchAudio = vi.fn(async () => blob());
+    const v = make(fetchAudio);
+    await v.url("Hello there.", "en");
+    v.setVoice("female");
+    await v.url("Hello there.", "en");
+    await v.url("Hello there.", "en"); // already made in this voice
+    expect(fetchAudio.mock.calls.map((c) => (c as unknown[])[2])).toEqual(["male", "female"]);
+  });
+});
+
 describe("httpFetchAudio", () => {
   it("posts the sentence as JSON with a JSON content type to /voice/speak", async () => {
     const send = vi.fn(async () => new Response(new Blob(["x"]), { status: 200 }));
-    await httpFetchAudio(send)("Good try.", "en");
+    await httpFetchAudio(send)("Good try.", "en", "female");
     const [path, init] = send.mock.calls[0] as unknown as [string, RequestInit];
     expect(path).toBe("/voice/speak");
     expect(init.method).toBe("POST");
     expect((init.headers as Record<string, string>)["content-type"]).toBe("application/json");
-    expect(JSON.parse(init.body as string)).toEqual({ text: "Good try.", lang: "en" });
+    expect(JSON.parse(init.body as string)).toEqual({ text: "Good try.", lang: "en", voice: "female" });
   });
   it("treats a 204 (the server chose silence) as a failure, so nothing plays", async () => {
-    await expect(httpFetchAudio(async () => new Response(null, { status: 204 }))("Hi.", "ne")).rejects.toThrow();
+    await expect(httpFetchAudio(async () => new Response(null, { status: 204 }))("Hi.", "ne", "male")).rejects.toThrow();
   });
 });
 

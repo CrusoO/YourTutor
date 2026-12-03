@@ -29,6 +29,7 @@ def main() -> int:
         inr_per_10k_chars=settings.voice_inr_per_10k_chars,
         model=settings.voice_model,
         speaker=settings.voice_speaker,
+        speaker_female=settings.voice_speaker_female,
         temperature=settings.voice_temperature,
         ledger=SpendLedger(base / "budget.json"),
         cache_dir=base / "cache",
@@ -37,7 +38,8 @@ def main() -> int:
         print("Off: set SARVAM_API_KEY and VOICE_MONTHLY_BUDGET_INR in apps/api/.env")
         return 1
     try:
-        audio = svc.speak(LINES.get(lang, LINES["en"]), lang)
+        which = sys.argv[3] if len(sys.argv) > 3 else None
+        audio = svc.speak(LINES.get(lang, LINES["en"]), lang, which)
     except VoiceUnavailable as exc:
         print(f"No audio: {exc.reason}")
         return 2

@@ -14,7 +14,7 @@ import { vlog } from "./voice-debug";
 
 const REQUEST_TIMEOUT_MS = 20_000;
 
-export type FetchAudio = (text: string, lang: string) => Promise<Blob>;
+export type FetchAudio = (text: string, lang: string, voice: "female" | "male") => Promise<Blob>;
 
 export interface BudgetStore {
   get(key: string): string | null;
@@ -47,6 +47,12 @@ const month = (now: Date) => `${now.getUTCFullYear()}-${String(now.getUTCMonth()
 export class LiveVoice {
   private readonly cache = new Map<string, string>(); // sentence key -> object URL of its audio
   private readonly inflight = new Map<string, Promise<string | null>>();
+  private voice: "female" | "male" = "male"; // what the service used before there was a choice
+
+  /** The voice the learner chose. Each voice has its own saved sentences, so changing it never plays the other one. */
+  setVoice(v: "female" | "male"): void {
+    this.voice = v;
+  }
 
   constructor(
     private readonly fetchAudio: FetchAudio,
@@ -76,7 +82,8 @@ export class LiveVoice {
   url(sentence: string, lang: string): Promise<string | null> {
     const text = scrubForVoice(sentence);
     if (!text) return Promise.resolve(null);
-    const key = sentenceKey(lang, text);
+    const voice = this.voice;
+    const key = sentenceKey(`${lang}|${voice}`, text);
     const hit = this.cache.get(key);
     if (hit) return Promise.resolve(hit); // already paid for
     const going = this.inflight.get(key);
@@ -84,7 +91,7 @@ export class LiveVoice {
     if (this.used() + text.length > this.opts.monthlyChars) return Promise.resolve(null);
     // count before the request, so a burst of calls cannot overshoot the budget
     this.opts.store.set(this.budgetKey(), String(this.used() + text.length));
-    const job = this.fetchAudio(text, lang)
+    const job = this.fetchAudio(text, lang, voice)
       .then((blob) => {
         const url = (this.opts.makeUrl ?? ((b: Blob) => URL.createObjectURL(b)))(blob);
         this.cache.set(key, url);
@@ -102,7 +109,7 @@ export class LiveVoice {
 
 /** The real fetcher: posts the sentence to the API's /voice/speak and gets audio back. The key stays on the server. */
 export function httpFetchAudio(send: (path: string, init: RequestInit) => Promise<Response>): FetchAudio {
-  return async (text, lang) => {
+  return async (text, lang, voice) => {
     const abort = new AbortController();
     const timer = setTimeout(() => abort.abort(), REQUEST_TIMEOUT_MS); // a hung request must not hold up every line after it
     try {
@@ -110,7 +117,7 @@ export function httpFetchAudio(send: (path: string, init: RequestInit) => Promis
         signal: abort.signal,
         method: "POST",
         headers: { "content-type": "application/json" }, // the API reads the body as JSON only with this
-        body: JSON.stringify({ text, lang }),
+        body: JSON.stringify({ text, lang, voice }),
       });
       if (!res.ok || res.status === 204) {
         vlog("voice-http", `${res.status} reason=${res.headers.get("x-voice-reason") ?? "-"}`);
