@@ -1136,6 +1136,6 @@ describe("the voice and the mic cannot be switched off by accident", () => {
     act(() => latestRec().onresult?.(heard("hi there")));
     await waitFor(() => expect(spoken.map((u) => u.text)).toContain("Hello there."), { timeout: 5000 });
     await waitFor(() => expect(latestRec().started).toBe(true), { timeout: 9000 });
-    expect(screen.queryByTestId("jv-mic-paused")).toBeNull();
+    await waitFor(() => expect(screen.queryByTestId("jv-mic-paused")).toBeNull(), { timeout: 9000 });
   }, 25000);
 });

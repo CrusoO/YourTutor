@@ -1,4 +1,4 @@
-import { getContextOptions, guestStart, hasStudentToken, type ContextOptions } from "@/lib/api";
+import { authFetch, clearStudent, getContextOptions, guestStart, hasStudentToken, type ContextOptions } from "@/lib/api";
 import { currentLocale } from "@/lib/locale";
 import { QUICK_START_DEFAULT_BOARD } from "@/lib/quick-start";
 import { vlog } from "./voice-debug";
@@ -48,4 +48,19 @@ export function ensureSession(): Promise<boolean> {
     }
   })();
   return pending;
+}
+
+/**
+ * A request that needs a session, made safe for a visitor who is not signed in. It starts a guest session if there is none; and when the
+ * server answers 401 (a token left over from before, expired, or from a server that was reset) it forgets that token, starts a fresh
+ * guest session and sends the request once more. A visitor never has to sign in, and never sees a 401 for a stale token.
+ */
+export async function guestFetch(path: string, init: RequestInit = {}): Promise<Response> {
+  await ensureSession();
+  const res = await authFetch(path, init);
+  if (res.status !== 401) return res;
+  vlog("session", "401: starting a fresh guest session and trying once more");
+  clearStudent();
+  if (!(await ensureSession())) return res;
+  return authFetch(path, init);
 }

@@ -1,4 +1,4 @@
-import { authFetch } from "@/lib/api";
+import { guestFetch } from "./ui/session";
 import { jarvisModelEnabled } from "@/lib/flags";
 import { currentLocale } from "@/lib/locale";
 import { cleanQuestion } from "./ask";
@@ -45,7 +45,7 @@ export const drawBrownie: DrawFn = async (question) => {
   const cleaned = cleanQuestion(question);
   if (!cleaned) return { ok: false, reason: "error" };
   try {
-    const response = await authFetch("/explain/scene", {
+    const response = await guestFetch("/explain/scene", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ prompt: cleaned.slice(0, SERVER_MAX_CHARS), language: currentLocale() === "hi" ? "hi" : "en" }),

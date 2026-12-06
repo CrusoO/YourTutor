@@ -18,13 +18,12 @@ import VideoStage from "./VideoStage";
 import WhiteBoard from "./WhiteBoard";
 import { readReply } from "@/lib/jarvis/ui/attempt";
 import type { ConverseResult, ScreenCtx } from "@/lib/jarvis/converse";
-import { authFetch } from "@/lib/api";
 import { httpFetchAudio, LiveVoice } from "@/lib/jarvis/ui/live-voice";
 import { applyView, type ControlOp, DEFAULT_VIEW, opToCommand, type ViewState } from "@/lib/jarvis/ui/controls";
 import { pauseBeat } from "@/lib/jarvis/ui/endpoint";
 import { FILLER_DELAY_MS, pickFiller, wantsFiller } from "@/lib/jarvis/ui/fillers";
 import { hintWords, isEcho, isEchoLoose, isInterrupt } from "@/lib/jarvis/ui/speech-pick";
-import { ensureSession } from "@/lib/jarvis/ui/session";
+import { guestFetch } from "@/lib/jarvis/ui/session";
 import { startVoiceDebug, vlog } from "@/lib/jarvis/ui/voice-debug";
 import { isAskable, partSay } from "@/lib/jarvis/parts";
 import { sceneProblem } from "@/lib/jarvis/scene/family";
@@ -287,8 +286,8 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
       const store = { get: (k: string) => { try { return window.localStorage.getItem(k); } catch { return null; } }, set: (k: string, v: string) => { try { window.localStorage.setItem(k, v); } catch { /* storage blocked: the budget then lasts one visit */ } } };
       // every request carries the learner's acceptance of the notice; the server refuses without it
       const send = async (path: string, init: RequestInit) => {
-        await ensureSession(); // a visitor with no session gets a guest one the first time the voice is used (after the yes)
-        return authFetch(path, { ...init, headers: { ...(init.headers as Record<string, string>), "x-voice-notice": "1" } });
+        // a visitor with no session (or a stale one) gets a fresh guest one the first time the voice is used (after the yes)
+        return guestFetch(path, { ...init, headers: { ...(init.headers as Record<string, string>), "x-voice-notice": "1" } });
       };
       liveRef.current = new LiveVoice(httpFetchAudio(send), { monthlyChars: liveBudget, store });
       const chosen = readChoice(LIVE_VOICE_KEY);

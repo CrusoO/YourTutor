@@ -1,9 +1,8 @@
-import { authFetch } from "@/lib/api";
 import { jarvisConverseEnabled } from "@/lib/flags";
 import { currentLocale } from "@/lib/locale";
 import { askCopy } from "./copy.ask.en";
 import { type ControlOp, isControlOp, isViewOp } from "./ui/controls";
-import { ensureSession } from "./ui/session";
+import { guestFetch } from "./ui/session";
 
 /**
  * A live spoken turn with Brownie's AI: what the learner said plus what is on their screen, answered with sentences to say
@@ -112,8 +111,8 @@ export const converseBrownie: ConverseFn = async (utterance, ctx, history) => {
   const prompt = String(utterance).replace(/\s+/g, " ").trim().slice(0, SERVER_MAX_CHARS);
   if (!prompt) return { ok: false, reason: "error" };
   try {
-    await ensureSession(); // a visitor with no session gets a guest one once they have said yes to the AI notice
-    const response = await authFetch("/explain/converse", {
+    // a visitor with no session (or a stale one) gets a fresh guest one once they have said yes to the AI notice
+    const response = await guestFetch("/explain/converse", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
