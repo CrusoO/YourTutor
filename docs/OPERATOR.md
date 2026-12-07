@@ -370,6 +370,19 @@ not survive that disk failing.
    5. If Postgres lost its data or will not start, restore the latest file in `backups/` as in
       8.4, into the real database name only after you have stopped the API.
 
+### 8.6 A cohort of about 100 learners (checklist)
+
+Written 2026-12-07 from the hosting audit. Nothing here has been deployed yet; treat it as the order of work.
+
+1. **One API process.** The model cap (`LLM_DAILY_CAP`), the per-learner cap (`LLM_DAILY_CAP_PER_STUDENT`), the request limiter and the server-voice budget are held in the API's memory, so run exactly one API process (one uvicorn worker). Two processes would each allow the full amount. Production refuses to start with an AI route on and `LLM_DAILY_CAP=0`.
+2. **Starting numbers for 100 learners:** `LLM_DAILY_CAP=300`, `LLM_DAILY_CAP_PER_STUDENT=60`, `VOICE_MONTHLY_BUDGET_INR` set to the amount you will pay, and an Anthropic Console spend limit as the outer wall. Server voice is about 90% of the running cost; the voice budget and `NEXT_PUBLIC_LIVE_VOICE_MONTHLY_CHARS` fall back to the browser voice when spent.
+3. **Persistent disk for the voice cache and budget ledger** (`~/.yourtutor/voice` of the API user). On a container, mount a volume there or the budget resets on every restart.
+4. **Web build flags.** `docker compose build web` bakes the `NEXT_PUBLIC_JARVIS_*` and `NEXT_PUBLIC_LIVE_VOICE*` values in (they are build args now). Change one, rebuild.
+5. **Rate limits behind one address.** A request with a session token is counted per session; the address gets `address_multiplier` (8) times the limit (`config/limits.yaml`). Requests with no token (for example `/guest/start`, 20 a minute) are still counted per address, so raise that line if a whole hostel will join at once. Set `TRUSTED_PROXIES` so the real visitor address is used, not the proxy's.
+6. **Guests and AI.** `EXPLAIN_GUESTS_ENABLED=true` is what lets signed-out visitors use paid AI. It is a legal decision about minors; do not switch it on without the owner's written yes.
+7. **Videos are optional and off for the first launch.** The engine's voices are marked development-only and there is no Class 10 light or Class 9 science video yet. When you do turn them on: start the worker with `docker compose --profile video up -d worker` (needs `ENGINE_HOST_DIR`; the image is `apps/api/Dockerfile.worker`, built from this repo's API code, with the engine mounted, not copied); raise `VIDEO_JOB_TIMEOUT_SECONDS` (a 105 s animated video took about 250 s on a small laptop); set `VIDEO_QUEUE_MAX` and `VIDEO_JOBS_PER_DAY`. A render that fails now writes the last 20 lines of the engine's error output into the worker log, so read `docker compose logs worker`. To keep finished videos in object storage, set `VIDEO_PUBLIC_BASE_URL` (https only; the bucket must allow CORS GET from the web origin; captions and `result.json` are still read from the API's disk).
+8. **Not yet checked on a real server:** the worker image, the S3/R2 path, and the full Postgres test run after these changes (Docker was off when they were written). Run the full suite and one real render before relying on them.
+
 ## 9. The content factory (verified questions)
 
 Run from `apps/api`. Nothing here calls a model or a paid service. Design: `docs/adr/0004-content-factory-kernel.md`.
