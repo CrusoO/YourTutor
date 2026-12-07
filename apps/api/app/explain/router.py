@@ -14,7 +14,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from app.auth.authz import FORBIDDEN
 from app.auth.consent import has_scope, is_guest
 from app.auth.deps import ActorDep, DbSession
-from app.budget import llm_budget
+from app.budget import llm_budget, llm_student_budget
 from app.config import settings
 from app.conversation.voice import fallback_turn, register_for_grade
 from app.db.models import StudentRow
@@ -42,8 +42,12 @@ router = APIRouter(prefix="/explain", tags=["explain"])
 BUSY: dict[str, Any] = {"kind": "unavailable", "reason": "daily_limit"}
 
 
-def _over_budget() -> bool:
-    """True when today's model budget for the whole API is spent (LLM_DAILY_CAP)."""
+def _over_budget(student_id: object = None) -> bool:
+    """True when this learner's daily limit (LLM_DAILY_CAP_PER_STUDENT) or today's model budget
+    for the whole API (LLM_DAILY_CAP) is spent. The learner's own limit is checked first, so a
+    learner who is over it does not use up anyone else's share."""
+    if not llm_student_budget.charge(student_id, settings.llm_daily_cap_per_student):
+        return True
     return not llm_budget.charge(settings.llm_daily_cap)
 
 
@@ -81,7 +85,7 @@ class ChatIn(BaseModel):
 def explain_question(body: ExplainIn, db: DbSession, actor: ActorDep) -> dict[str, Any]:
     if not actor.is_student or actor.student_id is None:
         raise FORBIDDEN
-    if _over_budget():
+    if _over_budget(actor.student_id):
         return BUSY
     guest = is_guest(db, actor.student_id)
     # A guest holds no AI consent, so a guest is served only where the owner has switched that on.
@@ -131,7 +135,7 @@ def explain_lesson(body: LessonIn, db: DbSession, actor: ActorDep) -> dict[str, 
     The same consent gate and safety screen as /explain apply.
     """
     gate, _ = _lesson_gate(db, actor)
-    if _over_budget():
+    if _over_budget(actor.student_id):
         return BUSY
     assert actor.student_id is not None  # _lesson_gate refuses anyone else
     if body.opening is not None:
@@ -184,7 +188,7 @@ def explain_scene(body: ExplainIn, db: DbSession, actor: ActorDep) -> dict[str, 
             gate,
             restricted=True,
             store=store,
-            charge=lambda: not _over_budget(),
+            charge=lambda: not _over_budget(actor.student_id),
         ),
     )
 
@@ -197,7 +201,7 @@ def explain_lesson_opening(body: ExplainIn, db: DbSession, actor: ActorDep) -> d
     once; the rest comes from /explain/lesson with this opening sent back.
     """
     gate, _ = _lesson_gate(db, actor)
-    if _over_budget():
+    if _over_budget(actor.student_id):
         return BUSY
     assert actor.student_id is not None  # _lesson_gate refuses anyone else
     return guarded_llm_route(
@@ -275,7 +279,7 @@ def explain_chat(body: ChatIn, db: DbSession, actor: ActorDep) -> dict[str, Any]
     """
     if not actor.is_student or actor.student_id is None:
         raise FORBIDDEN
-    if _over_budget():
+    if _over_budget(actor.student_id):
         return BUSY
     return _run_chat(_ChatTurn(body, db, actor), db)
 
@@ -295,7 +299,7 @@ def explain_converse(body: ConverseIn, db: DbSession, actor: ActorDep) -> dict[s
     """
     if not actor.is_student or actor.student_id is None:
         raise FORBIDDEN
-    if _over_budget():
+    if _over_budget(actor.student_id):
         return BUSY
     turn = _ChatTurn(body, db, actor)
     result = guarded_llm_route(
@@ -339,7 +343,7 @@ def explain_chat_stream(body: ChatIn, db: DbSession, actor: ActorDep) -> Streami
     """
     if not actor.is_student or actor.student_id is None:
         raise FORBIDDEN
-    if _over_budget():
+    if _over_budget(actor.student_id):
         return _once(BUSY)
     turn = _ChatTurn(body, db, actor)
     # Streaming shows text before the whole reply exists, so it is used only when no check needs
@@ -376,7 +380,7 @@ def explain_story(body: ExplainIn, db: DbSession, actor: ActorDep) -> dict[str, 
     """The question planned as an animated story, written scene by scene and signed."""
     if not actor.is_student or actor.student_id is None:
         raise FORBIDDEN
-    if _over_budget():
+    if _over_budget(actor.student_id):
         return BUSY
     guest = is_guest(db, actor.student_id)
     allowed = (

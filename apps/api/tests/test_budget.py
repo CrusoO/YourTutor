@@ -11,7 +11,14 @@ from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
 from app.auth.security import now_utc
-from app.budget import DailyBudget, llm_budget, video_jobs_today, video_queue_full
+from app.budget import (
+    DailyBudget,
+    PerStudentBudget,
+    llm_budget,
+    llm_student_budget,
+    video_jobs_today,
+    video_queue_full,
+)
 from app.config import settings
 from app.db.models import VideoJobRow
 from tests.conftest import World, auth_header
@@ -23,6 +30,21 @@ def test_the_daily_budget_counts_then_refuses_and_starts_again_tomorrow() -> Non
     assert [budget.charge(2, day1) for _ in range(3)] == [True, True, False]
     assert budget.used() == 2
     assert budget.charge(2, day1 + timedelta(days=1)) is True  # a new UTC day
+
+
+def test_one_learner_cannot_use_up_another_learners_share() -> None:
+    budget = PerStudentBudget()
+    day = datetime(2026, 12, 7, 9, tzinfo=UTC)
+    assert [budget.charge("a", 2, day) for _ in range(3)] == [True, True, False]
+    assert budget.charge("b", 2, day) is True  # b is untouched by a
+    assert budget.used("a") == 2
+    assert budget.charge("a", 2, day + timedelta(days=1)) is True  # a new UTC day
+
+
+def test_the_per_learner_limit_is_off_at_zero_or_without_a_learner() -> None:
+    budget = PerStudentBudget()
+    assert all(budget.charge("a", 0) for _ in range(50))
+    assert all(budget.charge(None, 1) for _ in range(5))
 
 
 def test_a_limit_of_zero_means_no_limit() -> None:
@@ -62,8 +84,10 @@ def test_a_learners_jobs_today_ignore_older_ones(world: World, db: Session) -> N
 @pytest.fixture
 def budget_reset() -> Any:
     llm_budget.reset()
+    llm_student_budget.reset()
     yield
     llm_budget.reset()
+    llm_student_budget.reset()
 
 
 def test_the_model_endpoints_say_busy_once_the_daily_budget_is_spent(
