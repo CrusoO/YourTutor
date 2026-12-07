@@ -182,12 +182,32 @@ def _popen_engine(engine_dir: Path, request_file: Path) -> subprocess.Popen:  # 
         cmd: list[str] = ["cmd.exe", "/c", pnpm, "video:job", str(request_file)]
     else:
         cmd = ["pnpm", "video:job", str(request_file)]
-    return subprocess.Popen(
-        cmd,
-        cwd=str(engine_dir),
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,
-    )
+    # The engine's error output goes to a temporary file next to the request file, so a failed
+    # render can say why (see _log_engine_errors). The file is deleted when the job ends.
+    with _engine_log_path(request_file).open("wb") as log:
+        return subprocess.Popen(
+            cmd,
+            cwd=str(engine_dir),
+            stdout=subprocess.DEVNULL,
+            stderr=log,
+        )
+
+
+def _engine_log_path(request_file: Path) -> Path:
+    return request_file.with_suffix(".err.log")
+
+
+def _log_engine_errors(job_id: uuid.UUID, request_file: Path, lines: int = 20) -> None:
+    """Write the last few lines the engine printed to stderr into the worker log.
+
+    Only the tail, only for a job that failed, and the file is removed afterwards."""
+    try:
+        text = _engine_log_path(request_file).read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return
+    tail = chr(10).join(text.strip().splitlines()[-lines:])
+    if tail:
+        logger.warning("job %s engine stderr (last %d lines): %s", job_id, lines, tail)
 
 
 def _wait_and_kill(proc: subprocess.Popen, timeout: float = 5.0) -> None:  # type: ignore[type-arg]
@@ -307,6 +327,7 @@ def run_one_job(factory: sessionmaker[Session], job_id: uuid.UUID) -> None:
                     )
                     proc.send_signal(signal.SIGTERM)
                     _wait_and_kill(proc)
+                    _log_engine_errors(job_id, tmp_path)
                     _mark_failed(factory, job_id, "build_failed", all_events)
                     return
 
@@ -315,6 +336,8 @@ def run_one_job(factory: sessionmaker[Session], job_id: uuid.UUID) -> None:
                     # Final drain before handling exit
                     extra, last_pos = _tail_new_lines(events_path, last_pos)
                     all_events.extend(extra)
+                    if ret not in (0, 3):
+                        _log_engine_errors(job_id, tmp_path)
                     _handle_exit(factory, job_id, ret, result_path, all_events)
                     return
 
@@ -322,6 +345,7 @@ def run_one_job(factory: sessionmaker[Session], job_id: uuid.UUID) -> None:
                     logger.warning("job %s timed out after %ds", job_id, _TIMEOUT)
                     proc.send_signal(signal.SIGTERM)
                     _wait_and_kill(proc)
+                    _log_engine_errors(job_id, tmp_path)
                     _mark_failed(factory, job_id, "build_failed", all_events)
                     return
 
@@ -341,10 +365,11 @@ def run_one_job(factory: sessionmaker[Session], job_id: uuid.UUID) -> None:
             raise
 
     finally:
-        try:
-            tmp_path.unlink(missing_ok=True)
-        except OSError:
-            pass
+        for leftover in (tmp_path, _engine_log_path(tmp_path)):
+            try:
+                leftover.unlink(missing_ok=True)
+            except OSError:
+                pass
 
 
 # ── main loop ─────────────────────────────────────────────────────────────────

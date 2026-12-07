@@ -1,0 +1,32 @@
+# Video-job worker image (NOT built or run yet: written without Docker access, check it on first use).
+#
+# The worker is this API's code (python -m app.video_jobs) plus Node, pnpm, Chromium and ffmpeg,
+# because it starts the video engine as a subprocess (`pnpm video:job`). The engine itself is a
+# separate project and is NOT copied into this image: mount it at /engine (docker-compose.yml,
+# profile "video", ENGINE_HOST_DIR) and the entrypoint installs its packages inside the container
+# on the first start, so no Windows-built node_modules are reused.
+#
+# Licence note: the engine's voice packages include GPL parts (phonemizer, espeak-ng). Keep this
+# image private. Do not publish it.
+FROM mcr.microsoft.com/playwright:v1.49.1-jammy
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends python3 python3-pip python3-venv ffmpeg \
+    && rm -rf /var/lib/apt/lists/* \
+    && corepack enable
+
+WORKDIR /app
+COPY requirements.lock .
+RUN python3 -m pip install --no-cache-dir -r requirements.lock
+
+COPY . .
+COPY docker-worker-entrypoint.sh /usr/local/bin/worker-entrypoint
+RUN chmod +x /usr/local/bin/worker-entrypoint
+
+ENV PYTHONPATH=/app \
+    PYTHONUNBUFFERED=1 \
+    ENGINE_DIR=/engine \
+    VIDEO_VOICE_WORKERS=1 \
+    VIDEO_JOB_SLOTS=2
+ENTRYPOINT ["worker-entrypoint"]
+CMD ["python3", "-m", "app.video_jobs"]

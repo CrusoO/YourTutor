@@ -78,6 +78,38 @@ services:
       timeout: 5s
       retries: 10
 
+  # The video-job worker. Off by default: start it with `docker compose --profile video up -d worker`.
+  # It needs the video engine (a separate project) on this machine: set ENGINE_HOST_DIR in .env.
+  # Finished videos land in <engine folder>/dist/jobs, the same folder the api service mounts read-only.
+  # On a separate render machine this must become object storage (see the plan: serve video from a URL).
+  worker:
+    profiles: ["video"]
+    build:
+      context: ./apps/api
+      dockerfile: Dockerfile.worker
+    restart: unless-stopped
+    shm_size: "1gb"   # Chromium needs more than the 64 MB default
+    env_file:
+      - path: ./apps/api/.env
+        required: false
+    volumes:
+      - ${ENGINE_HOST_DIR:?set ENGINE_HOST_DIR in .env (the video engine folder)}:/engine
+      - ./content:/content:ro
+      - ./config:/config:ro
+    environment:
+      POSTGRES_HOST: postgres
+      POSTGRES_USER: ${POSTGRES_USER:-tutor}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-yourtutor}
+      REDIS_URL: redis://redis:6379/0
+      CONFIG_DIR: /config
+      CONTENT_DIR: /content
+      ENGINE_DIR: /engine
+      VIDEO_JOB_TIMEOUT_SECONDS: ${VIDEO_JOB_TIMEOUT_SECONDS:-1800}
+    depends_on:
+      postgres:
+        condition: service_healthy
+
   web:
     # A production build served by `next start`. NEXT_PUBLIC_* are compiled into the browser bundle, so they are
     # build args: change one and rebuild (`docker compose build web`). The phone preview (`npm run dev:lan`) is
