@@ -227,6 +227,12 @@ class Settings(BaseSettings):
     engine_dir: str = "../EduVideoEngine"  # env: ENGINE_DIR
     # env: ENGINE_JOBS_DIR; when set (Docker), overrides host path in result_path
     engine_jobs_dir: str = ""
+    # env: VIDEO_PUBLIC_BASE_URL, for example https://videos.example.com/jobs. When set (https
+    # only), the API sends the owner to <base>/<job folder>/lesson.mp4 instead of reading the file
+    # from its own disk, so finished videos can live in object storage behind a CDN. The bucket
+    # must allow CORS GET from the web origin. Captions and result.json are still read from the
+    # API's own disk.
+    video_public_base_url: str = ""
     video_job_timeout_seconds: int = 600  # env: VIDEO_JOB_TIMEOUT_SECONDS
 
 

@@ -11,7 +11,7 @@ from pathlib import Path, PureWindowsPath
 from typing import Any
 
 from fastapi import APIRouter, HTTPException, Response, status
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, RedirectResponse
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
@@ -29,6 +29,7 @@ from app.explain import proof
 from app.registries.loaders import load_curriculum
 from app.safety import guarded_llm_route
 from app.video_jobs import wake
+from app.video_jobs.files import job_folder_name, public_video_url
 
 router = APIRouter(prefix="/video-jobs", tags=["video-jobs"])
 
@@ -479,13 +480,26 @@ def _job_file(result_path: str, filename: str) -> Path:
     return Path(result_path) / filename
 
 
-@router.get("/{job_id}/lesson.mp4")
-def serve_lesson_mp4(job_id: uuid.UUID, db: DbSession, actor: ActorDep) -> FileResponse:
-    """Stream the rendered MP4. Owner or admin; job must be in done status."""
+@router.get("/{job_id}/lesson.mp4", response_model=None)
+def serve_lesson_mp4(
+    job_id: uuid.UUID, db: DbSession, actor: ActorDep
+) -> FileResponse | RedirectResponse:
+    """The rendered MP4. Owner or admin; job must be in done status.
+
+    With VIDEO_PUBLIC_BASE_URL set, the owner is sent to the stored copy instead of the file
+    being read from this machine."""
     row = _job_or_404(db, job_id)
     _require_owner(actor, row)
     if row.status != "done" or not row.result_path:
         raise HTTPException(status_code=404, detail="video not ready")
+    stored = public_video_url(
+        settings.video_public_base_url,
+        job_folder_name(row.id, row.result_path, row.request_json),
+    )
+    if stored is not None:
+        return RedirectResponse(
+            stored, status_code=307, headers={"Cache-Control": "private, no-store"}
+        )
     mp4 = _job_file(row.result_path, "lesson.mp4")
     if not mp4.exists():
         raise HTTPException(status_code=404, detail="video file not found")

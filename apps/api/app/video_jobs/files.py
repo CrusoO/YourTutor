@@ -32,6 +32,17 @@ def job_folder_name(job_id: uuid.UUID, result_path: str | None, request_json: di
     return str(request_id) if request_id else str(job_id)
 
 
+def public_video_url(base: str, name: str, filename: str = "lesson.mp4") -> str | None:
+    """`<base>/<name>/<filename>` for a video kept in object storage, or None when not usable.
+
+    Only an https base is accepted and only a plain job-folder name, so a stored path can never
+    send anyone to another address."""
+    base = base.strip().rstrip("/")
+    if not base.startswith("https://") or not _SAFE_NAME.match(name):
+        return None
+    return f"{base}/{name}/{filename}"
+
+
 def delete_job_folder(name: str, root: Path | None = None) -> bool:
     """Remove `<jobs dir>/<name>`. True if removed; False if absent or not safe to remove."""
     if not _SAFE_NAME.match(name):
