@@ -40,7 +40,7 @@ from app.proxy import (
     note_ignored_header,
     trusted_networks,
 )
-from app.ratelimit import limiter
+from app.ratelimit import limiter, session_key
 from app.records.router import router as records_router
 from app.registries.startup import validate_startup_config
 from app.research.router import router as research_router
@@ -233,7 +233,9 @@ def access_log_line(method: str, path: str, status: int) -> str:
 async def rate_limit(request: Request, call_next):  # type: ignore[no-untyped-def]
     note_ignored_header(request)
     if settings.rate_limit_enabled and request.method != "OPTIONS":
-        wait = limiter.check(client_ip(request), request.url.path)
+        wait = limiter.check(
+            client_ip(request), request.url.path, session=session_key(request.headers)
+        )
         if wait is not None:
             return JSONResponse(
                 {"detail": "too many requests"}, status_code=429, headers={"Retry-After": str(wait)}
