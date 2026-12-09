@@ -14,21 +14,21 @@ helplines:
     kind: mental_health
     name: Tele-MANAS
     number: "14416"
-    languages: [en, hi]       # to confirm with the provider
-    hours: null               # to confirm with the provider
-    verified: false
-    verified_by: null
-    verified_on: null
+    languages: [en, hi]       # still to confirm: the caller picks a language (Ministry: 20, by state)
+    hours: "24x7, toll-free"
+    verified: true
+    verified_by: "owner accepted for the adult beta; number and hours read on PIB / Vikaspedia (Ministry of Health) pages, NOT yet called - owner to call before any child pilot"
+    verified_on: 2026-12-10
   - id: childline
     region: IN
     kind: child_protection
     name: Childline
     number: "1098"
-    languages: [en, hi]       # to confirm with the provider
-    hours: null               # to confirm with the provider
-    verified: false
-    verified_by: null
-    verified_on: null
+    languages: [en, hi]       # still to confirm with the provider
+    hours: "24 hours a day, every day, toll-free"
+    verified: true
+    verified_by: "owner accepted for the adult beta; number and hours read on Childline India Foundation / PIB pages, NOT yet called - owner to call before any child pilot"
+    verified_on: 2026-12-10
 
 # Exam-time counselling lines (for example a board's own exam counselling service). Structure only:
 # the owner supplies the name and number. An entry with number: null is never shown.
