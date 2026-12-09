@@ -1,63 +1,28 @@
+/* The landing page reads the shared tokens (app/tokens.css), so it follows the theme switch and matches every other
+   screen. The --brownie-* names stay as local aliases for the rules below. */
 .landing {
-  --brownie-bg: #0b0e14;
-  --brownie-ink: #f4f7fa;
-  --brownie-mute: #a4afbd;
-  --brownie-dim: #758293;
-  --brownie-line: #18212c;
-  --brownie-panel: #0a1017;
-  --brownie-blue: #38b6ff;
-  --brownie-blue-hover: #71ccff;
-  --brownie-red: #df817e;
-  --brownie-user-bubble: #0e1721;
-  --brownie-tutor-bubble: #0a1017;
-  --brownie-user-border: rgb(56 182 255 / 24%);
-  --brownie-user-surface: rgb(56 182 255 / 8%);
-  --brownie-serif: var(--font-instrument-serif), var(--font-noto-serif-deva), Georgia, serif;
-  --brownie-sans: var(--font-inter), var(--font-noto-sans-deva), "Nirmala UI", "Mangal", system-ui, sans-serif;
+  --brownie-bg: var(--c-bg);
+  --brownie-ink: var(--c-text);
+  --brownie-mute: var(--c-muted);
+  --brownie-dim: var(--c-muted);
+  --brownie-line: var(--c-line);
+  --brownie-panel: var(--c-surface);
+  --brownie-blue: var(--c-accent);
+  --brownie-blue-hover: color-mix(in srgb, var(--c-accent) 82%, var(--c-text));
+  --brownie-red: var(--c-danger);
+  --brownie-user-bubble: var(--c-surface-2);
+  --brownie-tutor-bubble: var(--c-surface);
+  --brownie-user-border: color-mix(in srgb, var(--c-accent) 30%, transparent);
+  --brownie-user-surface: color-mix(in srgb, var(--c-accent) 10%, transparent);
+  --brownie-serif: var(--ff-heading);
+  --brownie-sans: var(--ff-body);
   min-height: 100svh;
   padding: clamp(12px, 3vw, 44px);
   background: var(--brownie-bg);
   color: var(--brownie-ink);
-  color-scheme: dark;
   font-family: var(--brownie-sans);
   font-size: 16px;
   line-height: 1.55;
-}
-
-:global(html[data-theme="light"]) .landing {
-  --brownie-bg: #f3f3ee;
-  --brownie-ink: #20242a;
-  --brownie-mute: #59616b;
-  --brownie-dim: #737d88;
-  --brownie-line: #d7d9d4;
-  --brownie-panel: #ffffff;
-  --brownie-blue: #0879b8;
-  --brownie-blue-hover: #08679d;
-  --brownie-red: #aa4f4b;
-  --brownie-user-bubble: #e7f4fb;
-  --brownie-tutor-bubble: #ffffff;
-  --brownie-user-border: rgb(8 121 184 / 25%);
-  --brownie-user-surface: rgb(8 121 184 / 8%);
-  color-scheme: light;
-}
-
-@media (prefers-color-scheme: light) {
-  :global(html:not([data-theme="dark"])) .landing {
-    --brownie-bg: #f3f3ee;
-    --brownie-ink: #20242a;
-    --brownie-mute: #59616b;
-    --brownie-dim: #737d88;
-    --brownie-line: #d7d9d4;
-    --brownie-panel: #ffffff;
-    --brownie-blue: #0879b8;
-    --brownie-blue-hover: #08679d;
-    --brownie-red: #aa4f4b;
-    --brownie-user-bubble: #e7f4fb;
-    --brownie-tutor-bubble: #ffffff;
-    --brownie-user-border: rgb(8 121 184 / 25%);
-    --brownie-user-surface: rgb(8 121 184 / 8%);
-    color-scheme: light;
-  }
 }
 
 .landing p,
@@ -237,9 +202,9 @@
   align-items: flex-start;
   margin: 0 !important;
   font-family: var(--brownie-serif);
-  font-size: clamp(5rem, 13vw, 14rem);
+  font-size: clamp(4.5rem, 10.5vw, 11rem);
   font-weight: 400;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.04em;
   line-height: 0.7;
 }
 
@@ -275,7 +240,7 @@
   align-items: baseline;
   gap: 0.18em 0.3em;
   font-family: var(--brownie-serif);
-  font-size: clamp(28px, 3.2vw, 46px);
+  font-size: clamp(26px, 2.8vw, 40px);
   font-weight: 400;
   line-height: 1.15;
 }
@@ -298,7 +263,7 @@
 
 .heroTagline {
   font-family: var(--brownie-serif);
-  font-size: clamp(21px, 2.2vw, 32px);
+  font-size: clamp(20px, 1.9vw, 27px);
   font-style: italic;
   line-height: 1.15;
 }
@@ -311,9 +276,9 @@
   max-width: 35em;
   margin-top: 20px !important;
   color: var(--brownie-mute);
-  font-family: var(--brownie-serif);
-  font-size: clamp(18px, 1.7vw, 23px);
-  line-height: 1.45;
+  font-family: var(--brownie-sans);
+  font-size: clamp(17px, 1.4vw, 20px);
+  line-height: 1.6;
 }
 
 .exploreMessage {
@@ -347,10 +312,10 @@
 .demoHeading h2 {
   max-width: 13em;
   font-family: var(--brownie-serif);
-  font-size: 64px;
+  font-size: 54px;
   font-weight: 400;
   letter-spacing: -0.02em;
-  line-height: 0.98;
+  line-height: 1.05;
 }
 
 .hook h2 em,
@@ -367,9 +332,9 @@
   max-width: 34em;
   margin-top: 24px;
   color: var(--brownie-mute);
-  font-family: var(--brownie-serif);
-  font-size: 24px;
-  line-height: 1.45;
+  font-family: var(--brownie-sans);
+  font-size: 19px;
+  line-height: 1.6;
 }
 
 .actions {
@@ -537,9 +502,9 @@
 .storyBeatCopy p {
   max-width: 34em;
   color: var(--brownie-mute);
-  font-family: var(--brownie-serif);
-  font-size: clamp(19px, 1.8vw, 24px);
-  line-height: 1.48;
+  font-family: var(--brownie-sans);
+  font-size: clamp(17px, 1.5vw, 20px);
+  line-height: 1.6;
 }
 
 .classroomArt {

@@ -17,7 +17,6 @@ import { INDEPENDENCE_FOOTER } from "@/lib/independence";
 import { StoryArt } from "./StoryArt";
 import styles from "./BrownieLanding.module.css";
 import { reducedMotion } from "@/lib/motion";
-import { instrumentSerif, inter, notoSerifDevanagari } from "../fonts";
 
 const storyBeatParagraphs = [[0], [1], [2], [3, 4], [5]];
 const storyBeatIds: StoryBeatId[] = ["nod", "silence", "missed", "belief", "asked"];
@@ -105,7 +104,7 @@ function LandingPageContent() {
 
   return (
     <main
-      className={`${styles.landing} ${instrumentSerif.variable} ${inter.variable} ${notoSerifDevanagari.variable}`}
+      className={styles.landing}
       aria-label={copy.accessibility.main}
       lang={language}
       data-testid="brownie-landing"

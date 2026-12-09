@@ -41,6 +41,7 @@ export const notoSerifDevanagari = localFont({
     { path: "./font-files/noto-serif-devanagari-devanagari-500-normal.woff2", weight: "500", style: "normal" },
   ],
   display: "swap",
+  preload: false, // fetched only when a Devanagari glyph is drawn, so English readers never pay for it
   variable: "--font-noto-serif-deva",
 });
 
