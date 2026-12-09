@@ -372,6 +372,15 @@ def list_topics(
     return {"topics": topics}
 
 
+VIDEOS_PAUSED = "paused: videos are switched off on this server for now"
+
+
+def _require_videos_on() -> None:
+    """Refuse new jobs when this host runs no video worker (VIDEO_JOBS_ENABLED=false)."""
+    if not settings.video_jobs_enabled:
+        raise HTTPException(status_code=503, detail=VIDEOS_PAUSED)
+
+
 def _enforce_video_limits(db: DbSession, student_id: uuid.UUID) -> None:
     """Refuse a new job when the queue is full or this learner has made their share today."""
     if video_queue_full(db, settings.video_queue_max):
@@ -395,6 +404,7 @@ def create_job(
     the same student returns the existing job with 200 instead of 202.
     """
     student_id = _require_student_tutoring(actor, db)
+    _require_videos_on()  # before the prompt is sent to a model
 
     existing = db.scalar(
         select(VideoJobRow).where(VideoJobRow.idempotency_key == body.idempotency_key)
@@ -566,6 +576,7 @@ def retry_job(job_id: uuid.UUID, db: DbSession, actor: ActorDep) -> dict[str, An
     """Create a new queued job from a failed one, with a fresh idempotency key."""
     original = _job_or_404(db, job_id)
     _require_owner(actor, original)
+    _require_videos_on()
     if original.status != "failed":
         raise HTTPException(
             status_code=409,

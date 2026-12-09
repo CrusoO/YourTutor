@@ -127,6 +127,9 @@ class Settings(BaseSettings):
     # Spending limits for an open API (see app/budget.py). 0 turns a limit off.
     llm_daily_cap: int = 0  # env: LLM_DAILY_CAP
     llm_daily_cap_per_student: int = 0  # env: LLM_DAILY_CAP_PER_STUDENT (guests count as learners)
+    # env: VIDEO_JOBS_ENABLED=false pauses new video jobs (503, before any model call) for a host
+    # with no video worker; existing jobs and finished videos are still served.
+    video_jobs_enabled: bool = True
     video_queue_max: int = 0  # env: VIDEO_QUEUE_MAX
     video_jobs_per_day: int = 0  # env: VIDEO_JOBS_PER_DAY (signed-in learner)
     video_jobs_per_day_guest: int = 0  # env: VIDEO_JOBS_PER_DAY_GUEST

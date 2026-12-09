@@ -119,3 +119,16 @@ def test_a_full_queue_and_a_daily_video_limit_are_refused_plainly(
     monkeypatch.setattr(settings, "video_jobs_per_day", 1)
     again = {**body, "idempotency_key": str(uuid.uuid4())}
     assert client.post("/video-jobs", json=again, headers=head).status_code == 429
+
+
+def test_new_video_jobs_are_refused_when_videos_are_switched_off(
+    client: TestClient, world: World, db: Session, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    head = auth_header(world.student_token)
+    body = {"idempotency_key": str(uuid.uuid4()), "node_id": "cbse.10.maths.ch02.s2_3"}
+    monkeypatch.setattr(settings, "video_jobs_enabled", False)
+    refused = client.post("/video-jobs", json=body, headers=head)
+    assert refused.status_code == 503
+    assert "switched off" in refused.json()["detail"]
+    monkeypatch.setattr(settings, "video_jobs_enabled", True)
+    assert client.post("/video-jobs", json=body, headers=head).status_code == 202
