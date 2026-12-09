@@ -296,7 +296,7 @@ const en = {
   comfortTitle: "Comfort",
   comfortHint: "These stay on this device.",
   themeLabel: "Theme",
-  themeAuto: "Auto",
+  themeAuto: "Match my device",
   themeLight: "Light",
   themeDark: "Dark",
   textSizeLabel: "Text size",

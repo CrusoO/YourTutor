@@ -17,15 +17,7 @@ body::before {
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: radial-gradient(52rem 28rem at 88% -10%, rgba(120, 180, 255, 0.28), transparent 70%), var(--c-bg);
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) body::before {
-    background: radial-gradient(54rem 28rem at 88% -12%, rgba(56, 182, 255, 0.1), transparent 70%), var(--c-bg);
-  }
-}
-[data-theme="dark"] body::before {
-  background: radial-gradient(54rem 28rem at 88% -12%, rgba(56, 182, 255, 0.1), transparent 70%), var(--c-bg);
+  background: var(--c-bg); /* the shared look is a flat, calm page: no gradient, no glow shapes */
 }
 
 /* Display and label type: short strings only (about six words or fewer). Uppercase is CSS, never typed. */

@@ -12,46 +12,46 @@
 
 :root,
 [data-theme="light"] {
-  --c-bg: #eef2fb; /* page gradient: #e4ecfd, #c6d4f5, #d6e4fb (see body) */
-  --c-surface: #ffffff; /* glass card, solid worst case; 62 % white over #c6d4f5 */
-  --c-home-bg: #eef2fb; /* the flat home page (UI-5 home mockup) */
-  --c-card-solid: #ffffff; /* white card on the flat home */
-  --c-bg-deep: #e3e9f6; /* the darkest zone of the page gradient: text 11.0 : 1, muted 6.9 : 1 */
-  --c-surface-2: #e8eef9; /* secondary and muted fills, solid worst case */
-  --c-lesson: #ffffff; /* plain lesson surface: no paper texture, no glass (UI-4) */
-  --c-text: #0d1b3e; /* 14 : 1 on glass, 11 on the darkest zone */
-  --c-muted: #434e6a; /* 8.9 : 1 on glass, 6.9 on the darkest zone (checked below at 7 : 1 on the surfaces it sits on) */
-  --c-line: rgba(13, 27, 62, 0.1); /* hairlines */
-  --c-input-line: #76829f; /* 4.5 : 1 on glass */
-  --c-accent: #0b6bd3; /* white label 5.2 : 1 (computed 5.18; the 6.6 that stood here was wrong, see docs/UI_CONTRAST.md) */
+  --c-bg: #f7f7f4;
+  --c-surface: #ffffff;
+  --c-home-bg: #f7f7f4;
+  --c-card-solid: #ffffff;
+  --c-bg-deep: #f0f0eb;
+  --c-surface-2: #efefea;
+  --c-lesson: #ffffff;
+  --c-text: #12161c;
+  --c-muted: #424c5a;
+  --c-line: rgba(18, 22, 28, 0.12);
+  --c-input-line: #6b7584;
+  --c-accent: #0a6cbf;
   --c-accent-fg: #ffffff;
-  --c-accent-ink: #0b68cd; /* accent used as text or an icon, 5.8 : 1 on glass */
-  --c-accent-soft: #e0ecfb;
-  --c-success: #0f6b4a;
-  --c-success-soft: #ddf5ea;
-  --c-warning: #7a4b00;
-  --c-warning-soft: #fff1cc;
+  --c-accent-ink: #0a5fa8;
+  --c-accent-soft: #e2eef9;
+  --c-success: #0e7a4a;
+  --c-success-soft: #ddf3e8;
+  --c-warning: #8f5400;
+  --c-warning-soft: #fbebcb;
   --c-info: #1d4ed8;
   --c-info-soft: #e1e9ff;
   --c-teal: #0b6b63;
   --c-teal-soft: #d9f5f1;
   --c-neutral: #3b4258;
   --c-neutral-soft: #e9ebf3;
-  --c-danger: #b42318;
+  --c-danger: #b42323;
   --c-danger-soft: #fbe5e5;
-  --c-focus: #0b6bd3;
-  --c-glow-from: #38b6ff; /* inline glow button: gradient, NAVY label 7.3 and 6.5 : 1 */
-  --c-glow-to: #0b6bd3;
-  --c-glow-label: #04243d;
-  --c-glass: rgba(255, 255, 255, 0.8);
-  --c-glass-edge: rgba(13, 27, 62, 0.1);
-  --c-popover: #f6f8fd;
-  --blur-glass: 14px;
-  --glass-filter: blur(14px);
+  --c-focus: #0a6cbf;
+  --c-glow-from: #4cb3ff;
+  --c-glow-to: #0a6cbf;
+  --c-glow-label: #04121f;
+  --c-glass: #ffffff;
+  --c-glass-edge: rgba(18, 22, 28, 0.12);
+  --c-popover: #ffffff;
+  --blur-glass: 0px; /* the shared look uses solid surfaces in both themes */
+  --glass-filter: none;
   --radius-card: 1rem;
   --radius-pill: 999px;
-  --shadow-card: 0 1px 2px rgba(13, 27, 62, 0.04), 0 8px 24px rgba(13, 27, 62, 0.06);
-  --shadow-lift: 0 2px 4px rgba(13, 27, 62, 0.06), 0 12px 28px rgba(13, 27, 62, 0.1);
+  --shadow-card: 0 1px 2px rgba(18, 22, 28, 0.05), 0 6px 18px rgba(18, 22, 28, 0.06);
+  --shadow-lift: 0 2px 4px rgba(18, 22, 28, 0.07), 0 12px 28px rgba(18, 22, 28, 0.1);
   --dur: 200ms;
   --ease: cubic-bezier(0.2, 0, 0, 1);
   --lh-body: 1.5;
@@ -61,42 +61,42 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --c-bg: #0a0c11;
-    --c-surface: #0f1218;
-    --c-home-bg: #0a0c11;
-  --c-card-solid: #0e1117;
-  --c-bg-deep: #090b10;
-    --c-surface-2: #161a22; /* the reference #1b1530 gives muted text only 6.65 : 1 */
-    --c-lesson: #0a0c11;
-    --c-text: #f1f4f9; /* 18.0 : 1 on the page, 17.2 on a card */
-    --c-muted: #9ca5b6; /* 7.2 : 1 on a card */
-    --c-line: rgba(255, 255, 255, 0.09);
-    --c-input-line: #6b7589; /* 3.7 : 1 on a card */
-    --c-accent: #38b6ff; /* white label 5.2 : 1 */
-    --c-accent-fg: #04243d;
-    --c-accent-ink: #4cc0ff; /* 7.1 : 1 on a card */
-    --c-accent-soft: #0f2a3f;
-    --c-success: #56c59d;
-    --c-success-soft: #10241f;
-    --c-warning: #f5b942;
-    --c-warning-soft: #2e2410;
-    --c-info: #7cb7ff;
-    --c-info-soft: #12284a;
+  :root[data-theme="auto"], :root:not([data-theme]) {
+    --c-bg: #0b0f14;
+    --c-surface: #11161d;
+    --c-home-bg: #0b0f14;
+    --c-card-solid: #11161d;
+    --c-bg-deep: #090c10;
+    --c-surface-2: #171e27;
+    --c-lesson: #0b0f14;
+    --c-text: #e9eef4;
+    --c-muted: #a6b1be;
+    --c-line: rgba(233, 238, 244, 0.1);
+    --c-input-line: #6f7d8e;
+    --c-accent: #4cb3ff;
+    --c-accent-fg: #04121f;
+    --c-accent-ink: #4cb3ff;
+    --c-accent-soft: #12263a;
+    --c-success: #3dd68c;
+    --c-success-soft: #0f2419;
+    --c-warning: #f5b83d;
+    --c-warning-soft: #2a2414;
+    --c-info: #8fb8ff;
+    --c-info-soft: #14233f;
     --c-teal: #2dd4bf;
     --c-teal-soft: #0f3a3a;
     --c-neutral: #c4cadd;
     --c-neutral-soft: #262b43;
-    --c-danger: #f87171;
-    --c-danger-soft: #431d1f;
-    --c-focus: #7fd0ff;
-    --c-glow-from: #38b6ff;
-    --c-glow-to: #5aa8ff;
-    --c-glow-label: #04243d;
-    --c-glass: #0f1218;
-    --c-glass-edge: rgba(255, 255, 255, 0.09);
-    --c-popover: #151922;
-    --blur-glass: 0px; /* dark uses solid surfaces, no blur */
+    --c-danger: #ff6b6b;
+    --c-danger-soft: #3a1a1c;
+    --c-focus: #8fd0ff;
+    --c-glow-from: #4cb3ff;
+    --c-glow-to: #4cb3ff;
+    --c-glow-label: #04121f;
+    --c-glass: #11161d;
+    --c-glass-edge: rgba(233, 238, 244, 0.1);
+    --c-popover: #171e27;
+    --blur-glass: 0px;
     --glass-filter: none;
     --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4), 0 4px 14px rgba(0, 0, 0, 0.3);
     --shadow-lift: 0 2px 4px rgba(0, 0, 0, 0.5), 0 10px 24px rgba(0, 0, 0, 0.4);
@@ -105,40 +105,40 @@
 }
 
 [data-theme="dark"] {
-  --c-bg: #0a0c11;
-  --c-surface: #0f1218;
-  --c-home-bg: #0a0c11;
-  --c-card-solid: #0e1117;
-  --c-bg-deep: #090b10;
-  --c-surface-2: #161a22; /* the reference #1b1530 gives muted text only 6.65 : 1 */
-  --c-lesson: #0a0c11;
-  --c-text: #f1f4f9;
-  --c-muted: #9ca5b6;
-  --c-line: rgba(255, 255, 255, 0.09);
-  --c-input-line: #6b7589;
-  --c-accent: #38b6ff;
-  --c-accent-fg: #04243d;
-  --c-accent-ink: #4cc0ff;
-  --c-accent-soft: #0f2a3f;
-  --c-success: #56c59d;
-  --c-success-soft: #10241f;
-  --c-warning: #f5b942;
-  --c-warning-soft: #2e2410;
-  --c-info: #7cb7ff;
-  --c-info-soft: #12284a;
+  --c-bg: #0b0f14;
+  --c-surface: #11161d;
+  --c-home-bg: #0b0f14;
+  --c-card-solid: #11161d;
+  --c-bg-deep: #090c10;
+  --c-surface-2: #171e27;
+  --c-lesson: #0b0f14;
+  --c-text: #e9eef4;
+  --c-muted: #a6b1be;
+  --c-line: rgba(233, 238, 244, 0.1);
+  --c-input-line: #6f7d8e;
+  --c-accent: #4cb3ff;
+  --c-accent-fg: #04121f;
+  --c-accent-ink: #4cb3ff;
+  --c-accent-soft: #12263a;
+  --c-success: #3dd68c;
+  --c-success-soft: #0f2419;
+  --c-warning: #f5b83d;
+  --c-warning-soft: #2a2414;
+  --c-info: #8fb8ff;
+  --c-info-soft: #14233f;
   --c-teal: #2dd4bf;
   --c-teal-soft: #0f3a3a;
   --c-neutral: #c4cadd;
   --c-neutral-soft: #262b43;
-  --c-danger: #f87171;
-  --c-danger-soft: #431d1f;
-  --c-focus: #7fd0ff;
-  --c-glow-from: #38b6ff;
-  --c-glow-to: #5aa8ff;
-  --c-glow-label: #04243d;
-  --c-glass: #0f1218;
-  --c-glass-edge: rgba(255, 255, 255, 0.09);
-  --c-popover: #151922;
+  --c-danger: #ff6b6b;
+  --c-danger-soft: #3a1a1c;
+  --c-focus: #8fd0ff;
+  --c-glow-from: #4cb3ff;
+  --c-glow-to: #4cb3ff;
+  --c-glow-label: #04121f;
+  --c-glass: #11161d;
+  --c-glass-edge: rgba(233, 238, 244, 0.1);
+  --c-popover: #171e27;
   --blur-glass: 0px;
   --glass-filter: none;
   --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4), 0 4px 14px rgba(0, 0, 0, 0.3);
@@ -186,6 +186,14 @@ html[data-motion="reduce"] * {
   --ff-display: "Geist Mono", ui-monospace, "SFMono-Regular", "Cascadia Mono", Menlo, Consolas, monospace;
   --ff-body: "Geist", "Inter", system-ui, "Segoe UI", "Noto Sans", Roboto, sans-serif;
   --ff-sans: var(--ff-body);
+  /* Headings and big moments: Fraunces (self-hosted, app/fonts.ts). Hindi and Nepali use the Devanagari serif. */
+  --ff-heading: var(--font-fraunces), Georgia, "Times New Roman", serif;
+}
+@media all {
+  :lang(hi),
+  :lang(ne) {
+    --ff-heading: var(--font-noto-serif-deva), var(--font-fraunces), "Nirmala UI", "Mangal", Georgia, serif;
+  }
 }
 :lang(hi),
 :lang(ne) {
@@ -228,6 +236,7 @@ html:lang(en) [lang="hi"] {
   --color-danger-soft: var(--c-danger-soft);
   --font-display: var(--ff-display);
   --font-body: var(--ff-body);
+  --font-heading: var(--ff-heading);
   --color-glass: var(--c-glass);
   --color-card-solid: var(--c-card-solid);
   --radius-card: 1rem;

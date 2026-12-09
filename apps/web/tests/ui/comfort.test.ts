@@ -10,9 +10,9 @@ afterEach(() => {
 });
 
 describe("comfort settings", () => {
-  it("defaults to Auto theme, medium text, normal spacing, device motion and plain board paper", () => {
+  it("defaults to the Dark theme, medium text, normal spacing, device motion and plain board paper", () => {
     expect(parseComfort(null)).toEqual(DEFAULT_COMFORT);
-    expect(DEFAULT_COMFORT.theme).toBe("auto");
+    expect(DEFAULT_COMFORT.theme).toBe("dark");
     expect(DEFAULT_COMFORT.paper).toBe("plain");
   });
 
@@ -26,7 +26,9 @@ describe("comfort settings", () => {
     const root = document.documentElement;
     expect([root.dataset.theme, root.dataset.text, root.dataset.spacing, root.dataset.motion, root.dataset.paper]).toEqual(["dark", "l", "relaxed", "reduce", "grid"]);
     applyComfort(DEFAULT_COMFORT);
-    expect(root.hasAttribute("data-theme")).toBe(false);
+    expect(root.dataset.theme).toBe("dark"); // dark is the default; "Match my device" is data-theme="auto"
+    applyComfort({ ...DEFAULT_COMFORT, theme: "auto" });
+    expect(root.dataset.theme).toBe("auto");
     expect(root.hasAttribute("data-text")).toBe(false);
     expect(root.hasAttribute("data-paper")).toBe(false);
   });

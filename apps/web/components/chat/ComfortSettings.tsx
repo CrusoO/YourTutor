@@ -46,9 +46,9 @@ export function ThemeSwitch({ compact = false }: { compact?: boolean }) {
       testid="theme"
       compact={compact}
       options={[
-        { id: "auto", text: copy.themeAuto },
-        { id: "light", text: copy.themeLight },
         { id: "dark", text: copy.themeDark },
+        { id: "light", text: copy.themeLight },
+        { id: "auto", text: copy.themeAuto },
       ]}
     />
   );
