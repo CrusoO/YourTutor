@@ -69,6 +69,14 @@ export function applyComfort(c: Comfort, root: HTMLElement = document.documentEl
   set("data-effects", reduced ? "reduce" : null);
 }
 
+/** True when the page is showing the dark palette right now (an explicit choice, or the device when the choice is "Match my device"). */
+export function isDarkNow(root: HTMLElement = document.documentElement): boolean {
+  const t = root.getAttribute("data-theme");
+  if (t === "dark") return true;
+  if (t === "light") return false;
+  return typeof window !== "undefined" && window.matchMedia("(prefers-color-scheme: dark)").matches;
+}
+
 export function saveComfort(c: Comfort): void {
   try {
     window.localStorage.setItem(COMFORT_KEY, JSON.stringify(c));
@@ -83,6 +91,13 @@ export function saveComfort(c: Comfort): void {
  * used above the fold; a Hindi reader skips them (the Devanagari face is fetched only when a Devanagari glyph is drawn, see app/fonts.ts).
  */
 export const COMFORT_INIT_SCRIPT = `(function(){var d=document.documentElement;try{var c=JSON.parse(localStorage.getItem("${COMFORT_KEY}")||"{}");d.setAttribute("data-theme",c.theme==="light"||c.theme==="auto"?c.theme:"dark");if(c.text==="s"||c.text==="l")d.setAttribute("data-text",c.text);if(c.spacing==="relaxed")d.setAttribute("data-spacing","relaxed");if(c.motion==="reduce")d.setAttribute("data-motion","reduce");if(c.paper==="grid")d.setAttribute("data-paper","grid");var a=localStorage.getItem("yt.audience");if(a==="college"||a==="work"){d.setAttribute("data-audience",a);d.setAttribute("data-density","compact");d.setAttribute("data-mascot","off");if(c.motion!=="reduce")d.setAttribute("data-motion","calm")}var n=navigator,k=n.connection;if(c.effects==="reduce"||(k&&k.saveData===true)||(typeof n.deviceMemory==="number"&&n.deviceMemory<=1))d.setAttribute("data-effects","reduce")}catch(e){}try{var l=localStorage.getItem("yt_locale");if(l==="hi")d.lang="hi";else{["geist-latin-300","geist-latin-400","geist-latin-500"].forEach(function(f){var a=document.createElement("link");a.rel="preload";a.setAttribute("as","font");a.type="font/woff2";a.setAttribute("crossorigin","anonymous");a.href="/fonts/"+f+".woff2";document.head.appendChild(a)})}}catch(e){}})();`;
+
+/** The sidebar and rail switch: flip between Light and Dark and remember it (the same setting as Settings > Comfort). */
+export function toggleTheme(): void {
+  const next: Comfort = { ...readComfort(), theme: isDarkNow() ? "light" : "dark" };
+  applyComfort(next);
+  saveComfort(next);
+}
 
 // One store for the whole page: every control (sidebar switch, Settings dialog) reads and writes the same
 // value, so changing one setting never undoes another.

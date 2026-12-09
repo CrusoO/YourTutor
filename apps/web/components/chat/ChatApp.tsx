@@ -20,7 +20,6 @@ import { LatestSummary, Replies } from "./Bubbles";
 const ThreadScreen = dynamic(() => import("./ThreadScreen"), { ssr: false });
 const LessonView = dynamic(() => import("./LessonView").then((m) => m.LessonView), { ssr: false });
 const MobileDrawer = dynamic(() => import("./MobileDrawer"), { ssr: false });
-import { instrumentSerif, inter, notoSerifDevanagari } from "@/app/fonts";
 import styles from "./ChatHome.module.css";
 const WorkspacePanel = dynamic(
   () => import("./WorkspacePanel").then((m) => m.WorkspacePanel),
@@ -99,7 +98,7 @@ function Shell() {
   return (
     <>
       <div
-        className={`${instrumentSerif.variable} ${inter.variable} ${notoSerifDevanagari.variable} ui-root home-flat flex h-dvh w-full overflow-hidden ${styles.app}`}
+        className={`ui-root home-flat flex h-dvh w-full overflow-hidden ${styles.app}`}
         data-testid="app-shell"
       >
         <a href="#chat-main" className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:rounded-lg focus:bg-surface focus:p-3">

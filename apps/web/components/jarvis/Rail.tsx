@@ -1,18 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { applyComfort, readComfort, saveComfort } from "@/lib/comfort";
+import { toggleTheme } from "@/lib/comfort";
 import { copy } from "@/lib/jarvis/copy";
-
-/** Flip between light and dark and remember it: the same setting as Settings > Comfort, so the whole app agrees. */
-function toggleTheme() {
-  const root = document.documentElement;
-  const explicit = root.getAttribute("data-theme");
-  const dark = explicit === "dark"; // this screen is light unless dark was chosen
-  const next = { ...readComfort(), theme: dark ? ("light" as const) : ("dark" as const) };
-  applyComfort(next);
-  saveComfort(next);
-}
 
 const stroke = { fill: "none", stroke: "currentColor", strokeWidth: 2.2, strokeLinecap: "round", strokeLinejoin: "round" } as const;
 

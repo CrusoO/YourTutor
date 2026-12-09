@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Icon } from "@/components/ui/icons";
-import { applyComfort, readComfort, saveComfort } from "@/lib/comfort";
+import { toggleTheme } from "@/lib/comfort";
 import { cn } from "@/lib/cn";
 import { jarvisEnabled } from "@/lib/flags";
 import { copy as jarvisCopy } from "@/lib/jarvis/copy";
@@ -15,16 +15,6 @@ const NAV = [
   { name: "pencil", label: "homeNavPractice", href: "#practice" },
   { name: "chart", label: "homeNavProgress", href: "#progress" },
 ] as const;
-
-/** Flip between the two palettes and remember the choice (the same setting as Settings > Comfort). */
-function toggleTheme() {
-  const root = document.documentElement;
-  const explicit = root.getAttribute("data-theme");
-  const dark = explicit ? explicit === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
-  const next = { ...readComfort(), theme: dark ? ("light" as const) : ("dark" as const) };
-  applyComfort(next);
-  saveComfort(next);
-}
 
 export function IconSidebar() {
   const { identity, copy, dispatch, signOut } = useChatApi();

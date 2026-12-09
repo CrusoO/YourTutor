@@ -2,17 +2,8 @@ import localFont from "next/font/local";
 
 /*
  * Self-hosted (OFL-1.1, from @fontsource 5.3.0; licences and sources in app/font-files/). No request to Google at build or run time.
- * Latin subset for Latin faces, Devanagari subset for the two Noto Devanagari faces. Inter 400 reuses the file already shipped in public/fonts.
+ * Latin subset for Latin faces, Devanagari subset for the two Noto Devanagari faces.
  */
-export const instrumentSerif = localFont({
-  src: [
-    { path: "./font-files/instrument-serif-latin-400-normal.woff2", weight: "400", style: "normal" },
-    { path: "./font-files/instrument-serif-latin-400-italic.woff2", weight: "400", style: "italic" },
-  ],
-  display: "swap",
-  variable: "--font-instrument-serif",
-});
-
 /*
  * Headings and big moments in the shared look (Fraunces, OFL-1.1, variable weight 300-700, from @fontsource-variable 5).
  * Latin only: Hindi and Nepali headings fall back to Noto Serif Devanagari below (--ff-heading in app/tokens.css).
@@ -24,15 +15,6 @@ export const fraunces = localFont({
   ],
   display: "swap",
   variable: "--font-fraunces",
-});
-
-export const inter = localFont({
-  src: [
-    { path: "../public/fonts/inter-latin-400.woff2", weight: "400", style: "normal" },
-    { path: "./font-files/inter-latin-500-normal.woff2", weight: "500", style: "normal" },
-  ],
-  display: "swap",
-  variable: "--font-inter",
 });
 
 export const notoSerifDevanagari = localFont({
