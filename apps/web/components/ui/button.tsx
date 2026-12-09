@@ -5,7 +5,7 @@ import { cn } from "@/lib/cn";
 
 /** `w-auto` and the explicit height undo the legacy stylesheet's full-width button rule. */
 const buttonVariants = cva(
-  "inline-flex w-auto cursor-pointer items-center justify-center gap-2 rounded-xl border border-transparent text-base font-semibold transition-colors disabled:pointer-events-none disabled:opacity-50",
+  "inline-flex w-auto cursor-pointer items-center justify-center gap-2 rounded-full border border-transparent text-base font-semibold transition-colors disabled:pointer-events-none disabled:opacity-50",
   {
     variants: {
       variant: {

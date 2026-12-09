@@ -22,11 +22,10 @@ body::before {
 
 /* Display and label type: short strings only (about six words or fewer). Uppercase is CSS, never typed. */
 .display {
-  font-family: var(--ff-display);
-  font-weight: 300;
-  text-transform: uppercase;
-  letter-spacing: -0.03em;
-  line-height: 1.02;
+  font-family: var(--ff-heading);
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  line-height: 1.1;
 }
 .label {
   font-family: var(--ff-display);
@@ -120,17 +119,14 @@ html[data-effects="reduce"] * {
   padding: 0 1.5rem;
   border: 0;
   border-radius: var(--radius-pill);
-  background: linear-gradient(90deg, var(--c-glow-from), var(--c-glow-to));
-  color: var(--c-glow-label);
-  font-family: var(--ff-display);
-  font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
+  background: var(--c-accent);
+  color: var(--c-accent-fg);
+  font-family: var(--ff-body);
+  font-weight: 600;
   cursor: pointer;
-  box-shadow: 0 6px 26px color-mix(in srgb, var(--c-glow-from) 55%, transparent);
 }
 .glow-btn:hover {
-  filter: brightness(1.04);
+  filter: brightness(1.06);
 }
 
 /* Legacy screens (lesson, practice): short action buttons take the label style (never answer choices or units), the lesson
@@ -139,18 +135,15 @@ html[data-effects="reduce"] * {
 .phone button[data-testid="help-button"],
 .lp-primary,
 .lp-btn {
-  font-family: var(--ff-display);
-  font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  font-size: 0.875rem;
+  font-family: var(--ff-body);
+  font-weight: 600;
+  font-size: 1rem;
 }
 .lp h1 {
-  font-family: var(--ff-display);
-  font-weight: 300;
-  text-transform: uppercase;
-  letter-spacing: -0.02em;
-  font-size: 1.5rem;
+  font-family: var(--ff-heading);
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  font-size: 1.75rem;
   line-height: 1.15;
 }
 /* A long label (more than about six words) is reading text: opt out with class "reading". */
