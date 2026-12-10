@@ -68,7 +68,7 @@ function StaffLoginForm() {
     // that a reviewers-only deployment closes, so sending the admin there would bounce straight back to this sign-in page
     else if (me.role === "admin" && reviewerDeskEnabled()) router.push("/staff/review");
     else if (askAgreement && me.agreements && me.agreements.length > 0) router.push("/agreement");
-    else if (askAgreement && who === "adult" && me.role === "parent" && (await enterAsAdult())) router.push("/brownie-chat");
+    else if (askAgreement && who === "adult" && me.role === "parent" && (await enterAsAdult())) router.push("/ask");
     else router.push(me.role === "teacher" || me.role === "admin" ? "/teacher" : "/guardian");
   }
 

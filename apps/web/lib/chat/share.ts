@@ -1,5 +1,5 @@
 /**
- * Sharing a lesson as a link: `/brownie-chat?topic=...` opens straight into a lesson on that question.
+ * Sharing a lesson as a link: `/ask?topic=...` opens straight into a lesson on that question.
  *
  * The link carries the question and nothing else: no name, no account, no result. Opening it goes through
  * exactly the same safety checks as typing the question, and the page shows the question to whoever opens
@@ -35,7 +35,7 @@ export function groupFromSearch(search: string): string | null {
 /** The address that opens a lesson on this question. */
 export function lessonLink(origin: string, topic: string): string {
   const clean = topic.replace(/\s+/g, " ").trim().slice(0, MAX_TOPIC_CHARS);
-  return `${origin}/brownie-chat?topic=${encodeURIComponent(clean)}`;
+  return `${origin}/ask?topic=${encodeURIComponent(clean)}`;
 }
 
 type ShareEnv = {

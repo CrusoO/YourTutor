@@ -27,7 +27,7 @@ describe("lessonLink", () => {
   it("builds an address that round-trips the question and carries nothing else", () => {
     const link = lessonLink("https://brownie.example", "why is the sky blue? (class 8)");
     const url = new URL(link);
-    expect(url.origin + url.pathname).toBe("https://brownie.example/brownie-chat");
+    expect(url.origin + url.pathname).toBe("https://brownie.example/ask");
     expect([...url.searchParams.keys()]).toEqual(["topic"]);
     expect(topicFromSearch(url.search)).toBe("why is the sky blue? (class 8)");
   });

@@ -53,7 +53,7 @@ function LoginPageContent() {
   useEffect(() => {
     if (!skipLogin()) return;
     ensureDevStudent()
-      .then(() => router.replace("/brownie-chat"))
+      .then(() => router.replace("/ask"))
       .catch(() => {});
   }, [router]);
 

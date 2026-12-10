@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { copy } from "@/lib/jarvis/copy";
+import { topicFromSearch } from "@/lib/chat/share";
 import { jarvisConverseEnabled, jarvisDemoEnabled, jarvisListenEnabled, jarvisModelEnabled, jarvisNeuralVoiceEnabled, jarvisVoiceEnabled } from "@/lib/flags";
 import { currentLocale } from "@/lib/locale";
 import { JARVIS_CSS } from "@/lib/jarvis/ui/css";
@@ -949,7 +949,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
       tell(say("ui.concept.offer"), { note: copy(say("ui.concept.notice")) });
     } else {
       setStage({ k: "idle" });
-      tell(say("ui.concept.unavailable"), { link: { href: "/brownie-chat", label: copy(say("ui.concept.link")) } });
+      tell(say("ui.concept.unavailable"));
     }
   }
 
@@ -988,7 +988,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
     setStage({ k: "idle" });
     if (result.reason === "disabled") {
       drawOff.current = true;
-      return tell(say("ui.ask.disabled"), { link: { href: "/brownie-chat", label: copy(say("ui.concept.link")) } });
+      return tell(say("ui.ask.disabled"));
     }
     if (result.reason === "declined") return tell(say("ui.draw.declined"));
     tell(say(result.reason === "consent" ? "ui.ask.consent" : "ui.ask.limit"));
@@ -1017,7 +1017,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
       return;
     }
     setStage({ k: "idle" });
-    if (result.reason === "disabled") tell(say("ui.ask.disabled"), { link: { href: "/brownie-chat", label: copy(say("ui.concept.link")) } });
+    if (result.reason === "disabled") tell(say("ui.ask.disabled"));
     else tell(say(result.reason === "consent" ? "ui.ask.consent" : "ui.ask.limit"));
   }
 
@@ -1110,6 +1110,16 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
     void route(text);
   }
   submitRef.current = submit;
+  // A shared link (/ask?topic=...) opens straight into a lesson on that question, once. It goes through the same submit path, and so the
+  // same safety checks, as typing it; the address is cleaned right after so a reload does not start it again.
+  useEffect(() => {
+    const topic = topicFromSearch(window.location.search);
+    if (!topic) return;
+    window.history.replaceState(window.history.state, "", window.location.pathname);
+    skipIntro();
+    submitRef.current(topic);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   // a gentle nudge to rest after long use; only when Brownie is not busy or speaking, so it never cuts across a lesson step
   nudgeRef.current = () => {
     if (stage.k === "busy" || stage.k === "asking" || speaking) return false;
@@ -1790,7 +1800,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
         <section className="jv-card" style={{ padding: 14 }} data-testid="jv-off">
           <h2 style={{ margin: "0 0 6px", fontSize: "1.1rem" }}>{copy(say("ui.off.title"))}</h2>
           <p>{copy(say("ui.off.body"))}</p>
-          <Link href="/brownie-chat">{copy(say("ui.off.link"))}</Link>
+          <button type="button" className="jv-btn pri" onClick={() => toggleOn(true)}>{copy(say("ui.off.link"))}</button>
         </section>
       </main>
     );
@@ -1974,6 +1984,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
           {deps.intro && introDone && stage.k === "welcome" ? <HomeCards onAsk={submit} onProbe={startProbe} notebook={{ items: notes.map((n) => ({ gap: n.gap, text: GAPS[n.gap]?.name ?? n.gap })), onCheck: startWarm, onForget: forgetNote, onForgetAll: forgetEverything }} /> : null}
           <ActionBar
             ref={quickRef}
+            lettered={stage.k === "lesson"}
             actions={actions.map((a) => ({
               ...a,
               onPick: () => {

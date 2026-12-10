@@ -1,5 +1,8 @@
 import { Suspense } from "react";
+import { redirect } from "next/navigation";
 import ChatApp from "@/components/chat/ChatApp";
+import { jarvisEnabled } from "@/lib/flags";
+import { groupFromSearch, topicFromSearch } from "@/lib/chat/share";
 
 /** Skeleton shown while ChatApp hydrates. Matches the shell layout to minimise CLS. */
 function ChatSkeleton() {
@@ -17,7 +20,19 @@ function ChatSkeleton() {
   );
 }
 
-export default function BrownieChatPage() {
+/**
+ * With the tutor switched on there is one route, /ask. This old address goes there and keeps a shared question (?topic=...).
+ * A shared group lesson (?group=CODE) is the one thing only this screen can open, so it stays here.
+ */
+export default async function BrownieChatPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const sp = await searchParams;
+  const flat = new URLSearchParams();
+  for (const [k, v] of Object.entries(sp)) if (typeof v === "string") flat.set(k, v);
+  const search = `?${flat.toString()}`;
+  if (jarvisEnabled() && !groupFromSearch(search)) {
+    const topic = topicFromSearch(search);
+    redirect(topic ? `/ask?topic=${encodeURIComponent(topic)}` : "/ask");
+  }
   return (
     <Suspense fallback={<ChatSkeleton />}>
       <ChatApp />

@@ -51,7 +51,7 @@ export default function StudentForm({
       const me = await today();
       setStudentId(me.student_id);
       if (me.locale) setLocale(me.locale);
-      router.push("/brownie-chat");
+      router.push("/ask");
     } catch (caught) {
       // The code and PIN were accepted; only the step after failed. Say which, so a server problem is not a "wrong PIN".
       const status = (caught as { status?: number } | null)?.status;

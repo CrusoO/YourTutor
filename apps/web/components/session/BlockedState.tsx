@@ -38,7 +38,7 @@ export default function BlockedState({ kind }: { kind: "no_question" | "content_
       <p role="status">{gap ? COPY.gapBody : COPY.noQuestionBody}</p>
       <h2 className="muted" style={{ fontSize: "1rem" }}>{COPY.next}</h2>
       <div className="stack">
-        <Link href="/brownie-chat" className="btn-link" data-testid="blocked-chat" style={linkButton(true)}>
+        <Link href="/ask" className="btn-link" data-testid="blocked-chat" style={linkButton(true)}>
           {COPY.chat}
         </Link>
         <Link href="/chapters" data-testid="blocked-chapters" style={linkButton(false)}>

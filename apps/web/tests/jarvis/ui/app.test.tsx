@@ -394,7 +394,7 @@ describe("header and menu", () => {
     expect(Object.keys(deps.learnerFake.load().skills).length).toBeGreaterThan(0);
   });
 
-  it("switches the guided tutor off, remembers it, and links to the normal chat", async () => {
+  it("switches the guided tutor off, remembers it, and offers to turn it back on", async () => {
     const user = userEvent.setup();
     const { unmount } = render(<JarvisApp deps={fakeDeps()} />);
     await openMenu(user);
@@ -402,7 +402,8 @@ describe("header and menu", () => {
     expect(sw).toBeChecked();
     await user.click(sw);
     expect(screen.getByTestId("jv-off")).toHaveTextContent("The guided tutor is off");
-    expect(screen.getByRole("link", { name: "Go to the Brownie chat" })).toHaveAttribute("href", "/brownie-chat");
+    expect(screen.getByRole("button", { name: "Turn the guided tutor back on" })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /Brownie chat/ })).toBeNull(); // there is one route: no second chat to send people to
     expect(screen.queryByLabelText(/type your problem/i)).toBeNull();
     unmount();
     render(<JarvisApp deps={fakeDeps()} />);
@@ -997,6 +998,16 @@ describe("idea questions", () => {
     expect(screen.getByText("A noun names something.")).toBeInTheDocument();
   });
 
+  it("turns the guided tutor back on from the off screen", async () => {
+    const user = userEvent.setup();
+    render(<JarvisApp deps={fakeDeps()} />);
+    await openMenu(user);
+    await user.click(screen.getByRole("checkbox", { name: "Use the guided tutor" }));
+    await user.click(screen.getByRole("button", { name: "Turn the guided tutor back on" }));
+    expect(screen.queryByTestId("jv-off")).toBeNull();
+    expect(screen.getByLabelText(/type your problem/i)).toBeInTheDocument();
+  });
+
   it("shows no button, only an honest line, when the model switch is off", async () => {
     const { fakeAsk } = await import("@/lib/jarvis/askFake");
     const ask = fakeAsk();
@@ -1005,7 +1016,7 @@ describe("idea questions", () => {
     await typeAndSend(user, "what is organic chemistry");
     await waitFor(() => expect(line()).toHaveTextContent(/cannot answer those here yet/));
     expect(screen.queryByRole("button", { name: "Ask Brownie" })).toBeNull();
-    expect(screen.getByRole("link", { name: "Go to the Brownie chat" })).toHaveAttribute("href", "/brownie-chat");
+    expect(screen.queryByRole("link", { name: /Brownie chat/ })).toBeNull();
     expect(ask.calls).toEqual([]);
   });
 
@@ -1019,10 +1030,10 @@ describe("idea questions", () => {
   });
 
   it.each([
-    ["disabled", /switched off here/, true],
-    ["consent", /guardian's consent/, false],
-    ["limit", /try again a little later/, false],
-  ] as const)("maps the %s reason to a friendly Brownie message", async (reason, expected, link) => {
+    ["disabled", /switched off here/],
+    ["consent", /guardian's consent/],
+    ["limit", /try again a little later/],
+  ] as const)("maps the %s reason to a friendly Brownie message", async (reason, expected) => {
     vi.stubEnv("NEXT_PUBLIC_JARVIS_MODEL", "true");
     const { fakeAsk } = await import("@/lib/jarvis/askFake");
     const user = userEvent.setup();
@@ -1030,7 +1041,7 @@ describe("idea questions", () => {
     await typeAndSend(user, "what is organic chemistry");
     await user.click(await screen.findByRole("button", { name: "Ask Brownie" }));
     await waitFor(() => expect(line()).toHaveTextContent(expected));
-    expect(screen.queryByRole("link", { name: "Go to the Brownie chat" }) !== null).toBe(link);
+    expect(screen.queryByRole("link", { name: /Brownie chat/ })).toBeNull();
     expect(screen.queryByRole("button", { name: "Ask Brownie" })).toBeNull();
   });
 
