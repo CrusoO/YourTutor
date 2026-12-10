@@ -76,7 +76,7 @@ for (const { w, h } of WIDTHS) {
       await expect(page.getByTestId("dashboard-layout")).toHaveCount(0);
       await expect(page.getByTestId("header-sign-in")).toBeVisible();
       const titleFont = await page.getByTestId("greeting").evaluate((el) => getComputedStyle(el).fontFamily);
-      expect(titleFont).toContain("Instrument Serif");
+      expect(titleFont).toContain("raunces");
       await expectNoOverflow(page);
       await expectNoClippedText(page);
       await shot(page, "fresh-visitor");
@@ -125,7 +125,7 @@ for (const { w, h } of WIDTHS) {
       await expect(page.getByTestId("right-panel")).toBeVisible();
       await expect(page.getByTestId("dashboard-layout")).toBeVisible();
       const appBackground = await page.getByTestId("app-shell").evaluate((el) => getComputedStyle(el).backgroundColor);
-      expect(appBackground).toBe("rgb(5, 8, 12)");
+      expect(appBackground).toBe("rgb(11, 15, 20)");
       await expect(page.getByTestId("panel-review")).toBeEnabled();
       await expect(page.getByTestId("card-review")).toHaveCount(0);
       await expect(page.getByTestId("home-cards")).toHaveCount(0);

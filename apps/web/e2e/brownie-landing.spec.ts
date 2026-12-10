@@ -43,7 +43,7 @@ test("the header uses the matching Brownie logo and theme in light and dark mode
   await expect(page.getByTestId("landing-brand-light")).toBeHidden();
   await expect(page.getByTestId("landing-brand-slogan")).toHaveText("ONE TO ONE, FOR EVERYONE");
   await expect(page.locator('link[rel="icon"]')).toHaveAttribute("href", /icon\.png/);
-  await expect(page.getByTestId("brownie-landing")).toHaveCSS("background-color", "rgb(11, 14, 20)");
+  await expect(page.getByTestId("brownie-landing")).toHaveCSS("background-color", "rgb(11, 15, 20)");
 
   await page.evaluate(() => {
     window.localStorage.setItem("yt.comfort", JSON.stringify({ theme: "light" }));

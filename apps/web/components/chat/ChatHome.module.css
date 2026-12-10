@@ -73,37 +73,37 @@
 .headerButton {
   min-width: var(--s-control-min);
   min-height: var(--s-control-min) !important;
-  border-radius: 0 !important;
+  border-radius: 999px !important;
   border-color: var(--c-line) !important;
   padding-inline: 0.5rem !important;
-  font-family: var(--ff-display);
-  font-size: 0.75rem !important; /* 12 px floor */
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-family: var(--ff-body);
+  font-size: 0.875rem !important;
+  letter-spacing: 0;
+  text-transform: none;
   white-space: nowrap;
 }
 
 .languageSwitcher :global([data-testid="language-switch"]) {
   gap: 0;
-  border-radius: 0;
+  border-radius: 999px;
   border-color: var(--c-line);
   background: transparent;
-  padding: 0;
+  padding: 2px;
 }
 
 .languageSwitcher :global(button[data-testid^="language-"]) {
   min-height: var(--s-control-min);
   min-width: var(--s-control-min);
-  border-radius: 0;
-  padding-inline: 0.3rem;
-  font-family: var(--ff-display);
-  font-size: 0.75rem;
+  border-radius: 999px;
+  padding-inline: 0.6rem;
+  font-family: var(--ff-body);
+  font-size: 0.875rem;
   letter-spacing: 0;
 }
 
 .composerRoot {
   gap: 0.45rem !important;
-  border-radius: 0.25rem !important;
+  border-radius: var(--radius-card) !important;
   border-color: var(--c-line) !important;
   background: var(--c-surface) !important;
   box-shadow: none !important;
@@ -121,10 +121,10 @@
   border-radius: 0 !important;
   border-bottom: 2px solid transparent !important;
   padding-inline: 0.7rem !important;
-  font-family: var(--ff-display);
-  font-size: 0.75rem !important;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-family: var(--ff-body);
+  font-size: 0.875rem !important;
+  letter-spacing: 0;
+  text-transform: none;
 }
 
 .modeButton[aria-pressed="true"] {
@@ -152,7 +152,7 @@
   width: var(--s-control-min) !important;
   height: var(--s-control-min) !important;
   margin-bottom: 0 !important;
-  border-radius: 0.12rem !important;
+  border-radius: var(--radius-card) !important;
 }
 
 .dashboard {
@@ -168,17 +168,17 @@
 }
 
 .masteryCard {
-  border-radius: 0.25rem !important;
+  border-radius: var(--radius-card) !important;
   border-color: var(--c-line) !important;
   background: var(--c-surface) !important;
   box-shadow: none !important;
 }
 
 .masteryCard :global(h2) {
-  font-family: var(--ff-display);
-  font-size: 0.75rem;
-  letter-spacing: 0.17em;
-  text-transform: uppercase;
+  font-family: var(--ff-body);
+  font-size: 0.875rem;
+  letter-spacing: 0;
+  text-transform: none;
 }
 
 .masteryCard :global(.home-stat) {
@@ -189,12 +189,12 @@
 
 .topicLabel {
   font-family: var(--ff-body);
-  font-size: 0.75rem !important;
+  font-size: 0.875rem !important;
 }
 
 .startCard {
   max-width: 30rem;
-  border-radius: 0.25rem !important;
+  border-radius: var(--radius-card) !important;
   background: var(--c-surface) !important;
   box-shadow: none !important;
 }
@@ -204,7 +204,7 @@
   border: 1px solid var(--c-warning);
   padding: 0.55rem 0.7rem;
   color: var(--c-warning);
-  font-size: 0.75rem;
+  font-size: 0.875rem;
 }
 
 .panel {
@@ -213,7 +213,7 @@
 }
 
 .panelCard {
-  border-radius: 0.2rem !important;
+  border-radius: var(--radius-card) !important;
   border-color: var(--c-line) !important;
   background: var(--c-surface) !important;
   box-shadow: none !important;
@@ -227,12 +227,12 @@
 .continueButton {
   width: 100%;
   justify-content: center;
-  border-radius: 0.15rem !important;
-  font-family: var(--ff-display);
-  font-size: 0.75rem !important;
-  letter-spacing: 0.1em;
+  border-radius: var(--radius-card) !important;
+  font-family: var(--ff-body);
+  font-size: 0.875rem !important;
+  letter-spacing: 0;
   min-height: var(--s-control-min) !important;
-  text-transform: uppercase;
+  text-transform: none;
 }
 
 .panelReview {
@@ -242,19 +242,19 @@
 
 .panelToday {
   min-height: var(--s-control-min) !important;
-  border-radius: 0.15rem !important;
-  font-family: var(--ff-display);
-  font-size: 0.75rem !important;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  border-radius: var(--radius-card) !important;
+  font-family: var(--ff-body);
+  font-size: 0.875rem !important;
+  letter-spacing: 0;
+  text-transform: none;
 }
 
 .panelCard > p:first-child {
   color: var(--c-accent-ink);
-  font-family: var(--ff-display);
-  font-size: 0.75rem;
-  letter-spacing: 0.17em;
-  text-transform: uppercase;
+  font-family: var(--ff-body);
+  font-size: 0.875rem;
+  letter-spacing: 0;
+  text-transform: none;
 }
 
 .panel :global(.home-stat) {
@@ -265,10 +265,10 @@
 }
 
 .panel :global(h2) {
-  font-family: var(--ff-display);
-  font-size: 0.75rem;
-  letter-spacing: 0.17em;
-  text-transform: uppercase;
+  font-family: var(--ff-body);
+  font-size: 0.875rem;
+  letter-spacing: 0;
+  text-transform: none;
 }
 
 :global(:lang(hi)) .headline {
