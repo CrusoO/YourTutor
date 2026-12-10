@@ -11,7 +11,8 @@ const TOKENS =
   "--bb-chip-mix:0%;--bb-chip-line:var(--c-line);--bb-chip-shadow:transparent;--bb-chip-ink:var(--c-text);" +
   "--bb-chip-0:var(--c-warning-soft);--bb-chip-1:var(--c-accent-soft);--bb-chip-2:var(--c-success-soft);--bb-chip-3:var(--c-danger-soft);--bb-chip-4:var(--c-info-soft);";
 
-// The last block below is the refinement pass: one reading font (--ff-read), one button scale (--ctl, --ctl-sm), one 4/8 px rhythm (--sp-*).
+// The Refined layout block near the end draws the screen as designed: a rail with names, a title with an italic accent word, plain reading text,
+// a pill composer and a "The board" panel. The block before it is the refinement pass: one reading font (--ff-read), one button scale (--ctl, --ctl-sm), one 4/8 px rhythm (--sp-*).
 export const BITBLUE_CSS = `
 .jv{${TOKENS}--ff-read:var(--ff-body);--ff-label:var(--ff-display);font-family:var(--ff-body)}
 body:has(.jv){background:var(--c-bg);background-image:none}
@@ -261,4 +262,56 @@ body:has(.jv){background:var(--c-bg);background-image:none}
 .jv .jv-form{border-radius:999px;padding:6px 8px 6px 14px}
 .jv .jv-quick .jv-btn.jv-btn:nth-child(n),.jv .jv-cards li:nth-child(n) .jv-card.jv-card{border:1px solid var(--c-line);box-shadow:none}
 .jv .jv-wb-surface,.jv .jv-video-frame,.jv .jv-layout.jv-has-vis .jv-stage{border-color:var(--c-line);background-image:none}
+.jv .jv-ttl-main{display:flex;flex-direction:column;gap:6px;min-width:0}
+.jv .jv-top .jv-tags{margin:0;gap:0;font-family:var(--ff-display);font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;color:var(--c-muted)}
+.jv .jv-tag{padding:0;border-radius:0;background:transparent;font-size:inherit;color:inherit}
+.jv .jv-tag+.jv-tag::before{content:"\\00b7";margin:0 8px}
+.jv .jv-ttl h2{font-size:clamp(1.9rem,1.5rem + 1.4vw,2.4rem);line-height:1.1;font-weight:400;letter-spacing:-.015em}
+.jv .jv-ttl h2 em{font-style:italic;color:var(--c-accent)}
+.jv .jv-status{border-color:var(--c-line);background:transparent;font-size:.78rem;padding:3px 12px}
+.jv .jv-status.warn{background:var(--c-warning-soft);border-color:transparent;color:var(--c-warning)}
+.jv .jv-card2,.jv .jv-msg.old{background:transparent;border:0;border-radius:0;padding:0;color:var(--c-text);font-size:1.06rem;line-height:1.6}
+.jv .jv-bub.you{background:var(--c-surface-2);color:var(--c-text);border:1px solid var(--c-line);border-radius:20px 20px 6px 20px;padding:10px 16px;font-size:1rem;font-weight:400}
+.jv .jv-hero>.jv-avatar.mini,.jv .jv-hang .jv-avatar{display:none}
+.jv .jv-form{background:transparent;border:0;border-radius:0;padding:0;box-shadow:none}
+.jv .jv-form:focus-within{border:0;box-shadow:none}
+.jv .jv-form .jv-comp{background:var(--c-surface);border:1px solid var(--c-input-line);border-radius:999px;padding:8px 8px 8px 22px;gap:8px}
+.jv .jv-form .jv-comp:focus-within{border-color:var(--c-accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--c-accent) 25%,transparent)}
+.jv .jv-priv{margin:8px 0 0 22px;font-size:.78rem;color:var(--c-muted)}
+.jv .jv-comp::before{display:none}
+.jv .jv-form .jv-comp textarea{padding:10px 4px;border:0;background:transparent}
+.jv .jv-mic{border-radius:50%;border:1px solid var(--c-input-line);background:transparent;color:var(--c-muted)}
+.jv .jv-send.jv-send{border-radius:50%;width:var(--ctl);min-width:var(--ctl);padding:0;justify-content:center}
+.jv .jv-board{border-radius:24px;background:var(--c-surface);border:1px solid var(--c-line);box-shadow:none}
+.jv .jv-board-bar{background:transparent;border:0;min-height:56px;padding:0 18px}
+.jv .jv-board-bar .jv-board-name{font-family:var(--ff-display);font-size:.75rem;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--c-muted)}
+.jv .jv-board-bar .jv-modes{background:var(--c-bg);border:1px solid var(--c-line)}
+.jv .jv-modes button.on{background:var(--c-surface-2);color:var(--c-text)}
+.jv .jv-layout.jv-has-vis .jv-stage{background:var(--c-bg);border:1px solid var(--c-line);border-radius:16px;margin:0 14px 14px}
+.jv .jv-dock{background:var(--c-bg)}
+.jv .jv-layout{grid-template-columns:minmax(0,1fr)}
+.jv .jv-board-bar .jv-board-name{flex:1 1 0;min-width:0}
+.jv .jv-board-bar{gap:8px;padding:0 12px}
+.jv .jv-quick.lettered{display:grid;gap:10px;counter-reset:opt;max-width:36rem}
+.jv .jv-quick.lettered .jv-btn.jv-btn.choice:nth-child(n){counter-increment:opt;width:100%;justify-content:flex-start;gap:12px;min-height:46px;padding:10px 14px;border-radius:12px;background:var(--c-surface-2);color:var(--c-text);border:1px solid var(--c-input-line);box-shadow:none;font-weight:500;font-size:.95rem}
+.jv .jv-quick.lettered .jv-btn.jv-btn.choice:nth-child(n):hover{border-color:var(--c-accent)}
+.jv .jv-quick.lettered .jv-btn.jv-btn.choice::before{content:counter(opt,upper-alpha);flex:none;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border:1px solid var(--c-input-line);border-radius:6px;font:500 .75rem var(--ff-display);color:var(--c-muted)}
+.jv .jv-quick.lettered .jv-btn.jv-btn.sec{width:auto;justify-self:start}
+.jv .jv-board-bar .jv-win-btn{width:32px;height:32px;border:1px solid var(--c-line);border-radius:50%;color:var(--c-muted)}
+.jv .jv-layout.jv-has-vis .jv-board{resize:none}
+.jv .jv-layout.jv-has-vis .jv-ttl{padding-right:60px}
+@media (min-width:960px){
+.jv{--vis-w:600px;grid-template-columns:88px minmax(0,1fr)}
+.jv>.jv-rail{gap:6px;padding:20px 10px;background:var(--c-bg);border-right:1px solid var(--c-line);align-items:stretch}
+.jv .jv-rail-logo{width:auto;height:auto;margin:0 auto 18px;border:0;background:transparent;box-shadow:none;color:var(--c-accent)}
+.jv .jv-rail-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:100%;height:auto;min-height:0;padding:10px 0;border:0;border-radius:12px;background:transparent;color:var(--c-muted);font:500 .75rem var(--ff-body);text-decoration:none;box-shadow:none}
+.jv .jv-rail-btn:hover:not(:disabled){background:var(--c-surface-2);color:var(--c-text)}
+.jv .jv-rail-btn.on{background:var(--c-accent-soft);color:var(--c-accent)}
+.jv .jv-rail-btn:disabled{opacity:.55;cursor:not-allowed}
+.jv .jv-chat{padding:0 40px 20px}
+.jv .jv-chat .jv-thread>:first-child,.jv .jv-thread>:first-child{margin-top:0}
+.jv .jv-chat .jv-top{max-width:46rem;padding-top:28px}
+.jv .jv-layout.jv-has-vis .jv-vis{padding:24px 28px 26px 0}
+.jv .jv-layout.jv-has-vis .jv-board{width:var(--vis-w,600px)}
+}
 `;

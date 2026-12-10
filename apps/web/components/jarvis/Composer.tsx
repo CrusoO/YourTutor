@@ -72,7 +72,10 @@ const Composer = forwardRef<
           </button>
         ) : null}
         <button type="submit" className="jv-btn pri jv-send">
-          {copy({ key: btnKey })}
+          <span className="jv-sr">{copy({ key: btnKey })}</span>
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M12 19V5M5 12l7-7 7 7" />
+          </svg>
         </button>
       </div>
       {voiceOff ? (
