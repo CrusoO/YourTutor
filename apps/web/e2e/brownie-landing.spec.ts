@@ -52,7 +52,7 @@ test("the header uses the matching Brownie logo and theme in light and dark mode
 
   await expect(page.getByTestId("landing-brand-light")).toBeVisible();
   await expect(page.getByTestId("landing-brand-dark")).toBeHidden();
-  await expect(page.getByTestId("brownie-landing")).toHaveCSS("background-color", "rgb(243, 243, 238)");
+  await expect(page.getByTestId("brownie-landing")).toHaveCSS("background-color", "rgb(247, 247, 244)");
 });
 
 test("the scripted Brownie chat asks first, names the idea behind a wrong guess, and shows what it noted", async ({ page }) => {
