@@ -59,11 +59,11 @@ describe("a live conversation turn", () => {
   it("the line under the message box stops saying nothing is sent once the learner agreed", async () => {
     const user = userEvent.setup();
     render(<JarvisApp deps={fakeDeps({ route: () => concept, converse: fakeConverse() })} />);
-    expect(await screen.findByText(/not sent anywhere/)).toBeInTheDocument();
+    expect(await screen.findByText(/Nothing is sent anywhere unless you say yes/)).toBeInTheDocument();
     await say(user, "explain me about rockets");
     await user.click(within(await screen.findByTestId("jv-converse-notice")).getByRole("button", { name: "Yes, turn it on" }));
     await screen.findByText(/sent to Brownie's AI to answer/);
-    expect(screen.queryByText(/not sent anywhere/)).toBeNull();
+    expect(screen.queryByText(/Nothing is sent anywhere unless you say yes/)).toBeNull();
   });
 
   it("does not ask again once the learner said yes, and the next question goes straight through", async () => {

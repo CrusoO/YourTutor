@@ -43,7 +43,7 @@ test("the header uses the matching Brownie logo and theme in light and dark mode
   await expect(page.getByTestId("landing-brand-light")).toBeHidden();
   await expect(page.getByTestId("landing-brand-slogan")).toHaveText("ONE TO ONE, FOR EVERYONE");
   await expect(page.locator('link[rel="icon"]')).toHaveAttribute("href", /icon\.png/);
-  await expect(page.getByTestId("brownie-landing")).toHaveCSS("background-color", "rgb(11, 15, 20)");
+  await expect(page.getByTestId("brownie-landing")).toHaveCSS("background-color", "rgb(26, 22, 19)");
 
   await page.evaluate(() => {
     window.localStorage.setItem("yt.comfort", JSON.stringify({ theme: "light" }));
@@ -52,7 +52,7 @@ test("the header uses the matching Brownie logo and theme in light and dark mode
 
   await expect(page.getByTestId("landing-brand-light")).toBeVisible();
   await expect(page.getByTestId("landing-brand-dark")).toBeHidden();
-  await expect(page.getByTestId("brownie-landing")).toHaveCSS("background-color", "rgb(247, 247, 244)");
+  await expect(page.getByTestId("brownie-landing")).toHaveCSS("background-color", "rgb(247, 242, 232)");
 });
 
 test("the scripted Brownie chat asks first, names the idea behind a wrong guess, and shows what it noted", async ({ page }) => {

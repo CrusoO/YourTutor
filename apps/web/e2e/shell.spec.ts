@@ -125,7 +125,7 @@ for (const { w, h } of WIDTHS) {
       await expect(page.getByTestId("right-panel")).toBeVisible();
       await expect(page.getByTestId("dashboard-layout")).toBeVisible();
       const appBackground = await page.getByTestId("app-shell").evaluate((el) => getComputedStyle(el).backgroundColor);
-      expect(appBackground).toBe("rgb(11, 15, 20)");
+      expect(appBackground).toBe("rgb(26, 22, 19)");
       await expect(page.getByTestId("panel-review")).toBeEnabled();
       await expect(page.getByTestId("card-review")).toHaveCount(0);
       await expect(page.getByTestId("home-cards")).toHaveCount(0);
