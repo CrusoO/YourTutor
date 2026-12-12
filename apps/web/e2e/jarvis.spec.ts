@@ -18,7 +18,7 @@ test("type a problem, confirm, and walk the guided lesson", async ({ page }) => 
   });
 
   await page.goto("/ask");
-  await expect(page.getByRole("heading", { name: "Ask Brownie" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Ask Brownie", level: 1 })).toBeVisible();
   const box = page.getByLabel("Type your problem");
   await expect(box).toBeVisible(); // the first hello waits: nothing is pre-selected
   await box.fill(PROBLEM);
@@ -155,8 +155,8 @@ for (const [name, w, h] of SIZES) {
     const line = await page.getByTestId("jv-line").boundingBox();
     expect(fig && line).toBeTruthy();
     if (w >= 960) {
-      // Wide screens: the figure (the shared board) sits on the left, beside the conversation.
-      expect(line!.x).toBeGreaterThan(fig!.x + fig!.width - 4);
+      // Wide screens: the conversation is the reading column on the left and the figure (the shared board) sits beside it on the right.
+      expect(fig!.x).toBeGreaterThan(line!.x + line!.width - 4);
     } else {
       // Narrow screens: one column, the figure at the top of the conversation and still in view.
       expect(line!.y).toBeGreaterThan(fig!.y);

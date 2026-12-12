@@ -940,3 +940,125 @@ a.card:focus-visible {
   contain-intrinsic-size: auto 80px;
 }
 }
+
+/* ---- Study Table: the signed-in screens (today, subjects, chapters, practice). Scoped to .phone so sign-in and the tutor are untouched. ---- */
+.phone {
+  background: var(--c-bg);
+  box-shadow: none;
+}
+
+.st-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 22px;
+  margin: 0 0 28px;
+  padding: 0 0 12px;
+  border-bottom: 1px solid var(--c-line);
+}
+
+.st-bar .st-brand {
+  font-family: var(--ff-heading);
+  font-size: 1.55rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--c-text);
+  text-decoration: none;
+  margin-right: 8px;
+}
+
+.st-bar .st-link {
+  font-size: 0.95rem;
+  color: var(--c-muted);
+  text-decoration: none;
+  padding: 6px 0;
+  border-bottom: 2px solid transparent;
+}
+
+.st-bar .st-link:hover {
+  color: var(--c-text);
+}
+
+.st-bar .st-link[aria-current="page"] {
+  color: var(--c-text);
+  border-bottom-color: var(--c-accent);
+}
+
+.st-bar .st-link:focus-visible,
+.st-bar .st-brand:focus-visible {
+  outline: 3px solid var(--c-focus);
+  outline-offset: 3px;
+}
+
+.phone h1 {
+  font-size: clamp(1.8rem, 4.5vw, 2.5rem);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  margin-bottom: 18px;
+}
+
+.phone h2 {
+  font-size: 1.4rem;
+  margin: 18px 0 10px;
+}
+
+.st-eyebrow {
+  margin: 0 0 6px;
+  font-size: 0.8rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--c-accent-ink);
+  font-weight: 600;
+}
+
+.phone .card {
+  border-radius: 8px;
+  border-top: 3px solid var(--c-line);
+  padding: 16px 18px;
+}
+
+.phone .card.recommended,
+.phone .card.current {
+  border: 1px solid var(--c-line);
+  border-top: 3px solid var(--c-accent);
+}
+
+.phone .card.skill {
+  border-top-width: 1px;
+  border-radius: 6px;
+}
+
+.phone .card.skill.current {
+  border-left: 4px solid var(--c-accent);
+}
+
+.st-figures {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 0 0 20px;
+}
+
+.st-fig b {
+  font-family: var(--ff-heading);
+  font-weight: 400;
+  font-size: 2.6rem;
+  line-height: 1;
+  color: var(--c-text);
+}
+
+.st-fig .muted {
+  font-size: 0.9rem;
+}
+
+.phone .back-link {
+  font-size: 0.95rem;
+}
+
+.phone .card.skill button {
+  width: auto;
+  align-self: flex-start;
+  min-height: 0;
+  padding: 6px 16px;
+  font-size: 0.9rem;
+}

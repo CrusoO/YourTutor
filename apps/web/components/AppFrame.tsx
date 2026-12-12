@@ -31,11 +31,21 @@ export default function AppFrame({ children }: { children: ReactNode }) {
   return (
     <div className={embedded ? "phone embed" : "phone"}>
       {embedded ? null : (
-        <p style={{ margin: "0 0 12px" }}>
-          <Link href="/ask" data-testid="back-to-ask">
-            ← Ask Brownie
+        <nav className="st-bar" aria-label="Brownie">
+          <Link href="/ask" className="st-brand" data-testid="back-to-ask">
+            Brownie
           </Link>
-        </p>
+          {[
+            ["/ask", "Ask"],
+            ["/subjects", "Learn"],
+            ["/today", "Practice"],
+            ["/chapters", "Progress"],
+          ].map(([href, label]) => (
+            <Link key={href} href={href} className="st-link" aria-current={path === href || path.startsWith(`${href}/`) ? "page" : undefined}>
+              {label}
+            </Link>
+          ))}
+        </nav>
       )}
       {children}
     </div>

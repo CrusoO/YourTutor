@@ -11,6 +11,7 @@ const TOKENS =
   "--bb-chip-mix:0%;--bb-chip-line:var(--c-line);--bb-chip-shadow:transparent;--bb-chip-ink:var(--c-text);" +
   "--bb-chip-0:var(--c-warning-soft);--bb-chip-1:var(--c-accent-soft);--bb-chip-2:var(--c-success-soft);--bb-chip-3:var(--c-danger-soft);--bb-chip-4:var(--c-info-soft);";
 
+// Last rule: the four step labels wrap on a 320px screen instead of pushing the page 12px wider.
 // The Refined layout block near the end draws the screen as designed: a rail with names, a title with an italic accent word, plain reading text,
 // a pill composer and a "The board" panel. The block before it is the refinement pass: one reading font (--ff-read), one button scale (--ctl, --ctl-sm), one 4/8 px rhythm (--sp-*).
 export const BITBLUE_CSS = `
@@ -314,4 +315,5 @@ body:has(.jv){background:var(--c-bg);background-image:none}
 .jv .jv-layout.jv-has-vis .jv-vis{padding:24px 28px 26px 0}
 .jv .jv-layout.jv-has-vis .jv-board{width:var(--vis-w,600px)}
 }
+.jv .jv-track{flex-wrap:wrap;row-gap:6px}
 `;

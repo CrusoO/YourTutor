@@ -67,14 +67,22 @@ export default function TodayPage() {
 
   return (
     <main className="stack">
+      <p className="st-eyebrow">{data.display_name}</p>
       <h1>{copy.todayTitle}</h1>
-      <p>{data.display_name}</p>
-      <p>
-        {copy.goal}: {data.goal_minutes} {copy.minutes}
-      </p>
-      <p>
-        {copy.remaining}: {data.remaining_active_minutes} {copy.minutes}
-      </p>
+      <div className="st-figures">
+        <div className="card st-fig">
+          <b>{data.goal_minutes}</b>
+          <span className="muted">
+            {copy.goal} ({copy.minutes})
+          </span>
+        </div>
+        <div className="card st-fig">
+          <b>{data.remaining_active_minutes}</b>
+          <span className="muted">
+            {copy.remaining} ({copy.minutes})
+          </span>
+        </div>
+      </div>
       {data.resume ? (
         <button
           type="button"
