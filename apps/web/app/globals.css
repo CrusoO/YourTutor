@@ -971,7 +971,10 @@ a.card:focus-visible {
   font-size: 0.95rem;
   color: var(--c-muted);
   text-decoration: none;
-  padding: 6px 0;
+  padding: 0 6px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
   border-bottom: 2px solid transparent;
 }
 
