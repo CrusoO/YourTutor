@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAudience } from "@/lib/useAudience";
 
@@ -27,5 +28,16 @@ export default function AppFrame({ children }: { children: ReactNode }) {
   }, [embedded, path]);
 
   if (BARE.some((rule) => rule.test(path))) return <>{children}</>;
-  return <div className={embedded ? "phone embed" : "phone"}>{children}</div>;
+  return (
+    <div className={embedded ? "phone embed" : "phone"}>
+      {embedded ? null : (
+        <p style={{ margin: "0 0 12px" }}>
+          <Link href="/ask" data-testid="back-to-ask">
+            ← Ask Brownie
+          </Link>
+        </p>
+      )}
+      {children}
+    </div>
+  );
 }
