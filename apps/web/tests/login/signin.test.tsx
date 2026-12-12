@@ -97,7 +97,7 @@ describe("student form", () => {
     await userEvent.type(screen.getByLabelText(/family code/i), " abcd2345 ");
     await userEvent.type(screen.getByLabelText(/^pin$/i), "1234");
     await userEvent.click(screen.getByRole("button", { name: /^sign in$/i }));
-    await waitFor(() => expect(push).toHaveBeenCalledWith("/brownie-chat"));
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/ask"));
     expect(studentLogin).toHaveBeenCalledWith("abcd2345", "1234");
   });
 

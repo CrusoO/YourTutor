@@ -67,7 +67,7 @@ describe("where each role lands after the one-time code", () => {
 
   it("a returning adult learner goes to the chat", async () => {
     await signIn("adult", { role: "parent", agreements: [] });
-    await waitFor(() => expect(push).toHaveBeenCalledWith("/brownie-chat"));
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/ask"));
   });
 
   it("an adult with no profile yet falls back to the guardian page", async () => {

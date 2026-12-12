@@ -85,7 +85,7 @@ describe("/dev", () => {
   it("logs in as a scenario with one click and lands on the role home", async () => {
     render(<DevPage />);
     await userEvent.click(await screen.findByTestId("login-new_student"));
-    await waitFor(() => expect(push).toHaveBeenCalledWith("/brownie-chat"));
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/ask"));
     expect(studentLogin).toHaveBeenCalledWith("DEVNEW", "1234");
     expect(setStudentId).toHaveBeenCalledWith("stu-1");
   });
@@ -97,7 +97,7 @@ describe("/dev", () => {
     await waitFor(() => expect(devStaffToken).toHaveBeenCalledWith("teacher", undefined));
     await userEvent.click(await screen.findByTestId("parent-new_student"));
     await waitFor(() => expect(devStaffToken).toHaveBeenCalledWith("parent", "new_student"));
-    expect(push).toHaveBeenCalledWith("/brownie-chat");
+    expect(push).toHaveBeenCalledWith("/ask");
   });
 
   it("shows an error when the login fails", async () => {

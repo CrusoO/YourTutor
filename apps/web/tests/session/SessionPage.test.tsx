@@ -240,7 +240,7 @@ describe("SessionPage action rendering", () => {
   it("content_gap explains itself and links back to the chat and the chapters", async () => {
     await renderAction("content_gap");
     expect(screen.getByTestId("blocked-state")).toHaveAttribute("data-kind", "content_gap");
-    expect(screen.getByRole("link", { name: /back to the chat/i })).toHaveAttribute("href", "/brownie-chat");
+    expect(screen.getByRole("link", { name: /back to the chat/i })).toHaveAttribute("href", "/ask");
     expect(screen.getByRole("link", { name: /see the chapters/i })).toHaveAttribute("href", "/chapters");
   });
 
@@ -255,7 +255,7 @@ describe("SessionPage action rendering", () => {
     expect(screen.getByRole("heading", { name: /did not load/i })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /check/i })).not.toBeInTheDocument();
     expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /back to the chat/i })).toHaveAttribute("href", "/brownie-chat");
+    expect(screen.getByRole("link", { name: /back to the chat/i })).toHaveAttribute("href", "/ask");
   });
 
   it("explain_back_result continue", async () => {
