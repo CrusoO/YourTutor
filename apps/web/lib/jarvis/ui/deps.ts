@@ -1,3 +1,4 @@
+import type { ScopeFn } from "@/lib/jarvis/scope";
 import type { FigureSpec, FigureState, FigureView, LearnerState, Lesson, ParsedProblem, Route, Say } from "../types";
 import type { Session, SessionEvent, StepResult } from "../session-types";
 import type { AskFn } from "../ask-types";
@@ -13,6 +14,7 @@ import type { ScreenFn } from "./screen";
 export interface RouterCtx {
   screen: ScreenFn;
   prefer?: string;
+  scope?: ScopeFn;
 }
 
 /**
@@ -35,6 +37,8 @@ export interface JarvisDeps {
     reset(): LearnerState;
   };
   loadScreen(): Promise<ScreenFn>;
+  /** The learner's class words, so the tutor can tell "not in your books" from "not understood". Absent for guests. */
+  loadScope?(): Promise<ScopeFn | undefined>;
   /** A checked practice problem like this one with new numbers (n = 0, 1, 2 ...), or null when there is none. Absent: no practice button. */
   practice?(problem: ParsedProblem, n: number): ParsedProblem | null;
   /** Idea questions, answered by Brownie's model. Only ever called after the learner taps "Ask Brownie". Absent: no button is shown. */

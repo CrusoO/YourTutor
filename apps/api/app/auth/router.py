@@ -371,6 +371,17 @@ def ask(body: AskIn, db: DbSession, actor: ActorDep) -> dict[str, Any]:
     )
 
 
+@router.get("/students/me/scope-table")
+def scope_table_route(db: DbSession, actor: ActorDep) -> dict[str, Any]:
+    """The words of this student's class topics. A GET with no user text: the device matches typed text itself."""
+    from app.ask.scope import scope_table
+
+    if not actor.is_student or actor.student_id is None:
+        raise HTTPException(status_code=403, detail="forbidden")
+    student = service.student_or_404(db, actor.student_id)
+    return scope_table(student.curriculum_id, student.grade)
+
+
 @router.post("/students/me/onboarding")
 def onboarding(body: OnboardingIn, db: DbSession, actor: ActorDep) -> dict[str, Any]:
     return service.answer_onboarding(db, actor, body.choice)

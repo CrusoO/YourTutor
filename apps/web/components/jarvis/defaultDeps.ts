@@ -15,7 +15,7 @@ import { asrModelFor, LocalAsr } from "@/lib/jarvis/ui/local-listen";
 import { currentLocale } from "@/lib/locale";
 import { NarrationClips } from "@/lib/jarvis/ui/narration";
 import { NeuralVoice } from "@/lib/jarvis/ui/neural";
-import { loadScreen } from "@/lib/jarvis/ui/screen";
+import { loadScope, loadScreen } from "@/lib/jarvis/ui/screen";
 
 /** The real wiring. Assumes FAMILIES is a record or list of Family; see the report for the other signatures assumed. */
 function family(id: string): Family {
@@ -29,7 +29,7 @@ export function defaultDeps(): JarvisDeps {
   return {
     // An ambiguous read is settled by the tapped choice, using the same text again (it is still only in memory).
     route: (text, ctx) => {
-      const rc = { screen: ctx.screen, families: FAMILIES };
+      const rc = { screen: ctx.screen, families: FAMILIES, scope: ctx.scope };
       return ctx.prefer ? resolveChoice(ctx.prefer, text, rc) : routeText(text, rc);
     },
     // The screen already scaled the typed number to SI, so the family is asked directly (the router helper would scale twice).
@@ -48,6 +48,7 @@ export function defaultDeps(): JarvisDeps {
       reset: resetLearner,
     },
     loadScreen,
+    loadScope,
     // Only variants whose lesson the code has fully checked are offered.
     practice: (problem, n) => {
       for (let k = 0; k < 4; k++) {

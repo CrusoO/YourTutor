@@ -41,6 +41,7 @@ import { LessonRunner } from "@/lib/jarvis/ui/runner";
 import { Speaker } from "@/lib/jarvis/ui/speech";
 import type { JarvisDeps } from "@/lib/jarvis/ui/deps";
 import type { ScreenFn } from "@/lib/jarvis/ui/screen";
+import type { ScopeFn } from "@/lib/jarvis/scope";
 import type { Choice, FigureView, LearnerState, Lesson, ParsedProblem, Say } from "@/lib/jarvis/types";
 import type { Session, SessionEvent } from "@/lib/jarvis/session-types";
 import type { AskResult } from "@/lib/jarvis/ask-types";
@@ -341,6 +342,11 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
     if (announce) tell(say(nv.state === "slow" ? "ui.neural.slow" : "ui.neural.failed"));
   }
 
+  const scopeRef = useRef<ScopeFn | undefined | null>(null);
+  const scopeOf = useCallback(async (): Promise<ScopeFn | undefined> => {
+    if (scopeRef.current === null) scopeRef.current = (await deps.loadScope?.()) ?? undefined;
+    return scopeRef.current;
+  }, [deps]);
   const screen = useCallback(async (): Promise<ScreenFn> => {
     if (!screenRef.current) screenRef.current = await deps.loadScreen();
     return screenRef.current;
@@ -653,7 +659,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
     const epoch = epochRef.current;
     setStage({ k: "busy" });
     try {
-      const r = await deps.route(text, { screen: await screen(), prefer });
+      const r = await deps.route(text, { screen: await screen(), prefer, scope: await scopeOf() });
       if (epoch !== epochRef.current || !alive.current) return;
       const talk = canConverse && readChoice(CONVERSE_KEY) !== false && (r.kind === "concept" || (r.kind === "unsure" && r.reason === "no_family" && !findGap(text)));
       if (talk) pauseLesson();

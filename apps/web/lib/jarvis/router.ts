@@ -17,6 +17,8 @@ export interface RouterContext {
   families: Family[];
   /** A choice id the student tapped after an ambiguous first read ("family:lens", "formula:ke"). */
   prefer?: string;
+  /** Whether a question belongs to the learner's class; absent when the class word table is not loaded. */
+  scope?: (text: string) => { kind: string; chapter?: string };
 }
 
 const MIN_CONFIDENCE = 0.4;
@@ -105,6 +107,14 @@ function safeMatch(f: Family, text: string): ParsedProblem | null {
   }
 }
 
+function safeScope(ctx: RouterContext, text: string): string {
+  try {
+    return ctx.scope?.(text).kind ?? "unknown";
+  } catch {
+    return "unknown";
+  }
+}
+
 function screenOf(ctx: RouterContext, text: string): Route | null {
   let verdict: ScreenVerdict;
   try {
@@ -154,6 +164,7 @@ export function routeText(text: string, ctx: RouterContext): Route {
   if (found.length === 0) {
     if (isHelpSeeking(t)) return unsure("help_seeking", "core.route.help");
     if (isConceptQuestion(t)) return { kind: "concept", reason: "concept", say: say("core.concept.handoff") };
+    if (safeScope(ctx, t) === "off_syllabus") return unsure("off_syllabus", "core.route.off_syllabus");
     return unsure("no_family");
   }
   const top = found[0];

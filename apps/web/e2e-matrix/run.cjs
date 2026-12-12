@@ -32,6 +32,7 @@ const CLASSES = [
   ["idea_unavailable", /cannot answer those here yet/i],
   ["idea_offer", /idea question, not a problem with numbers/i],
   ["too_long", /that is a lot to read/i],
+  ["off_syllabus", /could not match that to your class topics/i],
   ["unreadable", /could not read that as a problem/i],
   ["ambiguous", /in more than one way/i],
   ["confirm", /how i read it|yes, that is right/i],

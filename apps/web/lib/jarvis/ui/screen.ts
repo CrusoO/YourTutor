@@ -1,4 +1,5 @@
-import { getFinderRules } from "@/lib/api";
+import { getFinderRules, getScopeTable } from "@/lib/api";
+import { scopeFromTable, type ScopeFn, type ScopeTable } from "@/lib/jarvis/scope";
 import { currentLocale } from "@/lib/locale";
 import { prepare, type FinderRules } from "@/lib/chat/finder";
 
@@ -30,5 +31,14 @@ export async function loadScreen(fetchRules: (language: string) => Promise<Finde
     return screenFromRules(await fetchRules(currentLocale()));
   } catch {
     return screenFromRules(FALLBACK_RULES);
+  }
+}
+
+/** The class word table, or undefined when the learner is a guest or it cannot be fetched (the tutor then never says "off topic"). */
+export async function loadScope(fetchTable: () => Promise<ScopeTable> = getScopeTable): Promise<ScopeFn | undefined> {
+  try {
+    return scopeFromTable(await fetchTable());
+  } catch {
+    return undefined;
   }
 }

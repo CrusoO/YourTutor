@@ -248,6 +248,11 @@ export async function getFinderRules(language: string): Promise<FinderRules> {
   return req(`/context/finder-rules?language=${encodeURIComponent(language)}`);
 }
 
+/** The words of this student's class topics (a GET: no user text is sent). */
+export async function getScopeTable() {
+  return req("/students/me/scope-table");
+}
+
 /** Start as a guest: no name, email or school; the reply carries the student's token. */
 export async function guestStart(body: GuestStartBody) {
   const out = await req("/guest/start", { method: "POST", body: JSON.stringify(body) });

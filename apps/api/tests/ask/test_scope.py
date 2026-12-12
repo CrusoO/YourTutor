@@ -68,3 +68,11 @@ def test_help_phrases_are_recognised(text: str) -> None:
 )
 def test_real_questions_are_not_help_phrases(text: str) -> None:
     assert not is_help_seeking(text)
+
+
+def test_the_device_table_carries_every_word_the_server_matches_on() -> None:
+    from app.ask.scope import scope_table
+
+    t = scope_table("cbse", 10)
+    assert t["words"] and "polyno" in t["words"] and t["spread"] >= 1
+    assert scope_table("bhutan", 9)["words"] == {}

@@ -147,3 +147,17 @@ def scope_of(curriculum_id: str, grade: int, text: str, root: Path | None = None
         subject, chapter = max(sorted(strong), key=lambda h: (strong[h], votes[h]))
         return Scope("in_syllabus", chapter=chapter, subject=subject)
     return Scope("maybe")
+
+
+def scope_table(curriculum_id: str, grade: int, root: Path | None = None) -> dict:
+    """The same word table `scope_of` reads, for the device to use itself, so typed text never has to leave it.
+
+    words: key -> [[subject, chapter, 1 if the word is in the chapter title else 0], ...]
+    """
+    if curriculum_id != "cbse":
+        return {"words": {}, "generic": [], "spread": MAX_CHAPTER_SPREAD}
+    index, maps = _index(grade, str(root or content_root()))
+    if not maps:
+        return {"words": {}, "generic": [], "spread": MAX_CHAPTER_SPREAD}
+    words = {w: sorted([s, c, int(t)] for s, c, t in homes) for w, homes in sorted(index.items())}
+    return {"words": words, "generic": sorted(GENERIC), "spread": MAX_CHAPTER_SPREAD, "min_word": MIN_WORD}
