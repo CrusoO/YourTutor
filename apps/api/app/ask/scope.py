@@ -49,7 +49,7 @@ HELP_PHRASES = (
     "i do not understand", "dont understand", "don't understand", "not understand", "i am confused", "i'm confused",
     "im confused", "confused", "i am stuck", "i'm stuck", "im stuck", "stuck", "explain simpler", "explain it simpler",
     "explain again", "explain it again", "say it again", "too hard", "too difficult", "help me", "help", "i need help",
-    "no idea", "i have no idea", "samajh nahi", "samajh nahi aaya", "samajh nahi aa raha", "samajh nahi aata",
+    "no idea", "i have no idea", "how do i solve this", "how to solve this", "how do i do this", "what do i do", "samajh nahi", "samajh nahi aaya", "samajh nahi aa raha", "samajh nahi aata",
     "समझ नहीं आया", "समझ नहीं आ रहा", "मदद",
 )
 
