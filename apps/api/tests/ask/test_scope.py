@@ -44,14 +44,24 @@ def test_a_weak_match_names_no_chapter(question: str) -> None:
 
 
 def test_it_never_claims_off_syllabus_when_it_cannot_tell() -> None:
-    assert scope_of("bhutan", 9, "what is a polynomial") == Scope("unknown")  # no map for this board
+    assert scope_of("bhutan", 9, "what is a polynomial") == Scope(
+        "unknown"
+    )  # no map for this board
     assert scope_of("cbse", 10, "मुझे समझ नहीं आया").kind == "unknown"  # nothing readable to match
     assert scope_of("cbse", 7, "what is a polynomial").kind == "unknown"  # no map for this class
 
 
 @pytest.mark.parametrize(
     "text",
-    ["i dont get it", "I don't understand", "explain simpler", "im stuck", "help me", "samajh nahi aaya", "मुझे समझ नहीं आया"],
+    [
+        "i dont get it",
+        "I don't understand",
+        "explain simpler",
+        "im stuck",
+        "help me",
+        "samajh nahi aaya",
+        "मुझे समझ नहीं आया",
+    ],
 )
 def test_help_phrases_are_recognised(text: str) -> None:
     assert is_help_seeking(text)

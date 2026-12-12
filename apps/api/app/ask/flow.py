@@ -43,7 +43,9 @@ ASK_SESSION_TYPE = "ask"
 
 @dataclass
 class AskReply:
-    kind: str  # answer | clarify | out_of_scope | not_yet | help | route_to_help | refused | distress
+    kind: (
+        str  # answer | clarify | out_of_scope | not_yet | help | route_to_help | refused | distress
+    )
     text: str
     reason: str = ""
     sources: list[dict[str, Any]] = field(default_factory=list)
@@ -225,12 +227,18 @@ def ask(
 
 
 def _no_passage(
-    db: Session, student: StudentRow, question: str, reason: str, skill_id: str | None, language: str
+    db: Session,
+    student: StudentRow,
+    question: str,
+    reason: str,
+    skill_id: str | None,
+    language: str,
 ) -> AskReply:
-    """No approved passage answers this. Say why, truthfully, and log only what reviewers can act on.
+    """No approved passage answers this. Say why, truthfully, and log what reviewers can use.
 
-    Help phrases ("i dont get it") are not content and are not logged. A topic of the student's class with no reviewed
-    answer is a content gap; a question that matches nothing is logged apart from it, so the gap list stays usable.
+    Help phrases ("i dont get it") are not content and are not logged. A topic of the student's
+    class with no reviewed answer is a content gap; a question that matches nothing is logged
+    apart from it, so the gap list stays usable.
     """
     if is_help_seeking(question):
         return AskReply("help", message("help", language), reason="help_seeking")
@@ -241,7 +249,9 @@ def _no_passage(
         return AskReply("not_yet", text, reason="in_syllabus")
     if scope.kind == "maybe":
         log_gap(db, student, question, "maybe_in_syllabus", keep_text=True, skill_id=skill_id)
-        return AskReply("not_yet", message("maybe_in_syllabus", language), reason="maybe_in_syllabus")
+        return AskReply(
+            "not_yet", message("maybe_in_syllabus", language), reason="maybe_in_syllabus"
+        )
     if scope.kind == "off_syllabus":
         log_gap(db, student, question, "off_syllabus", keep_text=True, skill_id=skill_id)
         return AskReply("out_of_scope", message("off_syllabus", language), reason="off_syllabus")

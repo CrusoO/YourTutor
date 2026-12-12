@@ -315,7 +315,9 @@ def test_a_question_that_matches_nothing_says_so_and_is_logged_apart(
     assert db.scalars(select(ContentGapRow)).one().reason == "off_syllabus"
 
 
-def test_a_lost_student_gets_help_and_no_content_gap(client: TestClient, world: World, db: Session) -> None:
+def test_a_lost_student_gets_help_and_no_content_gap(
+    client: TestClient, world: World, db: Session
+) -> None:
     _grant(client, world, ALL)
     body = _ask(client, world, "i dont get it").json()
     assert body["kind"] == "help" and body["reason"] == "help_seeking"

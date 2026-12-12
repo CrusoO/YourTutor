@@ -26,7 +26,9 @@ from app.authoring.syllabus import SyllabusMap, map_path
 from app.registries.paths import content_root
 
 SUBJECTS = ("maths", "physics", "chemistry", "biology", "science")
-MAX_CHAPTER_SPREAD = 4  # a word in more chapters than this is too common to say what a question is about
+MAX_CHAPTER_SPREAD = (
+    4  # a word in more chapters than this is too common to say what a question is about
+)
 MIN_WORD = 3
 
 # Words that appear in titles but say nothing about the topic.
@@ -45,20 +47,77 @@ GENERIC = frozenset(
 )
 
 HELP_PHRASES = (
-    "i dont get it", "i don't get it", "dont get it", "don't get it", "i dont understand", "i don't understand",
-    "i do not understand", "dont understand", "don't understand", "not understand", "i am confused", "i'm confused",
-    "im confused", "confused", "i am stuck", "i'm stuck", "im stuck", "stuck", "explain simpler", "explain it simpler",
-    "explain again", "explain it again", "say it again", "too hard", "too difficult", "help me", "help", "i need help",
-    "no idea", "i have no idea", "how do i solve this", "how to solve this", "how do i do this", "what do i do", "samajh nahi", "samajh nahi aaya", "samajh nahi aa raha", "samajh nahi aata",
-    "समझ नहीं आया", "समझ नहीं आ रहा", "मदद",
+    "i dont get it",
+    "i don't get it",
+    "dont get it",
+    "don't get it",
+    "i dont understand",
+    "i don't understand",
+    "i do not understand",
+    "dont understand",
+    "don't understand",
+    "not understand",
+    "i am confused",
+    "i'm confused",
+    "im confused",
+    "confused",
+    "i am stuck",
+    "i'm stuck",
+    "im stuck",
+    "stuck",
+    "explain simpler",
+    "explain it simpler",
+    "explain again",
+    "explain it again",
+    "say it again",
+    "too hard",
+    "too difficult",
+    "help me",
+    "help",
+    "i need help",
+    "no idea",
+    "i have no idea",
+    "how do i solve this",
+    "how to solve this",
+    "how do i do this",
+    "what do i do",
+    "samajh nahi",
+    "samajh nahi aaya",
+    "samajh nahi aa raha",
+    "samajh nahi aata",
+    "समझ नहीं आया",
+    "समझ नहीं आ रहा",
+    "मदद",
 )
 
 # Text that looks like a maths problem, or says how the learner feels, is never called "off syllabus": a scared
 # student or a student with an equation the tutor cannot parse must not be told it is not in their books.
 MATHY = re.compile(r"[=^]|\d\s*[a-z]\b|\b[a-z]\s*\d|\d\s*[-+*/]\s*\d", re.IGNORECASE)
 FEELING = (
-    "scared", "afraid", "fear", "anxious", "anxiety", "worried", "worry", "stress", "stressed", "tension", "nervous",
-    "panic", "cry", "crying", "sad", "hopeless", "fail", "failing", "darr", "dar", "ghabra", "pareshan", "tired", "alone",
+    "scared",
+    "afraid",
+    "fear",
+    "anxious",
+    "anxiety",
+    "worried",
+    "worry",
+    "stress",
+    "stressed",
+    "tension",
+    "nervous",
+    "panic",
+    "cry",
+    "crying",
+    "sad",
+    "hopeless",
+    "fail",
+    "failing",
+    "darr",
+    "dar",
+    "ghabra",
+    "pareshan",
+    "tired",
+    "alone",
 )
 
 _WORD = re.compile(r"[\w']+", re.UNICODE)
@@ -103,7 +162,9 @@ def _keywords(text: str) -> set[str]:
             continue
         stem = _stem(w)
         if stem not in GENERIC:
-            out.add(stem[:6] if len(stem) >= 7 else stem)  # magnet / magnetic, derivative / derivatives meet at one key
+            out.add(
+                stem[:6] if len(stem) >= 7 else stem
+            )  # magnet / magnetic, derivative / derivatives meet at one key
     return out
 
 
@@ -123,7 +184,9 @@ def _index(grade: int, root: str) -> tuple[dict[str, set[tuple[str, str, bool]]]
         maps += 1
         for chapter in smap.chapters:
             in_title = _keywords(chapter.title)
-            weak = set().union(*(_keywords(t.title) | _keywords(" ".join(t.outcomes)) for t in chapter.topics))
+            weak = set().union(
+                *(_keywords(t.title) | _keywords(" ".join(t.outcomes)) for t in chapter.topics)
+            )
             for word in weak | in_title:
                 index.setdefault(word, set()).add((subject, chapter.title, word in in_title))
     return index, maps
@@ -139,7 +202,9 @@ def scope_of(curriculum_id: str, grade: int, text: str, root: Path | None = None
         return Scope("unknown")
     words = _keywords(text)
     if not words:
-        return Scope("unknown")  # nothing readable (for example Devanagari only): do not say it is off syllabus
+        return Scope(
+            "unknown"
+        )  # nothing readable (for example Devanagari only): do not say it is off syllabus
     votes: dict[tuple[str, str], int] = {}
     strong: dict[tuple[str, str], int] = {}
     for word in words:
@@ -148,7 +213,9 @@ def scope_of(curriculum_id: str, grade: int, text: str, root: Path | None = None
         rare = len({c for _, c, _ in homes}) <= MAX_CHAPTER_SPREAD
         for subject, chapter, in_title in homes:
             if in_title or rare:
-                votes[(subject, chapter)] = votes.get((subject, chapter), 0) + (2 if in_title else 1)
+                votes[(subject, chapter)] = votes.get((subject, chapter), 0) + (
+                    2 if in_title else 1
+                )
                 if in_title:
                     strong[(subject, chapter)] = strong.get((subject, chapter), 0) + 1
     if not votes:
@@ -170,5 +237,11 @@ def scope_table(curriculum_id: str, grade: int, root: Path | None = None) -> dic
     if not maps:
         return {"words": {}, "generic": [], "spread": MAX_CHAPTER_SPREAD}
     words = {w: sorted([s, c, int(t)] for s, c, t in homes) for w, homes in sorted(index.items())}
-    return {"words": words, "generic": sorted(GENERIC), "spread": MAX_CHAPTER_SPREAD, "min_word": MIN_WORD,
-            "mathy": MATHY.pattern, "feeling": list(FEELING)}
+    return {
+        "words": words,
+        "generic": sorted(GENERIC),
+        "spread": MAX_CHAPTER_SPREAD,
+        "min_word": MIN_WORD,
+        "mathy": MATHY.pattern,
+        "feeling": list(FEELING),
+    }

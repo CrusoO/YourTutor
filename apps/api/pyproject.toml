@@ -37,6 +37,11 @@ select = ["E", "F", "I", "UP"]
 # Content authoring data: long stem/hint strings are the point of the file.
 "scripts/write_g1_role_items.py" = ["E501"]
 "scripts/write_s1a_lessons.py" = ["E501"]
+# Word lists and sample questions: one entry per line is the readable form.
+"app/ask/scope.py" = ["E501"]
+"scripts/write_scope_parity.py" = ["E501"]
+"scripts/seed_matrix_students.py" = ["E501"]
+"tests/ask/test_scope.py" = ["E501"]
 
 [tool.mypy]
 python_version = "3.12"

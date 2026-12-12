@@ -48,15 +48,36 @@ def main() -> int:
             if old is not None:
                 service.delete_family(db, admin, old.id)
                 db.flush()
-            parent = UserRow(id=uuid.uuid4(), role="parent", email=email, locale="en", created_at=datetime.now(UTC))
+            parent = UserRow(
+                id=uuid.uuid4(),
+                role="parent",
+                email=email,
+                locale="en",
+                created_at=datetime.now(UTC),
+            )
             db.add(parent)
             db.flush()
             student = service.create_student(
-                db, admin, display_name=name, grade=grade, board=board, home_language="en", exam_language="en",
-                parent_id=parent.id, current_chapter_id=chapter, family_code=code,
+                db,
+                admin,
+                display_name=name,
+                grade=grade,
+                board=board,
+                home_language="en",
+                exam_language="en",
+                parent_id=parent.id,
+                current_chapter_id=chapter,
+                family_code=code,
             )
             student.pin_hash = hash_pin(PIN)
-            service.grant_consent(db, admin, student.id, version="preview-v1", scopes=["tutoring", "free_text"], paper_ref=None)
+            service.grant_consent(
+                db,
+                admin,
+                student.id,
+                version="preview-v1",
+                scopes=["tutoring", "free_text"],
+                paper_ref=None,
+            )
             db.commit()
             print(f"seeded {code} (grade {grade}, {board}) pin {PIN}")
     return 0

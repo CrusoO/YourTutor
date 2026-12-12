@@ -11,6 +11,7 @@ ALLOWLIST_PREFIXES = (
     "apps/api/migrations/",
     "apps/api/tests/",
     "apps/api/scripts/generate_seed.py",
+    "apps/api/scripts/seed_matrix_students.py",
     "apps/api/scripts/write_e2e_mini_content.py",
     "apps/web/e2e/",
     "apps/web/lib/dev-auth.ts",
