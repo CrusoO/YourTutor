@@ -216,6 +216,7 @@ def finder_rules_route(language: str = "en") -> dict[str, Any]:
     from app.ask.guard import EMAIL, PHONE, URL
     from app.helplines import helplines_for
     from app.llm.rules import default_rules
+    from app.safety_lexicon import published_urgent
     from app.topic_aliases import load_topic_aliases
 
     lists = load_safety(language)
@@ -223,6 +224,8 @@ def finder_rules_route(language: str = "en") -> dict[str, Any]:
         "max_chars": load_ask_config().max_question_chars,
         "pii": {"email": EMAIL.pattern, "phone": PHONE.pattern, "url": URL.pattern},
         "distress_terms": list(lists.distress_terms),
+        # The lexicon's urgent phrases (Layer 1), so the device screens with the same table as the server.
+        "distress_lexicon": published_urgent(),
         "blocked_patterns": list(lists.injection_patterns),
         "blocked_terms": list(default_rules().blocked_terms),
         # The device answers a distress phrase itself and never posts the text, so the numbers it

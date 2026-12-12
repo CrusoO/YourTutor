@@ -6,6 +6,7 @@
  */
 
 import type { Helpline } from "@/lib/api";
+import { buildDistressMatcher, type DistressLexicon, type DistressMatcher } from "./distress";
 
 /** An everyday word and what it stands for, published by the server as data (config/topic_aliases.yaml). */
 export type TopicAlias = { say: string[]; words: string[]; skill_prefixes: string[] };
@@ -14,6 +15,8 @@ export type FinderRules = {
   max_chars: number;
   pii: { email: string; phone: string; url: string };
   distress_terms: string[];
+  /** The server's urgent distress phrases, expanded and matched on the device (optional: older servers omit it). */
+  distress_lexicon?: DistressLexicon;
   blocked_patterns: string[];
   blocked_terms: string[];
   /** Support lines the device shows when it answers a distress phrase itself (optional: older servers omit it). */
@@ -43,13 +46,29 @@ function compile(pattern: string, flags: string): RegExp | null {
   }
 }
 
+const matchers = new WeakMap<DistressLexicon, DistressMatcher>();
+
+function lexiconMatches(lex: DistressLexicon | undefined, text: string): boolean {
+  if (!lex || !Array.isArray(lex.patterns)) return false;
+  let match = matchers.get(lex);
+  if (!match) {
+    try {
+      match = buildDistressMatcher(lex);
+    } catch {
+      return false; // a bad table from the server must not break the screen
+    }
+    matchers.set(lex, match);
+  }
+  return match(text);
+}
+
 /** Clean and screen typed text. Returns what the matcher may use, or why it must not. */
 export function prepare(raw: string, rules: FinderRules): Prepared {
   const text = raw.split(/\s+/).filter(Boolean).join(" ");
   if (!text) return { kind: "empty" };
   if (text.length > rules.max_chars) return { kind: "too_long" };
   const lowered = text.toLowerCase();
-  if (rules.distress_terms.some((term) => lowered.includes(term.toLowerCase()))) {
+  if (rules.distress_terms.some((term) => lowered.includes(term.toLowerCase())) || lexiconMatches(rules.distress_lexicon, text)) {
     return { kind: "distress" };
   }
   for (const pattern of rules.blocked_patterns) {

@@ -205,6 +205,23 @@ def load_lexicon(root: Path | None = None) -> Lexicon:
     )
 
 
+def published_urgent(root: Path | None = None) -> dict[str, list[str]]:
+    """The urgent phrases as the lexicon file writes them, for the device to expand and match itself.
+
+    The device answers a distress phrase without posting the text, so it needs the same table the
+    server uses. The raw patterns are small (the expanded list holds about ten thousand phrases).
+    Only urgent categories are published: how to treat exam stress (concern) is an owner decision.
+    """
+    data = yaml.safe_load(((root or config_dir()) / "distress_lexicon.yaml").read_text("utf-8"))
+    patterns: list[str] = []
+    for block in data["categories"].values():
+        if str(block["risk"]) != URGENT:
+            continue
+        for language in ("en", "hi", "hinglish"):
+            patterns.extend(str(raw).strip() for raw in block.get(language, ()))
+    return {"patterns": patterns, "squashed": [str(x) for x in data.get("squashed", ())]}
+
+
 @lru_cache(maxsize=1)
 def default_lexicon() -> Lexicon:
     return load_lexicon()
