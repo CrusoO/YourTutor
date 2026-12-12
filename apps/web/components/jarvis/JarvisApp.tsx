@@ -34,7 +34,7 @@ import { CLASSES, matchSubject, matchTopic, subjectById, SUBJECTS, topicById, ty
 import { screenCommand, type ScreenCommand } from "@/lib/jarvis/ui/commands";
 import { buildDragMap } from "@/lib/jarvis/ui/drag";
 import { Listener, listenSupported, type ListenError, type MicEngine } from "@/lib/jarvis/ui/listen";
-import { DOWNLOAD_MB_ASR, LocalListener, localAsrCapable } from "@/lib/jarvis/ui/local-listen";
+import { DOWNLOAD_MB_ASR, LocalListener, localAsrCapable, localAsrSupports } from "@/lib/jarvis/ui/local-listen";
 import { DOWNLOAD_MB, neuralCapable, type NeuralState } from "@/lib/jarvis/ui/neural";
 import { CONVERSE_KEY, LIVE_VOICE_KEY, LOCAL_LISTEN_KEY, MIC_LANG_KEY, MIC_OK_KEY, NEURAL_KEY, PACE_KEY, readChoice, readFlag, readGender, SLOW_RATE, TUTOR_ON_KEY, VOICE_KEY, writeFlag, writeGender, type VoiceGender } from "@/lib/jarvis/ui/prefs";
 import { LessonRunner } from "@/lib/jarvis/ui/runner";
@@ -1227,7 +1227,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
     // A service that cannot be reached will fail the same way every time, so stop offering a mic that only leads to errors.
     if (kind === "network") {
       // The browser's service cannot be reached: listening on the device is the way forward, if this device can do it.
-      if (deps.local && localAsrCapable() && !localRef.current && readChoice(LOCAL_LISTEN_KEY) !== false) {
+      if (deps.local && localAsrCapable() && localAsrSupports(micLang) && !localRef.current && readChoice(LOCAL_LISTEN_KEY) !== false) {
         if (readChoice(LOCAL_LISTEN_KEY) === true) {
           void loadLocal(true);
           return;
@@ -1299,6 +1299,12 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
       cancelSend(); // and a pending send is dropped; a reopening mic must not drop one that is waiting for its pause
     }
     listenerRef.current?.abort();
+    if (localRef.current && !localAsrSupports(micLang)) {
+      // Only the on-device model is available here and it cannot hear this language: say so instead of listening badly.
+      setMicLang("en");
+      writeFlag(MIC_LANG_KEY, false);
+      return tell(say("ui.mic.local.hindi"));
+    }
     const l: MicEngine = localRef.current && deps.local ? new LocalListener(deps.local, micLang, deps.capture) : new Listener(micLang, () => hintsRef.current);
     listenerRef.current = l;
     reopenWaitRef.current = false;
@@ -1453,6 +1459,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
 
   function switchMicLang() {
     const next = micLang === "en" ? "hi" : "en";
+    if (next === "hi" && localRef.current) return tell(say("ui.mic.local.hindi")); // the on-device model cannot hear Hindi
     setMicLang(next);
     writeFlag(MIC_LANG_KEY, next === "hi");
     if (listenerRef.current?.active) {

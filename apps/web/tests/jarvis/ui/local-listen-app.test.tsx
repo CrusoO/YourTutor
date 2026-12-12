@@ -125,3 +125,29 @@ describe("a browser with no speech recognition at all", () => {
     expect(screen.queryByRole("button", { name: "Talk to Brownie" })).toBeNull();
   });
 });
+
+describe("Hindi and the on-device model", () => {
+  it("does not switch to Hindi when only the on-device model is available, and says why", async () => {
+    stubBrowser(false); // no browser service: the on-device model is the only listener
+    window.localStorage.setItem("yt_jarvis_local_listen", "1");
+    const user = userEvent.setup();
+    const transcribe = vi.fn(async () => "x");
+    render(<JarvisApp deps={fakeDeps({ local: new LocalAsr("m", async () => ({ transcribe })), capture: fakeCapture() })} />);
+    await user.click(await screen.findByTestId("jv-miclang"));
+    expect(await screen.findByText(/Listening in Hindi needs your browser's own listening service/)).toBeInTheDocument();
+    expect(screen.getByTestId("jv-miclang")).toHaveTextContent("EN"); // still English
+    expect(transcribe).not.toHaveBeenCalled();
+  });
+
+  it("stays on English if Hindi was left on from an earlier visit", async () => {
+    stubBrowser(false);
+    window.localStorage.setItem("yt_jarvis_local_listen", "1");
+    window.localStorage.setItem("yt_jarvis_mic_lang", "1");
+    const user = userEvent.setup();
+    const transcribe = vi.fn(async () => "x");
+    render(<JarvisApp deps={fakeDeps({ local: new LocalAsr("m", async () => ({ transcribe })), capture: fakeCapture() })} />);
+    await user.click(await screen.findByRole("button", { name: "Talk to Brownie" }));
+    expect(await screen.findByText(/Listening in Hindi needs your browser's own listening service/)).toBeInTheDocument();
+    expect(transcribe).not.toHaveBeenCalled();
+  });
+});

@@ -114,6 +114,14 @@ export class LocalAsr {
 }
 
 /** Can this device run on-device listening at all? (A worker, WebAssembly and a microphone API.) The model download is a separate choice. */
+/**
+ * The small model on the device is only fit for English. The multilingual tiny model gets Hindi badly wrong (published tests put
+ * its word error rate on Hindi above 100%), so Hindi and Nepali are never sent to it: they need the browser's own listening service.
+ */
+export function localAsrSupports(lang: string): boolean {
+  return lang.toLowerCase().split("-")[0] === "en";
+}
+
 export function localAsrCapable(): boolean {
   try {
     return typeof window !== "undefined" && typeof WebAssembly !== "undefined" && typeof Worker !== "undefined" && !!navigator.mediaDevices?.getUserMedia;

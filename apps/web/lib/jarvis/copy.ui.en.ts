@@ -396,6 +396,7 @@ export const uiCopy: Record<string, string> = {
   "ui.mic.idle.off": "It has been quiet for a long time, so I switched the microphone off. Tap it when you want to talk again.",
   "ui.mic.paused": "The mic stays on. It listens again as soon as I finish speaking.",
   "ui.mic.silent.talk": "It is quiet, so I will stop listening. Tap the microphone when you want to talk again.",
+  "ui.mic.local.hindi": "Listening in Hindi needs your browser's own listening service, and this device cannot offer it yet. You can type in Hindi or English, or talk to me in English.",
   "ui.mic.network": "The listening service did not answer, so voice typing is off here for now. Chrome or Edge on a normal connection usually works. You can still type to me.",
   "ui.mic.denied.off": "The microphone is still blocked, so I have switched voice typing off here. Allow the microphone in your browser (the lock icon next to the address), reload this page, and it comes back. You can still type to me.",
   "ui.mic.error": "I could not hear that. Please try typing.",
