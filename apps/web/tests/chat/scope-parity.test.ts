@@ -31,3 +31,11 @@ describe("the tutor says so when a question is not in the class", () => {
     expect(routeText("tell me about magnets please", ctx).reason).not.toBe("off_syllabus");
   });
 });
+
+describe("a quadratic inside a sentence asks for the equation alone", () => {
+  const ctx = { screen: () => "ok" as const, families: FAMILIES, scope };
+  it("explains what to type", () => {
+    expect(routeText("i am stuck, x^2 - 5x + 6 = 0, what do i do first", ctx).reason).toBe("equation_alone");
+    expect(routeText("solve x² = 9", ctx).kind).toBe("solve"); // alone, the solver checks it
+  });
+});

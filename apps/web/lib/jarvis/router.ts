@@ -107,6 +107,9 @@ function safeMatch(f: Family, text: string): ParsedProblem | null {
   }
 }
 
+/** x^2, x² or "x squared" next to an equals sign: a quadratic the equation solver can check once the words around it are left out. */
+const QUADRATIC = /(\b[a-z]\s*(\^\s*2|²|\*\*\s*2)|\b[a-z]\s+squared)[^=]*=|=[^=]*[a-z]\s*(\^\s*2|²)/i;
+
 function safeScope(ctx: RouterContext, text: string): string {
   try {
     return ctx.scope?.(text).kind ?? "unknown";
@@ -164,6 +167,7 @@ export function routeText(text: string, ctx: RouterContext): Route {
   if (found.length === 0) {
     if (isHelpSeeking(t)) return unsure("help_seeking", "core.route.help");
     if (isConceptQuestion(t)) return { kind: "concept", reason: "concept", say: say("core.concept.handoff") };
+    if (QUADRATIC.test(t)) return unsure("equation_alone", "core.route.equation_alone");
     if (safeScope(ctx, t) === "off_syllabus") return unsure("off_syllabus", "core.route.off_syllabus");
     return unsure("no_family");
   }
