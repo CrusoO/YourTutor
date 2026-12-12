@@ -123,6 +123,7 @@ const fixed: Record<string, string> = {
   "core.route.too_long": "That is a lot to read at once. Can you type just the problem, in a few lines?",
   "core.route.try_again": "Something went wrong on my side. Please try again.",
   "core.route.unsure": "I could not read that as a problem I can check. Try typing it again with the numbers and their units.",
+  "core.route.help": "That is okay. We can slow down. Type the problem with its numbers and I will go one step at a time. If you are not sure where to start, tell me what the problem is about.",
   "core.route.ambiguous": "I can read that in more than one way. Which one do you mean?",
   "core.safety.distress": "I am glad you told me. You do not have to carry this alone. Please talk to someone you trust now, or call a local helpline. If you are in danger, call your local emergency number.",
   "core.safety.blocked": "I cannot help with that here. I can help with maths, science and everyday calculations.",

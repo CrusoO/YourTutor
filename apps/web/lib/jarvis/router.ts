@@ -1,6 +1,6 @@
 import { matchFormulaId } from "./families/formula";
 import { BYE_WORDS, GREETING_FILLER, GREETING_WORDS, SMALLTALK_WORDS, THANKS_WORDS } from "./lexicon/greetings";
-import { CONCEPT_STARTERS } from "./lexicon/questions";
+import { CONCEPT_STARTERS, HELP_PHRASES } from "./lexicon/questions";
 import { MAX_TEXT } from "./parse/quantities";
 import { say } from "./copy";
 import type { Choice, Family, FamilyId, ParsedProblem, Route } from "./types";
@@ -55,6 +55,23 @@ function smallTalk(text: string): "greeting" | "thanks" | "bye" | "smalltalk" | 
     }
   }
   return null;
+}
+
+function containsPhrase(words: string[], phrase: string): boolean {
+  const p = wordsOf(phrase);
+  if (p.length === 0 || p.length > words.length) return false;
+  for (let i = 0; i + p.length <= words.length; i++) {
+    if (p.every((w, j) => words[i + j] === w)) return true;
+  }
+  return false;
+}
+
+/** "i dont get it", "explain simpler", "im stuck": the student is lost and has not said on what. Short, no number. */
+function isHelpSeeking(text: string): boolean {
+  if (/\d/.test(text)) return false;
+  const words = wordsOf(text);
+  if (words.length === 0 || words.length > 10) return false;
+  return HELP_PHRASES.some((p) => containsPhrase(words, p));
 }
 
 function isConceptQuestion(text: string): boolean {
@@ -135,6 +152,7 @@ export function routeText(text: string, ctx: RouterContext): Route {
   }
 
   if (found.length === 0) {
+    if (isHelpSeeking(t)) return unsure("help_seeking", "core.route.help");
     if (isConceptQuestion(t)) return { kind: "concept", reason: "concept", say: say("core.concept.handoff") };
     return unsure("no_family");
   }

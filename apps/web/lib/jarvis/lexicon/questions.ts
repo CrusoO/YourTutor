@@ -11,6 +11,18 @@ export const CONCEPT_STARTERS: string[] = [
   "क्यों", "क्या है", "कैसे", "समझाओ",
 ];
 
+/**
+ * A short message that says the student is lost, not what they are lost on: "i dont get it", "explain simpler", "i am stuck".
+ * Matched anywhere in a message of ten words or fewer that holds no number. The router answers it with a kind line, not "could not read".
+ */
+export const HELP_PHRASES: string[] = [
+  "i dont get it", "i don't get it", "dont get it", "don't get it", "i dont understand", "i don't understand", "i do not understand",
+  "dont understand", "don't understand", "not understand", "i am confused", "i'm confused", "im confused", "confused", "i am stuck",
+  "i'm stuck", "im stuck", "stuck", "explain simpler", "explain it simpler", "explain again", "explain it again", "say it again",
+  "too hard", "too difficult", "help me", "help", "i need help", "no idea", "i have no idea",
+  "samajh nahi", "samajh nahi aaya", "samajh nahi aa raha", "samajh nahi aata", "समझ नहीं आया", "समझ नहीं आ रहा", "मदद",
+];
+
 /** Words that introduce what is wanted. The target phrase follows them. */
 export const ASK_TRIGGERS: string[] = [
   "what is the", "what is", "what's the", "what's", "whats the", "what will be the", "what would be the", "what are the",
