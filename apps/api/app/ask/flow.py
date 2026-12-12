@@ -22,6 +22,7 @@ from sqlalchemy.orm import Session
 from app.ask.config import ask_config, load_safety, message
 from app.ask.gate import GateDecision, decide
 from app.ask.guard import clean_question, screen, targets_current_item
+from app.ask.scope import is_help_seeking, scope_of
 from app.ask.search import Hit, candidates_for, rank
 from app.auth.consent import active_scopes, is_guest
 from app.config import settings
@@ -42,7 +43,7 @@ ASK_SESSION_TYPE = "ask"
 
 @dataclass
 class AskReply:
-    kind: str  # answer | clarify | out_of_scope | route_to_help | refused | distress
+    kind: str  # answer | clarify | out_of_scope | not_yet | help | route_to_help | refused | distress
     text: str
     reason: str = ""
     sources: list[dict[str, Any]] = field(default_factory=list)
@@ -209,8 +210,7 @@ def ask(
             decision = decide(rank(cleaned.text, rows, cfg=cfg), cfg)
 
     if decision.kind == "out_of_scope":
-        log_gap(db, student, cleaned.text, decision.reason, keep_text=True, skill_id=skill_id)
-        return AskReply("out_of_scope", message("out_of_scope", language), reason=decision.reason)
+        return _no_passage(db, student, cleaned.text, decision.reason, skill_id, language)
     if decision.kind == "clarify":
         return AskReply(
             "clarify",
@@ -222,6 +222,31 @@ def ask(
             ],
         )
     return _answer(db, student, cleaned.text, decision, session_id, language, scopes)
+
+
+def _no_passage(
+    db: Session, student: StudentRow, question: str, reason: str, skill_id: str | None, language: str
+) -> AskReply:
+    """No approved passage answers this. Say why, truthfully, and log only what reviewers can act on.
+
+    Help phrases ("i dont get it") are not content and are not logged. A topic of the student's class with no reviewed
+    answer is a content gap; a question that matches nothing is logged apart from it, so the gap list stays usable.
+    """
+    if is_help_seeking(question):
+        return AskReply("help", message("help", language), reason="help_seeking")
+    scope = scope_of(student.curriculum_id, student.grade, question)
+    if scope.kind == "in_syllabus":
+        log_gap(db, student, question, "in_syllabus", keep_text=True, skill_id=skill_id)
+        text = message("in_syllabus", language).replace("{chapter}", scope.chapter)
+        return AskReply("not_yet", text, reason="in_syllabus")
+    if scope.kind == "maybe":
+        log_gap(db, student, question, "maybe_in_syllabus", keep_text=True, skill_id=skill_id)
+        return AskReply("not_yet", message("maybe_in_syllabus", language), reason="maybe_in_syllabus")
+    if scope.kind == "off_syllabus":
+        log_gap(db, student, question, "off_syllabus", keep_text=True, skill_id=skill_id)
+        return AskReply("out_of_scope", message("off_syllabus", language), reason="off_syllabus")
+    log_gap(db, student, question, reason, keep_text=True, skill_id=skill_id)
+    return AskReply("out_of_scope", message("out_of_scope", language), reason=reason)
 
 
 def _answer(

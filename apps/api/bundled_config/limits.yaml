@@ -1,5 +1,8 @@
 # API rate limits per client address (requests per window). The first matching prefix wins.
 window_seconds: 60
+# A request with a session token is counted per session; the address gets this many times the limit,
+# so a class behind one school or hostel address is not locked out by its neighbours.
+address_multiplier: 8
 default: 300
 groups:
   - {prefix: /auth/, limit: 30}

@@ -274,3 +274,50 @@ def test_ask_science_questions_with_old_blocked_words_are_not_refused(
     _model(client, world, [GOOD])
     for question in ("how do stars die", "why do antibiotics kill bacteria", "what is sex ratio"):
         assert _ask(client, world, question).json()["reason"] != "moderation", question
+
+
+def _scope(monkeypatch: pytest.MonkeyPatch, kind: str, chapter: str = "") -> None:
+    from app.ask import flow
+    from app.ask.scope import Scope
+
+    monkeypatch.setattr(flow, "scope_of", lambda *_a, **_k: Scope(kind, chapter=chapter))
+
+
+def test_a_topic_of_the_class_with_no_passage_is_not_yet_and_a_content_gap(
+    client: TestClient, world: World, db: Session, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _grant(client, world, ALL)
+    _scope(monkeypatch, "in_syllabus", "Polynomials")
+    body = _ask(client, world, "what is a polynomial").json()
+    assert body["kind"] == "not_yet" and body["reason"] == "in_syllabus"
+    assert "Polynomials" in body["text"] and "reviewed answer" in body["text"]
+    assert db.scalars(select(ContentGapRow)).one().reason == "in_syllabus"
+
+
+def test_a_weak_match_is_not_yet_without_naming_a_chapter(
+    client: TestClient, world: World, db: Session, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _grant(client, world, ALL)
+    _scope(monkeypatch, "maybe")
+    body = _ask(client, world, "how does the heart work").json()
+    assert body["kind"] == "not_yet" and "{chapter}" not in body["text"]
+    assert db.scalars(select(ContentGapRow)).one().reason == "maybe_in_syllabus"
+
+
+def test_a_question_that_matches_nothing_says_so_and_is_logged_apart(
+    client: TestClient, world: World, db: Session, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _grant(client, world, ALL)
+    _scope(monkeypatch, "off_syllabus")
+    body = _ask(client, world, "who won the world cup in 2011").json()
+    assert body["kind"] == "out_of_scope" and body["reason"] == "off_syllabus"
+    assert "will not guess" in body["text"]
+    assert db.scalars(select(ContentGapRow)).one().reason == "off_syllabus"
+
+
+def test_a_lost_student_gets_help_and_no_content_gap(client: TestClient, world: World, db: Session) -> None:
+    _grant(client, world, ALL)
+    body = _ask(client, world, "i dont get it").json()
+    assert body["kind"] == "help" and body["reason"] == "help_seeking"
+    assert "one step at a time" in body["text"] and "teacher" not in body["text"]
+    assert db.scalars(select(ContentGapRow)).all() == []
