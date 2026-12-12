@@ -11,7 +11,7 @@ QUESTIONS = [
     "polynomial kya hota hai", "who won the world cup in 2011", "tell me a joke", "best pizza near me",
     "what is the capital of france", "how does the heart work", "what is ohm's law", "electric current",
     "write my history essay", "convex lens image formation", "मुझे समझ नहीं आया", "the", "football rules",
-    "what is a photograph", "chemical reactions and equations", "balance this equation", "trigonometric ratios of 30 degrees",
+    "what is a photograph", "i am stuck, x^2 - 5x + 6 = 0, what do i do first", "i am so scared i will fail the board exam", "mujhe exam se bahut darr lagta hai", "solve 3x + 2 = 11", "chemical reactions and equations", "balance this equation", "trigonometric ratios of 30 degrees",
 ]
 
 out = Path(__file__).resolve().parents[2] / "web" / "tests" / "fixtures" / "scope-parity.json"

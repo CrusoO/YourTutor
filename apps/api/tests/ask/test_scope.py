@@ -76,3 +76,16 @@ def test_the_device_table_carries_every_word_the_server_matches_on() -> None:
     t = scope_table("cbse", 10)
     assert t["words"] and "polyno" in t["words"] and t["spread"] >= 1
     assert scope_table("bhutan", 9)["words"] == {}
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "i am stuck, x^2 - 5x + 6 = 0, what do i do first",  # an equation the tutor may not parse is still the learner's problem
+        "solve 3x + 2 = 11",
+        "i am so scared i will fail the board exam",  # a feeling is never "not in your books"
+        "mujhe exam se bahut darr lagta hai",
+    ],
+)
+def test_a_problem_or_a_feeling_is_never_called_off_syllabus(text: str) -> None:
+    assert scope_of("cbse", 10, text).kind == "unknown"

@@ -8,6 +8,9 @@ export type ScopeTable = {
   generic: string[];
   spread: number;
   min_word?: number;
+  /** Text that looks like a problem, or names a feeling, is never called off topic. */
+  mathy?: string;
+  feeling?: string[];
 };
 export type ScopeVerdict = { kind: "in_syllabus" | "maybe" | "off_syllabus" | "unknown"; chapter?: string };
 export type ScopeFn = (text: string) => ScopeVerdict;
@@ -24,9 +27,12 @@ function stem(word: string, min: number): string {
 export function scopeFromTable(table: ScopeTable): ScopeFn {
   const generic = new Set(table.generic);
   const min = table.min_word ?? 3;
+  const mathy = table.mathy ? new RegExp(table.mathy, "i") : null;
+  const feeling = new Set(table.feeling ?? []);
   const empty = Object.keys(table.words).length === 0;
   return (text) => {
     if (empty) return { kind: "unknown" };
+    if (mathy?.test(text) || (text.toLowerCase().match(WORD) ?? []).some((w) => feeling.has(w))) return { kind: "unknown" };
     const keys = new Set<string>();
     for (const raw of text.match(WORD) ?? []) {
       const w = raw.toLowerCase().replace(/('s|’s)$/, "");

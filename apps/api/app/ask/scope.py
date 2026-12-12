@@ -53,6 +53,14 @@ HELP_PHRASES = (
     "समझ नहीं आया", "समझ नहीं आ रहा", "मदद",
 )
 
+# Text that looks like a maths problem, or says how the learner feels, is never called "off syllabus": a scared
+# student or a student with an equation the tutor cannot parse must not be told it is not in their books.
+MATHY = re.compile(r"[=^]|\d\s*[a-z]\b|\b[a-z]\s*\d|\d\s*[-+*/]\s*\d", re.IGNORECASE)
+FEELING = (
+    "scared", "afraid", "fear", "anxious", "anxiety", "worried", "worry", "stress", "stressed", "tension", "nervous",
+    "panic", "cry", "crying", "sad", "hopeless", "fail", "failing", "darr", "dar", "ghabra", "pareshan", "tired", "alone",
+)
+
 _WORD = re.compile(r"[\w']+", re.UNICODE)
 
 
@@ -127,6 +135,8 @@ def scope_of(curriculum_id: str, grade: int, text: str, root: Path | None = None
     index, maps = _index(grade, str(root or content_root()))
     if not maps:
         return Scope("unknown")
+    if MATHY.search(text) or set(_words(text)) & set(FEELING):
+        return Scope("unknown")
     words = _keywords(text)
     if not words:
         return Scope("unknown")  # nothing readable (for example Devanagari only): do not say it is off syllabus
@@ -160,4 +170,5 @@ def scope_table(curriculum_id: str, grade: int, root: Path | None = None) -> dic
     if not maps:
         return {"words": {}, "generic": [], "spread": MAX_CHAPTER_SPREAD}
     words = {w: sorted([s, c, int(t)] for s, c, t in homes) for w, homes in sorted(index.items())}
-    return {"words": words, "generic": sorted(GENERIC), "spread": MAX_CHAPTER_SPREAD, "min_word": MIN_WORD}
+    return {"words": words, "generic": sorted(GENERIC), "spread": MAX_CHAPTER_SPREAD, "min_word": MIN_WORD,
+            "mathy": MATHY.pattern, "feeling": list(FEELING)}
