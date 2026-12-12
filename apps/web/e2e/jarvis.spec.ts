@@ -92,12 +92,12 @@ test("a distress message gets the fixed safe reply and no lesson", async ({ page
   await expect(page.getByRole("button", { name: "Yes, that is right" })).toHaveCount(0);
 });
 
-test("the off switch is remembered and points to the normal chat", async ({ page }) => {
+test("the off switch is remembered and offers a way back on", async ({ page }) => {
   await page.goto("/ask");
   await page.getByRole("button", { name: "More" }).click();
-  await page.getByLabel("Use the guided tutor").uncheck();
+  await page.getByLabel("Use the guided tutor").click(); // the switch leaves the page when it turns off, so a plain click (uncheck would wait to see it unchecked)
   await expect(page.getByTestId("jv-off")).toBeVisible();
-  await expect(page.getByRole("link", { name: "Go to the Brownie chat" })).toHaveAttribute("href", "/brownie-chat");
+  await expect(page.getByRole("button", { name: "Turn the guided tutor back on" })).toBeVisible();
   await page.reload();
   await expect(page.getByTestId("jv-off")).toBeVisible();
   await page.getByRole("button", { name: "More" }).click();
