@@ -24,13 +24,14 @@ healthy() {
   return 1
 }
 
+# Each step ends with "|| return 1": "set -e" is off inside a function that is called from "||".
 install_and_restart() {
-  as_app uv pip install --python "$VENV/bin/python" -r "$APP_DIR/apps/api/requirements.txt"
-  as_app bash -c "set -a; . '$APP_DIR/.env'; set +a; cd '$APP_DIR/apps/api' && PYTHONPATH=. '$VENV/bin/python' -m alembic upgrade head"
-  "$APP_DIR/deploy/build-web.sh"
-  systemctl restart yourtutor-api
-  systemctl is-enabled --quiet yourtutor-worker 2>/dev/null && systemctl restart yourtutor-worker || true
-  systemctl restart yourtutor-web
+  as_app uv pip install --python "$VENV/bin/python" -r "$APP_DIR/apps/api/requirements.txt" || return 1
+  as_app bash -c "set -a; . '$APP_DIR/.env'; set +a; cd '$APP_DIR/apps/api' && PYTHONPATH=. '$VENV/bin/python' -m alembic upgrade head" || return 1
+  bash "$APP_DIR/deploy/build-web.sh" || return 1
+  systemctl restart yourtutor-api || return 1
+  if systemctl is-enabled --quiet yourtutor-worker 2>/dev/null; then systemctl restart yourtutor-worker || return 1; fi
+  systemctl restart yourtutor-web || return 1
 }
 
 PREVIOUS=$(as_app git rev-parse HEAD)
@@ -40,16 +41,20 @@ as_app git merge --ff-only "origin/$BRANCH"
 NOW=$(as_app git rev-parse HEAD)
 if [ "$NOW" = "$PREVIOUS" ]; then echo "already up to date"; exit 0; fi
 
+rollback() {
+  echo "FAILED ($1): going back to ${PREVIOUS:0:8}" >&2
+  as_app git reset --hard "$PREVIOUS"
+  install_and_restart || true
+  healthy && echo "rolled back and healthy" >&2
+  exit 1
+}
+
 step "install, migrate, build, restart"
-install_and_restart
+install_and_restart || rollback "a step failed"
 
 step "check"
 if healthy; then
   echo "OK: now at ${NOW:0:8}"
 else
-  echo "FAILED the health check: going back to ${PREVIOUS:0:8}" >&2
-  as_app git reset --hard "$PREVIOUS"
-  install_and_restart || true
-  healthy && echo "rolled back and healthy" >&2
-  exit 1
+  rollback "health check"
 fi

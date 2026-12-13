@@ -1,13 +1,17 @@
 name: deploy
 
-# Runs the checks, then updates the AWS server. Only the `deploy` branch deploys: merge into it
-# on purpose. Needs these set up once: the repository variable
+# Updates the AWS server (the checks run separately in ci.yml; the server rolls back if /health fails). Every push to `main` of this private
+# repository deploys. Needs these set up once: the repository variable
 # AWS_ROLE_ARN (a role GitHub may assume, allowed only to run commands on one instance) and
 # AWS_INSTANCE_ID. No keys are stored in GitHub.
 on:
   push:
-    branches: [deploy]
+    branches: [main]
   workflow_dispatch:
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
 
 permissions:
   id-token: write
@@ -28,7 +32,7 @@ jobs:
           id=$(aws ssm send-command \
             --instance-ids "${{ vars.AWS_INSTANCE_ID }}" \
             --document-name AWS-RunShellScript \
-            --parameters 'commands=["DEPLOY_BRANCH=deploy /srv/yourtutor/deploy/update.sh"]' \
+            --parameters 'commands=["DEPLOY_BRANCH=main /srv/yourtutor/deploy/update.sh"]' \
             --timeout-seconds 1500 \
             --query Command.CommandId --output text)
           aws ssm wait command-executed --command-id "$id" --instance-id "${{ vars.AWS_INSTANCE_ID }}" || true
