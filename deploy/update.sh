@@ -16,6 +16,10 @@ step() { echo; echo "==> $*"; }
 [ "$(id -u)" -eq 0 ] || { echo "run with sudo" >&2; exit 1; }
 cd "$APP_DIR"
 
+# One update at a time: a second run waits (up to 25 minutes) for the first to finish.
+exec 9>/run/yourtutor-update.lock
+flock -w 1500 9 || { echo "another update is still running" >&2; exit 1; }
+
 healthy() {
   for _ in $(seq 1 20); do
     curl -fsS -m 3 http://127.0.0.1:8000/health >/dev/null 2>&1 && return 0

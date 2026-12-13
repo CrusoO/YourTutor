@@ -21,19 +21,6 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
-      - name: Show who GitHub says this run is (claims only, never the token)
-        run: |
-          python3 - <<'PY'
-          import base64, json, os, urllib.request
-          req = urllib.request.Request(
-              os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"] + "&audience=sts.amazonaws.com",
-              headers={"Authorization": "bearer " + os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"]},
-          )
-          token = json.load(urllib.request.urlopen(req))["value"]
-          body = token.split(".")[1]
-          claims = json.loads(base64.urlsafe_b64decode(body + "=" * (-len(body) % 4)))
-          print(json.dumps({k: claims.get(k) for k in ("iss", "aud", "sub", "repository", "ref", "event_name")}, indent=2))
-          PY
       - uses: aws-actions/configure-aws-credentials@v4
         with:
           role-to-assume: ${{ vars.AWS_ROLE_ARN }}
