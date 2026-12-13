@@ -83,7 +83,8 @@ describe("the learner's choice of voice", () => {
 
 describe("httpFetchAudio", () => {
   it("posts the sentence as JSON with a JSON content type to /voice/speak", async () => {
-    const send = vi.fn(async () => new Response(new Blob(["x"]), { status: 200 }));
+    // A string body, not a jsdom Blob: jsdom's Blob has no stream(), which Node 22's Response calls ("object.stream is not a function")
+    const send = vi.fn(async () => new Response("x", { status: 200 }));
     await httpFetchAudio(send)("Good try.", "en", "female");
     const [path, init] = send.mock.calls[0] as unknown as [string, RequestInit];
     expect(path).toBe("/voice/speak");
