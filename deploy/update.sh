@@ -10,6 +10,9 @@ APP_USER=yourtutor
 APP_DIR=/srv/yourtutor
 VENV="$APP_DIR/venv"
 BRANCH="${DEPLOY_BRANCH:-main}"
+# Optional: the exact commit to deploy (the GitHub deploy workflow passes the commit ci passed on).
+# It must be a full 40-character id already on $BRANCH. Unset = the old behaviour (latest $BRANCH).
+TARGET_SHA="${DEPLOY_SHA:-}"
 as_app() { runuser -u "$APP_USER" -- "$@"; }
 step() { echo; echo "==> $*"; }
 
@@ -39,9 +42,18 @@ install_and_restart() {
 }
 
 PREVIOUS=$(as_app git rev-parse HEAD)
-step "pull $BRANCH (was ${PREVIOUS:0:8})"
+step "pull $BRANCH ${TARGET_SHA:+at ${TARGET_SHA:0:8} }(was ${PREVIOUS:0:8})"
 as_app git fetch origin "$BRANCH"
-as_app git merge --ff-only "origin/$BRANCH"
+if [ -n "$TARGET_SHA" ]; then
+  [[ "$TARGET_SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "DEPLOY_SHA must be a full 40-character commit id" >&2; exit 1; }
+  as_app git cat-file -e "$TARGET_SHA^{commit}" 2>/dev/null \
+    && as_app git merge-base --is-ancestor "$TARGET_SHA" "origin/$BRANCH" \
+    || { echo "DEPLOY_SHA ${TARGET_SHA:0:8} is not on origin/$BRANCH: refusing" >&2; exit 1; }
+  # If the server is already at or past this commit (an older ci run finished late), this is a no-op.
+  as_app git merge --ff-only "$TARGET_SHA"
+else
+  as_app git merge --ff-only "origin/$BRANCH"
+fi
 NOW=$(as_app git rev-parse HEAD)
 if [ "$NOW" = "$PREVIOUS" ]; then echo "already up to date"; exit 0; fi
 
