@@ -10,7 +10,6 @@ this file is out of date, so a lexicon edit cannot leave the device behind.
 from __future__ import annotations
 
 import json
-import sys
 from pathlib import Path
 
 from app.safety_lexicon import (
@@ -106,8 +105,8 @@ def main() -> None:
         + "\n",
         encoding="utf-8",
     )
-    print(f"wrote {OUT} ({len(cases)} cases, {sum(c['urgent'] for c in cases)} urgent)")
+    print(f"wrote {OUT} ({len(cases)} cases, {sum(1 for c in cases if c['urgent'])} urgent)")
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    main()
