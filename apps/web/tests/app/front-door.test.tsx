@@ -21,16 +21,12 @@ const where = async (run: () => unknown | Promise<unknown>) => {
 };
 
 describe("one front door: /ask", () => {
-  it("sends the home address and the old landing address to /ask when the tutor is on", async () => {
-    vi.stubEnv("NEXT_PUBLIC_JARVIS_ENABLED", "true");
-    const { default: Home } = await import("@/app/page");
-    expect(await where(() => Home())).toBe("/ask");
-  });
-
-  it("keeps the story page at / when the tutor is off, so a host that has not switched it on works as before", async () => {
-    vi.stubEnv("NEXT_PUBLIC_JARVIS_ENABLED", "false");
-    const { default: Home } = await import("@/app/page");
-    expect(await where(() => Home())).toBe("stays");
+  it("keeps the story page at / whether the tutor is on or off; its buttons lead to the tutor", async () => {
+    for (const on of ["true", "false"]) {
+      vi.stubEnv("NEXT_PUBLIC_JARVIS_ENABLED", on);
+      const { default: Home } = await import("@/app/page");
+      expect(await where(() => Home())).toBe("stays");
+    }
   });
 
   it("sends /brownie-chat to /ask, keeping a shared question", async () => {
