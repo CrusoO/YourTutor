@@ -18,8 +18,8 @@ from app.authoring.hooks import NUMERIC_RECHECKS, Recheck
 from app.authoring.lint import jaccard, lint_paths, near_duplicates, tokens
 from app.authoring.report import build_report
 from app.authoring.schema import DraftFile
-from app.authoring.syllabus import SyllabusMap, duplicate_keys, load_map
 from app.content.schema import Item, Misconception, Overlay, Skill
+from app.content.syllabus import SyllabusMap, duplicate_keys, load_map
 from app.content.validator import validate_path
 
 FIXTURE = Path(__file__).parent / "fixtures" / "content"

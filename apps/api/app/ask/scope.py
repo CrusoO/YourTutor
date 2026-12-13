@@ -22,7 +22,7 @@ from pathlib import Path
 
 import yaml
 
-from app.authoring.syllabus import SyllabusMap, map_path
+from app.content.syllabus import SyllabusMap, map_path
 from app.registries.paths import content_root
 
 SUBJECTS = ("maths", "physics", "chemistry", "biology", "science")
