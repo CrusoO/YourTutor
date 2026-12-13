@@ -20,6 +20,11 @@ def test_finder_rules_need_no_login_and_come_from_config(client: TestClient) -> 
     assert rules["max_chars"] > 0 and rules["blocked_terms"]
 
 
+def test_finder_rules_can_be_cached_briefly(client: TestClient) -> None:
+    response = client.get("/context/finder-rules")
+    assert response.headers["cache-control"] == "public, max-age=300"
+
+
 def test_every_published_pattern_compiles(client: TestClient) -> None:
     rules = client.get("/context/finder-rules").json()
     for pattern in [*rules["pii"].values(), *rules["blocked_patterns"]]:

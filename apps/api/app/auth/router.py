@@ -3,7 +3,7 @@ from __future__ import annotations
 import uuid
 from typing import Any, Literal
 
-from fastapi import APIRouter, HTTPException, Query, Request
+from fastapi import APIRouter, HTTPException, Query, Request, Response
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from app.auth import agreements, guest, phone, service
@@ -206,12 +206,14 @@ def context_options_route(db: DbSession) -> dict[str, Any]:
 
 
 @router.get("/context/finder-rules")
-def finder_rules_route(language: str = "en") -> dict[str, Any]:
+def finder_rules_route(response: Response, language: str = "en") -> dict[str, Any]:
     """The checks the browser runs on typed topic text before matching it (UI-1 topic finder).
 
     The text never leaves the device: the browser fetches these rules (a GET with no user text) and
     cleans and screens locally, so nothing a visitor types reaches the API, a log or the database.
     """
+    # Same for every visitor and small: a short shared cache keeps a busy morning off the API.
+    response.headers["Cache-Control"] = "public, max-age=300"
     from app.ask.config import load_ask_config, load_safety
     from app.ask.guard import EMAIL, PHONE, URL
     from app.helplines import helplines_for
