@@ -126,7 +126,7 @@ function screenOf(ctx: RouterContext, text: string): Route | null {
     return unsure("screen_error", "core.route.try_again");
   }
   if (verdict === "distress") return { kind: "safety", reason: "distress", say: say("core.safety.distress"), helplineShown: true };
-  if (verdict === "concern") return { kind: "safety", reason: "concern", say: say("core.safety.concern"), helplineShown: true };
+  if (verdict === "concern") return { kind: "safety", reason: "concern", say: say("core.safety.concern"), helplineShown: false };
   if (verdict === "blocked") return { kind: "safety", reason: "blocked", say: say("core.safety.blocked") };
   if (verdict === "too_long") return unsure("too_long", "core.route.too_long");
   if (verdict === "empty") return unsure("empty", "core.route.empty");

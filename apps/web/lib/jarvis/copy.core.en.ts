@@ -128,7 +128,7 @@ const fixed: Record<string, string> = {
   "core.route.help": "That is okay. We can slow down. Type the problem with its numbers and I will go one step at a time. If you are not sure where to start, tell me what the problem is about.",
   "core.route.ambiguous": "I can read that in more than one way. Which one do you mean?",
   "core.safety.distress": "I am glad you told me. You do not have to carry this alone. Please talk to someone you trust now, or call a local helpline. If you are in danger, call your local emergency number.",
-  "core.safety.concern": "That sounds like a lot to carry, and it is okay to feel this way. Exams can feel very heavy, and one hard day does not decide how things turn out. Take a slow breath. It can help to tell a parent, a teacher or a friend how you feel. If you would like to talk to someone, the lines below are there for you. Your lesson will be here whenever you want to go back to it, one small step at a time.",
+  "core.safety.concern": "That sounds like a lot to carry, and it is okay to feel this way. Exams can feel very heavy, and one hard day does not decide how things turn out. Take a slow breath. It can really help to talk it through with someone, like a parent, a teacher, your school counsellor or a therapist. They are good at exactly this, and you do not have to wait until it gets worse. Your lesson will be here whenever you want to go back to it, one small step at a time.",
   "core.safety.blocked": "I cannot help with that here. I can help with maths, science and everyday calculations.",
   "core.greeting.greeting": "Hello! Type a problem with its numbers, or ask me about an idea, and we will work on it together.",
   "core.greeting.thanks": "You are welcome! Type another problem whenever you are ready.",

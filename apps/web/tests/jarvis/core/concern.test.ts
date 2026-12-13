@@ -18,12 +18,12 @@ const screen = screenFromRules(rules);
 const ctx = { screen, families: FAMILIES };
 
 describe("exam stress", () => {
-  it("is a concern: a gentle reply, the lines, and no lesson", () => {
+  it("is a concern: a gentle reply that points to a helper, no number list, and no lesson", () => {
     expect(screen("i am scared of the exam")).toBe("concern");
     const r = routeText("i am scared of the exam", ctx);
     expect(r.kind).toBe("safety");
     expect(r.reason).toBe("concern");
-    expect(r.helplineShown).toBe(true);
+    expect(r.helplineShown).toBe(false);
     expect(r.say?.key).toBe("core.safety.concern");
   });
   it("carries the published lines to the screen", () => {
