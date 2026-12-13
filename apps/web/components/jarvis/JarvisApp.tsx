@@ -655,12 +655,19 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
     }
   }
 
+  const helpRun = useRef(0);
+
   async function route(text: string, prefer?: string) {
     const epoch = epochRef.current;
     setStage({ k: "busy" });
     try {
       const r = await deps.route(text, { screen: await screen(), prefer, scope: await scopeOf() });
       if (epoch !== epochRef.current || !alive.current) return;
+      // The help ladder: each repeat of "I don't get it" gets a smaller next step; any other route starts it over.
+      if (r.kind === "unsure" && r.reason === "help_seeking") {
+        helpRun.current += 1;
+        if (helpRun.current >= 2) r.say = say(helpRun.current === 2 ? "core.route.help2" : "core.route.help3");
+      } else helpRun.current = 0;
       const talk = canConverse && readChoice(CONVERSE_KEY) !== false && (r.kind === "concept" || (r.kind === "unsure" && r.reason === "no_family" && !findGap(text)));
       if (talk) pauseLesson();
       else {
