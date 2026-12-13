@@ -1,0 +1,14 @@
+# Daily jobs, started by yourtutor-daily.timer. Not tested under systemd.
+[Unit]
+Description=YourTutor daily jobs (reports, guest purge, backup, engine job cleanup)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=yourtutor
+Environment=PYTHONUTF8=1
+ExecStart=/srv/yourtutor/deploy/daily.sh
+Nice=10
+NoNewPrivileges=true
+PrivateTmp=true

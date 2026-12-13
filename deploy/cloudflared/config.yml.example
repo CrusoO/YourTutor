@@ -1,0 +1,24 @@
+# Cloudflare Tunnel for the API (docs/OPERATOR.md section 8.1, Option B). Not tested.
+# The VM opens no inbound web port: cloudflared connects out to Cloudflare, which serves
+# https://api.askbrownie.com. The API has no /api prefix of its own (the web app on Vercel calls it
+# directly, via NEXT_PUBLIC_API_URL), so the tunnel points straight at the API and no Caddy is needed.
+#
+# One-time setup on the VM, as the login user:
+#   cloudflared tunnel login                        # opens a URL; pick the askbrownie.com zone
+#   cloudflared tunnel create yourtutor             # prints the tunnel id and writes <id>.json
+#   cloudflared tunnel route dns yourtutor api.askbrownie.com
+#   sudo mkdir -p /etc/cloudflared
+#   sudo cp ~/.cloudflared/<TUNNEL_ID>.json /etc/cloudflared/
+#   sudo cp deploy/cloudflared/config.yml.example /etc/cloudflared/config.yml   # then put the id below
+#   sudo cloudflared service install                # starts at boot
+# Keep the <id>.json file private: it lets anyone run this tunnel. Never commit it.
+#
+# Set TRUSTED_PROXIES=127.0.0.1 in the API settings: cloudflared reaches the API from this machine,
+# and the API believes X-Forwarded-For only from those addresses (otherwise every visitor shares
+# one rate limit).
+tunnel: <TUNNEL_ID>
+credentials-file: /etc/cloudflared/<TUNNEL_ID>.json
+ingress:
+  - hostname: api.askbrownie.com
+    service: http://127.0.0.1:8000
+  - service: http_status:404
