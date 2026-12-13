@@ -1,0 +1,24 @@
+# YourTutor website (Next.js) on the single VM. Not tested under systemd.
+# Install: deploy/build-web.sh copies it to /etc/systemd/system/, then
+#   systemctl enable --now yourtutor-web
+# Listens on this machine only: cloudflared sends askbrownie.com here (127.0.0.1:3000).
+[Unit]
+Description=YourTutor website
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=yourtutor
+WorkingDirectory=/srv/yourtutor/apps/web
+Environment=NODE_ENV=production
+Environment=NEXT_TELEMETRY_DISABLED=1
+Environment=NODE_OPTIONS=--max-old-space-size=768
+ExecStart=/usr/bin/node node_modules/next/dist/bin/next start --port 3000 --hostname 127.0.0.1
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+
+[Install]
+WantedBy=multi-user.target
