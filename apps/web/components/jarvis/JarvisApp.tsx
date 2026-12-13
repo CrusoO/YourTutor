@@ -677,7 +677,11 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
       else if (r.kind === "unsure" && r.reason === "no_family" && canConverse) conversation(text);
       else {
         setStage({ k: "idle" });
-        tell(r.say ?? say("ui.error.generic"));
+        const lines = r.kind === "safety" && r.helplineShown ? (await screen()).helplines : undefined;
+        tell(r.say ?? say("ui.error.generic"), {
+          ...(lines?.length ? { helplines: lines } : {}),
+          ...(r.kind === "safety" ? { instant: true } : {}),
+        });
       }
     } catch {
       if (epoch !== epochRef.current || !alive.current) return;

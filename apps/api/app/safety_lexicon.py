@@ -206,7 +206,7 @@ def load_lexicon(root: Path | None = None) -> Lexicon:
 
 
 def published_urgent(root: Path | None = None) -> dict[str, list[str]]:
-    """The urgent phrases as the lexicon file writes them, for the device to expand and match itself.
+    """The urgent phrases as the lexicon file writes them, for the device to expand and match.
 
     The device answers a distress phrase without posting the text, so it needs the same table the
     server uses. The raw patterns are small (the expanded list holds about ten thousand phrases).
@@ -216,6 +216,22 @@ def published_urgent(root: Path | None = None) -> dict[str, list[str]]:
     patterns: list[str] = []
     for block in data["categories"].values():
         if str(block["risk"]) != URGENT:
+            continue
+        for language in ("en", "hi", "hinglish"):
+            patterns.extend(str(raw).strip() for raw in block.get(language, ()))
+    return {"patterns": patterns, "squashed": [str(x) for x in data.get("squashed", ())]}
+
+
+def published_concern(root: Path | None = None) -> dict[str, list[str]]:
+    """The concern phrases (exam stress) in the same shape as `published_urgent`.
+
+    The device answers these with the gentle support message and the helplines. It never pauses
+    the chat and never tells anyone: the text stays on the device, as for urgent phrases.
+    """
+    data = yaml.safe_load(((root or config_dir()) / "distress_lexicon.yaml").read_text("utf-8"))
+    patterns: list[str] = []
+    for block in data["categories"].values():
+        if str(block["risk"]) != CONCERN:
             continue
         for language in ("en", "hi", "hinglish"):
             patterns.extend(str(raw).strip() for raw in block.get(language, ()))

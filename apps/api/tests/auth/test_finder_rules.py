@@ -62,3 +62,14 @@ def test_aliases_for_a_language_without_a_list_fall_back_to_english(client: Test
     english = client.get("/context/finder-rules").json()["topic_aliases"]
     hindi = client.get("/context/finder-rules", params={"language": "hi"}).json()["topic_aliases"]
     assert hindi == english  # hi/ne lists are empty until a native speaker writes them
+
+
+def test_exam_stress_phrases_are_published_apart_from_the_urgent_ones(client: TestClient) -> None:
+    from app.safety_lexicon import default_lexicon, detect
+
+    rules = client.get("/context/finder-rules").json()
+    concern = rules["concern_lexicon"]
+    assert concern["patterns"], "exam stress phrases must reach the device"
+    assert not set(concern["patterns"]) & set(rules["distress_lexicon"]["patterns"])
+    # What the device is told is concern is concern on the server too, and never urgent.
+    assert detect("i am so scared i will fail the board exam", default_lexicon()).risk == "concern"

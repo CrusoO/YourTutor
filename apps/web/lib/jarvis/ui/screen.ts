@@ -1,14 +1,16 @@
 import { getFinderRules, getScopeTable } from "@/lib/api";
 import { scopeFromTable, type ScopeFn, type ScopeTable } from "@/lib/jarvis/scope";
 import { currentLocale } from "@/lib/locale";
-import { prepare, type FinderRules } from "@/lib/chat/finder";
+import { concernMatches, prepare, type FinderRules } from "@/lib/chat/finder";
+import type { Helpline } from "@/lib/api";
 
 /**
  * The safety screen the router consults before it reads anything. It reuses the composer's published rules
  * (distress phrases, blocked content) and runs on the device. Only the rule table is fetched; the typed text is not.
  */
-export type ScreenVerdict = "ok" | "distress" | "blocked" | "too_long" | "empty";
-export type ScreenFn = (text: string) => ScreenVerdict;
+export type ScreenVerdict = "ok" | "distress" | "concern" | "blocked" | "too_long" | "empty";
+/** `helplines` are the support lines the server published with the rules (none when it could not be reached). */
+export type ScreenFn = ((text: string) => ScreenVerdict) & { helplines?: Helpline[] };
 
 /** Used only when the rule table cannot be fetched. Short and cautious: it can only add a safe reply, never remove one. */
 export const FALLBACK_RULES: FinderRules = {
@@ -20,10 +22,13 @@ export const FALLBACK_RULES: FinderRules = {
 };
 
 export function screenFromRules(rules: FinderRules): ScreenFn {
-  return (text) => {
+  const screen: ScreenFn = (text) => {
     const p = prepare(text, rules);
-    return p.kind === "ok" ? "ok" : p.kind;
+    if (p.kind !== "ok") return p.kind;
+    return concernMatches(rules, p.text) ? "concern" : "ok";
   };
+  screen.helplines = rules.helplines;
+  return screen;
 }
 
 export async function loadScreen(fetchRules: (language: string) => Promise<FinderRules> = getFinderRules): Promise<ScreenFn> {

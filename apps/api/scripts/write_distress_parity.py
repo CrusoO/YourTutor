@@ -13,7 +13,15 @@ import json
 import sys
 from pathlib import Path
 
-from app.safety_lexicon import URGENT, _expand, default_lexicon, detect, published_urgent
+from app.safety_lexicon import (
+    CONCERN,
+    URGENT,
+    _expand,
+    default_lexicon,
+    detect,
+    published_concern,
+    published_urgent,
+)
 
 OUT = Path(__file__).resolve().parents[2] / "web" / "tests" / "fixtures" / "distress-parity.json"
 
@@ -62,14 +70,40 @@ def main() -> None:
             phrases.append(" ".join(tokens))
     phrases.sort()
     sample = phrases[:: max(1, len(phrases) // 120)]
-    texts = [d for p in sample for d in decorate(p)] + NEGATIVES
+    worry = sorted(" ".join(t) for t, e in lexicon.exact.items() if e.risk == CONCERN)
+    worry_sample = worry[:: max(1, len(worry) // 60)]
+    texts = (
+        [d for p in sample for d in decorate(p)]
+        + [d for p in worry_sample for d in decorate(p)]
+        + NEGATIVES
+    )
     published = published_urgent()
     # A few raw patterns expanded, to check the device's expander agrees with the server's.
-    expansions = {raw: sorted(_expand(raw)) for raw in published["patterns"][:: max(1, len(published["patterns"]) // 25)]}
-    cases = [{"text": t, "urgent": detect(t, lexicon).risk == URGENT} for t in dict.fromkeys(texts)]
+    expansions = {
+        raw: sorted(_expand(raw))
+        for raw in published["patterns"][:: max(1, len(published["patterns"]) // 25)]
+    }
+    cases = [
+        {
+            "text": t,
+            "urgent": detect(t, lexicon).risk == URGENT,
+            "concern": detect(t, lexicon).risk == CONCERN,
+        }
+        for t in dict.fromkeys(texts)
+    ]
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(
-        json.dumps({"lexicon": published, "expansions": expansions, "cases": cases}, ensure_ascii=False, indent=1) + "\n",
+        json.dumps(
+            {
+                "lexicon": published,
+                "concern_lexicon": published_concern(),
+                "expansions": expansions,
+                "cases": cases,
+            },
+            ensure_ascii=False,
+            indent=1,
+        )
+        + "\n",
         encoding="utf-8",
     )
     print(f"wrote {OUT} ({len(cases)} cases, {sum(c['urgent'] for c in cases)} urgent)")

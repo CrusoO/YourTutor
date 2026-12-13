@@ -16,6 +16,10 @@ export interface Msg {
   link?: { href: string; label: string };
   /** "How I read it" lines, shown as a folded list inside the bubble. */
   notes?: string[];
+  /** Shown at once, not word by word: a safety reply is never made to wait. */
+  instant?: boolean;
+  /** Support lines under a safety message (names and numbers only). */
+  helplines?: { id: string; name: string; number: string; hours: string | null }[];
   /** The reply's separate sentences, and how many of them have been reached by the voice so far. With these, the text appears as it is
    *  spoken, sentence by sentence, so what is on screen and what is heard stay together. Without them, the whole text is shown. */
   lines?: string[];
@@ -224,12 +228,24 @@ export function Thread({ msgs, thinking, emotion = "neutral", stream, terms }: {
           <div key={m.id} className="jv-para">
             <span className="jv-sr">{copy({ key: "ui.brownie" })}</span>
             {hero && stream && i === lastBrownie ? (
-              <StreamLine text={shownText(m)} on={stream.on} speaking={stream.speaking} testId="jv-line" terms={terms} />
+              <StreamLine text={shownText(m)} on={stream.on && !m.instant} speaking={stream.speaking} testId="jv-line" terms={terms} />
             ) : (
               <p className="jv-line" data-testid={i === lastBrownie ? "jv-line" : undefined}>
                 {withTerms(shownText(m), terms)}
               </p>
             )}
+            {m.helplines?.length ? (
+              <ul className="jv-lines" data-testid="helplines">
+                {m.helplines.map((h) => (
+                  <li key={h.id}>
+                    <a href={`tel:${h.number.replace(/[^\d+]/g, "")}`}>
+                      {h.name} {h.number}
+                    </a>
+                    {h.hours ? <span> · {h.hours}</span> : null}
+                  </li>
+                ))}
+              </ul>
+            ) : null}
             {m.notes?.length ? (
               <details className="jv-fold">
                 <summary>{copy({ key: "ui.confirm.notes" })}</summary>

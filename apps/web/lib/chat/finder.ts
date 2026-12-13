@@ -17,6 +17,8 @@ export type FinderRules = {
   distress_terms: string[];
   /** The server's urgent distress phrases, expanded and matched on the device (optional: older servers omit it). */
   distress_lexicon?: DistressLexicon;
+  /** Exam-stress phrases (concern, not urgent): the tutor answers kindly and shows the lines, nothing more (optional). */
+  concern_lexicon?: DistressLexicon;
   blocked_patterns: string[];
   blocked_terms: string[];
   /** Support lines the device shows when it answers a distress phrase itself (optional: older servers omit it). */
@@ -153,4 +155,9 @@ export function findTopics(text: string, topics: Topic[], limit = 3, aliases: To
     return viaAlias.length ? { kind: "matches", topics: viaAlias } : { kind: "none" };
   }
   return { kind: "matches", topics: scored.slice(0, limit).map((row) => row.topic) };
+}
+
+/** Whether the text reads as exam stress. The urgent screen runs first, so this only ever sees text that is not urgent. */
+export function concernMatches(rules: FinderRules, text: string): boolean {
+  return lexiconMatches(rules.concern_lexicon, text);
 }

@@ -103,6 +103,9 @@ export const JARVIS_CSS = `
 .jv-herotext .jv-mnote a{color:var(--c-accent);font-weight:700}
 .jv details.jv-fold{margin-top:10px;border:0;background:transparent;padding:0;font-family:var(--ff-body,inherit);font-size:.9rem;font-weight:500;letter-spacing:0}
 .jv-fold ul{margin:4px 0 0}
+.jv ul.jv-lines{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.jv ul.jv-lines li{border:1px solid var(--c-line,currentColor);border-radius:12px;padding:8px 12px;font-size:.95rem}
+.jv ul.jv-lines a{font-weight:600;text-decoration:underline;color:inherit;display:inline-block;min-height:24px}
 /* the avatar: Brownie's face, two eyes and a mouth that glow above the card and change with what Brownie is doing */
 .jv-avatar{position:absolute;left:26px;top:-118px;width:100px;height:118px;z-index:0;pointer-events:none;--av-eye:var(--c-accent)}
 .jv-avatar svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 8px color-mix(in srgb,var(--av-eye) 55%,transparent))}

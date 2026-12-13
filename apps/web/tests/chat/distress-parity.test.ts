@@ -9,11 +9,22 @@ import fixture from "../fixtures/distress-parity.json";
  */
 const lexicon = fixture.lexicon as DistressLexicon;
 const match = buildDistressMatcher(lexicon);
+const matchConcern = buildDistressMatcher(fixture.concern_lexicon as DistressLexicon);
 
 describe("the device distress screen agrees with the server", () => {
   it("gives the server's verdict on every shared sentence", () => {
     const wrong = fixture.cases.filter((c) => match(c.text) !== c.urgent).map((c) => `${c.urgent ? "missed" : "false alarm"}: ${c.text}`);
     expect(wrong).toEqual([]);
+  });
+
+  it("reads exam stress as concern, the way the server does, and never as urgent", () => {
+    const wrong = fixture.cases.filter((c) => (!c.urgent && matchConcern(c.text)) !== c.concern).map((c) => `${c.concern ? "missed" : "false alarm"}: ${c.text}`);
+    expect(wrong).toEqual([]);
+    expect(fixture.cases.some((c) => c.concern)).toBe(true);
+    for (const text of ["i am so scared i will fail the board exam", "mujhe exam se bahut darr lag raha hai"]) {
+      expect(matchConcern(text), text).toBe(true);
+      expect(match(text), text).toBe(false);
+    }
   });
 
   it("expands patterns the way the server does", () => {

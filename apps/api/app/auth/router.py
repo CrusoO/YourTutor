@@ -216,7 +216,7 @@ def finder_rules_route(language: str = "en") -> dict[str, Any]:
     from app.ask.guard import EMAIL, PHONE, URL
     from app.helplines import helplines_for
     from app.llm.rules import default_rules
-    from app.safety_lexicon import published_urgent
+    from app.safety_lexicon import published_concern, published_urgent
     from app.topic_aliases import load_topic_aliases
 
     lists = load_safety(language)
@@ -224,8 +224,10 @@ def finder_rules_route(language: str = "en") -> dict[str, Any]:
         "max_chars": load_ask_config().max_question_chars,
         "pii": {"email": EMAIL.pattern, "phone": PHONE.pattern, "url": URL.pattern},
         "distress_terms": list(lists.distress_terms),
-        # The lexicon's urgent phrases (Layer 1), so the device screens with the same table as the server.
+        # The lexicon's urgent phrases (Layer 1): the device screens with the server's table.
         "distress_lexicon": published_urgent(),
+        # Exam-stress phrases: a gentle reply and the lines on the device, never a pause.
+        "concern_lexicon": published_concern(),
         "blocked_patterns": list(lists.injection_patterns),
         "blocked_terms": list(default_rules().blocked_terms),
         # The device answers a distress phrase itself and never posts the text, so the numbers it
@@ -373,7 +375,7 @@ def ask(body: AskIn, db: DbSession, actor: ActorDep) -> dict[str, Any]:
 
 @router.get("/students/me/scope-table")
 def scope_table_route(db: DbSession, actor: ActorDep) -> dict[str, Any]:
-    """The words of this student's class topics. A GET with no user text: the device matches typed text itself."""
+    """The words of this student's class topics (a GET, no user text; the device matches itself)."""
     from app.ask.scope import scope_table
 
     if not actor.is_student or actor.student_id is None:
