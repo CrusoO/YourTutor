@@ -1,7 +1,7 @@
 name: deploy
 
 # Runs the checks, then updates the AWS server. Only the `deploy` branch deploys: merge into it
-# on purpose. Needs these set up once (docs in deploy/README-aws.md): the repository variable
+# on purpose. Needs these set up once: the repository variable
 # AWS_ROLE_ARN (a role GitHub may assume, allowed only to run commands on one instance) and
 # AWS_INSTANCE_ID. No keys are stored in GitHub.
 on:
