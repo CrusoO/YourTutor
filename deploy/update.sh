@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+# Update the single VM to the latest code. Run as root: sudo /srv/yourtutor/deploy/update.sh
+# (the GitHub deploy workflow runs exactly this). NOT TESTED on a real VM: run it by hand the first time.
+# Steps: pull, install packages, migrate the database, rebuild the website, restart, check /health.
+# If the check fails it goes back to the previous commit and restarts. A database migration is NOT
+# undone by the rollback: write migrations so the old code still works with them.
+set -euo pipefail
+
+APP_USER=yourtutor
+APP_DIR=/srv/yourtutor
+VENV="$APP_DIR/venv"
+BRANCH="${DEPLOY_BRANCH:-main}"
+as_app() { runuser -u "$APP_USER" -- "$@"; }
+step() { echo; echo "==> $*"; }
+
+[ "$(id -u)" -eq 0 ] || { echo "run with sudo" >&2; exit 1; }
+cd "$APP_DIR"
+
+healthy() {
+  for _ in $(seq 1 20); do
+    curl -fsS -m 3 http://127.0.0.1:8000/health >/dev/null 2>&1 && return 0
+    sleep 3
+  done
+  return 1
+}
+
+install_and_restart() {
+  as_app uv pip install --python "$VENV/bin/python" -r "$APP_DIR/apps/api/requirements.txt"
+  (cd "$APP_DIR/apps/api" && as_app env $(grep -v '^#' "$APP_DIR/.env" | xargs) PYTHONPATH=. "$VENV/bin/python" -m alembic upgrade head)
+  "$APP_DIR/deploy/build-web.sh"
+  systemctl restart yourtutor-api
+  systemctl is-enabled --quiet yourtutor-worker 2>/dev/null && systemctl restart yourtutor-worker || true
+  systemctl restart yourtutor-web
+}
+
+PREVIOUS=$(as_app git rev-parse HEAD)
+step "pull $BRANCH (was ${PREVIOUS:0:8})"
+as_app git fetch origin "$BRANCH"
+as_app git merge --ff-only "origin/$BRANCH"
+NOW=$(as_app git rev-parse HEAD)
+if [ "$NOW" = "$PREVIOUS" ]; then echo "already up to date"; exit 0; fi
+
+step "install, migrate, build, restart"
+install_and_restart
+
+step "check"
+if healthy; then
+  echo "OK: now at ${NOW:0:8}"
+else
+  echo "FAILED the health check: going back to ${PREVIOUS:0:8}" >&2
+  as_app git reset --hard "$PREVIOUS"
+  install_and_restart || true
+  healthy && echo "rolled back and healthy" >&2
+  exit 1
+fi
