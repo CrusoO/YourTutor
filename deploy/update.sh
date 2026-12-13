@@ -26,7 +26,7 @@ healthy() {
 
 install_and_restart() {
   as_app uv pip install --python "$VENV/bin/python" -r "$APP_DIR/apps/api/requirements.txt"
-  (cd "$APP_DIR/apps/api" && as_app env $(grep -v '^#' "$APP_DIR/.env" | xargs) PYTHONPATH=. "$VENV/bin/python" -m alembic upgrade head)
+  as_app bash -c "set -a; . '$APP_DIR/.env'; set +a; cd '$APP_DIR/apps/api' && PYTHONPATH=. '$VENV/bin/python' -m alembic upgrade head"
   "$APP_DIR/deploy/build-web.sh"
   systemctl restart yourtutor-api
   systemctl is-enabled --quiet yourtutor-worker 2>/dev/null && systemctl restart yourtutor-worker || true
