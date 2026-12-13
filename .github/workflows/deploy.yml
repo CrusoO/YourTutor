@@ -41,13 +41,20 @@ jobs:
       - name: Run the update on the server
         run: |
           set -euo pipefail
+          iid="${{ vars.AWS_INSTANCE_ID }}"
           id=$(aws ssm send-command \
-            --instance-ids "${{ vars.AWS_INSTANCE_ID }}" \
+            --instance-ids "$iid" \
             --document-name AWS-RunShellScript \
-            --parameters 'commands=["DEPLOY_BRANCH=main /srv/yourtutor/deploy/update.sh"]' \
+            --parameters 'commands=["DEPLOY_BRANCH=main bash /srv/yourtutor/deploy/update.sh"]' \
             --timeout-seconds 1500 \
             --query Command.CommandId --output text)
-          aws ssm wait command-executed --command-id "$id" --instance-id "${{ vars.AWS_INSTANCE_ID }}" || true
-          aws ssm get-command-invocation --command-id "$id" --instance-id "${{ vars.AWS_INSTANCE_ID }}" \
+          # The update can take several minutes (the website build), so poll instead of using "aws ssm wait" (about 100 s).
+          status=Pending
+          for _ in $(seq 1 120); do
+            sleep 15
+            status=$(aws ssm get-command-invocation --command-id "$id" --instance-id "$iid" --query Status --output text 2>/dev/null || echo Pending)
+            case "$status" in Success|Failed|Cancelled|TimedOut) break;; esac
+          done
+          aws ssm get-command-invocation --command-id "$id" --instance-id "$iid" \
             --query '[Status,StandardOutputContent,StandardErrorContent]' --output text
-          [ "$(aws ssm get-command-invocation --command-id "$id" --instance-id "${{ vars.AWS_INSTANCE_ID }}" --query Status --output text)" = "Success" ]
+          [ "$status" = "Success" ]
