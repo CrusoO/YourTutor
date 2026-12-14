@@ -92,11 +92,42 @@ export function saveComfort(c: Comfort): void {
  */
 export const COMFORT_INIT_SCRIPT = `(function(){var d=document.documentElement;try{var c=JSON.parse(localStorage.getItem("${COMFORT_KEY}")||"{}");d.setAttribute("data-theme",c.theme==="light"||c.theme==="auto"?c.theme:"dark");if(c.text==="s"||c.text==="l")d.setAttribute("data-text",c.text);if(c.spacing==="relaxed")d.setAttribute("data-spacing","relaxed");if(c.motion==="reduce")d.setAttribute("data-motion","reduce");if(c.paper==="grid")d.setAttribute("data-paper","grid");var a=localStorage.getItem("yt.audience");if(a==="college"||a==="work"){d.setAttribute("data-audience",a);d.setAttribute("data-density","compact");d.setAttribute("data-mascot","off");if(c.motion!=="reduce")d.setAttribute("data-motion","calm")}var n=navigator,k=n.connection;if(c.effects==="reduce"||(k&&k.saveData===true)||(typeof n.deviceMemory==="number"&&n.deviceMemory<=1))d.setAttribute("data-effects","reduce")}catch(e){}try{var l=localStorage.getItem("yt_locale");if(l==="hi")d.lang="hi";else{["geist-latin-300","geist-latin-400","geist-latin-500"].forEach(function(f){var a=document.createElement("link");a.rel="preload";a.setAttribute("as","font");a.type="font/woff2";a.setAttribute("crossorigin","anonymous");a.href="/fonts/"+f+".woff2";document.head.appendChild(a)})}}catch(e){}})();`;
 
-/** The sidebar and rail switch: flip between Light and Dark and remember it (the same setting as Settings > Comfort). */
-export function toggleTheme(): void {
+/** Where the tap happened, so the new theme can grow out of it. A keyboard press has no position: use the button's centre. */
+type TapLike = { clientX?: number; clientY?: number; detail?: number; currentTarget?: unknown };
+
+function tapOrigin(tap: TapLike | undefined): { x: number; y: number } {
+  const box = (tap?.currentTarget as { getBoundingClientRect?: () => DOMRect } | null | undefined)?.getBoundingClientRect?.();
+  if (tap && typeof tap.clientX === "number" && typeof tap.clientY === "number" && (tap.detail ?? 1) > 0) return { x: tap.clientX, y: tap.clientY };
+  if (box) return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+  return { x: window.innerWidth / 2, y: 0 };
+}
+
+/**
+ * The sidebar, rail and landing switch: flip between Light and Dark and remember it (the same setting as Settings > Comfort).
+ * Where the browser supports View Transitions the new theme grows as a circle from the tap (CSS in app/tokens.css);
+ * with Reduce motion, or without the API, it switches at once. Pass the click event to set the circle's centre.
+ */
+export function toggleTheme(tap?: TapLike): void {
   const next: Comfort = { ...readComfort(), theme: isDarkNow() ? "light" : "dark" };
-  applyComfort(next);
-  saveComfort(next);
+  const apply = () => {
+    applyComfort(next);
+    saveComfort(next);
+  };
+  const root = document.documentElement;
+  const doc = document as Document & { startViewTransition?: (update: () => void) => unknown };
+  const still = root.getAttribute("data-motion") === "reduce" || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true;
+  if (typeof doc.startViewTransition !== "function" || still) {
+    apply();
+    return;
+  }
+  const { x, y } = tapOrigin(tap);
+  root.style.setProperty("--vx", `${Math.round(x)}px`);
+  root.style.setProperty("--vy", `${Math.round(y)}px`);
+  try {
+    doc.startViewTransition(apply);
+  } catch {
+    apply();
+  }
 }
 
 // One store for the whole page: every control (sidebar switch, Settings dialog) reads and writes the same

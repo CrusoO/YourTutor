@@ -1,33 +1,32 @@
-/* Design tokens (UI-1, teen palette UI-2b, new identity UI-5). One file holds the palette, type, motion and shape:
-   every component reads these variables, nothing hard-codes a colour. The values come from
-   docs/identity/theme-tokens.css (light = soft sky glass, dark = deep violet); the measured ratios are in the comments.
+/* Design tokens. One file holds the palette, type, motion and shape: every component reads these variables, nothing
+   hard-codes a colour. The look is "Bento + Pen": cool paper and ink-blue by day, the SAME blue family as a deep
+   ink-blue night (never a different hue in the other mode), rounded bento cards, a handwritten accent for margin notes.
    The theme is Auto (follows the device), Light or Dark: html[data-theme] is set before first paint by the inline
    script in app/layout.tsx. Every text/background pair is checked by tests/ui/tokens.test.ts (4.5:1 text, 7:1 body
    and muted text, 3:1 for borders, focus rings and meaningful icons), and the dark values below exist twice (Auto and
    forced Dark); that test also checks the two copies are identical.
-   Glass: --c-surface is the SOLID colour a frosted card has in the worst case (white at 62 % over the darkest zone of
-   the page gradient), so every contrast pair is measured against the colour a card really shows, and it is also the
-   fallback when blur is unavailable or switched off. */
-@import "./fonts-latin.css"; /* Geist, Geist Mono, Inter (OFL-1.1, self-hosted in public/fonts). */
+   Surfaces are solid in both themes (--blur-glass is 0), so every contrast pair is measured against the colour a card
+   really shows. Elevation in dark is a lighter surface, not a heavier shadow. */
+@import "./fonts-latin.css"; /* Geist, Geist Mono, Inter, Kalam (OFL-1.1, self-hosted in public/fonts). */
 
 :root,
 [data-theme="light"] {
-  --c-bg: #f7f2e8;
-  --c-surface: #fffdf8;
-  --c-home-bg: #f7f2e8;
-  --c-card-solid: #fffdf8;
-  --c-bg-deep: #efe8d9;
-  --c-surface-2: #efe7d6;
-  --c-lesson: #fffdf8;
-  --c-text: #231f1a;
-  --c-muted: #4f473e;
-  --c-line: rgba(35, 31, 26, 0.14);
-  --c-input-line: #7a6f62;
-  --c-accent: #b4532f;
+  --c-bg: #eef1f5;
+  --c-surface: #ffffff;
+  --c-home-bg: #eef1f5;
+  --c-card-solid: #ffffff;
+  --c-bg-deep: #e4eaf3;
+  --c-surface-2: #e6ecf4;
+  --c-lesson: #ffffff;
+  --c-text: #141a2e;
+  --c-muted: #3f465e;
+  --c-line: rgba(20, 26, 46, 0.12);
+  --c-input-line: #6a7390;
+  --c-accent: #2342c2;
   --c-accent-fg: #ffffff;
-  --c-accent-ink: #9a4424;
-  --c-accent-soft: #f6e3d8;
-  --c-success: #0e7a4a;
+  --c-accent-ink: #2342c2;
+  --c-accent-soft: #e3e9fb;
+  --c-success: #1f7a4d;
   --c-success-soft: #ddf3e8;
   --c-warning: #8f5400;
   --c-warning-soft: #fbebcb;
@@ -39,19 +38,23 @@
   --c-neutral-soft: #e9ebf3;
   --c-danger: #b42323;
   --c-danger-soft: #fbe5e5;
-  --c-focus: #b4532f;
-  --c-glow-from: #e8a37f;
-  --c-glow-to: #b4532f;
-  --c-glow-label: #2a1208;
-  --c-glass: #fffdf8;
-  --c-glass-edge: rgba(35, 31, 26, 0.14);
-  --c-popover: #fffdf8;
+  --c-focus: #2342c2;
+  --c-highlight: #fff07a;
+  --c-highlight-soft: #fff8c9;
+  --c-rule: #e3eaf5;
+  --c-pen-red: #d9534f;
+  --c-glow-from: #8fa4f2;
+  --c-glow-to: #2342c2;
+  --c-glow-label: #0b1020;
+  --c-glass: #ffffff;
+  --c-glass-edge: rgba(20, 26, 46, 0.12);
+  --c-popover: #ffffff;
   --blur-glass: 0px; /* the shared look uses solid surfaces in both themes */
   --glass-filter: none;
-  --radius-card: 1rem;
+  --radius-card: 1.5rem;
   --radius-pill: 999px;
-  --shadow-card: 0 1px 2px rgba(35, 31, 26, 0.05), 0 6px 18px rgba(35, 31, 26, 0.07);
-  --shadow-lift: 0 2px 4px rgba(35, 31, 26, 0.08), 0 12px 28px rgba(35, 31, 26, 0.12);
+  --shadow-card: 0 1px 0 rgba(20, 26, 46, 0.06), 0 12px 32px -14px rgba(20, 26, 46, 0.2);
+  --shadow-lift: 0 2px 4px rgba(20, 26, 46, 0.08), 0 18px 38px -14px rgba(20, 26, 46, 0.26);
   --dur: 200ms;
   --ease: cubic-bezier(0.2, 0, 0, 1);
   --lh-body: 1.5;
@@ -62,24 +65,24 @@
 
 @media (prefers-color-scheme: dark) {
   :root[data-theme="auto"], :root:not([data-theme]) {
-    --c-bg: #1a1613;
-    --c-surface: #231e1a;
-    --c-home-bg: #1a1613;
-    --c-card-solid: #231e1a;
-    --c-bg-deep: #14110e;
-    --c-surface-2: #2c2621;
-    --c-lesson: #1a1613;
-    --c-text: #f1eadd;
-    --c-muted: #bfb4a3;
-    --c-line: rgba(241, 234, 221, 0.12);
-    --c-input-line: #8a7d6c;
-    --c-accent: #e58a63;
-    --c-accent-fg: #2a1208;
-    --c-accent-ink: #e58a63;
-    --c-accent-soft: #3a2419;
-    --c-success: #3dd68c;
-    --c-success-soft: #0f2419;
-    --c-warning: #f5b83d;
+    --c-bg: #0b1020;
+    --c-surface: #141b30;
+    --c-home-bg: #0b1020;
+    --c-card-solid: #141b30;
+    --c-bg-deep: #080c18;
+    --c-surface-2: #1b2440;
+    --c-lesson: #0b1020;
+    --c-text: #e6eaf5;
+    --c-muted: #a9b3cc;
+    --c-line: rgba(230, 234, 245, 0.12);
+    --c-input-line: #7b87ab;
+    --c-accent: #9db1ff;
+    --c-accent-fg: #0b1020;
+    --c-accent-ink: #9db1ff;
+    --c-accent-soft: #1e2a52;
+    --c-success: #6fd3a0;
+    --c-success-soft: #0f2a1f;
+    --c-warning: #f3b45e;
     --c-warning-soft: #2a2414;
     --c-info: #8fb8ff;
     --c-info-soft: #14233f;
@@ -87,42 +90,46 @@
     --c-teal-soft: #0f3a3a;
     --c-neutral: #c4cadd;
     --c-neutral-soft: #262b43;
-    --c-danger: #ff6b6b;
+    --c-danger: #f08a80;
     --c-danger-soft: #3a1a1c;
-    --c-focus: #f0b090;
-    --c-glow-from: #e58a63;
-    --c-glow-to: #e58a63;
-    --c-glow-label: #2a1208;
-    --c-glass: #231e1a;
-    --c-glass-edge: rgba(241, 234, 221, 0.12);
-    --c-popover: #2c2621;
+    --c-focus: #c7d3ff;
+    --c-highlight: #f3d36b;
+    --c-highlight-soft: #2a2614;
+    --c-rule: #1a2238;
+    --c-pen-red: #f08a80;
+    --c-glow-from: #9db1ff;
+    --c-glow-to: #9db1ff;
+    --c-glow-label: #0b1020;
+    --c-glass: #141b30;
+    --c-glass-edge: rgba(230, 234, 245, 0.12);
+    --c-popover: #1b2440;
     --blur-glass: 0px;
     --glass-filter: none;
-    --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4), 0 4px 14px rgba(0, 0, 0, 0.3);
-    --shadow-lift: 0 2px 4px rgba(0, 0, 0, 0.5), 0 10px 24px rgba(0, 0, 0, 0.4);
+    --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.04), 0 16px 40px -16px rgba(0, 0, 0, 0.6);
+    --shadow-lift: 0 2px 4px rgba(0, 0, 0, 0.5), 0 18px 40px -14px rgba(0, 0, 0, 0.7);
     color-scheme: dark;
   }
 }
 
 [data-theme="dark"] {
-  --c-bg: #1a1613;
-  --c-surface: #231e1a;
-  --c-home-bg: #1a1613;
-  --c-card-solid: #231e1a;
-  --c-bg-deep: #14110e;
-  --c-surface-2: #2c2621;
-  --c-lesson: #1a1613;
-  --c-text: #f1eadd;
-  --c-muted: #bfb4a3;
-  --c-line: rgba(241, 234, 221, 0.12);
-  --c-input-line: #8a7d6c;
-  --c-accent: #e58a63;
-  --c-accent-fg: #2a1208;
-  --c-accent-ink: #e58a63;
-  --c-accent-soft: #3a2419;
-  --c-success: #3dd68c;
-  --c-success-soft: #0f2419;
-  --c-warning: #f5b83d;
+  --c-bg: #0b1020;
+  --c-surface: #141b30;
+  --c-home-bg: #0b1020;
+  --c-card-solid: #141b30;
+  --c-bg-deep: #080c18;
+  --c-surface-2: #1b2440;
+  --c-lesson: #0b1020;
+  --c-text: #e6eaf5;
+  --c-muted: #a9b3cc;
+  --c-line: rgba(230, 234, 245, 0.12);
+  --c-input-line: #7b87ab;
+  --c-accent: #9db1ff;
+  --c-accent-fg: #0b1020;
+  --c-accent-ink: #9db1ff;
+  --c-accent-soft: #1e2a52;
+  --c-success: #6fd3a0;
+  --c-success-soft: #0f2a1f;
+  --c-warning: #f3b45e;
   --c-warning-soft: #2a2414;
   --c-info: #8fb8ff;
   --c-info-soft: #14233f;
@@ -130,19 +137,23 @@
   --c-teal-soft: #0f3a3a;
   --c-neutral: #c4cadd;
   --c-neutral-soft: #262b43;
-  --c-danger: #ff6b6b;
+  --c-danger: #f08a80;
   --c-danger-soft: #3a1a1c;
-  --c-focus: #f0b090;
-  --c-glow-from: #e58a63;
-  --c-glow-to: #e58a63;
-  --c-glow-label: #2a1208;
-  --c-glass: #231e1a;
-  --c-glass-edge: rgba(241, 234, 221, 0.12);
-  --c-popover: #2c2621;
+  --c-focus: #c7d3ff;
+  --c-highlight: #f3d36b;
+  --c-highlight-soft: #2a2614;
+  --c-rule: #1a2238;
+  --c-pen-red: #f08a80;
+  --c-glow-from: #9db1ff;
+  --c-glow-to: #9db1ff;
+  --c-glow-label: #0b1020;
+  --c-glass: #141b30;
+  --c-glass-edge: rgba(230, 234, 245, 0.12);
+  --c-popover: #1b2440;
   --blur-glass: 0px;
   --glass-filter: none;
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4), 0 4px 14px rgba(0, 0, 0, 0.3);
-  --shadow-lift: 0 2px 4px rgba(0, 0, 0, 0.5), 0 10px 24px rgba(0, 0, 0, 0.4);
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.04), 0 16px 40px -16px rgba(0, 0, 0, 0.6);
+  --shadow-lift: 0 2px 4px rgba(0, 0, 0, 0.5), 0 18px 40px -14px rgba(0, 0, 0, 0.7);
   color-scheme: dark;
 }
 
@@ -169,6 +180,29 @@ html[data-motion="reduce"] * {
   scroll-behavior: auto !important;
 }
 
+/* Light/Dark switch: the new theme grows as a circle from the tap (toggleTheme in lib/comfort.ts sets --vx and --vy).
+   Browsers without View Transitions, and Reduce motion, switch at once. */
+::view-transition-old(root) {
+  animation: none;
+}
+::view-transition-new(root) {
+  animation: yt-theme-reveal 700ms cubic-bezier(0.7, 0, 0.2, 1);
+}
+@keyframes yt-theme-reveal {
+  from {
+    clip-path: circle(0 at var(--vx, 50%) var(--vy, 0));
+  }
+  to {
+    clip-path: circle(150vmax at var(--vx, 50%) var(--vy, 0));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
+}
+
 /* Per-script line height: Devanagari matras need more room than Latin (body 1.6 or more, display 1.3 or more). */
 :lang(hi),
 :lang(as),
@@ -186,13 +220,15 @@ html[data-motion="reduce"] * {
   --ff-display: "Geist Mono", ui-monospace, "SFMono-Regular", "Cascadia Mono", Menlo, Consolas, monospace;
   --ff-body: "Geist", "Inter", system-ui, "Segoe UI", "Noto Sans", Roboto, sans-serif;
   --ff-sans: var(--ff-body);
-  /* Headings and big moments: Fraunces (self-hosted, app/fonts.ts). Hindi and Nepali use the Devanagari serif. */
-  --ff-heading: var(--font-fraunces), Georgia, "Times New Roman", serif;
+  /* Headings: Geist, tightly tracked and slightly heavy (the Pen look); Hindi and Nepali use Noto Sans Devanagari. */
+  --ff-heading: "Geist", "Inter", system-ui, "Segoe UI", "Noto Sans", Roboto, sans-serif;
+  /* Handwritten margin notes (Kalam, Latin). Use for one short accent line, never for running text. */
+  --ff-hand: "Kalam", "Segoe Print", "Bradley Hand", "Nirmala UI", cursive;
 }
 @media all {
   :lang(hi),
   :lang(ne) {
-    --ff-heading: var(--font-noto-serif-deva), var(--font-fraunces), "Nirmala UI", "Mangal", Georgia, serif;
+    --ff-heading: var(--font-noto-sans-deva), "Geist", "Nirmala UI", "Mangal", system-ui, sans-serif;
   }
 }
 :lang(hi),
@@ -239,7 +275,7 @@ html:lang(en) [lang="hi"] {
   --font-heading: var(--ff-heading);
   --color-glass: var(--c-glass);
   --color-card-solid: var(--c-card-solid);
-  --radius-card: 1rem;
+  --radius-card: 1.5rem;
 }
 
 /* The new shell and its components. */

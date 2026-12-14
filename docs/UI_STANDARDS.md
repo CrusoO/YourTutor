@@ -27,7 +27,7 @@ but are exempt from the page-weight budget.
   Red is for real errors only (a failed save, a network failure, invalid input).
 * No confetti, streak threats, leaderboards, badges that shame, countdown pressure or rankings.
 * Fonts: sans-serif (system stack with per-script fallbacks) for everything a student reads; the serif
-  (Fraunces, self-hosted, OFL) only for the one-line greeting. Body 16 px minimum on phones; question and
+  (Geist, self-hosted, OFL; Kalam for handwritten notes) only for the one-line greeting. Body 16 px minimum on phones; question and
   lesson text 18 px at line height 1.5; per-script line-height tokens (Latin 1.5, Devanagari and
   Bengali-Assamese 1.75). UI-6 (owner choice 2026-11-22) makes Easy-read the interface font: Atkinson
   Hyperlegible Next for Latin, Noto Sans Devanagari for Hindi and Nepali, Geist Mono for numbers. Clean (Geist)

@@ -1,5 +1,5 @@
-import { afterEach, describe, expect, it } from "vitest";
-import { applyComfort, COMFORT_INIT_SCRIPT, COMFORT_KEY, DEFAULT_COMFORT, deviceWantsReducedEffects, parseComfort, readComfort, resetComfortStore, saveComfort, updateComfort } from "../../lib/comfort";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { applyComfort, COMFORT_INIT_SCRIPT, COMFORT_KEY, DEFAULT_COMFORT, deviceWantsReducedEffects, parseComfort, readComfort, resetComfortStore, saveComfort, toggleTheme, updateComfort } from "../../lib/comfort";
 
 afterEach(() => {
   resetComfortStore();
@@ -76,5 +76,52 @@ describe("comfort settings", () => {
     updateComfort({ theme: "dark" });
     expect(readComfort()).toEqual({ theme: "dark", text: "l", spacing: "relaxed", motion: "auto", paper: "plain", effects: "auto" });
     expect(document.documentElement.dataset.text).toBe("l");
+  });
+});
+
+describe("the Light/Dark switch", () => {
+  const doc = document as unknown as { startViewTransition?: unknown };
+  afterEach(() => {
+    doc.startViewTransition = undefined;
+    document.documentElement.style.removeProperty("--vx");
+    document.documentElement.style.removeProperty("--vy");
+  });
+
+  it("switches at once and remembers it when the browser has no View Transitions", () => {
+    applyComfort({ ...DEFAULT_COMFORT, theme: "dark" });
+    toggleTheme();
+    expect(document.documentElement.dataset.theme).toBe("light");
+    expect(readComfort().theme).toBe("light");
+    toggleTheme();
+    expect(document.documentElement.dataset.theme).toBe("dark");
+  });
+
+  it("grows the new theme from the tap when View Transitions exist", () => {
+    applyComfort({ ...DEFAULT_COMFORT, theme: "dark" });
+    const start = vi.fn((update: () => void) => update());
+    doc.startViewTransition = start;
+    toggleTheme({ clientX: 120.4, clientY: 33.6, detail: 1 });
+    expect(start).toHaveBeenCalledTimes(1);
+    expect(document.documentElement.style.getPropertyValue("--vx")).toBe("120px");
+    expect(document.documentElement.style.getPropertyValue("--vy")).toBe("34px");
+    expect(document.documentElement.dataset.theme).toBe("light");
+  });
+
+  it("does not animate when Reduce motion is on", () => {
+    applyComfort({ ...DEFAULT_COMFORT, theme: "dark", motion: "reduce" });
+    const start = vi.fn((update: () => void) => update());
+    doc.startViewTransition = start;
+    toggleTheme({ clientX: 5, clientY: 5, detail: 1 });
+    expect(start).not.toHaveBeenCalled();
+    expect(document.documentElement.dataset.theme).toBe("light");
+  });
+
+  it("still switches if the transition call throws", () => {
+    applyComfort({ ...DEFAULT_COMFORT, theme: "dark" });
+    doc.startViewTransition = () => {
+      throw new Error("not now");
+    };
+    toggleTheme({ clientX: 1, clientY: 1, detail: 1 });
+    expect(document.documentElement.dataset.theme).toBe("light");
   });
 });
