@@ -142,8 +142,8 @@ test("the page answers the visitor's doubts before they try it", async ({ page }
   await page.goto("/");
   const trust = page.getByTestId("trust");
   await expect(trust).toBeVisible();
-  await trust.getByText("Is it a person or an AI, and can it be wrong?").click();
-  await expect(trust.getByText("Brownie is an AI. It can make mistakes", { exact: false })).toBeVisible();
+  await trust.getByText("Who am I talking to?").click();
+  await expect(trust.getByText("a friendly tutor that uses AI to explain", { exact: false })).toBeVisible();
   await expect(trust.getByText("to be confirmed")).toHaveCount(0);
 });
 
