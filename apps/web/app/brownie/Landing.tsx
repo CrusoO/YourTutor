@@ -15,6 +15,8 @@ import { heroExtras, learningMap, videoUi, type SettingId, type StoryBeatId } fr
 import { legalLinks, legalNavLabel } from "@/lib/legal-copy";
 import { INDEPENDENCE_FOOTER } from "@/lib/independence";
 import { StoryArt } from "./StoryArt";
+import { HeroVisual } from "./HeroVisual";
+import { toggleTheme } from "@/lib/comfort";
 import styles from "./BrownieLanding.module.css";
 import { reducedMotion } from "@/lib/motion";
 
@@ -80,12 +82,47 @@ function StoryBeatIllustration({ index }: { index: number }) {
   );
 }
 
+/** "Finds out what you know first. Then teaches." -> the first sentence is the headline, the rest is written by hand beside it. */
+function splitTagline(tagline: string): { main: string; rest: string } {
+  const parts = tagline.split(/(?<=[.।!?])\s+/);
+  return { main: parts[0] ?? tagline, rest: parts.slice(1).join(" ") };
+}
+
+/** English headline: a highlighter swipe under the word "know". Other languages show the sentence as it is translated. */
+function Headline({ text, highlight }: { text: string; highlight: boolean }) {
+  const at = highlight ? text.search(/\bknow\b/) : -1;
+  if (at < 0) return <>{text}</>;
+  return (
+    <>
+      {text.slice(0, at)}
+      <span className={styles.know}>
+        know
+        <svg viewBox="0 0 120 14" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+          <path d="M3 9 C30 3 80 13 117 6" />
+        </svg>
+      </span>
+      {text.slice(at + 4)}
+    </>
+  );
+}
+
+function ThemeIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M12 3.5v17" />
+      <path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
 function LandingPageContent() {
   const { language, copy } = useLandingLanguage();
   const [audienceIndex, setAudienceIndex] = useState(0);
   const [sceneId, setSceneId] = useState<string | null>(null);
   const [preview, setPreview] = useState(false);
   const english = language === "en";
+  const tagline = splitTagline(copy.hero.tagline);
   // The pictures follow the reader's choice of who Robin is; a classroom is the default.
   const setting: SettingId = SETTINGS.find((id) => id === sceneId) ?? "class";
 
@@ -113,18 +150,15 @@ function LandingPageContent() {
         <nav className={styles.heroTop} aria-label={copy.accessibility.main}>
           <a className={styles.heroBrand} href="/" aria-label={copy.hero.homepage}>
             <span className={styles.brandIdentity}>
-              <img
-                className={`${styles.brandLogo} ${styles.brandLogoDark}`}
-                src="/brand/brownie-wordmark-dark.png"
-                alt=""
-                data-testid="landing-brand-dark"
-              />
-              <img
-                className={`${styles.brandLogo} ${styles.brandLogoLight}`}
-                src="/brand/brownie-wordmark-light.png"
-                alt=""
-                data-testid="landing-brand-light"
-              />
+              <span className={styles.brandLockup} data-testid="landing-brand">
+                <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+                  <rect x="2" y="2" width="36" height="36" rx="11" fill="var(--c-accent)" />
+                  <circle cx="14" cy="17" r="2.8" fill="var(--c-accent-fg)" />
+                  <circle cx="26" cy="17" r="2.8" fill="var(--c-accent-fg)" />
+                  <path d="M13 25c2 3 5 4.4 7 4.4s5-1.4 7-4.4" fill="none" stroke="var(--c-accent-fg)" strokeWidth="2.6" strokeLinecap="round" />
+                </svg>
+                <span className={styles.brandName}>{copy.brand}</span>
+              </span>
               <span className={styles.brandSlogan} data-testid="landing-brand-slogan">
                 {copy.hero.topNote}
               </span>
@@ -133,39 +167,50 @@ function LandingPageContent() {
           <div className={styles.heroTopRight}>
             <a className={styles.signInLink} href={`/login?lang=${language}`}>{copy.hero.signIn}</a>
             <LandingLanguages />
+            <button type="button" className={styles.themeToggle} onClick={toggleTheme} aria-label={heroExtras.themeSwitch} title={heroExtras.themeSwitch} data-testid="landing-theme-toggle">
+              <ThemeIcon />
+            </button>
           </div>
         </nav>
 
         <div className={styles.heroLayout}>
-          <h1 className={styles.wordmark} data-testid="landing-wordmark">
-            <span className={styles.askWord}>{copy.hero.ask}</span>
-            <span className={styles.brownieWord}>{copy.hero.name}</span>
-          </h1>
-          <div className={styles.heroCopy} data-testid="landing-hero-copy">
-            <h2 className={styles.audienceLine}>
-              <span>{copy.hero.audienceLead}</span>
-              <span className={styles.audienceWords} aria-live="polite" data-testid="audience-words" data-active-index={audienceIndex}>
-                {copy.hero.audiences.map((audience, index) => (
-                  <span
-                    key={audience}
-                    className={index === audienceIndex ? styles.audienceCurrent : styles.audienceHidden}
-                    aria-hidden={index !== audienceIndex}
-                  >
-                    {audience}
-                  </span>
-                ))}
-              </span>
-            </h2>
-            <p className={styles.heroTagline}>{copy.hero.tagline}</p>
-            <p className={styles.heroDescription}>{english ? heroExtras.description : copy.hero.description}</p>
-            <div className={styles.actions}>
-              <a className={styles.primaryButton} href="/brownie-chat">{copy.hero.tryBrownie}</a>
-              <a className={styles.ghostButton} href="#chapter-one">{copy.hero.readStory}</a>
-            </div>
-            <div className={styles.exploreMessage}>
-              <span>{english ? heroExtras.note : copy.hero.exploreNote}</span>
+          <div className={styles.heroMain}>
+            <h1 className={styles.wordmark} data-testid="landing-wordmark">
+              <span className={styles.askWord}>{copy.hero.ask}</span>
+              <span className={styles.brownieWord}>{copy.hero.name}</span>
+            </h1>
+            <div className={styles.heroCopy} data-testid="landing-hero-copy">
+              <p className={styles.heroTagline}>
+                <span className={styles.statement}>
+                  <Headline text={tagline.main} highlight={english} />
+                </span>{" "}
+                <span className={styles.statementHand}>{english ? heroExtras.hand : tagline.rest}</span>
+              </p>
+              <h2 className={styles.audienceLine}>
+                <span>{copy.hero.audienceLead}</span>
+                <span className={styles.audienceWords} aria-live="polite" data-testid="audience-words" data-active-index={audienceIndex}>
+                  {copy.hero.audiences.map((audience, index) => (
+                    <span
+                      key={audience}
+                      className={index === audienceIndex ? styles.audienceCurrent : styles.audienceHidden}
+                      aria-hidden={index !== audienceIndex}
+                    >
+                      {audience}
+                    </span>
+                  ))}
+                </span>
+              </h2>
+              <p className={styles.heroDescription}>{english ? heroExtras.description : copy.hero.description}</p>
+              <div className={styles.actions}>
+                <a className={styles.primaryButton} href="/brownie-chat">{copy.hero.tryBrownie}</a>
+                <a className={styles.ghostButton} href="#chapter-one">{copy.hero.readStory}</a>
+              </div>
+              <div className={styles.exploreMessage}>
+                <span>{english ? heroExtras.note : copy.hero.exploreNote}</span>
+              </div>
             </div>
           </div>
+          <HeroVisual english={english} />
         </div>
       </header>
 

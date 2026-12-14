@@ -606,3 +606,134 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+
+/* ── Pen look (see the same section at the end of BrownieLanding.module.css) ─────────────────────── */
+.tab {
+  border-radius: var(--radius-pill);
+  padding-inline: 18px;
+}
+
+.tabOn {
+  background: var(--c-accent-soft);
+  color: var(--c-accent-ink);
+}
+
+.choiceWide {
+  border-color: transparent;
+  border-radius: 14px;
+  background: var(--c-bg);
+}
+
+.noteCard,
+.videoSoon {
+  border-radius: var(--radius-card);
+}
+
+.noteCard {
+  border: 0;
+  background: var(--c-highlight-soft);
+  box-shadow: var(--shadow-card);
+}
+
+.noteTitle {
+  font-family: var(--ff-display);
+  letter-spacing: 0.08em;
+}
+
+.stateChip {
+  border-radius: var(--radius-pill);
+  padding: 2px 10px;
+}
+
+.storyFigure {
+  border-radius: var(--radius-card);
+}
+
+.howNumber {
+  background: var(--c-accent-soft);
+  border-color: transparent;
+  color: var(--c-accent-ink);
+  font-family: var(--ff-hand);
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.trustItem summary {
+  font-weight: 600;
+}
+
+/* How it works, trust and what is coming: sections of cards instead of ruled lists. */
+.howSection,
+.trustSection {
+  max-width: 1120px;
+}
+
+.trustTitle,
+.howSection h2 {
+  font-weight: 620;
+  letter-spacing: -0.04em;
+}
+
+.howSteps {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 16px;
+}
+
+.howStep {
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 10px;
+  padding: 22px;
+  border: 0;
+  border-radius: var(--radius-card);
+  background: var(--c-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.howStep:last-child {
+  border-bottom: 0;
+}
+
+.howNumber {
+  width: 40px;
+  height: 40px;
+}
+
+.howStep h3,
+.soonList h3 {
+  font-size: 19px;
+  font-weight: 620;
+  letter-spacing: -0.015em;
+}
+
+.trustList {
+  gap: 10px;
+}
+
+.trustRow,
+.trustRow:last-child {
+  border: 0;
+  border-radius: 18px;
+  background: var(--c-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.trustItem summary {
+  padding-inline: 22px;
+}
+
+.trustItem p {
+  padding: 0 22px 20px;
+}
+
+.soonList {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 16px;
+}
+
+.soonList > li {
+  padding: 22px;
+  border-radius: var(--radius-card);
+  background: var(--c-highlight-soft);
+  box-shadow: var(--shadow-card);
+}

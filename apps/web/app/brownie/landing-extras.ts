@@ -7,9 +7,71 @@
  */
 
 export const heroExtras = {
-  description:
-    "Stuck on something? Ask. Brownie starts with one small question, then teaches the way that works for you. Get it wrong and that is useful: it shows you the idea that slipped.",
+  description: "Brownie starts with one small question, then teaches just the part you missed.",
+  /** The second half of the promise, written by hand beside the headline. */
+  hand: "then teaches the gap ✓",
   note: "No sign-up needed. Brownie is an AI and can make mistakes.",
+  themeSwitch: "Switch between light and dark",
+} as const;
+
+// ── the hero's sample question: scripted, say so, never pretend it is live ─────────────────────────
+
+export type HeroReplyTone = "gap" | "ok";
+export type HeroReply = {
+  text: string;
+  /** What Brownie writes down after this answer. */
+  tag: string;
+  tone: HeroReplyTone;
+  /** An optional tap that moves the sample on one step. */
+  action?: { label: string; to: string };
+};
+
+export const heroCheck = {
+  label: "Sample question",
+  topic: "Class 10 maths",
+  question: "If x² = 9, what is x?",
+  tryIt: "Tap an answer. Wrong is fine.",
+  waiting: "Each answer teaches something different.",
+  scripted: "A scripted sample, not a live answer.",
+  choices: [
+    { id: "half", text: "x = 3" },
+    { id: "good", text: "x = 3 or x = −3" },
+    { id: "double", text: "x = 4.5" },
+    { id: "unsure", text: "Not sure" },
+  ],
+  replies: {
+    half: {
+      text: "Half way! 3 works, because 3 × 3 = 9. What else times itself makes 9?",
+      tag: "Idea that slipped: a square has two roots",
+      tone: "gap",
+      action: { label: "−3?", to: "negative" },
+    },
+    negative: {
+      text: "Yes! (−3) × (−3) = 9 too. So x = 3 or x = −3. That was the idea that slipped.",
+      tag: "Learned: two roots ✓",
+      tone: "ok",
+    },
+    good: {
+      text: "Exactly. A square has two roots. You know this, so Brownie skips ahead instead of teaching it again.",
+      tag: "Already known: moving on",
+      tone: "ok",
+    },
+    double: {
+      text: "It looks like 9 was split in half. But x² means x × x, not 2 × x. That is the idea to fix first.",
+      tag: "Idea that slipped: squaring is not doubling",
+      tone: "gap",
+      action: { label: "Show me with numbers", to: "half" },
+    },
+    unsure: {
+      text: "That is fine, it tells Brownie where to start. Hint: which number times itself makes 9?",
+      tag: "Starting point: what x² means",
+      tone: "gap",
+      action: { label: "3?", to: "half" },
+    },
+  } satisfies Record<string, HeroReply>,
+  note: { title: "Mistakes are clues", body: "C means 9 was halved" },
+  board: { label: "−3 and 3", name: "A curve crossing zero at minus 3 and 3" },
+  threeD: { label: "Spin it in 3D", name: "A water molecule" },
 } as const;
 
 // ── the story: one picture per beat, drawn for the setting the reader chose ───────────────────────

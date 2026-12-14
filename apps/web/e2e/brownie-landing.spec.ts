@@ -11,11 +11,15 @@ test("the homepage presents the landing page and keeps the video section after C
   await expect(page.getByTestId("story-beat")).toHaveCount(5);
   await expect(page.getByTestId("story-timeline")).toContainText("Robin did too");
 
+  // Two columns on a wide screen: the words on the left, the sample question on the right.
   const heroWordmark = await page.getByTestId("landing-wordmark").boundingBox();
   const heroCopy = await page.getByTestId("landing-hero-copy").boundingBox();
+  const heroCheck = await page.getByTestId("hero-check").boundingBox();
   expect(heroWordmark).not.toBeNull();
   expect(heroCopy).not.toBeNull();
-  expect(heroCopy!.x).toBeGreaterThan(heroWordmark!.x + heroWordmark!.width * 0.45);
+  expect(heroCheck).not.toBeNull();
+  expect(heroCopy!.y).toBeGreaterThan(heroWordmark!.y);
+  expect(heroCheck!.x).toBeGreaterThan(heroCopy!.x + heroCopy!.width * 0.5);
 
   const videoFollowsChapterTwo = await page.locator("#chapter-two").evaluate((chapter) =>
     chapter.nextElementSibling?.id === "demo",
@@ -33,26 +37,50 @@ test("the homepage presents the landing page and keeps the video section after C
   await expect.poll(() => audience.getAttribute("data-active-index")).not.toBe(firstAudienceIndex);
 });
 
-test("the header uses the matching Brownie logo and theme in light and dark mode", async ({ page }) => {
+test("the header shows the Brownie mark and follows the theme in light and dark mode", async ({ page }) => {
   await page.addInitScript(() => {
     window.localStorage.setItem("yt.comfort", JSON.stringify({ theme: "dark" }));
   });
   await page.goto("/");
 
-  await expect(page.getByTestId("landing-brand-dark")).toBeVisible();
-  await expect(page.getByTestId("landing-brand-light")).toBeHidden();
+  await expect(page.getByTestId("landing-brand")).toBeVisible();
   await expect(page.getByTestId("landing-brand-slogan")).toHaveText("ONE TO ONE, FOR EVERYONE");
   await expect(page.locator('link[rel="icon"]')).toHaveAttribute("href", /icon\.png/);
-  await expect(page.getByTestId("brownie-landing")).toHaveCSS("background-color", "rgb(26, 22, 19)");
+  await expect(page.getByTestId("brownie-landing")).toHaveCSS("background-color", "rgb(11, 16, 32)");
 
   await page.evaluate(() => {
     window.localStorage.setItem("yt.comfort", JSON.stringify({ theme: "light" }));
     document.documentElement.setAttribute("data-theme", "light");
   });
 
-  await expect(page.getByTestId("landing-brand-light")).toBeVisible();
-  await expect(page.getByTestId("landing-brand-dark")).toBeHidden();
-  await expect(page.getByTestId("brownie-landing")).toHaveCSS("background-color", "rgb(247, 242, 232)");
+  await expect(page.getByTestId("landing-brand")).toBeVisible();
+  await expect(page.getByTestId("brownie-landing")).toHaveCSS("background-color", "rgb(238, 241, 245)");
+});
+
+test("the Light/Dark button on the landing page switches the theme and remembers it", async ({ page }) => {
+  await page.addInitScript(() => {
+    if (!window.localStorage.getItem("yt.comfort")) window.localStorage.setItem("yt.comfort", JSON.stringify({ theme: "dark" }));
+  });
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await page.getByTestId("landing-theme-toggle").click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  expect(await page.evaluate(() => JSON.parse(window.localStorage.getItem("yt.comfort") ?? "{}").theme)).toBe("light");
+  await expect(page.getByTestId("brownie-landing")).toHaveCSS("background-color", "rgb(238, 241, 245)");
+});
+
+test("the sample question in the hero answers each choice and says it is scripted", async ({ page }) => {
+  await page.goto("/");
+  const card = page.getByTestId("hero-check");
+  await expect(card).toContainText("A scripted sample, not a live answer.");
+  await expect(card.getByTestId("hero-reply")).toContainText("Each answer teaches something different.");
+  await card.getByTestId("hero-choice-half").click();
+  await expect(card.getByTestId("hero-reply")).toContainText("a square has two roots");
+  await card.getByRole("button", { name: "−3?" }).click();
+  await expect(card.getByTestId("hero-reply")).toContainText("Learned: two roots");
+  await expect(card.getByTestId("hero-choice-good")).toHaveAttribute("aria-pressed", "true");
+  await card.getByTestId("hero-choice-double").click();
+  await expect(card.getByTestId("hero-reply")).toContainText("squaring is not doubling");
 });
 
 test("the scripted Brownie chat asks first, names the idea behind a wrong guess, and shows what it noted", async ({ page }) => {
