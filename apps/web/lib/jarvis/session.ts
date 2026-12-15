@@ -92,8 +92,12 @@ function enter(s0: Session, index: number, preface: Say[] = []): StepResult {
   const phase = phaseOf(step);
   const effects: Effect[] = [];
   if (!step) {
-    const done: Session = { ...s, phase: "done", line: say("session.done"), stepIndex: s.lesson.steps.length };
-    return { session: done, effects: [...preface.map(speak), speak(say("session.done")), { t: "log", entry: "lesson_done" }] };
+    // The lesson ends in "all done" only when there was no wrong turn. After one, Brownie asks for a check with new numbers instead:
+    // being shown the answer is not the same as understanding it (the check itself lives on the screen, see ui.check.*).
+    const understood = s.mistakes.length === 0 && !s.wrongOnPredict;
+    const closing = say(understood ? "session.done" : "session.done.check");
+    const done: Session = { ...s, phase: "done", line: closing, stepIndex: s.lesson.steps.length, understood };
+    return { session: done, effects: [...preface.map(speak), speak(closing), { t: "log", entry: understood ? "lesson_done" : "lesson_done_check" }] };
   }
   switch (step.kind) {
     case "predict": {
@@ -276,6 +280,37 @@ function finishReveal(s: Session, step: Extract<LessonStep, { kind: "reveal" }>)
   };
 }
 
+/** "Explain simpler" or "I am still stuck" outside the explore step: say the step again, more gently. Nothing is graded and no choice goes away. */
+function onSimpler(s: Session, cur: LessonStep): StepResult {
+  switch (cur.kind) {
+    case "predict":
+    case "test": {
+      const line = say("session.simpler.choose");
+      return { session: { ...s, line }, effects: [speak(line), speak(cur.prompt), { t: "log", entry: "simpler" }] };
+    }
+    case "attempt": {
+      const line = say("session.simpler.attempt");
+      return { session: { ...s, line }, effects: [speak(line), speak(cur.prompt), { t: "log", entry: "simpler" }] };
+    }
+    case "reveal": {
+      // say it again: a short lead-in (so the reply shows on screen), then the beat being shown, and the wait for the next one carries on
+      const lead = say("session.simpler.reveal");
+      const beat = cur.beats[Math.min(Math.max(s.beatIndex, 0), cur.beats.length - 1)];
+      const effects: Effect[] = [speak(lead), ...(beat ? [speak(beat.say)] : []), { t: "log", entry: "simpler" }];
+      if (s.beatIndex >= 0 && s.beatIndex < cur.beats.length && beat) effects.push({ t: "wait", ms: beat.holdMs ?? HOLD_DEFAULT_MS, then: { t: "beat_done" } });
+      return { session: { ...s, line: lead }, effects };
+    }
+    case "explore": {
+      if (s.hintsUsed < MAX_HINTS) return onHint(s, cur);
+      if (!s.videoOffered) return onStuck(s);
+      const line = say("session.simpler.explore"); // every hint is used and the video was offered: still answer, and point at the picture
+      return { session: { ...s, line }, effects: [speak(line), { t: "log", entry: "simpler" }] };
+    }
+    case "recap":
+      return ignore(s);
+  }
+}
+
 /** The reducer. Events that do not belong to the current phase are ignored and change nothing. */
 export function step(session: Session, event: SessionEvent, diagnose: DiagnoseFn): StepResult {
   const cur = currentStep(session);
@@ -319,6 +354,8 @@ export function step(session: Session, event: SessionEvent, diagnose: DiagnoseFn
       return cur.kind === "explore" ? onHint(session, cur) : ignore(session);
     case "stuck":
       return cur.kind === "explore" ? onStuck(session) : ignore(session);
+    case "simpler":
+      return onSimpler(session, cur);
     case "start":
       return ignore(session);
   }

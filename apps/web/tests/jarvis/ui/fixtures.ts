@@ -158,6 +158,8 @@ export function step(session: Session, ev: SessionEvent, diagnose: (id: string, 
     }
     case "attempt_unreadable":
       return { session: { ...session, line: s("t.again") }, effects: [] };
+    case "simpler":
+      return { session: { ...session, line: { key: "session.simpler.choose" } }, effects: [] };
     case "beat_done":
       return enter(session, session.stepIndex + 1);
     case "drag": {

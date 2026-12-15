@@ -15,6 +15,7 @@ export type SessionEvent =
   | { t: "drag"; param: string; value: number }
   | { t: "hint" }
   | { t: "stuck" }
+  | { t: "simpler" } // "explain simpler" / "I am still stuck" outside the explore step: say it again, more gently, and keep every choice
   | { t: "finish" };
 
 export interface SessionAction {
@@ -49,6 +50,8 @@ export interface Session {
   videoOffered: boolean; // "I am stuck": a fix video is offered
   attemptSpec: { unit: string; displayUnit: string; scale: number } | null;
   mistakes: string[]; // misconception ids seen in this lesson
+  /** Set when the lesson ends: true only when the learner got through without a wrong turn. False asks for a new-numbers check before it counts as understood. */
+  understood?: boolean;
 }
 
 export interface StepResult {

@@ -185,7 +185,9 @@ describe("conversation thread", () => {
     await typeAndSend(user, "x");
     await yes(user);
     await user.click(screen.getByRole("button", { name: "I am still stuck" }));
-    expect(screen.getByText(/short video for this is not ready/)).toBeInTheDocument();
+    // at the first question it eases off and asks again, gently; the choices stay
+    expect(screen.getByText(/One thing at a time/)).toBeInTheDocument();
+    expect(screen.getByTestId("jv-figure")).toBeInTheDocument(); // the picture is still there
     expect(screen.queryByTestId("jv-words")).toBeNull(); // hidden until asked for
     await typeAndSend(user, "show me the steps");
     const panel = screen.getByTestId("jv-words");

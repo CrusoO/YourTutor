@@ -289,6 +289,11 @@ export const opticsCopy: Record<string, string> = {
   "session.continue": "Continue",
   "session.finish": "Finish the lesson",
   "session.done": "All done. Type another problem any time.",
+  "session.done.check": "Good try. Seeing the answer is not the same as having it, so let us check it has stuck: one more like it, with new numbers.",
+  "session.simpler.choose": "No problem. One thing at a time. Look at the picture, then tap the one that feels closest. A tap that misses is fine: it shows me what to explain.",
+  "session.simpler.attempt": "Let us go slowly. Say what you are given, then what you are asked, then try just the number.",
+  "session.simpler.reveal": "Let me say that again, slowly.",
+  "session.simpler.explore": "Take your time. Move the object a little and watch what the image does. The glowing zone shows where to put it.",
   "session.skill_unknown": "A skill you practised",
 
   // skills

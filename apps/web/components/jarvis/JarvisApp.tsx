@@ -47,6 +47,7 @@ import type { Session, SessionEvent } from "@/lib/jarvis/session-types";
 import type { AskResult } from "@/lib/jarvis/ask-types";
 import ProgressTrack from "./ProgressTrack";
 import HomeCards from "./HomeCards";
+import { helpIntent } from "@/lib/jarvis/ui/help-intent";
 import { GAPS, QUESTIONS, gapOf, gapsFound, summary, twinFor, type ProbeQuestion } from "@/lib/jarvis/probe/light10";
 import { activeNotes, addNotes, forget, forgetAll, readNotes, recordCheck, type Note } from "@/lib/jarvis/probe/notebook";
 import Starters from "./Starters";
@@ -93,6 +94,7 @@ const MIC_FAST_FAIL_MS = 600; // a listening round that ends this fast without a
 const MIC_MAX_FAST_FAILS = 5; // this many in a row and it stops and says so, instead of looping
 const COMMAND_WORDS = "picture board whiteboard video zoom spin rotate still steady labels names hint continue replay another practice numbers dark light mode listening microphone slower faster voice steps explain draw show hide stop";
 const HELP_PHASES = ["predict", "test", "attempt", "explore"];
+const MAX_CHECKS = 3; // new-numbers checks asked after a shaky lesson before Brownie says "let us come back to this later"
 
 function reducedMotion(): boolean {
   try {
@@ -523,6 +525,17 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
       if (last && last.who === "brownie" && last.text === text) return cur;
       return [...cur, { id: ++idRef.current, who: "brownie", text }];
     });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [session]);
+
+  // When a check with new numbers ends, say plainly whether it stuck: only then is the explanation over.
+  const checkedRef = useRef<Session | null>(null);
+  useEffect(() => {
+    if (!session || session.phase !== "done" || checkedRef.current === session) return;
+    checkedRef.current = session;
+    if (practiceRef.current === 0 || epochAtRender !== epochRef.current) return;
+    if (session.understood) tell(say("ui.check.passed"));
+    else tell(say(practiceRef.current >= MAX_CHECKS ? "ui.check.revisit" : "ui.check.again"));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [session]);
 
@@ -1093,6 +1106,17 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
         return;
       }
     }
+    // Help asked for in the middle of a lesson ("i dont get it", "explain simpler", "hint", "i give up") is not a new problem:
+    // it keeps the lesson, its picture and its choices, and answers the step the learner is on.
+    if (st.k === "lesson" && ses && ses.phase !== "done") {
+      const need = helpIntent(text);
+      // with the live conversation on, "i do not understand this part" is a question for Brownie's AI (and its notice), not a nudge
+      if (need && !(need === "confused" && canConverse)) {
+        setError(null);
+        runnerRef.current?.dispatch({ t: ses.phase === "explore" ? (need === "stuck" ? "stuck" : "hint") : "simpler" });
+        return;
+      }
+    }
     // While a 3D picture is open, a short message that names one of its parts asks about that part, exactly like tapping it
     if (scene3d && lesson?.figure && st.k === "lesson") {
       const id = partInText(text, scene3d.parts.map((p) => ({ id: p.id, label: copy(p.label) })));
@@ -1572,6 +1596,9 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
   const planNext = planNow ? topicById(planNow.topic)?.plan[planNow.index + 1] : undefined;
   const isScene = lastProblemRef.current?.family === "scene";
   const practiceOffer = stage.k === "lesson" && session?.phase === "done" && (!!deps.practice || !!planNext || isScene) && !!lastProblemRef.current;
+  // The understanding gate: a lesson that had a wrong turn is not "done". Brownie asks for one more with new numbers, and goes on asking
+  // (the lesson re-teaches each time) until it is got right with no wrong turn, up to MAX_CHECKS, then says so honestly.
+  const needsCheck = practiceOffer && !isScene && session?.understood === false && practiceRef.current < MAX_CHECKS;
   let actions: BarAction[] = [];
   if (stage.k === "welcome") {
     actions = SUBJECTS.map((s) => ({ id: s.id, kind: "choice", label: say(`ui.subject.${s.id}`), onPick: () => pickSubject(s.id) }));
@@ -1640,7 +1667,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
   } else if (practiceOffer) {
     const base = lastProblemRef.current as ParsedProblem;
     actions = [
-      ...(planNext && planNow
+      ...(planNext && planNow && !needsCheck
         ? [
             {
               id: "plannext",
@@ -1652,8 +1679,8 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
         : []),
       {
         id: "practice",
-        kind: planNext ? "choice" : "primary",
-        label: say("ui.practice.another"),
+        kind: planNext && !needsCheck ? "choice" : "primary",
+        label: say(needsCheck ? "ui.check.go" : "ui.practice.another"),
         onPick: () => {
           // a problem made ahead in the background comes first; otherwise one is made now
           const q = queueRef.current;
@@ -1661,7 +1688,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
           const next = qi >= 0 ? q.splice(qi, 1)[0] : deps.practice?.(base, practiceRef.current);
           if (!next) return tell(say("ui.practice.none"));
           practiceRef.current += 1;
-          tell(say("ui.practice.intro", { n: practiceRef.current }));
+          tell(needsCheck ? say("ui.check.intro") : say("ui.practice.intro", { n: practiceRef.current }));
           startLesson(next);
         },
       },
@@ -1908,7 +1935,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
       {head}
       <div className={`jv-layout${showStage ? " jv-has-vis" : ""}`}>
         {showStage ? (
-          <div className={`jv-vis${picHidden ? " is-hidden" : ""}`}>
+          <div className={`jv-vis${picHidden ? " is-hidden" : ""}${phase === "explore" ? " jv-pin" : ""}`}>
             <div className="jv-askbar">
               <button type="button" className="jv-picbtn" aria-expanded={!picHidden} aria-controls="jv-board" onClick={() => setPicHidden(!picHidden)}>
                 {copy(say(picHidden ? "ui.pic.show" : "ui.pic.hide"))}
@@ -2206,7 +2233,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
                 showHint={phase === "explore" && !session.won}
                 hintsUsed={session.hintsUsed}
                 onHint={() => dispatch({ t: "hint" })}
-                onStuck={() => dispatch({ t: "stuck" })}
+                onStuck={() => dispatch({ t: phase === "explore" ? "stuck" : "simpler" })}
                 videoOffered={session.videoOffered}
               />
             ) : null}

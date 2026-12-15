@@ -625,3 +625,112 @@ describe("purity", () => {
     expect(seen.filter((k) => table[k] === undefined)).toEqual([]);
   });
 });
+
+describe("understanding comes before 'all done'", () => {
+  /** play the whole lesson: take the first choice, press continue, win the explore step by dragging, finish */
+  function toTheEnd(firstChoice: string) {
+    const d = driver(mirrorFamily, lessonOf(mirrorFamily, MIRROR));
+    d.send({ t: "choose", id: firstChoice });
+    if (d.s.phase === "test") d.send({ t: "choose", id: "parallel" });
+    for (let i = 0; i < 12 && d.s.phase !== "done"; i++) {
+      if (d.s.phase === "reveal") d.playReveal();
+      if (d.s.phase === "explore") d.send({ t: "drag", param: "u", value: 0.15 });
+      d.send({ t: "next" });
+      d.send({ t: "finish" });
+    }
+    return d;
+  }
+
+  it("a clean run ends in 'all done' and counts as understood", () => {
+    const d = toTheEnd("FC");
+    expect(d.s.phase).toBe("done");
+    expect(d.s.understood).toBe(true);
+    expect(d.s.line).toEqual({ key: "session.done" });
+  });
+
+  it("a wrong first guess does not end in 'all done': it asks for a check with new numbers", () => {
+    const d = toTheEnd("behind");
+    expect(d.s.phase).toBe("done");
+    expect(d.s.understood).toBe(false);
+    expect(d.s.line).toEqual({ key: "session.done.check" });
+    expect(d.effects.some((e) => e.t === "log" && e.entry === "lesson_done_check")).toBe(true);
+  });
+});
+
+describe("'explain simpler' keeps the lesson and every choice", () => {
+  it("at a question: says it gently, repeats the question, offers the same choices", () => {
+    const d = driver(mirrorFamily, lessonOf(mirrorFamily, MIRROR));
+    const before = d.s.actions.map((a) => a.id);
+    const r = d.send({ t: "simpler" });
+    expect(d.s.phase).toBe("predict");
+    expect(d.s.line).toEqual({ key: "session.simpler.choose" });
+    expect(d.s.actions.map((a) => a.id)).toEqual(before);
+    expect(r.effects.filter((e) => e.t === "speak")).toHaveLength(2);
+    expect(d.s.mistakes).toEqual([]); // nothing is graded
+    expect(d.learns()).toHaveLength(0);
+  });
+
+  it("in the test step after a wrong guess it does the same and still has all choices", () => {
+    const d = driver(mirrorFamily, lessonOf(mirrorFamily, MIRROR));
+    d.send({ t: "choose", id: "behind" });
+    d.send({ t: "simpler" });
+    expect(d.s.phase).toBe("test");
+    expect(d.s.actions.map((a) => a.id)).toEqual(["through_f", "back", "parallel"]);
+  });
+
+  it("while a reveal plays it says the beat again", () => {
+    const d = driver(mirrorFamily, lessonOf(mirrorFamily, MIRROR));
+    d.send({ t: "choose", id: "FC" });
+    d.send({ t: "beat_done" });
+    const idx = d.s.beatIndex;
+    const r = d.send({ t: "simpler" });
+    expect(d.s.beatIndex).toBe(idx);
+    expect(r.effects.some((e) => e.t === "speak")).toBe(true);
+  });
+
+  it("in explore it gives the next hint, then the stuck help", () => {
+    const lesson = lessonOf(mirrorFamily, MIRROR);
+    const d = driver(mirrorFamily, lesson);
+    d.send({ t: "choose", id: "FC" });
+    d.send({ t: "next" });
+    d.send({ t: "next" });
+    d.send({ t: "simpler" });
+    expect(d.s.hintsUsed).toBe(1);
+  });
+
+  it("when the lesson is over it changes nothing", () => {
+    const d = driver(mirrorFamily, lessonOf(mirrorFamily, MIRROR));
+    d.send({ t: "choose", id: "FC" });
+    for (let i = 0; i < 12 && d.s.phase !== "done"; i++) {
+      if (d.s.phase === "explore") d.send({ t: "drag", param: "u", value: 0.15 });
+      d.send({ t: "next" });
+      d.send({ t: "finish" });
+    }
+    const r = d.send({ t: "simpler" });
+    expect(r.effects).toEqual([]);
+  });
+});
+
+describe("'explain simpler' is never met with silence", () => {
+  it("in a reveal it shows a reply on screen, even after the beats have finished", () => {
+    const d = driver(mirrorFamily, lessonOf(mirrorFamily, MIRROR));
+    d.send({ t: "choose", id: "FC" });
+    d.playReveal();
+    const r = d.send({ t: "simpler" });
+    expect(d.s.line).toEqual({ key: "session.simpler.reveal" });
+    expect(r.effects.some((e) => e.t === "speak")).toBe(true);
+    expect(d.s.actions.length).toBeGreaterThan(0); // "Now you try" is still there
+  });
+
+  it("in explore with every hint used and the video offered, it still answers", () => {
+    const d = driver(mirrorFamily, lessonOf(mirrorFamily, MIRROR));
+    d.send({ t: "choose", id: "FC" });
+    d.send({ t: "next" });
+    d.send({ t: "next" });
+    for (let i = 0; i < 3; i++) d.send({ t: "hint" });
+    d.send({ t: "stuck" });
+    const r = d.send({ t: "simpler" });
+    expect(d.s.line).toEqual({ key: "session.simpler.explore" });
+    expect(r.effects.some((e) => e.t === "speak")).toBe(true);
+  });
+});
