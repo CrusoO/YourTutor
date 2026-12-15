@@ -259,6 +259,16 @@ export const JARVIS_CSS = `
   .jv-card2{padding:16px 16px 18px}
   .jv-avatar{left:18px}
 }
+/* Phones: the picture is pinned above and the message box below only while there is something to drag (the explore step). Otherwise it
+   scrolls with the page, so a question and its choices always have the room. It is smaller on a short phone, and has no caption. */
+@media (max-width:639px){
+  .jv .jv-layout .jv-vis:not(.jv-pin){position:static}
+}
+@media (max-width:639px) and (max-height:900px){
+  .jv .jv-layout .jv-stage svg{min-height:0;max-height:min(16vh,120px)}
+  .jv .jv-layout .jv-stage-cap{display:none}
+  .jv .jv-layout.jv-has-vis .jv-stage{margin-bottom:8px}
+}
 /* Tablets and small laptops: a wider single column */
 @media (min-width:640px){
   .jv{max-width:760px;padding-top:24px}

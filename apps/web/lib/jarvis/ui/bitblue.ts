@@ -316,4 +316,9 @@ body:has(.jv){background:var(--c-bg);background-image:none}
 .jv .jv-layout.jv-has-vis .jv-board{width:var(--vis-w,600px)}
 }
 .jv .jv-track{flex-wrap:wrap;row-gap:6px}
+@media (max-width:639px){
+.jv .jv-layout.jv-has-vis .jv-quick.lettered{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-width:none}
+.jv .jv-layout.jv-has-vis .jv-quick.lettered .jv-btn.jv-btn.choice:nth-child(n){min-height:44px;padding:8px 10px;gap:8px;font-size:.95rem;line-height:1.25;text-align:left}
+.jv .jv-layout.jv-has-vis .jv-quick.lettered .jv-btn.jv-btn.sec{grid-column:1 / -1}
+}
 `;
