@@ -176,15 +176,26 @@ describe("LocalListener", () => {
   });
 
   it("abort closes the microphone and says nothing", async () => {
-    const { capture, wasClosed } = fakeCapture([...SENTENCE]);
+    // The slices are pushed by hand, so the sentence cannot finish before abort() runs (a timed pump raced with the abort on a slow machine).
+    const mic: { push?: (samples: Float32Array, rate: number) => void } = {};
+    let closed = false;
+    const capture: Capture = {
+      open: async (onFrame) => {
+        mic.push = onFrame;
+        return () => {
+          closed = true;
+        };
+      },
+    };
     const l = new LocalListener(await readyAsr(), "en", capture);
     const { events, h } = handlers();
     l.start(h);
-    await new Promise((r) => setTimeout(r, 20));
+    await new Promise((r) => setTimeout(r, 0)); // the microphone has opened
+    for (const level of SENTENCE.slice(0, 9)) mic.push?.(new Float32Array(2048).fill(level), 16000); // the learner is mid-sentence
     l.abort();
-    await new Promise((r) => setTimeout(r, 50));
+    await new Promise((r) => setTimeout(r, 30));
     expect(events).toEqual([]);
-    expect(wasClosed()).toBe(true);
+    expect(closed).toBe(true);
     expect(l.active).toBe(false);
   });
 

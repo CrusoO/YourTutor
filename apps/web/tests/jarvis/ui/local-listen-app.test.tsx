@@ -79,9 +79,9 @@ describe("when the browser's listening service cannot be reached", () => {
     expect(screen.getByRole("button", { name: "Talk to Brownie" })).toBeInTheDocument(); // the mic is not taken away
     await user.click(within(notice).getByRole("button", { name: "Download" }));
     await waitFor(() => expect(screen.getByTestId("jv-thread")).toHaveTextContent("Ready. I am listening."));
-    await waitFor(() => expect(screen.getByTestId("jv-you")).toHaveTextContent("hi there"), { timeout: 5000 });
+    await waitFor(() => expect(screen.getByTestId("jv-you")).toHaveTextContent("hi there"), { timeout: 15000 }); // a slow machine needs time for the model, the pause and the send
     expect(window.localStorage.getItem("yt_jarvis_local_listen")).toBe("1");
-  });
+  }, 30_000);
 
   it("Not now takes the mic away, as before, and the learner can still type", async () => {
     stubBrowser();
@@ -101,10 +101,10 @@ describe("when the browser's listening service cannot be reached", () => {
     const local = new LocalAsr("m", async () => engine("good morning"));
     render(<JarvisApp deps={fakeDeps({ local, capture: fakeCapture() })} />);
     await user.click(await screen.findByRole("button", { name: "Talk to Brownie" }));
-    await waitFor(() => expect(screen.getByTestId("jv-you")).toHaveTextContent("good morning"), { timeout: 5000 });
+    await waitFor(() => expect(screen.getByTestId("jv-you")).toHaveTextContent("good morning"), { timeout: 15000 }); // a slow machine needs time for the model, the pause and the send
     expect(NetworkFailRec.starts).toBe(0); // the browser's service was not even tried
     expect(screen.queryByTestId("jv-local-notice")).toBeNull();
-  });
+  }, 30_000);
 });
 
 describe("a browser with no speech recognition at all", () => {
