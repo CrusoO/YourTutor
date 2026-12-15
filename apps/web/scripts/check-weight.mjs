@@ -5,9 +5,9 @@
  * and exits 1 when any budget is exceeded.
  *
  * Budgets (gzip):
- *   JS for the homepage route  ≤ 128 KB
- *   CSS (all pages)            ≤  25 KB
- *   Homepage JS + all CSS      ≤ 152 KB   (150 until 2026-11-24: the reviewer desk added about 0.7 KB of CSS)
+ *   JS for the homepage route  ≤ 132 KB   (128 until 2026-12-16: the Bento + Pen landing hero)
+ *   CSS (all pages)            ≤  28 KB   (25 until 2026-12-16: the Bento + Pen landing look)
+ *   Homepage JS + all CSS      ≤ 158 KB   (152 until 2026-12-16; 150 until 2026-11-24)
  */
 
 import { createReadStream, existsSync, readdirSync } from "node:fs";
@@ -16,9 +16,9 @@ import { join } from "node:path";
 import { createGzip } from "node:zlib";
 
 const DIST = join(process.cwd(), ".next");
-const JS_BUDGET_KB = 128;
-const CSS_BUDGET_KB = 25;
-const PAGE_BUDGET_KB = 152; // was 150; raised 2026-11-24 for the reviewer desk styles (see CHANGELOG)
+const JS_BUDGET_KB = 132; // was 128; raised 2026-12-16 for the landing hero (see CHANGELOG)
+const CSS_BUDGET_KB = 28; // was 25; raised 2026-12-16 for the landing look (see CHANGELOG)
+const PAGE_BUDGET_KB = 158; // was 152; raised 2026-12-16 for the landing hero and look; was 150 until 2026-11-24 (see CHANGELOG)
 
 if (!existsSync(DIST)) {
   console.error("ERROR: .next/ not found — run the production build first");
