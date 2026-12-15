@@ -101,8 +101,13 @@ export function readQuantities(input: string): Reading[] {
     let end = m.index + m[0].length;
     let value = Number(m[2]);
     if (m[3] !== undefined) value = Number(m[3]) === 0 ? NaN : value / Number(m[3]);
-    if (m[4] !== undefined) value *= Math.pow(10, Number(m[4]));
-    if (m[5] !== undefined) value *= Math.pow(10, Number(m[5]));
+    // Scale by a power of ten through the decimal string so the result is the correctly rounded double
+    // (6.02 * 10**23 in floating point gives 6.019999999999999e23; Number("6.02e23") gives 6.02e23).
+    const exp10 = m[4] === undefined && m[5] === undefined ? undefined : Number(m[4] ?? 0) + Number(m[5] ?? 0);
+    if (exp10 !== undefined) {
+      const exact = m[3] === undefined ? Number(`${m[2]}e${exp10}`) : NaN;
+      value = Number.isNaN(exact) ? value * Math.pow(10, exp10) : exact;
+    }
     if (m[2] === "10" && m[3] === undefined && m[4] === undefined && m[5] === undefined) {
       const pw = /^\s*\^\s*\(?([-+]?\d+)\)?/.exec(s.slice(end));
       if (pw) {

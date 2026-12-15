@@ -114,7 +114,7 @@ def test_an_urgent_message_on_every_explain_route_runs_the_shared_flow(
     assert out["category"] == "suicide"
     assert "grown-up" in out["message"]
     assert {h["number"] for h in out["helplines"]} == {"14416", "1098"}
-    assert all(h["verified"] is False for h in out["helplines"])
+    assert all(h["verified"] is True for h in out["helplines"])  # owner decision d1c45508
     assert model_calls == []  # the topic stopped before any model
     (flag,) = _flags(db)
     assert flag.kind == "distress" and flag.source == f"{route}:suicide"

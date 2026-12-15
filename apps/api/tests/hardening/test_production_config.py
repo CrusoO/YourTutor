@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import inspect
+from pathlib import Path
 
 import pytest
 
@@ -85,11 +86,29 @@ def test_lifespan_passes_the_safety_helpline_check() -> None:
     assert "unverified_helplines=" in inspect.getsource(main.lifespan)
 
 
-def test_shipped_helplines_are_unverified_so_production_refuses_until_the_owner_verifies() -> None:
+def test_shipped_helplines_are_verified_so_production_passes_the_helpline_check() -> None:
+    # Owner decision d1c45508 (2026-12-10): both shipped lines verified for the adult beta.
     from app.helplines import unverified_helplines
 
     errors = production_config_errors(_s(), unverified_helplines=unverified_helplines)
-    assert any(e.startswith("HELPLINES") for e in errors)
+    assert not any(e.startswith("HELPLINES") for e in errors)
+
+
+def test_an_unverified_helplines_file_makes_production_refuse(tmp_path: Path) -> None:
+    # The guard itself, through the real loader: one unverified line is enough to refuse.
+    from app.helplines import unverified_helplines
+
+    (tmp_path / "helplines.yaml").write_text(
+        "default_region: XX\n"
+        "helplines:\n"
+        '  - {id: ok, region: XX, name: OK, number: "1", verified: true}\n'
+        '  - {id: not_yet, region: XX, name: Not yet, number: "2", verified: false}\n',
+        encoding="utf-8",
+    )
+    errors = production_config_errors(
+        _s(), unverified_helplines=lambda: unverified_helplines(tmp_path)
+    )
+    assert len(errors) == 1 and errors[0].startswith("HELPLINES")
 
 
 def test_the_dev_flag_is_still_refused() -> None:

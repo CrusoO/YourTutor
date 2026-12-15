@@ -1,4 +1,4 @@
-"""Helplines config: nothing is verified, no number is invented, and the prod hook sees it."""
+"""Helplines config: only the two owner-verified lines, no number is invented, prod hook sees it."""
 
 from __future__ import annotations
 
@@ -7,11 +7,13 @@ from pathlib import Path
 from app.helplines import all_helplines, helplines_for, load_helplines, unverified_helplines
 
 
-def test_only_the_two_known_lines_exist_and_both_are_unverified() -> None:
+def test_only_the_two_known_lines_exist_and_both_are_verified() -> None:
+    # Owner decision d1c45508 (2026-12-10): both lines verified for the adult beta.
     rows = {h.id: h for h in all_helplines()}
+    assert sorted(rows) == ["childline", "tele_manas"]
     assert {r.number for r in rows.values()} == {"14416", "1098"}
-    assert all(h.verified is False for h in rows.values())
-    assert sorted(unverified_helplines()) == ["childline", "tele_manas"]
+    assert all(h.verified is True for h in rows.values())
+    assert unverified_helplines() == []
 
 
 def test_exam_counselling_has_a_place_but_no_invented_numbers() -> None:

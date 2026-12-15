@@ -9,7 +9,7 @@ from typing import Any
 
 from app.authoring.files import draft_files, drafts_root, read_draft
 from app.authoring.lint import ITEMS_PER_TOPIC
-from app.authoring.syllabus import all_maps
+from app.content.syllabus import all_maps
 
 
 @dataclass
