@@ -35,8 +35,13 @@ class NetworkFailRec {
 const engine = (text: string): AsrEngine => ({ transcribe: async () => text });
 const sentence = () => [...Array(3).fill(0.002), ...Array(6).fill(0.08), ...Array(10).fill(0.002)];
 function fakeCapture(): Capture {
+  let said = false;
   return {
     open: async (onFrame) => {
+      // The learner says one sentence. Any later round of listening hears nothing: a second sentence would keep restarting the pause
+      // before the send, and on a slow machine the send would then never come.
+      if (said) return () => {};
+      said = true;
       const script = sentence();
       const t = setInterval(() => onFrame(new Float32Array(2048).fill(script.length ? script.shift()! : 0.001), 16000), 1);
       return () => clearInterval(t);

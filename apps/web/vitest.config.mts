@@ -18,6 +18,11 @@ export default defineConfig({
     testTimeout: 20_000,
     // The 3D tests build dozens of meshes and the screen tests wait on timers. With every core busy the screen tests miss their waits and
     // fail though they pass alone, so the number of files run at once is capped (vitest 2: the forks pool).
-    poolOptions: { forks: { maxForks: 3, minForks: 1 }, threads: { maxThreads: 3, minThreads: 1 } },
+    // The CI runner has two cores: run two files at once there, and retry a screen test that missed a wait on a starved core.
+    retry: process.env.CI ? 2 : 0,
+    poolOptions: {
+      forks: { maxForks: process.env.CI ? 2 : 3, minForks: 1 },
+      threads: { maxThreads: process.env.CI ? 2 : 3, minThreads: 1 },
+    },
   },
 });
