@@ -18,8 +18,8 @@ from app.authoring.compile import compile_item
 from app.authoring.files import draft_files, drafts_root, read_draft
 from app.authoring.hooks import NUMERIC_RECHECKS, NumericRecheck
 from app.authoring.schema import SUBJECTS, DraftFile, DraftItem
-from app.authoring.syllabus import MapTopic, SyllabusMap, load_map
 from app.content.language import lint_texts
+from app.content.syllabus import MapTopic, SyllabusMap, load_map
 
 STEM_MIN_CHARS = 12
 STEM_MAX_CHARS = 450

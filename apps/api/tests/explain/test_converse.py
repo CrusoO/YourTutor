@@ -78,12 +78,10 @@ def test_at_most_four_actions_and_only_known_kinds() -> None:
     acts += [{"t": "stage", "mode": "picture"}, {"t": "delete_everything"}]
     out = parse_turn(reply(actions=acts), HEART)
     assert out is not None and len(out["actions"]) == 4
-    assert (
-        parse_turn(
-            reply(actions=[{"t": "delete_everything"}, {"t": "stage", "mode": "moon"}]), HEART
-        )["actions"]
-        == []
-    )  # type: ignore[index]
+    unknown = parse_turn(
+        reply(actions=[{"t": "delete_everything"}, {"t": "stage", "mode": "moon"}]), HEART
+    )
+    assert unknown is not None and unknown["actions"] == []
 
 
 def test_ask_back_needs_two_options_and_keeps_at_most_four() -> None:

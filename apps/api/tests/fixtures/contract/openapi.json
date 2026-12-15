@@ -458,6 +458,50 @@
     "title": "ConsentIn",
     "type": "object"
    },
+   "ConverseIn": {
+    "additionalProperties": false,
+    "description": "One spoken turn: what was said, the conversation so far, and what is on screen.",
+    "properties": {
+     "history": {
+      "items": {
+       "$ref": "#/components/schemas/ChatMessage"
+      },
+      "maxItems": 20,
+      "title": "History",
+      "type": "array"
+     },
+     "language": {
+      "default": "en",
+      "title": "Language",
+      "type": "string"
+     },
+     "prompt": {
+      "maxLength": 500,
+      "title": "Prompt",
+      "type": "string"
+     },
+     "screen": {
+      "$ref": "#/components/schemas/ScreenContext"
+     },
+     "session_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Session Id"
+     }
+    },
+    "required": [
+     "prompt"
+    ],
+    "title": "ConverseIn",
+    "type": "object"
+   },
    "CreateJobIn": {
     "additionalProperties": false,
     "properties": {
@@ -536,6 +580,57 @@
      "idempotency_key"
     ],
     "title": "CreateJobIn",
+    "type": "object"
+   },
+   "DebugEvent": {
+    "additionalProperties": false,
+    "properties": {
+     "detail": {
+      "default": "",
+      "maxLength": 300,
+      "title": "Detail",
+      "type": "string"
+     },
+     "kind": {
+      "maxLength": 40,
+      "minLength": 1,
+      "title": "Kind",
+      "type": "string"
+     },
+     "t": {
+      "default": 0,
+      "title": "T",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "kind"
+    ],
+    "title": "DebugEvent",
+    "type": "object"
+   },
+   "DebugIn": {
+    "additionalProperties": false,
+    "properties": {
+     "agent": {
+      "default": "",
+      "maxLength": 120,
+      "title": "Agent",
+      "type": "string"
+     },
+     "events": {
+      "items": {
+       "$ref": "#/components/schemas/DebugEvent"
+      },
+      "maxItems": 50,
+      "title": "Events",
+      "type": "array"
+     }
+    },
+    "required": [
+     "events"
+    ],
+    "title": "DebugIn",
     "type": "object"
    },
    "DecisionIn": {
@@ -1184,6 +1279,28 @@
     "title": "RedeemIn",
     "type": "object"
    },
+   "Ref": {
+    "additionalProperties": false,
+    "properties": {
+     "id": {
+      "maxLength": 60,
+      "minLength": 1,
+      "title": "Id",
+      "type": "string"
+     },
+     "label": {
+      "default": "",
+      "maxLength": 80,
+      "title": "Label",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id"
+    ],
+    "title": "Ref",
+    "type": "object"
+   },
    "ResultBody": {
     "additionalProperties": false,
     "description": "The verifier's outcome for the return. Nothing else is accepted: no answer text.",
@@ -1292,6 +1409,143 @@
     "title": "ReviewDecisionIn",
     "type": "object"
    },
+   "ScreenContext": {
+    "additionalProperties": false,
+    "description": "What the learner can see. Built by the page from its own lists, never from typed text.",
+    "properties": {
+     "buttons": {
+      "items": {
+       "$ref": "#/components/schemas/Ref"
+      },
+      "maxItems": 16,
+      "title": "Buttons",
+      "type": "array"
+     },
+     "can_draw": {
+      "default": false,
+      "title": "Can Draw",
+      "type": "boolean"
+     },
+     "known_scenes": {
+      "items": {
+       "$ref": "#/components/schemas/Ref"
+      },
+      "maxItems": 60,
+      "title": "Known Scenes",
+      "type": "array"
+     },
+     "labels": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Labels"
+     },
+     "parts": {
+      "items": {
+       "$ref": "#/components/schemas/Ref"
+      },
+      "maxItems": 40,
+      "title": "Parts",
+      "type": "array"
+     },
+     "picture": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Ref"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "spinning": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Spinning"
+     },
+     "stage": {
+      "default": "none",
+      "enum": [
+       "none",
+       "picture",
+       "board",
+       "video"
+      ],
+      "title": "Stage",
+      "type": "string"
+     },
+     "stages": {
+      "anyOf": [
+       {
+        "items": {
+         "enum": [
+          "picture",
+          "board",
+          "video"
+         ],
+         "type": "string"
+        },
+        "maxItems": 3,
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Stages"
+     },
+     "step": {
+      "anyOf": [
+       {
+        "maxLength": 120,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Step"
+     },
+     "tapped": {
+      "anyOf": [
+       {
+        "maxLength": 60,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Tapped"
+     },
+     "zoom": {
+      "anyOf": [
+       {
+        "maximum": 10.0,
+        "minimum": 0.1,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Zoom"
+     }
+    },
+    "title": "ScreenContext",
+    "type": "object"
+   },
    "SessionIn": {
     "properties": {
      "chapter_id": {
@@ -1381,6 +1635,44 @@
      "body"
     ],
     "title": "SourceSectionIn",
+    "type": "object"
+   },
+   "SpeakIn": {
+    "additionalProperties": false,
+    "properties": {
+     "lang": {
+      "default": "en",
+      "maxLength": 8,
+      "minLength": 2,
+      "title": "Lang",
+      "type": "string"
+     },
+     "text": {
+      "maxLength": 400,
+      "minLength": 1,
+      "title": "Text",
+      "type": "string"
+     },
+     "voice": {
+      "anyOf": [
+       {
+        "enum": [
+         "male",
+         "female"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Voice"
+     }
+    },
+    "required": [
+     "text"
+    ],
+    "title": "SpeakIn",
     "type": "object"
    },
    "StaffTokenIn": {
@@ -4454,6 +4746,68 @@
     ]
    }
   },
+  "/explain/converse": {
+   "post": {
+    "description": "A live tutor turn: understand what the learner means given their screen, and answer.\n\nReturns {kind:\"turn\", intent, say:[sentences], actions:[...], language} (every action already\nchecked against the screen sent), or the same gate and safety signals as POST /explain/chat.",
+    "operationId": "explain_converse_explain_converse_post",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ConverseIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Explain Converse Explain Converse Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Explain Converse",
+    "tags": [
+     "explain"
+    ]
+   }
+  },
   "/explain/lesson": {
    "post": {
     "description": "A student question compiled into structured interactive lesson blocks (JSON).\n\nWithout `opening`: returns {kind:\"lesson\", level, objectives,\nblocks:[hook|predict|widget|explain|check|transfer|recap]}.\nWith the `opening` the student has already seen (from /explain/lesson/opening): returns\n{kind:\"rest\", blocks:[...]}, the remaining blocks written to follow it.\nThe same consent gate and safety screen as /explain apply.",
@@ -4573,6 +4927,68 @@
      }
     },
     "summary": "Explain Lesson Opening",
+    "tags": [
+     "explain"
+    ]
+   }
+  },
+  "/explain/scene": {
+   "post": {
+    "description": "A typed question drawn as a small diagram: the model fills the slots of one of four kinds\n(process, structure, comparison, timeline), code checks every field and the app draws it.\n\nReturns {kind:\"scene\", scene:{...}} where the scene is always marked provenance \"model\": nothing\nhere checks the facts. Needs EXPLAIN_ENABLED and EXPLAIN_SCENE_ENABLED, the student's\nai_processing consent, a model key and room in the daily cap (a saved scene from the shared\ncache costs none). Same safety screen as /explain.",
+    "operationId": "explain_scene_explain_scene_post",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ExplainIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Explain Scene Explain Scene Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Explain Scene",
     "tags": [
      "explain"
     ]
@@ -7532,6 +7948,55 @@
     "summary": "Get Pack"
    }
   },
+  "/students/me/scope-table": {
+   "get": {
+    "description": "The words of this student's class topics (a GET, no user text; the device matches itself).",
+    "operationId": "scope_table_route_students_me_scope_table_get",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Scope Table Route Students Me Scope Table Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Scope Table Route"
+   }
+  },
   "/students/me/today": {
    "get": {
     "operationId": "today_students_me_today_get",
@@ -9536,7 +10001,7 @@
   },
   "/video-jobs/{job_id}/lesson.mp4": {
    "get": {
-    "description": "Stream the rendered MP4. Owner or admin; job must be in done status.",
+    "description": "The rendered MP4. Owner or admin; job must be in done status.\n\nWith VIDEO_PUBLIC_BASE_URL set, the owner is sent to the stored copy instead of the file\nbeing read from this machine.",
     "operationId": "serve_lesson_mp4_video_jobs__job_id__lesson_mp4_get",
     "parameters": [
      {
@@ -9711,6 +10176,137 @@
     "summary": "Serve Sources Json",
     "tags": [
      "video-jobs"
+    ]
+   }
+  },
+  "/voice/debug": {
+   "post": {
+    "description": "The page reports what its voice did (played, refused, failed). 404 when the log is off.\n\nNo session is needed: a page with no session is one of the things this log is for. It is\nonly ever on in development, and holds event names, never text.",
+    "operationId": "voice_debug_voice_debug_post",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DebugIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Voice Debug",
+    "tags": [
+     "voice"
+    ]
+   }
+  },
+  "/voice/speak": {
+   "post": {
+    "operationId": "speak_voice_speak_post",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "x-voice-notice",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-Voice-Notice"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SpeakIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Speak",
+    "tags": [
+     "voice"
     ]
    }
   }

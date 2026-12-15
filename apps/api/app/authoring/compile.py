@@ -14,7 +14,7 @@ from typing import Any
 
 from app.authoring.files import dump_yaml, write_if_changed
 from app.authoring.schema import DraftFile, DraftItem
-from app.authoring.syllabus import MapTopic
+from app.content.syllabus import MapTopic
 
 AUTHOR = "model-draft"
 DIFFICULTY = {"easy": 0.2, "medium": 0.6, "hard": 0.9}

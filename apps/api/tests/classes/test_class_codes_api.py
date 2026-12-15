@@ -308,13 +308,49 @@ def test_join_attempts_are_limited_per_account(kit: Kit) -> None:
     assert kit.join(token, "ZZZZ-ZZZZ").status_code == 429
 
 
-def test_join_attempts_are_limited_per_address(kit: Kit) -> None:
-    _, _, one = kit.family("g1@example.com")
-    _, _, two = kit.family("g2@example.com", name="Two")
+def _join_limits() -> tuple[int, int]:
+    """(per-session limit, per-address limit) for /classes/join, from config/limits.yaml."""
+    rule = limiter.limits.for_path("/classes/join")
+    assert rule is not None and rule[0] == "/classes/join"
+    return rule[1], rule[1] * limiter.limits.address_multiplier
+
+
+def test_join_attempts_from_one_session_are_limited_at_the_normal_limit(kit: Kit) -> None:
+    # Since 399b2106 a request with a bearer token is counted per session at the group's limit.
+    per_session, per_address = _join_limits()
+    assert per_session < per_address  # the address backstop does not trip first here
+    _, _, token = kit.family("g1@example.com")
+    _, _, other = kit.family("g2@example.com", name="Two")
     settings.rate_limit_enabled = True
     limiter.reset()
-    results = [kit.join(one if i % 2 else two, "ZZZZ-ZZZZ").status_code for i in range(11)]
-    assert results[:10] == [404] * 10 and results[10] == 429
+    seen = []
+    for _ in range(per_session):
+        class_service.account_limiter.reset()  # isolate the middleware from the per-account one
+        seen.append(kit.join(token, "ZZZZ-ZZZZ").status_code)
+    assert seen == [404] * per_session
+    class_service.account_limiter.reset()
+    over = kit.join(token, "ZZZZ-ZZZZ")
+    assert over.status_code == 429 and int(over.headers["Retry-After"]) >= 1
+    # the same address is not exhausted: another student's session still gets through
+    assert kit.join(other, "ZZZZ-ZZZZ").status_code == 404
+
+
+def test_join_attempts_are_limited_per_address_at_the_multiplier_across_accounts(kit: Kit) -> None:
+    # The address gets address_multiplier x the limit, so many sessions cannot avoid it.
+    per_session, per_address = _join_limits()
+    assert per_session <= class_service.account_limiter.limits.default
+    accounts = per_address // per_session
+    assert accounts * per_session == per_address
+    tokens = [
+        kit.family(f"g{i}@example.com", name=f"S{i}")[2] for i in range(accounts + 1)
+    ]  # one spare account that has made no attempt at all
+    settings.rate_limit_enabled = True
+    limiter.reset()
+    seen = [kit.join(t, "ZZZZ-ZZZZ").status_code for t in tokens[:-1] for _ in range(per_session)]
+    assert seen == [404] * per_address  # no session or account went over its own allowance
+    # a fresh session and account, so only the address can refuse it
+    over = kit.join(tokens[-1], "ZZZZ-ZZZZ")
+    assert over.status_code == 429 and int(over.headers["Retry-After"]) >= 1
 
 
 def test_a_bad_expiry_is_refused(kit: Kit) -> None:
