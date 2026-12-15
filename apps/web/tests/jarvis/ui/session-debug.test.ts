@@ -13,7 +13,7 @@ import { resetVoiceDebug, vlog } from "@/lib/jarvis/ui/voice-debug";
 
 const CTX = {
   curricula: [
-    { id: "bhutan", grades: [{ grade: 9, subjects: [{ id: "math", books: [] }] }] },
+    { id: "sample_board", grades: [{ grade: 9, subjects: [{ id: "math", books: [] }] }] },
     {
       id: "cbse",
       grades: [
