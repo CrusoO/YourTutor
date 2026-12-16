@@ -284,6 +284,23 @@ describe("conversation thread", () => {
     expect(log.textContent?.match(/I read: a candle/g)).toHaveLength(2);
   });
 
+  it("keeps the lesson, its picture and its choices when a question Brownie cannot place is typed in the middle of it", async () => {
+    const user = userEvent.setup();
+    const base = fakeDeps();
+    const deps = {
+      ...base,
+      route: (text: string, ctx: Parameters<typeof base.route>[1]) =>
+        /capital of france/i.test(text) ? ({ kind: "unsure", reason: "no_family", say: { key: "t.hello" } } as const) : base.route(text, ctx),
+    };
+    render(<JarvisApp deps={deps} />);
+    await typeAndSend(user, "first problem");
+    await yes(user);
+    expect(await screen.findByTestId("jv-figure")).toBeInTheDocument();
+    await typeAndSend(user, "what is the capital of france");
+    await waitFor(() => expect(screen.getByTestId("jv-thread")).toHaveTextContent("Your lesson is still here"));
+    expect(screen.getByTestId("jv-figure")).toBeInTheDocument();
+  });
+
   it("lets the learner hide and show the picture", async () => {
     const user = userEvent.setup();
     render(<JarvisApp deps={fakeDeps()} />);

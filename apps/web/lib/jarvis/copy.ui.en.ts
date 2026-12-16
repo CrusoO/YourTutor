@@ -176,6 +176,7 @@ export const uiCopy: Record<string, string> = {
   "ui.practice.another": "Try another like this",
   "ui.check.go": "Check I have got it",
   "ui.check.intro": "New numbers, same idea. Show me it has stuck.",
+  "ui.lesson.kept": "Your lesson is still here. Carry on where you were, and ask me that after.",
   "ui.check.passed": "Yes! You got it with new numbers. That is how we know it has stuck.",
   "ui.check.again": "Not yet, and that is okay. We saw it once more. Let us try one more time.",
   "ui.check.revisit": "We have tried this a few times and it is still tricky. That is okay. Take a break and ask me about this idea again later.",

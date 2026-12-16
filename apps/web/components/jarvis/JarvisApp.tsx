@@ -672,6 +672,8 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
 
   async function route(text: string, prefer?: string) {
     const epoch = epochRef.current;
+    const before = stageRef.current;
+    const midLesson = before.k === "lesson" && !!sessionRef.current && sessionRef.current.phase !== "done";
     setStage({ k: "busy" });
     try {
       const r = await deps.route(text, { screen: await screen(), prefer, scope: await scopeOf() });
@@ -682,7 +684,11 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
         if (helpRun.current >= 2) r.say = say(helpRun.current === 2 ? "core.route.help2" : "core.route.help3");
       } else helpRun.current = 0;
       const talk = canConverse && readChoice(CONVERSE_KEY) !== false && (r.kind === "concept" || (r.kind === "unsure" && r.reason === "no_family" && !findGap(text)));
-      if (talk) pauseLesson();
+      // A question Brownie cannot place ("what is the capital of France") in the middle of a lesson does not throw the lesson away:
+      // she says so and the lesson, its picture and its choices stay where they were.
+      const keepLesson = midLesson && !talk && r.kind === "unsure";
+      if (keepLesson) speaker.stop();
+      else if (talk) pauseLesson();
       else {
         speaker.stop();
         endLesson();
@@ -696,12 +702,13 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
       else if (r.kind === "unsure" && r.reason === "no_family" && findGap(text)) showGap(findGap(text)!);
       else if (r.kind === "unsure" && r.reason === "no_family" && canConverse) conversation(text);
       else {
-        setStage({ k: "idle" });
+        setStage(keepLesson ? before : { k: "idle" });
         const lines = r.kind === "safety" && r.helplineShown ? (await screen()).helplines : undefined;
         tell(r.say ?? say("ui.error.generic"), {
           ...(lines?.length ? { helplines: lines } : {}),
           ...(r.kind === "safety" ? { instant: true } : {}),
         });
+        if (keepLesson) tell(say("ui.lesson.kept"));
       }
     } catch {
       if (epoch !== epochRef.current || !alive.current) return;
@@ -1689,6 +1696,8 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
           if (!next) return tell(say("ui.practice.none"));
           practiceRef.current += 1;
           tell(needsCheck ? say("ui.check.intro") : say("ui.practice.intro", { n: practiceRef.current }));
+          // the new numbers are said in words too, not only drawn in the picture, so a learner who cannot see the figure can answer
+          if (!next.missing.length) tell(deps.readBack(next));
           startLesson(next);
         },
       },
