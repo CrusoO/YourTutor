@@ -686,13 +686,21 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
       const talk = canConverse && readChoice(CONVERSE_KEY) !== false && (r.kind === "concept" || (r.kind === "unsure" && r.reason === "no_family" && !findGap(text)));
       // A question Brownie cannot place ("what is the capital of France") in the middle of a lesson does not throw the lesson away:
       // she says so and the lesson, its picture and its choices stay where they were.
-      const keepLesson = midLesson && !talk && r.kind === "unsure";
+      // An idea question is kept too when there is nothing else to offer for it here (no live answers, no "ask Brownie's AI" button).
+      const keepIdea = midLesson && !talk && r.kind === "concept" && !canAsk && !findGap(text);
+      const keepLesson = keepIdea || (midLesson && !talk && r.kind === "unsure");
       if (keepLesson) speaker.stop();
       else if (talk) pauseLesson();
       else {
         speaker.stop();
         endLesson();
         practiceRef.current = 0;
+      }
+      if (keepIdea) {
+        setStage(before);
+        tell(say("ui.concept.unavailable"));
+        tell(say("ui.lesson.kept"));
+        return;
       }
       if (r.kind === "solve" && r.problem) afterProblem(r.problem);
       else if (r.kind === "ambiguous" && r.choices?.length) {
