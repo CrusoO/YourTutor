@@ -48,7 +48,10 @@ import type { AskResult } from "@/lib/jarvis/ask-types";
 import ProgressTrack from "./ProgressTrack";
 import HomeCards from "./HomeCards";
 import { helpIntent } from "@/lib/jarvis/ui/help-intent";
-import { GAPS, QUESTIONS, gapOf, gapsFound, summary, twinFor, type ProbeQuestion } from "@/lib/jarvis/probe/light10";
+import { QUESTIONS, gapOf, gapsFound, summary, type ProbeQuestion } from "@/lib/jarvis/probe/light10";
+import { ALL_GAPS as GAPS, twinForAny as twinFor } from "@/lib/jarvis/probe/registry";
+import { gapOfAttempt, levelGaps, levelQuestion, nextRung, practiceFor, startRung, type Attempt } from "@/lib/jarvis/probe/level";
+import type { Rung } from "@/lib/jarvis/probe/level-eq";
 import { activeNotes, addNotes, forget, forgetAll, readNotes, recordCheck, type Note } from "@/lib/jarvis/probe/notebook";
 import { daysUntilDue, dueNotes, recordSpacedCheck, sortedNotes, spacedActive, stepOf } from "@/lib/jarvis/probe/spacing";
 import Starters from "./Starters";
@@ -73,6 +76,7 @@ type Stage =
   | { k: "class"; topic: TopicId }
   | { k: "idle" }
   | { k: "warm"; gap: string; q: ProbeQuestion } // the quick check from last time
+  | { k: "level"; rung: Rung; history: Attempt[] } // the "where do I start" check on solving equations
   | { k: "probe"; q: number } // the three-question "where are you" check on Class 10 light
   | { k: "busy" }
   | { k: "missing"; problem: ParsedProblem }
@@ -1476,6 +1480,32 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
     }
     keepNotes(found.map((g) => g.id)); // always noted on this device, so Brownie can start from it next time; the learner can delete it
   }
+  /** The "where do I start" check on equations: one question at a time, up or down a step, at most three. Then teach from there. */
+  function startLevel() {
+    setStage({ k: "level", rung: 2, history: [] });
+    tell(say("ui.level.intro"));
+    tell(levelQuestion(2).ask);
+  }
+  function pickLevel(rung: Rung, history: Attempt[], optionId: string) {
+    const q = levelQuestion(rung);
+    const h = [...history, { rung, optionId }];
+    const slip = gapOfAttempt(h[h.length - 1]);
+    tell(slip ? say("ui.level.wrong", { fix: GAPS[slip]?.fix ?? "" }) : q.right);
+    const next = nextRung(h);
+    if (next) {
+      setStage({ k: "level", rung: next, history: h });
+      tell(levelQuestion(next).ask);
+      return;
+    }
+    vlog("level-done", `start=${startRung(h)} gaps=${levelGaps(h).join(",") || "none"}`);
+    tell(say(`ui.level.start.${startRung(h)}`));
+    const found = levelGaps(h);
+    if (found.length) keepNotes(found); // noted on this device only, so the quick checks can follow; the learner can delete it
+    else setStage({ k: "idle" });
+    tell(say("ui.level.try"));
+    const problem = practiceFor(h);
+    window.setTimeout(() => submitRef.current(problem), 700); // a beat, so the lines above land before the problem is sent
+  }
   const store = () => window.localStorage;
   /** With the doors on, notes follow the 2, 7, 30 day checks; otherwise the older rule. */
   const spaced = jarvisDoorsEnabled();
@@ -1668,6 +1698,9 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
   } else if (stage.k === "warm") {
     const { gap, q } = stage;
     actions = q.options.map((o) => ({ id: o.id, kind: "choice", label: { key: o.text }, onPick: () => pickWarm(gap, q, o.id) }));
+  } else if (stage.k === "level") {
+    const { rung, history } = stage;
+    actions = levelQuestion(rung).options.map((o) => ({ id: o.id, kind: "choice", label: { key: o.text }, onPick: () => pickLevel(rung, history, o.id) }));
   } else if (stage.k === "probe") {
     const q = stage.q; // the label is the choice's own words: copy() hands back a key it does not know as it is
     actions = QUESTIONS[q].options.map((o) => ({ id: o.id, kind: "choice", label: { key: o.text }, onPick: () => pickProbe(q, o.id) }));
@@ -2109,7 +2142,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
               },
             }))}
           />
-          {stage.k === "idle" && !lesson && showExamples ? <Starters onPick={submit} onProbe={jarvisDoorsEnabled() ? startProbe : undefined} /> : null}
+          {stage.k === "idle" && !lesson && showExamples ? <Starters onPick={submit} onProbe={jarvisDoorsEnabled() ? startProbe : undefined} onLevel={jarvisDoorsEnabled() ? startLevel : undefined} /> : null}
           <div className="jv-end" ref={endRef} aria-hidden="true" />
           <div className="jv-dock" ref={dockRef}>
             {voiceReady && speaking ? (
