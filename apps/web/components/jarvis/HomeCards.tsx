@@ -13,7 +13,7 @@ export interface HomeCardsProps {
   /** The three doors, shown in place of the three cards when given. `due` is how many check-ins are waiting on this device. */
   doors?: { due: number; onStuck: () => void; onLearn: () => void; onCheckins: () => void };
   /** What Brownie was allowed to keep on this device. Shown in full, each note can be deleted. */
-  notebook?: { items: { gap: string; text: string }[]; onCheck: () => void; onForget: (gap: string) => void; onForgetAll: () => void } | null;
+  notebook?: { items: { gap: string; text: string; /** With the spaced re-checks: checks passed (0 to 3) and a line saying when the next one is. */ step?: number; when?: string }[]; sorted?: { gap: string; text: string }[]; onCheck: () => void; onForget: (gap: string) => void; onForgetAll: () => void } | null;
 }
 
 function Icon({ name }: { name: "mic" | "cube" | "pencil" }) {
@@ -39,20 +39,46 @@ function Icon({ name }: { name: "mic" | "cube" | "pencil" }) {
 }
 
 export default function HomeCards({ onAsk, onProbe, doors, notebook }: HomeCardsProps) {
-  const notes = notebook && notebook.items.length ? (
+  const notes = notebook && (notebook.items.length || notebook.sorted?.length) ? (
     <div className="jv-notebook" data-testid="jv-notebook">
       <h3>{copy({ key: "ui.notebook.title" })}</h3>
       <p>{copy({ key: "ui.notebook.sub" })}</p>
       <div className="jv-notes">
         {notebook.items.map((n) => (
           <div className="jv-note" key={n.gap}>
-            <span>{n.text}</span>
+            <span className="jv-note-t">
+              {n.text}
+              {n.step !== undefined ? (
+                <span className="jv-note-prog" data-testid="jv-note-progress">
+                  <span className="jv-dots" role="img" aria-label={copy({ key: "ui.map.steps", params: { n: n.step } })}>
+                    {[0, 1, 2].map((i) => (
+                      <span key={i} className={i < n.step! ? "jv-dot on" : "jv-dot"} />
+                    ))}
+                  </span>
+                  <span className="jv-note-when">{n.when}</span>
+                </span>
+              ) : null}
+            </span>
             <button type="button" className="jv-btn sec" onClick={() => notebook.onForget(n.gap)} aria-label={copy({ key: "ui.notebook.forget" }) + ": " + n.text}>
               {copy({ key: "ui.notebook.forget" })}
             </button>
           </div>
         ))}
       </div>
+      {notebook.sorted?.length ? (
+        <div className="jv-sorted" data-testid="jv-sorted">
+          <h4>{copy({ key: "ui.map.sorted.title" })}</h4>
+          <ul>
+            {notebook.sorted.map((n) => (
+              <li key={n.gap}>
+                <span aria-hidden="true">&#10003; </span>
+                {n.text}
+                <span className="jv-sr"> ({copy({ key: "ui.map.sorted" })})</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
       <div className="jv-acts">
         <button type="button" className="jv-btn pri" onClick={notebook.onCheck} data-testid="jv-notebook-check">
           {copy({ key: "ui.notebook.check" })}

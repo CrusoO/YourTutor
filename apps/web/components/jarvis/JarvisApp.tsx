@@ -50,6 +50,7 @@ import HomeCards from "./HomeCards";
 import { helpIntent } from "@/lib/jarvis/ui/help-intent";
 import { GAPS, QUESTIONS, gapOf, gapsFound, summary, twinFor, type ProbeQuestion } from "@/lib/jarvis/probe/light10";
 import { activeNotes, addNotes, forget, forgetAll, readNotes, recordCheck, type Note } from "@/lib/jarvis/probe/notebook";
+import { daysUntilDue, dueNotes, recordSpacedCheck, sortedNotes, spacedActive, stepOf } from "@/lib/jarvis/probe/spacing";
 import Starters from "./Starters";
 import { emotionFor, MOOD_MS, SLEEPY_AFTER_MS, type Mood, statusKey } from "@/lib/jarvis/ui/emotion";
 import { applyComfort, readComfort, saveComfort } from "@/lib/comfort";
@@ -156,6 +157,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
   const [converseAsk, setConverseAsk] = useState<string | null>(null); // the words waiting while the learner answers the AI-conversation notice
   const [liveOffer, setLiveOffer] = useState(false); // the one-time notice before the made-to-order voice is used
   const [notes, setNotes] = useState<Note[]>([]);
+  const [sorted, setSorted] = useState<Note[]>([]); // ideas that passed all three spaced checks (only with the doors on)
   const probeAnswers = useRef<Record<string, string>>({});
   const [gender, setGender] = useState<VoiceGender>("male"); // which made-to-order voice Brownie speaks in
   const liveRef = useRef<LiveVoice | null>(null); // made when the build turns it on; attached to the speaker only after a yes
@@ -1475,21 +1477,34 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
     keepNotes(found.map((g) => g.id)); // always noted on this device, so Brownie can start from it next time; the learner can delete it
   }
   const store = () => window.localStorage;
+  /** With the doors on, notes follow the 2, 7, 30 day checks; otherwise the older rule. */
+  const spaced = jarvisDoorsEnabled();
+  function refreshNotes(all: Note[]) {
+    const now = new Date();
+    setNotes(spaced ? spacedActive(all, now) : activeNotes(all, now));
+    setSorted(spaced ? sortedNotes(all) : []);
+  }
+  function whenText(n: Note) {
+    const left = daysUntilDue(n, new Date());
+    return copy(left <= 0 ? say("ui.map.due") : left === 1 ? say("ui.map.tomorrow") : say("ui.map.in", { n: left }));
+  }
   useEffect(() => {
     try {
-      setNotes(activeNotes(readNotes(store()), new Date()));
+      refreshNotes(readNotes(store()));
     } catch {
       /* storage blocked: no notebook */
     }
   }, []);
   function keepNotes(gaps: string[]) {
-    setNotes(activeNotes(addNotes(store(), gaps, new Date()), new Date()));
+    refreshNotes(addNotes(store(), gaps, new Date()));
     setStage({ k: "idle" });
     tell(say("ui.remember.saved"));
   }
-  /** One quick question from last time, on the first idea still open. */
-  function startWarm() {
-    for (const n of notes) {
+  /** One quick question from last time. With the doors on, a check that is due comes first; any open idea can still be practised. */
+  function startWarm(onlyDue = false) {
+    const pool = spaced && onlyDue ? dueNotes(notes, new Date()) : notes;
+    const ordered = spaced ? [...pool].sort((a, b) => Number(daysUntilDue(a, new Date()) > 0) - Number(daysUntilDue(b, new Date()) > 0)) : pool;
+    for (const n of ordered) {
       const q = twinFor(n.gap);
       if (!q) continue;
       setStage({ k: "warm", gap: n.gap, q });
@@ -1501,16 +1516,27 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
   function pickWarm(gap: string, q: ProbeQuestion, optionId: string) {
     const wrong = q.options.find((o) => o.id === optionId)?.gap; // the gap behind a wrong choice, if any
     const correct = !wrong;
-    setNotes(activeNotes(recordCheck(store(), gap, correct, new Date()), new Date()));
     setStage({ k: "idle" });
     const fix = wrong ? GAPS[wrong]?.fix : "";
-    tell(correct ? `${q.right} That is one step towards sorting it for good.` : `Not quite, and that is okay. ${fix ?? ""}`);
+    if (!spaced) {
+      refreshNotes(recordCheck(store(), gap, correct, new Date()));
+      tell(correct ? `${q.right} That is one step towards sorting it for good.` : `Not quite, and that is okay. ${fix ?? ""}`);
+      return;
+    }
+    const r = recordSpacedCheck(store(), gap, correct, new Date());
+    refreshNotes(r.notes);
+    const after = r.notes.find((x) => x.gap === gap);
+    const when = after ? whenText(after) : "";
+    if (!correct) tell(say("ui.warm.wrong", { fix: fix ?? "" }));
+    else if (r.sorted) tell(say("ui.warm.sorted", { right: q.right }));
+    else if (r.counted) tell(say("ui.warm.counted", { right: q.right, n: r.step, when }));
+    else tell(say("ui.warm.practice", { right: q.right, when }));
   }
   function forgetNote(gap: string) {
-    setNotes(activeNotes(forget(store(), gap), new Date()));
+    refreshNotes(forget(store(), gap));
   }
   function forgetEverything() {
-    setNotes(activeNotes(forgetAll(store()), new Date()));
+    refreshNotes(forgetAll(store()));
   }
 
   /** Door 1: nothing is assumed about the topic. Take the learner to the box and say how this works (one try first, then a hint). */
@@ -1527,9 +1553,12 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
   }
   /** Door 3: the quick checks Brownie kept on this device. With none, say plainly why, so the door is never a dead end. */
   function doorCheckins() {
-    if (notes.some((n) => twinFor(n.gap))) return startWarm();
+    const now = new Date();
+    if (dueNotes(notes, now).some((n) => twinFor(n.gap))) return startWarm(true);
     setStage({ k: "idle" });
-    tell(say("ui.door.check.none"));
+    const next = [...notes].filter((n) => twinFor(n.gap)).sort((a, b) => daysUntilDue(a, now) - daysUntilDue(b, now))[0];
+    if (next) tell(say("ui.door.check.later", { name: GAPS[next.gap]?.name ?? "an idea", when: whenText(next) }));
+    else tell(say("ui.door.check.none"));
   }
 
   function switchMicLang() {
@@ -2068,7 +2097,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
           ) : null}
           <Thread msgs={msgs} thinking={thinking} stream={{ on: voiceReady && streamOk, speaking }} terms={scene3d ? scene3d.parts.filter((p) => partColors[p.id]).map((p) => ({ word: copy(p.label), color: partColors[p.id]! })) : undefined} emotion={faceEmotion} />
           {stage.k === "lesson" && session?.chips.length ? <Chips chips={session.chips} /> : null}
-          {deps.intro && introDone && stage.k === "welcome" ? <HomeCards onAsk={submit} onProbe={startProbe} doors={jarvisDoorsEnabled() ? { due: notes.filter((n) => twinFor(n.gap)).length, onStuck: doorStuck, onLearn: doorLearn, onCheckins: doorCheckins } : undefined} notebook={{ items: notes.map((n) => ({ gap: n.gap, text: GAPS[n.gap]?.name ?? n.gap })), onCheck: startWarm, onForget: forgetNote, onForgetAll: forgetEverything }} /> : null}
+          {deps.intro && introDone && stage.k === "welcome" ? <HomeCards onAsk={submit} onProbe={startProbe} doors={jarvisDoorsEnabled() ? { due: dueNotes(notes, new Date()).filter((n) => twinFor(n.gap)).length, onStuck: doorStuck, onLearn: doorLearn, onCheckins: doorCheckins } : undefined} notebook={{ items: notes.map((n) => ({ gap: n.gap, text: GAPS[n.gap]?.name ?? n.gap, ...(spaced ? { step: stepOf(n), when: whenText(n) } : {}) })), sorted: sorted.map((n) => ({ gap: n.gap, text: GAPS[n.gap]?.name ?? n.gap })), onCheck: () => startWarm(false), onForget: forgetNote, onForgetAll: forgetEverything }} /> : null}
           <ActionBar
             ref={quickRef}
             lettered={stage.k === "lesson"}

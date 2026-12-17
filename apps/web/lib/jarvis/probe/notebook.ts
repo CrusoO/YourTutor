@@ -30,7 +30,7 @@ export function readNotes(store: Store): Note[] {
     return [];
   }
 }
-function write(store: Store, notes: Note[]): Note[] {
+export function writeNotes(store: Store, notes: Note[]): Note[] {
   try {
     store.setItem(NOTEBOOK_KEY, JSON.stringify(notes));
   } catch {
@@ -54,7 +54,7 @@ export function addNotes(store: Store, gaps: string[], now: Date): Note[] {
       have.rightDays = [];
     } else notes.push({ gap: g, since: day(now), seen: day(now), rightDays: [] });
   }
-  return write(store, notes);
+  return writeNotes(store, notes);
 }
 
 /** The result of a quick check: right on a new day moves it toward settled; wrong sets it back. */
@@ -66,12 +66,12 @@ export function recordCheck(store: Store, gap: string, correct: boolean, now: Da
     if (!correct) n.rightDays = [];
     else if (!n.rightDays.includes(day(now))) n.rightDays.push(day(now));
   }
-  return write(store, notes);
+  return writeNotes(store, notes);
 }
 
 export function forget(store: Store, gap: string): Note[] {
-  return write(store, readNotes(store).filter((n) => n.gap !== gap));
+  return writeNotes(store, readNotes(store).filter((n) => n.gap !== gap));
 }
 export function forgetAll(store: Store): Note[] {
-  return write(store, []);
+  return writeNotes(store, []);
 }
