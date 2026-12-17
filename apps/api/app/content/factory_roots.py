@@ -14,6 +14,7 @@ from pathlib import Path
 import yaml
 
 from app.content.ledger import Ledger, ledger_path
+from app.content.yamlio import safe_load
 
 CONTENT_FOLDERS = ("skills", "items", "misconceptions", "overlays")
 # top-level folders that are never a <board> folder
@@ -56,7 +57,7 @@ def content_files(root: Path, folder: str) -> list[Path]:
 
 def is_factory_template(path: Path) -> bool:
     try:
-        data = yaml.safe_load(path.read_text(encoding="utf-8"))
+        data = safe_load(path.read_text(encoding="utf-8"))
     except (OSError, yaml.YAMLError):
         return False
     return isinstance(data, dict) and data.get("schema") == FACTORY_TEMPLATE_SCHEMA
@@ -72,7 +73,7 @@ def factory_template_ids(root: Path) -> set[str]:
                 continue
             for path in sorted(folder.rglob("*.yaml")):
                 if is_factory_template(path):
-                    data = yaml.safe_load(path.read_text(encoding="utf-8"))
+                    data = safe_load(path.read_text(encoding="utf-8"))
                     ids.add(str(data.get("id")))
     return ids
 

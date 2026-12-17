@@ -23,10 +23,9 @@ from functools import cache
 from pathlib import Path
 from typing import Any
 
-import yaml
-
 from app.content.leak import hint_leaks_answer
 from app.content.schema import Item, ItemType, Misconception, Skill
+from app.content.yamlio import safe_load
 
 ERROR_RULES = frozenset({"PL.HINT_STATES_ANSWER", "PL.MC_NOT_OWN"})
 _SENTENCE_END = re.compile(r"(?<=[.!?;])\s+(?=[A-Z])|\n+")
@@ -78,7 +77,7 @@ def load_plain_rules(config_dir: Path | None = None) -> PlainRules:
     from app.registries.paths import config_dir as default_config_dir
 
     path = (config_dir or default_config_dir()) / "plain_language.yaml"
-    raw: dict[str, Any] = yaml.safe_load(path.read_text(encoding="utf-8"))
+    raw: dict[str, Any] = safe_load(path.read_text(encoding="utf-8"))
     return PlainRules(
         max_sentence_words=int(raw["max_sentence_words"]),
         max_grade_level=float(raw["max_grade_level"]),

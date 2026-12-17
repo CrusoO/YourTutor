@@ -19,6 +19,7 @@ import yaml
 
 from app.ask.passages import Passage, passage_files
 from app.content.factory_roots import content_files
+from app.content.yamlio import safe_load
 from app.lessons.schema import Lesson
 
 APPROVAL_KEYS = ("status", "reviewed_by", "content_hash", "approved_hash", "reviewer")
@@ -80,7 +81,7 @@ def reset_stale_approvals(root: Path, *, write: bool = True) -> list[str]:
     drafts. Returns one warning per object reset."""
     warnings: list[str] = []
     for path in content_files(root, "lessons"):
-        data = yaml.safe_load(path.read_text(encoding="utf-8"))
+        data = safe_load(path.read_text(encoding="utf-8"))
         if not isinstance(data, dict) or data.get("status") != "approved":
             continue
         try:
@@ -93,7 +94,7 @@ def reset_stale_approvals(root: Path, *, write: bool = True) -> list[str]:
             if write:
                 _dump(path, _header(path), data)
     for path in passage_files(root):
-        data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+        data = safe_load(path.read_text(encoding="utf-8")) or {}
         rows = data.get("passages") if isinstance(data, dict) else None
         if not isinstance(rows, list):
             continue

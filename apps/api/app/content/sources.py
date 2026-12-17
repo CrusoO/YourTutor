@@ -28,6 +28,7 @@ import yaml
 from pydantic import BaseModel, Field, ValidationError
 
 from app.content.schema import ContentStatus, Item
+from app.content.yamlio import safe_load
 
 REGISTER_RELATIVE = Path("rights") / "register.yaml"
 
@@ -65,7 +66,7 @@ def load_register(root: Path) -> list[SourceRow]:
     path = register_path(root)
     if not path.is_file():
         return []
-    data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    data = safe_load(path.read_text(encoding="utf-8")) or {}
     rows = data.get("sources") if isinstance(data, dict) else None
     if not isinstance(rows, list):
         raise ValueError(f"{path} must contain a `sources:` list")

@@ -6,6 +6,7 @@ import re
 import unicodedata
 import warnings
 from dataclasses import dataclass
+from functools import lru_cache
 
 import sympy
 from sympy.parsing.sympy_parser import parse_expr
@@ -29,10 +30,30 @@ def _ascii_digits(text: str) -> str:
     return "".join(out)
 
 
-def normalize(text: str, *, notation_profile: str = "default_ascii") -> str:
+@lru_cache(maxsize=8)
+def _profiles_for(config_dir: str, file_stamp: int) -> dict:
     from app.registries.loaders import load_notation_profiles
 
-    profiles = load_notation_profiles()
+    return load_notation_profiles()
+
+
+def _notation_profiles() -> dict:
+    """The notation profiles, parsed once. normalize() runs for every answer checked and every item
+    validated (13,000+ times for one content folder), and reading the YAML file each time cost about
+    9 ms a call. The cache is keyed on the config folder and the file's modified time, so an edited
+    file or a different CONFIG_DIR is read again."""
+    from app.registries.paths import config_dir
+
+    folder = config_dir()
+    try:
+        stamp = (folder / "notation_profiles.yaml").stat().st_mtime_ns
+    except OSError:
+        stamp = -1  # missing: let the loader raise its own clear error
+    return _profiles_for(str(folder), stamp)
+
+
+def normalize(text: str, *, notation_profile: str = "default_ascii") -> str:
+    profiles = _notation_profiles()
     profile = profiles.get(notation_profile) or profiles["default_ascii"]
     s = _ascii_digits(text.strip())
     s = s.replace("−", "-").replace("–", "-").replace("—", "-")

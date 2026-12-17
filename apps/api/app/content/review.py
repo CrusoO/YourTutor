@@ -19,6 +19,7 @@ from app.content.schema import Item
 from app.content.signatures import item_content_hash
 from app.content.templates import GENERATOR_VERSION, template_hash
 from app.content.validator import validate_bundle, validate_path
+from app.content.yamlio import safe_load
 from app.lessons.loader import load_lessons
 from app.lessons.schema import Lesson
 
@@ -246,7 +247,7 @@ def _approve_template(bundle, template, root: Path, reviewer_id: str, out: Impor
 
 def _approve_lesson(root: Path, lesson: Lesson, reviewer_id: str) -> None:
     for path in content_files(root, "lessons"):
-        data = yaml.safe_load(path.read_text(encoding="utf-8"))
+        data = safe_load(path.read_text(encoding="utf-8"))
         if isinstance(data, dict) and data.get("id") == lesson.id:
             data.update(
                 status="approved", reviewed_by=reviewer_id, content_hash=lesson_hash(lesson)
@@ -258,7 +259,7 @@ def _approve_lesson(root: Path, lesson: Lesson, reviewer_id: str) -> None:
 
 def _approve_passage(root: Path, passage: Passage, reviewer_id: str) -> None:
     for path in passage_files(root):
-        data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+        data = safe_load(path.read_text(encoding="utf-8")) or {}
         for row in data.get("passages", []):
             if isinstance(row, dict) and row.get("id") == passage.id:
                 row.update(
@@ -372,7 +373,7 @@ def _write_html(path: Path, rows: list[dict[str, str]]) -> None:
 
 def _write_item(root: Path, item: Item) -> None:
     for path in (root / "items").rglob("*.yaml"):
-        data = yaml.safe_load(path.read_text(encoding="utf-8"))
+        data = safe_load(path.read_text(encoding="utf-8"))
         if not isinstance(data, dict) or data.get("id") != item.id:
             continue
         data["status"] = "approved"
@@ -388,7 +389,7 @@ def _write_item(root: Path, item: Item) -> None:
 
 def _write_template(root: Path, template) -> None:  # noqa: ANN001
     for path in (root / "templates").rglob("*.yaml"):
-        data = yaml.safe_load(path.read_text(encoding="utf-8"))
+        data = safe_load(path.read_text(encoding="utf-8"))
         if not isinstance(data, dict) or data.get("id") != template.id:
             continue
         data["status"] = "approved"

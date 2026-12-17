@@ -26,6 +26,7 @@ from app.content.schema import (
 from app.content.signatures import has_one_x, item_content_hash, structure_signature
 from app.content.stem_solve import check_item_stem_answer
 from app.content.templates import GENERATOR_VERSION, load_templates, template_hash
+from app.content.yamlio import safe_load
 from app.registries.loaders import CurriculumSpec, load_all_curricula
 from app.registries.sections import (
     dangling_overlay_warnings,
@@ -96,7 +97,7 @@ class ValidationReport:
 
 
 def _read_yaml(path: Path) -> dict:
-    data = yaml.safe_load(path.read_text(encoding="utf-8"))
+    data = safe_load(path.read_text(encoding="utf-8"))
     if not isinstance(data, dict):
         raise ValueError(f"{path} must contain a mapping")
     return data
@@ -329,7 +330,7 @@ def _persist_hash_resets(root: Path, report: ValidationReport) -> None:
         folders.append(root / "templates")
     for folder in folders:
         for path in folder.rglob("*.yaml") if folder.is_dir() else []:
-            data = yaml.safe_load(path.read_text(encoding="utf-8"))
+            data = safe_load(path.read_text(encoding="utf-8"))
             if not isinstance(data, dict) or data.get("id") not in reset_ids:
                 continue
             data["status"] = "draft"

@@ -23,6 +23,7 @@ from typing import Any
 import yaml
 
 from app.content.review import reviewer_allowlist
+from app.content.yamlio import safe_load
 from app.registries.loaders import load_locales_config
 from app.registries.locale_resolve import locale_text_missing
 
@@ -78,7 +79,7 @@ def _files(root: Path) -> list[Path]:
 
 
 def _load(path: Path) -> Any:
-    return yaml.safe_load(path.read_text(encoding="utf-8"))
+    return safe_load(path.read_text(encoding="utf-8"))
 
 
 def _ledger(root: Path) -> dict[str, Any]:

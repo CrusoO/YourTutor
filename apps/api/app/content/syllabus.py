@@ -8,6 +8,8 @@ from typing import Literal
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
+from app.content.yamlio import safe_load
+
 
 class MapTopic(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -67,7 +69,7 @@ def load_map(content_root: Path, grade: int, subject: str) -> SyllabusMap:
     if not path.is_file():
         raise ValueError(f"no syllabus map at {path}")
     try:
-        raw = yaml.safe_load(path.read_text(encoding="utf-8"))
+        raw = safe_load(path.read_text(encoding="utf-8"))
         smap = SyllabusMap.model_validate(raw)
     except (yaml.YAMLError, ValidationError) as exc:
         raise ValueError(f"syllabus map {path}: {str(exc).splitlines()[0]}") from exc

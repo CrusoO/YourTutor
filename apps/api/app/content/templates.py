@@ -9,6 +9,7 @@ from pathlib import Path
 import yaml
 
 from app.content.schema import ItemTemplate
+from app.content.yamlio import safe_load
 
 GENERATOR_VERSION = "1"
 
@@ -35,7 +36,7 @@ def load_templates(root: Path) -> list[ItemTemplate]:
         return []
     templates = []
     for path in sorted(folder.rglob("*.yaml")):
-        raw = yaml.safe_load(path.read_text(encoding="utf-8"))
+        raw = safe_load(path.read_text(encoding="utf-8"))
         if not isinstance(raw, dict):
             raise ValueError(f"{path} must contain a mapping")
         if raw.get("schema") == "factory-template/1":

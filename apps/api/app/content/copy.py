@@ -12,10 +12,9 @@ from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
 
-import yaml
-
 from app.content.locale import is_missing_translation
 from app.content.schema import LocalizedText
+from app.content.yamlio import safe_load
 from app.orchestrator.encouragement import VARIANTS
 from app.registries.grade_bands import _cached_bands
 
@@ -45,7 +44,7 @@ class Encouragement:
 
 def load_encouragement(root: Path) -> dict[str, Encouragement]:
     path = root / FILE
-    raw = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    raw = safe_load(path.read_text(encoding="utf-8")) or {}
     out: dict[str, Encouragement] = {}
     for row in raw.get("variants") or []:
         out[str(row["id"])] = Encouragement(

@@ -27,6 +27,8 @@ from pathlib import Path
 import yaml
 from pydantic import BaseModel, Field, ValidationError, field_validator
 
+from app.content.yamlio import safe_load
+
 BLUEPRINT_DIR = "blueprint"
 AUDIT_FILE = "audit.jsonl"
 DRIFT_THRESHOLD_PP = 5.0  # percentage points
@@ -166,7 +168,7 @@ def load_blueprint(root: Path) -> list[BlueprintRow]:
     rows: list[BlueprintRow] = []
     folder = blueprint_dir(root)
     for path in sorted(folder.glob("*.yaml")) if folder.is_dir() else []:
-        data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+        data = safe_load(path.read_text(encoding="utf-8")) or {}
         for raw in data.get("rows") or []:
             rows.append(BlueprintRow.model_validate(raw))
     return rows
@@ -183,7 +185,7 @@ def known_chapter_ids(root: Path) -> set[str]:
 def known_skill_ids(root: Path) -> set[str]:
     ids: set[str] = set()
     for path in sorted((root / "skills").rglob("*.yaml")):
-        data = yaml.safe_load(path.read_text(encoding="utf-8"))
+        data = safe_load(path.read_text(encoding="utf-8"))
         if isinstance(data, dict) and data.get("id"):
             ids.add(str(data["id"]))
     return ids
