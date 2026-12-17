@@ -35,6 +35,14 @@ PROVIDER_KEY_SETTINGS = ("anthropic_api_key", "llm_story_api_key", "sarvam_api_k
 
 
 @pytest.fixture(autouse=True)
+def _no_real_database_check_at_start(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Starting the app checks the configured Postgres is at the right migration. Tests use their
+    own database, and where nothing listens on 127.0.0.1:5432 that check waits about 5 s on every
+    app start (every test that uses `client`). tests/db/test_schema_check.py tests the check."""
+    monkeypatch.setattr("app.main.check_database_schema", lambda: None)
+
+
+@pytest.fixture(autouse=True)
 def _restore_settings() -> Generator[None, None, None]:
     """Tests mutate the global settings singleton; undo it so test order cannot matter."""
     snapshot = settings.model_dump()
@@ -66,12 +74,53 @@ def database_url() -> str:
     return _try_postgres_url() or _sqlite_url()
 
 
+_SQLITE_TEMPLATE: Engine | None = None
+
+
+def _sqlite_template() -> Engine:
+    """The schema plus the seeded registry, built once per run. Each SQLite test gets a copy of it
+    (SQLite's backup API), not create_all and the registry seed again (about 0.4 s a test)."""
+    global _SQLITE_TEMPLATE
+    if _SQLITE_TEMPLATE is None:
+        template = create_engine(
+            "sqlite://",
+            future=True,
+            connect_args={"check_same_thread": False},
+            poolclass=StaticPool,
+        )
+        Base.metadata.create_all(template)
+        from app.registries.seed_db import seed_g0_registry
+
+        with sessionmaker(
+            bind=template, autoflush=False, autocommit=False, future=True
+        )() as session:
+            seed_g0_registry(session)
+            session.commit()
+        _SQLITE_TEMPLATE = template
+    return _SQLITE_TEMPLATE
+
+
+def _copy_sqlite(source: Engine, target: Engine) -> None:
+    src, dst = source.raw_connection(), target.raw_connection()
+    try:
+        assert src.driver_connection is not None and dst.driver_connection is not None
+        src.driver_connection.backup(dst.driver_connection)  # type: ignore[attr-defined]
+    finally:
+        src.close()
+        dst.close()
+
+
 @pytest.fixture
 def engine(database_url: str) -> Generator[Engine, None, None]:
     kwargs: dict = {"future": True}
     if database_url.startswith("sqlite"):
         kwargs["connect_args"] = {"check_same_thread": False}
         kwargs["poolclass"] = StaticPool
+        eng = create_engine(database_url, **kwargs)
+        _copy_sqlite(_sqlite_template(), eng)
+        yield eng
+        eng.dispose()
+        return
     eng = create_engine(database_url, **kwargs)
     if database_url.startswith("postgresql"):
         with eng.connect() as conn:
