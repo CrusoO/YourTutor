@@ -146,7 +146,8 @@ export const JARVIS_CSS = `
 .jv-card-ic{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;margin-bottom:6px;color:var(--c-accent);background:color-mix(in srgb,var(--c-accent) 14%,transparent)}
 .jv-card-tag{font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--c-muted)}
 .jv-card-t{font-size:.98rem;font-weight:650;line-height:1.28;letter-spacing:-.005em}
-@media (max-width:620px){.jv-cards ul{grid-template-columns:1fr}.jv .jv-card.jv-card{min-height:0;flex-direction:row;align-items:center;gap:12px;padding:12px 14px}.jv-card-ic{margin:0;flex:none}.jv-card-tag{display:none}}
+.jv-door-n{margin-top:4px;padding:3px 10px;border-radius:999px;font-size:.78rem;font-weight:700;white-space:nowrap;background:var(--c-accent);color:var(--c-accent-fg,#fff)}
+@media (max-width:620px){.jv-door-n{margin:0 0 0 auto}.jv-cards ul{grid-template-columns:1fr}.jv .jv-card.jv-card{min-height:0;flex-direction:row;align-items:center;gap:12px;padding:12px 14px}.jv-card-ic{margin:0;flex:none}.jv-card-tag{display:none}}
 @media (prefers-reduced-motion:reduce){.jv .jv-card.jv-card{transition:none}.jv-introtap{animation:none}}
 .jv-starters{padding:6px 2px 2px}
 .jv-starters-h{margin:0 0 10px;font-size:.84rem;font-weight:600;color:var(--c-muted)}

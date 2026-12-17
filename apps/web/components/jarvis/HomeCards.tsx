@@ -90,8 +90,13 @@ export default function HomeCards({ onAsk, onProbe, doors, notebook }: HomeCards
               <span className="jv-card-ic">
                 <Icon name="mic" />
               </span>
-              <span className="jv-card-tag">{doors.due > 0 ? copy({ key: "ui.door.check.count", params: { n: doors.due } }) : copy({ key: "ui.door.check.tag" })}</span>
+              <span className="jv-card-tag">{copy({ key: "ui.door.check.tag" })}</span>
               <span className="jv-card-t">{copy({ key: "ui.door.check.title" })}</span>
+              {doors.due > 0 ? (
+                <span className="jv-door-n" data-testid="jv-door-count">
+                  {copy({ key: "ui.door.check.count", params: { n: doors.due } })}
+                </span>
+              ) : null}
             </button>
           </li>
         </ul>

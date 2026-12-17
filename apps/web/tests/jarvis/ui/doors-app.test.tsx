@@ -71,7 +71,7 @@ describe("the three doors (switch NEXT_PUBLIC_JARVIS_DOORS)", () => {
   it("Check-ins with nothing kept: says plainly that nothing is waiting, and why", async () => {
     vi.stubEnv("NEXT_PUBLIC_JARVIS_DOORS", "true");
     const user = await openHome();
-    expect(screen.getByTestId("jv-door-checkins")).not.toHaveTextContent("waiting");
+    expect(screen.queryByTestId("jv-door-count")).toBeNull();
     await user.click(screen.getByTestId("jv-door-checkins"));
     expect(screen.getByTestId("jv-thread")).toHaveTextContent("Nothing is waiting yet");
   });
@@ -80,7 +80,7 @@ describe("the three doors (switch NEXT_PUBLIC_JARVIS_DOORS)", () => {
     vi.stubEnv("NEXT_PUBLIC_JARVIS_DOORS", "true");
     window.localStorage.setItem("yt_jarvis_notebook", JSON.stringify([{ gap: "light-straight-back", since: today(), seen: today(), rightDays: [] }]));
     const user = await openHome();
-    await waitFor(() => expect(screen.getByTestId("jv-door-checkins")).toHaveTextContent("1 waiting"));
+    await waitFor(() => expect(screen.getByTestId("jv-door-count")).toHaveTextContent("1 waiting")); // a pill of its own: the small label above a card is hidden on phones
     await user.click(screen.getByTestId("jv-door-checkins"));
     expect(screen.getByTestId("jv-thread")).toHaveTextContent("Light arrives at a flat mirror 40 degrees");
   });
