@@ -124,3 +124,11 @@ export function jarvisConverseEnabled(): boolean {
 export function jarvisDemoEnabled(): boolean {
   return jarvisEnabled() && process.env.NEXT_PUBLIC_JARVIS_DEMO === "true";
 }
+
+/**
+ * The three doors on the guided tutor's home screen: "I'm stuck on a question", "Learn a topic", "Check-ins". Off unless exactly "true";
+ * never on by default, not even in `next dev`. When off, the home screen keeps its three cards.
+ */
+export function jarvisDoorsEnabled(): boolean {
+  return jarvisEnabled() && process.env.NEXT_PUBLIC_JARVIS_DOORS === "true";
+}

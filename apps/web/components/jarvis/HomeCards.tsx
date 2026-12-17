@@ -10,6 +10,8 @@ export interface HomeCardsProps {
   onAsk: (text: string) => void;
   /** A short check of what the learner already knows (Class 10 light). Left out when not given. */
   onProbe?: () => void;
+  /** The three doors, shown in place of the three cards when given. `due` is how many check-ins are waiting on this device. */
+  doors?: { due: number; onStuck: () => void; onLearn: () => void; onCheckins: () => void };
   /** What Brownie was allowed to keep on this device. Shown in full, each note can be deleted. */
   notebook?: { items: { gap: string; text: string }[]; onCheck: () => void; onForget: (gap: string) => void; onForgetAll: () => void } | null;
 }
@@ -36,7 +38,66 @@ function Icon({ name }: { name: "mic" | "cube" | "pencil" }) {
   );
 }
 
-export default function HomeCards({ onAsk, onProbe, notebook }: HomeCardsProps) {
+export default function HomeCards({ onAsk, onProbe, doors, notebook }: HomeCardsProps) {
+  const notes = notebook && notebook.items.length ? (
+    <div className="jv-notebook" data-testid="jv-notebook">
+      <h3>{copy({ key: "ui.notebook.title" })}</h3>
+      <p>{copy({ key: "ui.notebook.sub" })}</p>
+      <div className="jv-notes">
+        {notebook.items.map((n) => (
+          <div className="jv-note" key={n.gap}>
+            <span>{n.text}</span>
+            <button type="button" className="jv-btn sec" onClick={() => notebook.onForget(n.gap)} aria-label={copy({ key: "ui.notebook.forget" }) + ": " + n.text}>
+              {copy({ key: "ui.notebook.forget" })}
+            </button>
+          </div>
+        ))}
+      </div>
+      <div className="jv-acts">
+        <button type="button" className="jv-btn pri" onClick={notebook.onCheck} data-testid="jv-notebook-check">
+          {copy({ key: "ui.notebook.check" })}
+        </button>
+        <button type="button" className="jv-btn sec" onClick={notebook.onForgetAll} data-testid="jv-notebook-clear">
+          {copy({ key: "ui.notebook.clear" })}
+        </button>
+      </div>
+    </div>
+  ) : null;
+  if (doors)
+    return (
+      <section className="jv-cards jv-doors" aria-label={copy({ key: "ui.doors.label" })} data-testid="jv-doors">
+        <ul>
+          <li>
+            <button type="button" className="jv-card" onClick={doors.onStuck} data-testid="jv-door-stuck">
+              <span className="jv-card-ic">
+                <Icon name="pencil" />
+              </span>
+              <span className="jv-card-tag">{copy({ key: "ui.door.stuck.tag" })}</span>
+              <span className="jv-card-t">{copy({ key: "ui.door.stuck.title" })}</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" className="jv-card" onClick={doors.onLearn} data-testid="jv-door-learn">
+              <span className="jv-card-ic">
+                <Icon name="cube" />
+              </span>
+              <span className="jv-card-tag">{copy({ key: "ui.door.learn.tag" })}</span>
+              <span className="jv-card-t">{copy({ key: "ui.door.learn.title" })}</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" className="jv-card" onClick={doors.onCheckins} data-testid="jv-door-checkins">
+              <span className="jv-card-ic">
+                <Icon name="mic" />
+              </span>
+              <span className="jv-card-tag">{doors.due > 0 ? copy({ key: "ui.door.check.count", params: { n: doors.due } }) : copy({ key: "ui.door.check.tag" })}</span>
+              <span className="jv-card-t">{copy({ key: "ui.door.check.title" })}</span>
+            </button>
+          </li>
+        </ul>
+        {notes}
+      </section>
+    );
   return (
     <section className="jv-cards" aria-label={copy({ key: "ui.cards.label" })} data-testid="jv-cards">
       <ul>
@@ -70,30 +131,7 @@ export default function HomeCards({ onAsk, onProbe, notebook }: HomeCardsProps) 
           </li>
         ) : null}
       </ul>
-      {notebook && notebook.items.length ? (
-        <div className="jv-notebook" data-testid="jv-notebook">
-          <h3>{copy({ key: "ui.notebook.title" })}</h3>
-          <p>{copy({ key: "ui.notebook.sub" })}</p>
-          <div className="jv-notes">
-            {notebook.items.map((n) => (
-              <div className="jv-note" key={n.gap}>
-                <span>{n.text}</span>
-                <button type="button" className="jv-btn sec" onClick={() => notebook.onForget(n.gap)} aria-label={copy({ key: "ui.notebook.forget" }) + ": " + n.text}>
-                  {copy({ key: "ui.notebook.forget" })}
-                </button>
-              </div>
-            ))}
-          </div>
-          <div className="jv-acts">
-            <button type="button" className="jv-btn pri" onClick={notebook.onCheck} data-testid="jv-notebook-check">
-              {copy({ key: "ui.notebook.check" })}
-            </button>
-            <button type="button" className="jv-btn sec" onClick={notebook.onForgetAll} data-testid="jv-notebook-clear">
-              {copy({ key: "ui.notebook.clear" })}
-            </button>
-          </div>
-        </div>
-      ) : null}
+      {notes}
     </section>
   );
 }

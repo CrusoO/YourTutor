@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { copy } from "@/lib/jarvis/copy";
 import { topicFromSearch } from "@/lib/chat/share";
-import { jarvisConverseEnabled, jarvisDemoEnabled, jarvisListenEnabled, jarvisModelEnabled, jarvisNeuralVoiceEnabled, jarvisVoiceEnabled } from "@/lib/flags";
+import { jarvisConverseEnabled, jarvisDemoEnabled, jarvisDoorsEnabled, jarvisListenEnabled, jarvisModelEnabled, jarvisNeuralVoiceEnabled, jarvisVoiceEnabled } from "@/lib/flags";
 import { currentLocale } from "@/lib/locale";
 import { JARVIS_CSS } from "@/lib/jarvis/ui/css";
 import BrownieHang from "./BrownieHang";
@@ -1513,6 +1513,25 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
     setNotes(activeNotes(forgetAll(store()), new Date()));
   }
 
+  /** Door 1: nothing is assumed about the topic. Take the learner to the box and say how this works (one try first, then a hint). */
+  function doorStuck() {
+    setStage({ k: "idle" });
+    tell(say("ui.door.stuck.reply"));
+    inputRef.current?.focus();
+  }
+  /** Door 2: topic examples, plus the short "where are you" check. */
+  function doorLearn() {
+    setStage({ k: "idle" });
+    setShowExamples(true);
+    tell(say("ui.door.learn.reply"));
+  }
+  /** Door 3: the quick checks Brownie kept on this device. With none, say plainly why, so the door is never a dead end. */
+  function doorCheckins() {
+    if (notes.some((n) => twinFor(n.gap))) return startWarm();
+    setStage({ k: "idle" });
+    tell(say("ui.door.check.none"));
+  }
+
   function switchMicLang() {
     const next = micLang === "en" ? "hi" : "en";
     if (next === "hi" && localRef.current) return tell(say("ui.mic.local.hindi")); // the on-device model cannot hear Hindi
@@ -2049,7 +2068,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
           ) : null}
           <Thread msgs={msgs} thinking={thinking} stream={{ on: voiceReady && streamOk, speaking }} terms={scene3d ? scene3d.parts.filter((p) => partColors[p.id]).map((p) => ({ word: copy(p.label), color: partColors[p.id]! })) : undefined} emotion={faceEmotion} />
           {stage.k === "lesson" && session?.chips.length ? <Chips chips={session.chips} /> : null}
-          {deps.intro && introDone && stage.k === "welcome" ? <HomeCards onAsk={submit} onProbe={startProbe} notebook={{ items: notes.map((n) => ({ gap: n.gap, text: GAPS[n.gap]?.name ?? n.gap })), onCheck: startWarm, onForget: forgetNote, onForgetAll: forgetEverything }} /> : null}
+          {deps.intro && introDone && stage.k === "welcome" ? <HomeCards onAsk={submit} onProbe={startProbe} doors={jarvisDoorsEnabled() ? { due: notes.filter((n) => twinFor(n.gap)).length, onStuck: doorStuck, onLearn: doorLearn, onCheckins: doorCheckins } : undefined} notebook={{ items: notes.map((n) => ({ gap: n.gap, text: GAPS[n.gap]?.name ?? n.gap })), onCheck: startWarm, onForget: forgetNote, onForgetAll: forgetEverything }} /> : null}
           <ActionBar
             ref={quickRef}
             lettered={stage.k === "lesson"}
@@ -2061,7 +2080,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
               },
             }))}
           />
-          {stage.k === "idle" && !lesson && showExamples ? <Starters onPick={submit} /> : null}
+          {stage.k === "idle" && !lesson && showExamples ? <Starters onPick={submit} onProbe={jarvisDoorsEnabled() ? startProbe : undefined} /> : null}
           <div className="jv-end" ref={endRef} aria-hidden="true" />
           <div className="jv-dock" ref={dockRef}>
             {voiceReady && speaking ? (
