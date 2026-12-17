@@ -1,12 +1,55 @@
 name: ci
 
+# Private-repo Actions minutes are limited, so this workflow spends them carefully:
+# - it runs on pushes to main and on pull requests, not on every branch push (run it by hand with "Run workflow");
+# - a newer push to the same branch or pull request cancels the older run (never on main, so every main commit is tested);
+# - the long api jobs run only when api, content or shared files changed, the web job only when web, content or shared files changed;
+# - every job has a time limit, so a stuck job cannot use hours.
+# A job skipped by the filter counts as passed, so deploy.yml still works. Anything under .github/workflows/ci.yml runs everything.
 on:
   push:
+    branches: [main]
   pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
-  api:
+  changes:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      api: ${{ steps.diff.outputs.api }}
+      web: ${{ steps.diff.outputs.web }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Which parts changed
+        id: diff
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          everything() { echo "api=true" >> "$GITHUB_OUTPUT"; echo "web=true" >> "$GITHUB_OUTPUT"; echo "Running everything: $1"; }
+          # a manual run, a first push or a rewritten branch has nothing to compare with: run everything
+          if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            everything "no earlier commit to compare with"; exit 0
+          fi
+          files=$(git diff --name-only "$BASE" "$HEAD")
+          echo "$files"
+          if grep -Eq '^\.github/workflows/ci\.yml$' <<< "$files"; then everything "ci.yml changed"; exit 0; fi
+          if grep -Eq '^(apps/api/|content/|packages/)' <<< "$files"; then echo "api=true" >> "$GITHUB_OUTPUT"; else echo "api=false" >> "$GITHUB_OUTPUT"; fi
+          if grep -Eq '^(apps/web/|content/|packages/)' <<< "$files"; then echo "web=true" >> "$GITHUB_OUTPUT"; else echo "web=false" >> "$GITHUB_OUTPUT"; fi
+
+  api:
+    needs: changes
+    if: needs.changes.outputs.api == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
     defaults:
       run:
         working-directory: apps/api
@@ -17,6 +60,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+          cache: pip
+          cache-dependency-path: apps/api/requirements-dev.lock
       - name: Install
         run: pip install -r requirements-dev.lock
       - name: Region literal guard
@@ -37,7 +82,10 @@ jobs:
         run: python -m app.factory --root ../../content ledger-verify
 
   api-postgres:
+    needs: changes
+    if: needs.changes.outputs.api == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 70
     defaults:
       run:
         working-directory: apps/api
@@ -68,6 +116,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+          cache: pip
+          cache-dependency-path: apps/api/requirements-dev.lock
       - name: Install
         run: pip install -r requirements-dev.lock
       - name: Alembic migrate
@@ -80,7 +130,10 @@ jobs:
         run: python -m app.content load "$(python -m tests.legacy_content)" --database-url "$TEST_DATABASE_URL"
 
   web:
+    needs: changes
+    if: needs.changes.outputs.web == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     defaults:
       run:
         working-directory: apps/web
@@ -89,6 +142,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
       - name: Install
         run: npm install
       - name: Typecheck (tsc)
@@ -102,6 +157,7 @@ jobs:
 
   content:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
       - name: Content tree exists
