@@ -46,9 +46,7 @@ describe("practiceVariant", () => {
     expect(family("formula").lesson(v!).solution.verified).toBe(true);
   });
 
-  it("has no variant for equations or unfinished problems", () => {
-    const eq = family("equation").match("Solve 2x + 5 = 17");
-    if (eq) expect(practiceVariant(eq, 0)).toBeNull();
+  it("has no variant for unfinished problems", () => {
     const p = read("mirror", "A candle is 30 cm in front of a concave mirror with focal length 10 cm. Where does the image form?");
     expect(practiceVariant({ ...p, missing: [{ key: "f", label: { key: "x" }, unit: "m", displayUnit: "cm", scale: 0.01 }] }, 0)).toBeNull();
   });
@@ -69,5 +67,52 @@ describe("partSay", () => {
     expect(isAskable(mirror, "band")).toBe(false);
     expect(isAskable({ id: "other", params: {} }, "axis")).toBe(false);
     expect(partSay({ id: "relation", params: {} }, "bar-v")).toEqual({ key: "ui.part.bar", params: { sym: "v" } });
+  });
+});
+
+describe("practiceVariant for equations", () => {
+  const solved = (v: ParsedProblem) => {
+    const lesson = family("equation").lesson(v);
+    expect(lesson.solution.verified).toBe(true);
+    return lesson.solution.answers.map((a) => a.value);
+  };
+  it.each([
+    "Solve x + 9 = 23",
+    "Solve 3x + 5 = 26",
+    "Solve 5x = 35",
+    "Solve 7x - 4 = 3x + 12",
+    "Solve 2x + 9 = 5x - 6",
+    "Solve 3(2x - 1) = 5x + 7",
+    "Solve 5(x - 2) = 3(x + 4)",
+    "Solve 4(x + 3) = 32",
+  ])("makes new whole-number practice that the exact solver checks: %s", (text) => {
+    const p = read("equation", text);
+    const seen = new Set<string>();
+    const before = solved(p);
+    for (let n = 0; n < 8; n++) {
+      const v = practiceVariant(p, n);
+      expect(v, `${text} n=${n}`).not.toBeNull();
+      const ans = solved(v!);
+      expect(ans).toHaveLength(1);
+      expect(Number.isInteger(ans[0])).toBe(true);
+      expect(v!.extra?.display).not.toBe(p.extra?.display);
+      expect(v!.extra?.kind).toBe("linear_equation");
+      seen.add(String(v!.extra?.display));
+    }
+    expect(seen.size).toBeGreaterThan(3);
+    void before;
+  });
+  it("keeps the shape: a bracket stays a bracket, one step stays one step", () => {
+    const bracket = practiceVariant(read("equation", "Solve 3(2x - 1) = 5x + 7"), 0)!;
+    expect(String(bracket.extra?.display)).toContain("(");
+    const one = practiceVariant(read("equation", "Solve x + 9 = 23"), 0)!;
+    expect(JSON.parse(String(one.extra?.json)).lhs).toHaveLength(2);
+    expect(JSON.parse(String(one.extra?.json)).rhs.length).toBeLessThanOrEqual(1);
+  });
+  it("has none for quadratics, systems and arithmetic", () => {
+    for (const t of ["Solve x^2 - 5x + 6 = 0", "Solve x + y = 10 and x - y = 2", "What is 12 + 7 * 3"]) {
+      const p = family("equation").match(t);
+      if (p) expect(practiceVariant(p, 0)).toBeNull();
+    }
   });
 });
