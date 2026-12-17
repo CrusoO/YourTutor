@@ -1,7 +1,7 @@
 import { detectMath } from "../../doubt/detect";
 import { Frac } from "../../doubt/frac";
 import { solve } from "../../doubt/solve";
-import { describeAnswer, renderStep } from "../../doubt/steps";
+import { describeAnswer, renderMove, renderStep } from "../../doubt/steps";
 import { qApprox, qToString } from "../../doubt/surd";
 import type { MathCandidate, Solution as MathSolution } from "../../doubt/types";
 import { say } from "../copy";
@@ -106,9 +106,18 @@ function lessonFor(p: ParsedProblem): Lesson {
   });
   beats.push({ say: say("equation.beat.answer", { text: shownAll }), cues: [], chips: [{ say: say("core.chip.answer", { text: shownAll }) }] });
 
+  // The help ladder: a nudge for this kind of problem, then the next move (the move only, not its result), then where one more move leads.
+  // A rung is left out when it would contain an answer: for some equations the solver's own early states already are the answer.
+  const leaks = (t: string) => answers.some((a) => t.includes(a.shown));
+  const hints: Say[] = [say(`equation.hint.nudge.${kind}`)];
+  const first = sol.steps[0];
+  if (sol.steps.length >= 2 && first && !leaks(first.after ?? "")) hints.push(say("equation.hint.first", { text: renderMove(first) }));
+  const nearBy = sol.steps.length >= 3 ? sol.steps[sol.steps.length - 2].after : "";
+  if (nearBy && !leaks(nearBy)) hints.push(say("equation.hint.near", { text: nearBy }));
+
   const skill = kind === "arithmetic" ? "JV.GEN.ARITHMETIC" : kind === "linear_system" ? "JV.GEN.EQ_CHECK" : "JV.GEN.EQ_BALANCE";
   const steps: LessonStep[] = [
-    { kind: "attempt", id: "attempt", prompt: say(`equation.attempt.${kind}`, { text: c.display, unknown: letters[0] }), unit: "", displayUnit: "", scale: 1, skill },
+    { kind: "attempt", id: "attempt", prompt: say(`equation.attempt.${kind}`, { text: c.display, unknown: letters[0] }), unit: "", displayUnit: "", scale: 1, skill, hints },
     { kind: "reveal", id: "reveal", beats },
     {
       kind: "recap",

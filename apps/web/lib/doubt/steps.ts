@@ -7,6 +7,11 @@ export function renderStep(step: Step): string {
   return step.after && step.after !== step.before ? `${words} ${step.after}` : words;
 }
 
+/** Only the move, without the state it reaches: for a hint that must not give the result away. */
+export function renderMove(step: Step): string {
+  return RULE_COPY[step.rule]({ ...step.args });
+}
+
 export function renderSteps(steps: readonly Step[]): string[] {
   return steps.map(renderStep);
 }

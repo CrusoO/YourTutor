@@ -205,7 +205,7 @@ export type LessonStep =
       choices: Choice[];
       skill: SkillId;
     }
-  | { kind: "attempt"; id: string; prompt: Say; unit: string; displayUnit: string; scale: number; skill: SkillId } // the student types a number
+  | { kind: "attempt"; id: string; prompt: Say; unit: string; displayUnit: string; scale: number; skill: SkillId; hints?: Say[] } // the student types a number; hints go from a nudge to the next move, never the answer
   | { kind: "reveal"; id: string; beats: RevealBeat[] }
   | { kind: "explore"; id: string; goal: ExploreGoal }
   | { kind: "recap"; id: string; say: Say; chips: BeatChip[] };

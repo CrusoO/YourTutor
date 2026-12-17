@@ -185,6 +185,12 @@ function lessonFor(p: ParsedProblem): Lesson {
       displayUnit: disp.unit,
       scale: disp.scale,
       skill: SKILL,
+      // The help ladder: what is given and asked, then the rule, then the numbers in place. Never the answer.
+      hints: [
+        say("core.hint.attempt.given", { givens: listGivens(p), unknown }),
+        say("core.hint.attempt.formula", { eq: f.eq }),
+        say("core.hint.attempt.sub", { text: `${unknown} = ${substituteText(f, unknown, vals)}` }),
+      ],
     },
     { kind: "reveal", id: "reveal", beats },
   ];

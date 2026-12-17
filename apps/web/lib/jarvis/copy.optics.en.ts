@@ -281,6 +281,7 @@ export const opticsCopy: Record<string, string> = {
   "session.attempt.right": "Yes, that matches. Let us see why.",
   "session.attempt.wrong": "Not quite. Check your numbers and try once more.",
   "session.attempt.unreadable": "I could not read that as a number. Type just the number.",
+  "session.attempt.ladder_end": "That was a lot of help, and that is completely fine. Let us work it out together, then you will try one with new numbers.",
   "session.attempt.show": "Let us work it out together.",
   "session.hint": "Give me a hint",
   "session.stuck_btn": "I am still stuck",

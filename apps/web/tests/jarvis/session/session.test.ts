@@ -491,11 +491,14 @@ describe("attempt steps (reverse problems)", () => {
     const before = d.s;
     expect(d.send({ t: "attempt", value: Number.NaN }).session).toBe(before);
   });
-  it("hints and choices do nothing in an attempt step", () => {
+  it("choices do nothing in an attempt step, and a hint with no rungs only says the step more gently", () => {
     const d = driver(mirrorFamily, lessonOf(mirrorFamily, FIND_F));
     const before = d.s;
-    expect(d.send({ t: "hint" }).session).toBe(before);
     expect(d.send({ t: "choose", id: "FC" }).session).toBe(before);
+    const after = d.send({ t: "hint" }).session;
+    expect(after.stepIndex).toBe(before.stepIndex);
+    expect(after.helped).toBeFalsy(); // nothing was given away, so the lesson can still count as understood
+    expect(after.line).not.toBe(before.line);
   });
   it("finding the object distance reaches the explore step", () => {
     const d = driver(lensFamily, lessonOf(lensFamily, "A convex lens of focal length 10 cm forms an image at v = 40 cm. Find the object distance."));

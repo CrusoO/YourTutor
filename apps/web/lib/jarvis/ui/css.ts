@@ -155,6 +155,10 @@ export const JARVIS_CSS = `
 .jv-sorted h4{margin:10px 0 4px;font-size:.85rem}
 .jv-sorted ul{list-style:none;margin:0;padding:0;font-size:.9rem}
 .jv-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.jv-sure{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:6px 0}
+.jv-sure-q{font-size:.85rem;color:var(--c-muted)}
+.jv-sure .jv-btn.on{background:var(--c-accent);border-color:var(--c-accent);color:var(--c-accent-fg,#fff)}
+.jv .jv-sure .jv-btn.jv-btn{min-height:44px}
 .jv-door-n{margin-top:4px;padding:3px 10px;border-radius:999px;font-size:.78rem;font-weight:700;white-space:nowrap;background:var(--c-accent);color:var(--c-accent-fg,#fff)}
 @media (max-width:620px){.jv-door-n{margin:0 0 0 auto}.jv-cards ul{grid-template-columns:1fr}.jv .jv-card.jv-card{min-height:0;flex-direction:row;align-items:center;gap:12px;padding:12px 14px}.jv-card-ic{margin:0;flex:none}.jv-card-tag{display:none}}
 @media (prefers-reduced-motion:reduce){.jv .jv-card.jv-card{transition:none}.jv-introtap{animation:none}}

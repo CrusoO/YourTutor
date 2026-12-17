@@ -43,7 +43,9 @@ export interface Session {
   figureState: FigureState; // current params and the cues turned on so far
   tapZones: boolean; // zones on the figure act as the choices
   beatIndex: number; // reveal progress
-  hintsUsed: number; // in the current explore step
+  hintsUsed: number; // in the current explore step (and wrong tries in an attempt step)
+  helpUsed?: number; // hint rungs shown in the current attempt step
+  helped?: boolean; // a hint or a worked answer was used somewhere in this lesson, so the lesson is not "understood" until a check with new numbers is passed
   band: { from: number; to: number } | null; // third hint: the zone to try
   won: boolean;
   wrongOnPredict: boolean; // a wrong prediction leads to a test step

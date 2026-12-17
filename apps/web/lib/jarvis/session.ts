@@ -62,6 +62,7 @@ function blank(s: Session): Session {
     tapZones: false,
     beatIndex: 0,
     hintsUsed: 0,
+    helpUsed: 0,
     band: null,
     won: false,
     videoOffered: false,
@@ -94,7 +95,7 @@ function enter(s0: Session, index: number, preface: Say[] = []): StepResult {
   if (!step) {
     // The lesson ends in "all done" only when there was no wrong turn. After one, Brownie asks for a check with new numbers instead:
     // being shown the answer is not the same as understanding it (the check itself lives on the screen, see ui.check.*).
-    const understood = s.mistakes.length === 0 && !s.wrongOnPredict;
+    const understood = s.mistakes.length === 0 && !s.wrongOnPredict && !s.helped;
     const closing = say(understood ? "session.done" : "session.done.check");
     const done: Session = { ...s, phase: "done", line: closing, stepIndex: s.lesson.steps.length, understood };
     return { session: done, effects: [...preface.map(speak), speak(closing), { t: "log", entry: understood ? "lesson_done" : "lesson_done_check" }] };
@@ -280,6 +281,26 @@ function finishReveal(s: Session, step: Extract<LessonStep, { kind: "reveal" }>)
   };
 }
 
+/**
+ * "I am still stuck" in an attempt step: a ladder. Each ask gives one smaller step than the last (a nudge, then the next move, then
+ * one more), never the answer. When the ladder is used up the worked answer is shown, and the lesson then asks for a check with new
+ * numbers before it counts as understood. A step with no hints keeps the older "go slowly" line.
+ */
+function onAttemptHelp(s: Session, cur: Extract<LessonStep, { kind: "attempt" }>): StepResult {
+  const hints = cur.hints ?? [];
+  if (!hints.length) {
+    const line = say("session.simpler.attempt");
+    return { session: { ...s, line }, effects: [speak(line), speak(cur.prompt), { t: "log", entry: "simpler" }] };
+  }
+  const used = s.helpUsed ?? 0;
+  if (used < hints.length) {
+    const line = hints[used];
+    return { session: { ...s, helpUsed: used + 1, helped: true, line }, effects: [speak(line), { t: "log", entry: `help:${used + 1}` }] };
+  }
+  const moved = enter({ ...s, helped: true }, s.stepIndex + 1, [say("session.attempt.ladder_end")]);
+  return { session: moved.session, effects: [{ t: "log", entry: "help:worked" }, ...moved.effects] };
+}
+
 /** "Explain simpler" or "I am still stuck" outside the explore step: say the step again, more gently. Nothing is graded and no choice goes away. */
 function onSimpler(s: Session, cur: LessonStep): StepResult {
   switch (cur.kind) {
@@ -288,10 +309,8 @@ function onSimpler(s: Session, cur: LessonStep): StepResult {
       const line = say("session.simpler.choose");
       return { session: { ...s, line }, effects: [speak(line), speak(cur.prompt), { t: "log", entry: "simpler" }] };
     }
-    case "attempt": {
-      const line = say("session.simpler.attempt");
-      return { session: { ...s, line }, effects: [speak(line), speak(cur.prompt), { t: "log", entry: "simpler" }] };
-    }
+    case "attempt":
+      return onAttemptHelp(s, cur);
     case "reveal": {
       // say it again: a short lead-in (so the reply shows on screen), then the beat being shown, and the wait for the next one carries on
       const lead = say("session.simpler.reveal");
@@ -351,9 +370,9 @@ export function step(session: Session, event: SessionEvent, diagnose: DiagnoseFn
     case "drag":
       return cur.kind === "explore" ? onDrag(session, cur, event.param, event.value) : ignore(session);
     case "hint":
-      return cur.kind === "explore" ? onHint(session, cur) : ignore(session);
+      return cur.kind === "explore" ? onHint(session, cur) : cur.kind === "attempt" ? onAttemptHelp(session, cur) : ignore(session);
     case "stuck":
-      return cur.kind === "explore" ? onStuck(session) : ignore(session);
+      return cur.kind === "explore" ? onStuck(session) : cur.kind === "attempt" ? onAttemptHelp(session, cur) : ignore(session);
     case "simpler":
       return onSimpler(session, cur);
     case "start":

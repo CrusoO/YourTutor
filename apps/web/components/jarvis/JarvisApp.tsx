@@ -46,6 +46,7 @@ import type { Choice, FigureView, LearnerState, Lesson, ParsedProblem, Say } fro
 import type { Session, SessionEvent } from "@/lib/jarvis/session-types";
 import type { AskResult } from "@/lib/jarvis/ask-types";
 import ProgressTrack from "./ProgressTrack";
+import Confidence, { type Sure } from "./Confidence";
 import HomeCards from "./HomeCards";
 import { helpIntent } from "@/lib/jarvis/ui/help-intent";
 import { QUESTIONS, gapOf, gapsFound, summary, type ProbeQuestion } from "@/lib/jarvis/probe/light10";
@@ -161,6 +162,10 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
   const [converseAsk, setConverseAsk] = useState<string | null>(null); // the words waiting while the learner answers the AI-conversation notice
   const [liveOffer, setLiveOffer] = useState(false); // the one-time notice before the made-to-order voice is used
   const [notes, setNotes] = useState<Note[]>([]);
+  const [sure, setSure] = useState<Sure | null>(null); // "how sure are you?" for the first answer of a lesson (optional)
+  const sureUsed = useRef(false); // asked once per lesson
+  const calib = useRef<{ sure: Sure; correct?: boolean } | null>(null);
+  const calibLine = useRef<Say | null>(null); // said right after Brownie's own reply to the first answer, so it reads in order
   const [sorted, setSorted] = useState<Note[]>([]); // ideas that passed all three spaced checks (only with the doors on)
   const probeAnswers = useRef<Record<string, string>>({});
   const [gender, setGender] = useState<VoiceGender>("male"); // which made-to-order voice Brownie speaks in
@@ -531,6 +536,11 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
       if (last && last.who === "brownie" && last.text === text) return cur;
       return [...cur, { id: ++idRef.current, who: "brownie", text }];
     });
+    if (calibLine.current) {
+      const extra = calibLine.current;
+      calibLine.current = null;
+      tell(extra); // after Brownie's reply to the answer, not before it
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [session]);
 
@@ -614,6 +624,10 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
       return;
     }
     runnerRef.current?.dispose();
+    sureUsed.current = false;
+    calib.current = null;
+    calibLine.current = null;
+    setSure(null);
     lastProblemRef.current = problem;
     setAskPic(false);
     setPickedPart(null);
@@ -648,6 +662,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
           if (state.id) clearTimeout(state.id);
         },
         learn: (effect) => {
+          if (calib.current && calib.current.correct === undefined) calib.current.correct = effect.diagnosis.correct;
           const next = deps.learner.apply(learnerRef.current ?? deps.learner.load(), effect);
           learnerRef.current = next;
           deps.learner.save(next);
@@ -1113,7 +1128,16 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
       const r = readReply(text, ses.attemptSpec);
       if (r.k === "value") {
         setError(null);
+        const said = jarvisDoorsEnabled() && !sureUsed.current ? sure : null;
+        sureUsed.current = true; // asked once per lesson, answered or not
+        calib.current = said ? { sure: said } : null;
+        setSure(null);
         runnerRef.current?.dispatch({ t: "attempt", value: r.value });
+        // after Brownie's own reply: show whether the feeling of knowing matched the result (only the two cases worth saying)
+        const c = calib.current as { sure: Sure; correct?: boolean } | null;
+        if (c && c.correct === false && c.sure === "very") calibLine.current = say("ui.sure.wrong_very");
+        else if (c && c.correct === true && c.sure === "guess") calibLine.current = say("ui.sure.right_guess");
+        calib.current = null;
         return;
       }
       if (r.k === "stuck" || r.k === "hint") {
@@ -2326,6 +2350,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
                 {copy(say(prep.ready ? "ui.prep.ready" : "ui.prep.working", { done: prep.done, total: prep.total }))}
               </p>
             ) : null}
+            {jarvisDoorsEnabled() && phase === "attempt" && !sureUsed.current ? <Confidence value={sure} onPick={setSure} /> : null}
             {canHelp && session ? (
               <HintBar
                 showHint={phase === "explore" && !session.won}
@@ -2333,6 +2358,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
                 onHint={() => dispatch({ t: "hint" })}
                 onStuck={() => dispatch({ t: phase === "explore" ? "stuck" : "simpler" })}
                 videoOffered={session.videoOffered}
+                ladder={phase === "attempt" ? { used: session.helpUsed ?? 0, total: (session.lesson.steps[session.stepIndex] as { hints?: unknown[] } | undefined)?.hints?.length ?? 0 } : undefined}
               />
             ) : null}
             <BrownieHang emotion={faceEmotion}>
