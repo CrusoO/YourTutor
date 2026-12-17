@@ -73,7 +73,7 @@ jobs:
       - name: Mypy
         run: mypy .
       - name: Pytest
-        run: pytest
+        run: pytest --durations=25
       - name: Validate production content root (near-empty skeleton)
         run: python -m app.content validate ../../content
       - name: Validate legacy content fixture
@@ -123,7 +123,7 @@ jobs:
       - name: Alembic migrate
         run: alembic upgrade head
       - name: Pytest against Postgres
-        run: pytest
+        run: pytest --durations=25
       - name: Load production content root into Postgres (empty database, zero items)
         run: python -m app.content load ../../content --database-url "$TEST_DATABASE_URL"
       - name: Load legacy content fixture into Postgres
