@@ -185,6 +185,8 @@ export const uiCopy: Record<string, string> = {
   "ui.door.learn.reply": "Pick a topic to start with, or let me check where you are first, in equations or in light. Then I will start from where you are.",
   "ui.door.check.tag": "Check-ins",
   "ui.sure.label": "How sure are you? (optional)",
+  "ui.signoff.badge": "Reviewed by a teacher",
+  "ui.signoff.when": "English wording, reviewed on {date}.",
   "ui.improve.label": "Help improve Brownie (adults only)",
   "ui.improve.sent": "When you finish a problem, Brownie sends only the kind of problem, whether you used help, and whether you got it right.",
   "ui.improve.never": "It never sends your name, your words, your answers or any ID. It is off until you turn it on, and you can turn it off at any time.",

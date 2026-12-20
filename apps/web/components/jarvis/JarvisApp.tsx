@@ -4,6 +4,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { copy } from "@/lib/jarvis/copy";
 import { topicFromSearch } from "@/lib/chat/share";
 import ImproveSwitch from "./ImproveSwitch";
+import SignoffBadge from "./SignoffBadge";
+import { unitOf } from "@/lib/jarvis/signoff/unit";
 import { useImproveSend } from "./useImproveSend";
 import { jarvisConverseEnabled, jarvisDemoEnabled, jarvisDoorsEnabled, jarvisListenEnabled, jarvisModelEnabled, jarvisNeuralVoiceEnabled, jarvisVoiceEnabled } from "@/lib/flags";
 import { currentLocale } from "@/lib/locale";
@@ -2157,6 +2159,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
             </div>
           ) : null}
           <Thread msgs={msgs} thinking={thinking} stream={{ on: voiceReady && streamOk, speaking }} terms={scene3d ? scene3d.parts.filter((p) => partColors[p.id]).map((p) => ({ word: copy(p.label), color: partColors[p.id]! })) : undefined} emotion={faceEmotion} />
+          {stage.k === "lesson" && lesson && unitOf(lesson) ? <SignoffBadge unit={unitOf(lesson)!} /> : null}
           {stage.k === "lesson" && session?.chips.length ? <Chips chips={session.chips} /> : null}
           {deps.intro && introDone && stage.k === "welcome" ? <HomeCards onAsk={submit} onProbe={startProbe} doors={jarvisDoorsEnabled() ? { due: dueNotes(notes, new Date()).filter((n) => twinFor(n.gap)).length, onStuck: doorStuck, onLearn: doorLearn, onCheckins: doorCheckins } : undefined} notebook={{ items: notes.map((n) => ({ gap: n.gap, text: GAPS[n.gap]?.name ?? n.gap, ...(spaced ? { step: stepOf(n), when: whenText(n) } : {}) })), sorted: sorted.map((n) => ({ gap: n.gap, text: GAPS[n.gap]?.name ?? n.gap })), onCheck: () => startWarm(false), onForget: forgetNote, onForgetAll: forgetEverything }} /> : null}
           {deps.improve && introDone && stage.k === "welcome" ? <ImproveSwitch improve={deps.improve} /> : null}
