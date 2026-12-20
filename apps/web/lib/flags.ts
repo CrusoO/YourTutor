@@ -132,3 +132,11 @@ export function jarvisDemoEnabled(): boolean {
 export function jarvisDoorsEnabled(): boolean {
   return jarvisEnabled() && process.env.NEXT_PUBLIC_JARVIS_DOORS === "true";
 }
+
+/**
+ * "Help improve Brownie": an adult who is signed in may choose to send anonymous practice outcomes (no id, no text). Off unless exactly
+ * "true"; the server has its own switch and refuses anyone not recorded as an adult. When off, nothing about it is shown or sent.
+ */
+export function jarvisImproveEnabled(): boolean {
+  return jarvisEnabled() && process.env.NEXT_PUBLIC_JARVIS_IMPROVE === "true";
+}

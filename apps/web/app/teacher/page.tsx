@@ -13,6 +13,7 @@ import {
 } from "@/lib/api";
 
 import ClassCodePanel from "@/components/staff/ClassCodePanel";
+import TaskLinkPanel from "@/components/staff/TaskLinkPanel";
 import MistakeList from "@/components/staff/MistakeList";
 import { useCopy } from "@/lib/locale";
 
@@ -88,6 +89,7 @@ export default function TeacherPage() {
       ) : null}
 
       {current ? <ClassCodePanel classId={current} /> : null}
+      <TaskLinkPanel />
 
       <section className="stack" data-testid="teacher-heatmap">
         <h2>{copy.teacherHeatmap}</h2>

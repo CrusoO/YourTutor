@@ -666,6 +666,22 @@ export async function getActionRules(language: string): Promise<ActionRules> {
   return req(`/actions/rules?language=${encodeURIComponent(language)}`);
 }
 
+export type ImproveStatus = { available: boolean; on: boolean };
+
+/** "Help improve Brownie": whether this learner may choose it (an adult, signed in) and whether it is on. */
+export async function improveStatus(): Promise<ImproveStatus> {
+  return req("/students/me/improve");
+}
+
+export async function setImprove(on: boolean): Promise<ImproveStatus> {
+  return req("/students/me/improve", { method: "PUT", body: JSON.stringify({ on }) });
+}
+
+/** One anonymous practice outcome: the kind of problem and two yes/no facts, plus an optional mistake id. Never text. */
+export async function sendImproveEvent(event: { family: string; helped: boolean; correct: boolean; gap: string | null }): Promise<void> {
+  await authFetch("/improve/events", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(event) });
+}
+
 /** The learning card a signed-in learner chose to keep in their account (a guest is refused). */
 export async function keepLessonRecords(records: unknown[]): Promise<{ saved: number }> {
   return req("/students/me/lesson-records", { method: "POST", body: JSON.stringify({ records }) });

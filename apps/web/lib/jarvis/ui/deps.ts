@@ -21,6 +21,14 @@ export interface RouterCtx {
  * Everything the screen needs from the other modules, injected so tests can use fakes and the real wiring lives in
  * one place (components/jarvis/defaultDeps.ts).
  */
+/** "Help improve Brownie": absent unless the deployment turned it on. Only a signed-in adult is ever offered the choice. */
+export interface ImproveDeps {
+  status(): Promise<{ available: boolean; on: boolean }>;
+  set(on: boolean): Promise<{ available: boolean; on: boolean }>;
+  /** Fire and forget; a failure is ignored. Called only after the adult turned it on. */
+  send(event: import("../improve").ImproveEvent): void;
+}
+
 export interface JarvisDeps {
   route(text: string, ctx: RouterCtx): Route | Promise<Route>;
   complete(problem: ParsedProblem, key: string, valueSi: number): ParsedProblem;
@@ -28,6 +36,8 @@ export interface JarvisDeps {
   buildLesson(problem: ParsedProblem): Lesson;
   diagnose: Diagnose;
   startSession(lesson: Lesson): StepResult;
+  /** Absent: no "Help improve Brownie" choice is shown and nothing is sent. */
+  improve?: ImproveDeps;
   step(session: Session, event: SessionEvent, diagnose: (stepId: string, answer: string | number) => import("../types").Diagnosis): StepResult;
   renderFigure(spec: FigureSpec, state: FigureState): FigureView;
   learner: {

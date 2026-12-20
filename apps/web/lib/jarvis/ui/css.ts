@@ -157,6 +157,8 @@ export const JARVIS_CSS = `
 .jv-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .jv-sure{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:6px 0}
 .jv-sure-q{font-size:.85rem;color:var(--c-muted)}
+.jv .jv-improve{width:100%;margin:12px 0;padding:10px 12px;border:1px solid var(--c-line);border-radius:12px;font-size:.85rem;text-align:left;box-sizing:border-box}
+.jv .jv-improve-note{margin:4px 0 0;color:var(--c-muted)}
 .jv-sure .jv-btn.on{background:var(--c-accent);border-color:var(--c-accent);color:var(--c-accent-fg,#fff)}
 .jv .jv-sure .jv-btn.jv-btn{min-height:44px}
 .jv-door-n{margin-top:4px;padding:3px 10px;border-radius:999px;font-size:.78rem;font-weight:700;white-space:nowrap;background:var(--c-accent);color:var(--c-accent-fg,#fff)}

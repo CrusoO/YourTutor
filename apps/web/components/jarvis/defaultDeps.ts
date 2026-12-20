@@ -1,6 +1,7 @@
 import { askBrownie } from "@/lib/jarvis/ask";
 import { askDemo, drawDemo } from "@/lib/jarvis/demo";
-import { jarvisConverseEnabled, jarvisDemoEnabled } from "@/lib/flags";
+import { improveStatus, sendImproveEvent, setImprove } from "@/lib/api";
+import { jarvisConverseEnabled, jarvisDemoEnabled, jarvisImproveEnabled } from "@/lib/flags";
 import { converseBrownie } from "@/lib/jarvis/converse";
 import { drawBrownie } from "@/lib/jarvis/draw";
 import { FAMILIES } from "@/lib/jarvis/families";
@@ -38,6 +39,15 @@ export function defaultDeps(): JarvisDeps {
     buildLesson: (p) => family(p.family).lesson(p),
     diagnose: (lesson, stepId, answer) => family(lesson.family).diagnose(lesson, stepId, answer),
     startSession,
+    improve: jarvisImproveEnabled()
+      ? {
+          status: improveStatus,
+          set: setImprove,
+          send: (event) => {
+            void sendImproveEvent(event).catch(() => undefined);
+          },
+        }
+      : undefined,
     // The runner binds the lesson into `diagnose`, so the reducer's lesson argument is dropped here.
     step: (session, event, diagnose) => step(session, event, (_lesson, stepId, answer) => diagnose(stepId, answer)),
     renderFigure,
