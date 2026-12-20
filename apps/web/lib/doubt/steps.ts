@@ -2,8 +2,12 @@ import { RULE_COPY } from "./copy.en";
 import type { Solution, Step } from "./types";
 
 /** One step as a sentence of authored copy plus the state it reaches. */
+/** A check step already says what the check found ("Both sides come to the same number."), so showing its `after` as well said it twice. */
+const SAYS_ITS_OWN_RESULT: ReadonlySet<Step["rule"]> = new Set(["substitute_check"]);
+
 export function renderStep(step: Step): string {
   const words = RULE_COPY[step.rule]({ ...step.args });
+  if (SAYS_ITS_OWN_RESULT.has(step.rule)) return words;
   return step.after && step.after !== step.before ? `${words} ${step.after}` : words;
 }
 
