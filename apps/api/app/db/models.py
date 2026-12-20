@@ -316,6 +316,11 @@ class StudentRow(Base):
     # asked yet) and, only when a birth year was the input, that year. learner_is_adult reads it.
     is_adult: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
     birth_year: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    # An adult's own choice to send anonymous practice outcomes ("Help improve Brownie"). The time
+    # they said yes; None: off. Never set for a learner who is not recorded as an adult.
+    improve_opt_in_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
     username: Mapped[str | None] = mapped_column(
         String, nullable=True, unique=True, index=True
     )  # short login, made by the guardian side
@@ -926,3 +931,21 @@ class SceneCacheRow(Base):
     hit_count: Mapped[int] = mapped_column(Integer, default=0)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     last_hit_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class ImproveEventRow(Base):
+    """One anonymous practice outcome from an adult who chose to help improve the product.
+
+    There is no learner, class, device or session id here, no text and no time of day: only the
+    day, the kind of problem, and whether help was used and the answer was right. Nothing in this
+    row can be traced back to a person, which is also why withdrawing later has nothing to delete.
+    """
+
+    __tablename__ = "improve_events"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    day: Mapped[date] = mapped_column(Date, index=True)
+    family: Mapped[str] = mapped_column(String(40))
+    helped: Mapped[bool] = mapped_column(Boolean)
+    correct: Mapped[bool] = mapped_column(Boolean)
+    gap: Mapped[str | None] = mapped_column(String(60), nullable=True)

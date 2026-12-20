@@ -147,6 +147,9 @@ class Settings(BaseSettings):
     # env: LEARNER_PROFILE_ENABLED. Off: nothing is written or read and the table stays empty.
     # Needs counsel's view (DPDP s.9, behavioural monitoring of under-18s) before production.
     learner_profile_enabled: bool = False
+    # "Help improve Brownie": an adult may choose to send anonymous practice outcomes (no id, no
+    # text). Off until the owner turns it on; never available to a learner not recorded as an adult.
+    improve_events_enabled: bool = False
     # Per-scope switches (env: SCOPE_<NAME>_ENABLED). Scopes that exist today default to on, which
     # is their current behaviour; the three new scopes default to off. A new scope cannot be granted
     # while its switch is off. All consent wording is a draft until the owner approves it.

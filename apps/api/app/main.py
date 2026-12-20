@@ -30,6 +30,7 @@ from app.explain.router import router as explain_router
 from app.groups.router import router as groups_router
 from app.health import database_ready, ping_redis
 from app.helplines import unverified_helplines
+from app.improve.router import router as improve_router
 from app.metrics.router import router as metrics_router
 from app.notebook.router import router as notebook_router
 from app.offline.router import router as offline_router
@@ -220,6 +221,7 @@ app.include_router(notebook_router)
 app.include_router(actions_router)
 app.include_router(groups_router)
 app.include_router(classes_router)
+app.include_router(improve_router)
 app.include_router(records_router)
 app.include_router(content_review_router)
 
