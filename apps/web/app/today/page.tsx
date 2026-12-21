@@ -86,6 +86,7 @@ export default function TodayPage() {
       {data.resume ? (
         <button
           type="button"
+          className="secondary"
           onClick={() => void starting.run("resume", async () => router.push(`/session/${data.resume?.session_id}`))}
           {...starting.buttonProps("resume")}
         >

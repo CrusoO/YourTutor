@@ -1073,3 +1073,54 @@ a.card:focus-visible {
   min-height: 44px;
   font-weight: 600;
 }
+
+/* Classic top bar (UI polish step 3): one row. On a narrow screen it scrolls sideways instead of wrapping to a second row. */
+.st-bar {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  gap: 4px 14px;
+  padding: 4px 4px 12px;
+}
+
+.st-bar::-webkit-scrollbar {
+  display: none;
+}
+
+.st-bar > * {
+  flex: none;
+}
+
+.st-bar .st-brand {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-right: 4px;
+}
+
+.st-bar .st-link {
+  min-width: 44px;
+  justify-content: center;
+}
+
+/* Links on the classic pages: a 44 px hit area. Links that stand alone get a block of that height; links inside a sentence get
+   padding above and below, which grows the hit area without moving the text. */
+.phone .stack > a,
+.phone main > a,
+.phone a.muted,
+.phone a.back-link {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.phone [data-testid="legal-nav"] a,
+.phone [data-testid="legal-links"] a,
+.phone p a {
+  padding-block: 12px;
+}
+
+.phone [data-testid="legal-nav"] ul {
+  gap: 0 16px !important;
+}
