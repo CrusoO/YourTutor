@@ -49,6 +49,8 @@ import type { ScreenFn } from "@/lib/jarvis/ui/screen";
 import type { ScopeFn } from "@/lib/jarvis/scope";
 import type { Choice, FigureView, LearnerState, Lesson, ParsedProblem, Say } from "@/lib/jarvis/types";
 import type { Session, SessionEvent } from "@/lib/jarvis/session-types";
+import { isAskingPhase } from "@/lib/jarvis/ui/asking";
+import { activeNotice } from "@/lib/jarvis/ui/notices";
 import type { AskResult } from "@/lib/jarvis/ask-types";
 import ProgressTrack from "./ProgressTrack";
 import Confidence, { type Sure } from "./Confidence";
@@ -539,7 +541,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
     setMsgs((cur) => {
       const last = cur[cur.length - 1];
       if (last && last.who === "brownie" && last.text === text) return cur;
-      return [...cur, { id: ++idRef.current, who: "brownie", text }];
+      return [...cur, { id: ++idRef.current, who: "brownie", text, ...(session && isAskingPhase(session.phase) ? { instant: true } : {}) }]; // a question is shown whole, not word by word
     });
     if (calibLine.current) {
       const extra = calibLine.current;
@@ -2057,6 +2059,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
     ) : null;
 
   const faceEmotion = emotionFor({ listening, thinking: !!thinking || (holdThinking && !speaking), speaking, mood, idle });
+  const notice = activeNotice({ local: localOffer && localPct === null, converse: converseAsk !== null, live: liveOffer, neural: neuralOffer && neuralPct === null, mic: micNotice });
   return (
     <main className="jv">
       <style>{JARVIS_CSS}</style>
@@ -2200,7 +2203,19 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
               </button>
               </div>
             ) : null}
-            {localOffer && localPct === null ? (
+            {jarvisDoorsEnabled() && phase === "attempt" && !sureUsed.current ? <Confidence value={sure} onPick={setSure} /> : null}
+            {canHelp && session ? (
+              <HintBar
+                showHint={phase === "explore" && !session.won}
+                hintsUsed={session.hintsUsed}
+                onHint={() => dispatch({ t: "hint" })}
+                onStuck={() => dispatch({ t: phase === "explore" ? "stuck" : "simpler" })}
+                videoOffered={session.videoOffered}
+                ladder={phase === "attempt" ? { used: session.helpUsed ?? 0, total: (session.lesson.steps[session.stepIndex] as { hints?: unknown[] } | undefined)?.hints?.length ?? 0 } : undefined}
+              />
+            ) : null}
+            {/* One slot above the composer: at most one notice at a time, never between the answer choices and the help buttons. */}
+            {notice === "local" ? (
               <div className="jv-notice" role="group" aria-label={copy(say("ui.local.notice.label"))} data-testid="jv-local-notice">
                 <p>{copy(say("ui.local.notice", { mb: DOWNLOAD_MB_ASR }))}</p>
                 <div className="jv-acts">
@@ -2235,7 +2250,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
                 {copy(say("ui.local.progress", { pct: localPct }))}
               </p>
             ) : null}
-            {converseAsk !== null ? (
+            {notice === "converse" ? (
               <div className="jv-notice" role="group" aria-label={copy(say("ui.converse.notice.label"))} data-testid="jv-converse-notice">
                 <p>{copy(say("ui.converse.notice"))}</p>
                 <div className="jv-acts">
@@ -2266,7 +2281,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
                 </div>
               </div>
             ) : null}
-            {liveOffer ? (
+            {notice === "live" ? (
               <div className="jv-notice" role="group" aria-label={copy(say("ui.live.notice.label"))} data-testid="jv-live-notice">
                 <p>{copy(say("ui.live.notice"))}</p>
                 <div className="jv-acts">
@@ -2308,7 +2323,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
                 </div>
               </div>
             ) : null}
-            {neuralOffer && neuralPct === null ? (
+            {notice === "neural" ? (
               <div className="jv-notice" role="group" aria-label={copy(say("ui.neural.notice.label"))} data-testid="jv-neural-notice">
                 <p>{copy(say("ui.neural.notice", { mb: DOWNLOAD_MB }))}</p>
                 <div className="jv-acts">
@@ -2341,7 +2356,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
                 {copy(say("ui.neural.progress", { pct: neuralPct }))}
               </p>
             ) : null}
-            {micNotice ? (
+            {notice === "mic" ? (
               <div className="jv-notice" role="group" aria-label={copy(say("ui.mic.notice.label"))} data-testid="jv-mic-notice">
                 <p>{copy(say("ui.mic.notice"))}</p>
                 <div className="jv-acts">
@@ -2358,17 +2373,6 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
               <p className="jv-prep" role="status" data-testid="jv-prep">
                 {copy(say(prep.ready ? "ui.prep.ready" : "ui.prep.working", { done: prep.done, total: prep.total }))}
               </p>
-            ) : null}
-            {jarvisDoorsEnabled() && phase === "attempt" && !sureUsed.current ? <Confidence value={sure} onPick={setSure} /> : null}
-            {canHelp && session ? (
-              <HintBar
-                showHint={phase === "explore" && !session.won}
-                hintsUsed={session.hintsUsed}
-                onHint={() => dispatch({ t: "hint" })}
-                onStuck={() => dispatch({ t: phase === "explore" ? "stuck" : "simpler" })}
-                videoOffered={session.videoOffered}
-                ladder={phase === "attempt" ? { used: session.helpUsed ?? 0, total: (session.lesson.steps[session.stepIndex] as { hints?: unknown[] } | undefined)?.hints?.length ?? 0 } : undefined}
-              />
             ) : null}
             <BrownieHang emotion={faceEmotion}>
             <Composer
