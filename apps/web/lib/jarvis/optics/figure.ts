@@ -10,6 +10,10 @@ export const FPX = 50; // pixels from the pole / centre to F
 export const MIRROR_POLE_CONCAVE = 90;
 export const MIRROR_POLE_CONVEX = 170;
 export const LENS_X = 210;
+export const LENS_TOP = 78; // y of the lens tips
+export const LENS_BOTTOM = 182;
+export const LENS_HALF = 10; // the widest the drawn lens is on either side of its centre line
+export const LENS_CLEAR = 12; // zone boxes and labels keep this far from the lens centre line (zones then sit 2 px further in)
 export const MAX_IMAGE_H = 112;
 export const DRAG_MIN_CONV = 0.4;
 export const DRAG_MIN_DIV = 0.1;
@@ -67,10 +71,11 @@ function zoneSpans(variant: Variant): Array<[string, number, number]> {
       const p = MIRROR_POLE_CONVEX;
       return [["front", p, 412], ["behindPF", p - FPX, p], ["behindFar", 6, p - FPX]];
     }
+    // the boxes next to the lens stop short of its outline, so the lens never draws over a box or its label
     case "lens_conv":
-      return [["same", 6, LENS_X], ["lensF", LENS_X, LENS_X + FPX], ["F2F", LENS_X + FPX, LENS_X + 2 * FPX], ["beyond2F", LENS_X + 2 * FPX, 412]];
+      return [["same", 6, LENS_X - LENS_CLEAR + 2], ["lensF", LENS_X + LENS_CLEAR - 2, LENS_X + FPX], ["F2F", LENS_X + FPX, LENS_X + 2 * FPX], ["beyond2F", LENS_X + 2 * FPX, 412]];
     case "lens_div":
-      return [["farSide", LENS_X, 412], ["nearLens", LENS_X - FPX, LENS_X], ["beyondF", 6, LENS_X - FPX]];
+      return [["farSide", LENS_X + LENS_CLEAR - 2, 412], ["nearLens", LENS_X - FPX, LENS_X - LENS_CLEAR + 2], ["beyondF", 6, LENS_X - FPX]];
   }
 }
 
@@ -128,7 +133,9 @@ export function renderOptics(device: Device, spec: FigureSpec, state: FigureStat
     const c = hide ? { cue: hide } : {};
     shapes.push({ t: "circle", id: `pt_${id}`, cx: x, cy: AX, r: 2.8, style: "point", ...c });
     const lx = id === "P" && device === "mirror" ? x + (conv ? 9 : -9) : x; // keep the P mark clear of the mirror line
-    shapes.push({ t: "text", id: `lbl_${id}`, x: lx, y: AX - 9, text: say(key), style: "label", anchor: "middle", ...c });
+    // the lens centre mark "O" would sit on the lens outline, so it is written just above the lens tip instead
+    const ly = id === "O" && device === "lens" ? LENS_TOP - 6 : AX - 9;
+    shapes.push({ t: "text", id: `lbl_${id}`, x: lx, y: ly, text: say(key), style: "label", anchor: "middle", ...c });
   }
 
   // object

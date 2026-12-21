@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { copy } from "@/lib/jarvis/copy";
+import { fitLabel } from "@/lib/jarvis/figures/fit";
 import { keyValue, valueAtX, type DragMap } from "@/lib/jarvis/ui/drag";
 import type { DragSpec, FigureView, Shape } from "@/lib/jarvis/types";
 
@@ -103,6 +104,23 @@ function ShapeEl({ s }: { s: Shape }) {
         </g>
       );
   }
+}
+
+/** A zone's short label, split over two lines and shrunk a little when it would be wider than its box (never cut, never over the edge). */
+function ZoneText({ z, text }: { z: { x: number; y: number; w: number; h: number }; text: string }) {
+  const fit = fitLabel(text, z.w);
+  const lh = fit.size * 1.15;
+  const first = z.y + z.h / 2 - ((fit.lines.length - 1) * lh) / 2 + fit.size * 0.35;
+  const cx = z.x + z.w / 2;
+  return (
+    <text x={cx} y={first} textAnchor="middle" style={{ fontSize: fit.size }}>
+      {fit.lines.map((line, i) => (
+        <tspan key={i} x={cx} dy={i === 0 ? 0 : lh}>
+          {line}
+        </tspan>
+      ))}
+    </text>
+  );
 }
 
 /** An invisible, generous tap target over one shape, used only while tap-to-ask is on. Lines get a thick clear stroke; the rest a padded box. */
@@ -275,9 +293,7 @@ export default function FigureCanvas({ view, cues, zonesLive, onZone, drag, band
               onKeyDown={zoneKey(z.id)}
             >
               <rect className="jv-s-zone" x={z.x} y={z.y} width={z.w} height={z.h} rx={6} />
-              <text x={z.x + z.w / 2} y={z.y + z.h / 2 + 4} textAnchor="middle">
-                {copy(z.short ?? z.label)}
-              </text>
+              <ZoneText z={z} text={copy(z.short ?? z.label)} />
             </g>
           ))
         : null}
