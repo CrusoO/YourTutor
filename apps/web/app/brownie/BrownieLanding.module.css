@@ -75,6 +75,8 @@
   display: flex;
   align-items: center;
   gap: 14px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .languageBlock {
@@ -131,6 +133,13 @@
   white-space: nowrap;
 }
 
+.signInLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px; /* a 44 px hit area; the text keeps its size */
+  padding-inline: 4px;
+}
+
 .signInLink:hover {
   color: var(--brownie-blue);
 }
@@ -146,7 +155,7 @@
 
 .languageOption {
   width: auto;
-  min-height: 38px;
+  min-height: 44px;
   border: 0;
   border-radius: var(--radius-pill);
   background: transparent;
@@ -1375,7 +1384,8 @@
 @media (max-width: 700px) {
   .heroTop {
     align-items: flex-start;
-    gap: 12px;
+    flex-wrap: wrap; /* at 320 px the controls drop under the brand rather than leaving the screen */
+    gap: 4px 12px;
   }
 
   .heroTopRight {
@@ -1412,7 +1422,7 @@
     white-space: normal; /* 12 px floor: wrap rather than push the language switch off the screen */
   }
   .languageOption {
-    min-height: 36px;
+    min-height: 44px;
     padding-inline: 9px;
     font-size: 12.5px;
   }
@@ -1584,6 +1594,9 @@
 }
 
 .footerLinks a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px; /* tap target */
   color: inherit;
   text-decoration: underline;
   text-underline-offset: 3px;
