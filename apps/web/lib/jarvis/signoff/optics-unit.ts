@@ -114,8 +114,9 @@ function says(x: unknown, out: Say[] = []): Say[] {
   return out;
 }
 
-export function opticsUnitLines(): UnitLine[] {
-  const table = copyTables();
+export function opticsUnitLines(tbl?: Record<string, string>): UnitLine[] {
+  // `tbl` is another language's table of the same keys; the lines (and their order and review boxes) are always those of the English.
+  const table = tbl ?? copyTables();
   const lines: UnitLine[] = [];
   const reviewed = new Set<string>(); // a wording is boxed for review once; later uses of it (other numbers) are shown for context
   const seen = new Set<string>();
@@ -126,7 +127,7 @@ export function opticsUnitLines(): UnitLine[] {
     return t;
   };
 
-  for (const [id, m] of Object.entries(OPTICS_MISCONCEPTIONS)) add(G_MIS, `mis.${id}`, copy(m.say));
+  for (const [id, m] of Object.entries(OPTICS_MISCONCEPTIONS)) add(G_MIS, `mis.${id}`, copy(m.say, tbl));
 
   // each device lists its own choices; a wording already boxed on another device is shown for context only
   const choice = (kind: "zone" | "ray", variant: string, id: string) => {
@@ -155,8 +156,8 @@ export function opticsUnitLines(): UnitLine[] {
     let i = 0;
     for (const [part, value] of parts) {
       for (const s of says(value)) {
-        const words = copy(s);
-        const sig = `${s.key}\u0001${words}`;
+        const sig = `${s.key}\u0001${copy(s)}`; // told apart by the English, so every language has the same lines
+        const words = copy(s, tbl);
         if (seen.has(sig)) continue;
         seen.add(sig);
         i += 1;
@@ -170,7 +171,7 @@ export function opticsUnitLines(): UnitLine[] {
 
   for (const key of OPTICS_FIGURE_KEYS) add(G_FIGURE, `fig.${key}`, need(key));
   for (const key of OPTICS_FIXED_KEYS) add(G_FIXED, `fixed.${key}`, need(key));
-  for (const [id, s] of Object.entries(OPTICS_SKILLS)) add(G_SKILL, `skill.${id}`, copy(s), true);
+  for (const [id, s] of Object.entries(OPTICS_SKILLS)) add(G_SKILL, `skill.${id}`, copy(s, tbl), true);
   return lines;
 }
 
