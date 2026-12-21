@@ -38,8 +38,8 @@ export const EQ_GAPS: Record<string, Gap> = {
   },
   "eq-sign-not-flipped": {
     id: "eq-sign-not-flipped",
-    name: "moving a term across the equals sign",
-    fix: "When a term crosses the equals sign, it changes sign: plus becomes minus, and minus becomes plus. It is the same as doing the opposite to both sides.",
+    name: "undoing a term on both sides",
+    fix: "To get a term off one side, do the opposite to both sides. If the term is added, take it away from both sides. If it is taken away, add it to both sides. Do it to both sides, so the equation stays balanced.",
   },
   "eq-bracket-partial": {
     id: "eq-bracket-partial",
@@ -102,7 +102,7 @@ export const LEVEL_QUESTIONS: LevelQuestion[] = [
     id: "eq3",
     eq: "5x - 3 = 2x + 9",
     ask: "5x - 3 = 2x + 9. What is x?",
-    right: "Yes. Move the 2x across to get 3x - 3 = 9, then 3x = 12, so x = 4.",
+    right: "Yes. Take 2x away from both sides to get 3x - 3 = 9, then add 3 to both sides to get 3x = 12, so x = 4.",
     practice: "Solve 7x - 4 = 3x + 12",
     options: [
       { id: "a", text: "4" },

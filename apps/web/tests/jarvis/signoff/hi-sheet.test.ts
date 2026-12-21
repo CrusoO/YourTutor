@@ -40,7 +40,7 @@ describe("the Hindi review sheet", () => {
    Answer: ______________________________________________
 4. **Sentence-end mark.** The draft uses the Hindi full stop (।) after sentences, and keeps the letter x and numbers as written. Is that right for your classes?
    Answer: ______________________________________________
-5. **The English itself.** Two lines (the slip about "moving a term across the equals sign" and the worked answer for 5x - 3 = 2x + 9) teach moving a term across, which the project's own wording rule says not to teach (it prefers "do the same to both sides"). They are translated faithfully here. Please say if you would rather they were reworded in both languages.
+5. **Anything else.** Is there a line, a word or a way of teaching that you would change, or something a student would need that is missing?
    Answer: ______________________________________________
 
 ## How to review (about ${Math.round(boxes / 2.5)} minutes: ${boxes} lines to check)

@@ -59,7 +59,7 @@ describe("the equation level check", () => {
     const user = await openLevel();
     await pick(user, "7");
     await pick(user, "2"); // moved -3 across without flipping it
-    expect(thread()).toHaveTextContent("When a term crosses the equals sign, it changes sign");
+    expect(thread()).toHaveTextContent("To get a term off one side, do the opposite to both sides");
     expect(thread()).toHaveTextContent("Two-step equations are solid");
     expect(thread()).toHaveTextContent("made a note of this on your device");
     expect(notes().map((n) => n.gap)).toEqual(["eq-sign-not-flipped"]);
