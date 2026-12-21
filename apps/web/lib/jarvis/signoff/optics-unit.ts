@@ -173,3 +173,8 @@ export function opticsUnitLines(): UnitLine[] {
   for (const [id, s] of Object.entries(OPTICS_SKILLS)) add(G_SKILL, `skill.${id}`, copy(s), true);
   return lines;
 }
+
+/** Whether a lesson is one of the mirror or lens lessons a teacher reviewed. */
+export function opticsUnitOf(lesson: { family: string }): string | null {
+  return lesson.family === "mirror" || lesson.family === "lens" ? OPTICS_UNIT_ID : null;
+}

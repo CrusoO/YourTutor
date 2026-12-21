@@ -1,5 +1,9 @@
 import manifestJson from "./manifest.json";
-import { fingerprint, stampOf, unitLines, type UnitLine } from "./unit";
+import { OPTICS_UNIT_ID, opticsUnitLines } from "./optics-unit";
+import { UNIT_ID, fingerprint, stampOf, unitLines, type UnitLine } from "./unit";
+
+/** The lines of each unit that can carry a sign-off, built fresh so a changed line changes the stamp. */
+const UNITS: Record<string, () => UnitLine[]> = { [UNIT_ID]: unitLines, [OPTICS_UNIT_ID]: opticsUnitLines };
 
 /** A real teacher's sign-off for one unit: the stamp of the lines they reviewed, who they are, and when. Added by hand, only after a review. */
 export interface Signoff {
@@ -33,10 +37,13 @@ export function wellFormed(entry: unknown): Signoff | null {
 export async function verifySignoff(
   unit: string,
   manifest: Manifest = manifestJson as Manifest,
-  lines: readonly UnitLine[] = unitLines(),
+  lines?: readonly UnitLine[],
 ): Promise<Signoff | null> {
   const entry = wellFormed(manifest[unit]);
   if (!entry) return null;
+  const build = UNITS[unit];
+  if (!lines && !build) return null; // a unit with no known lines can never be verified
+  lines ??= build();
   const hex = await fingerprint(lines);
   return hex !== null && stampOf(hex) === entry.stamp ? entry : null;
 }
