@@ -140,6 +140,23 @@ function StreamLine({ text, on, speaking, testId, terms }: { text: string; on: b
   );
 }
 
+/** "You chose: Between F and 2F" as a label and a success chip. The words are the same, so a screen reader hears the same line. */
+function EchoChip({ text }: { text: string }) {
+  const at = text.indexOf(": ");
+  return (
+    <p className="jv-echo jv-pop" data-testid="jv-echo">
+      {at > 0 ? (
+        <>
+          {text.slice(0, at + 2)}
+          <span className="jv-chip-ok">{text.slice(at + 2)}</span>
+        </>
+      ) : (
+        text
+      )}
+    </p>
+  );
+}
+
 export function Thread({ msgs, thinking, emotion = "neutral", stream, terms }: { msgs: Msg[]; thinking: string | null; emotion?: Emotion; stream?: { on: boolean; speaking: boolean }; terms?: Term[] }) {
   const scroller = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState(0); // how far down the history is scrolled, 0 to 1, for the small indicator
@@ -208,9 +225,7 @@ export function Thread({ msgs, thinking, emotion = "neutral", stream, terms }: {
       {turns.map((turn, ti) => {
         if (turn.kind === "echo") {
           return (
-            <p key={turn.m.id} className="jv-echo jv-pop" data-testid="jv-echo">
-              {turn.m.text}
-            </p>
+            <EchoChip key={turn.m.id} text={turn.m.text} />
           );
         }
         if (turn.kind === "you") {

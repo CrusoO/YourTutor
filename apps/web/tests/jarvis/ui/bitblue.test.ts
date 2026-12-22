@@ -20,9 +20,15 @@ describe("tutor screen look", () => {
     expect(BITBLUE_CSS).not.toContain("data-theme");
   });
 
-  it("uses the shared fonts: no pixel face and no second text family", () => {
-    expect(BITBLUE_CSS).not.toMatch(/Silkscreen|Space Grotesk|Space Mono/);
-    expect(BITBLUE_CSS).toContain("var(--ff-heading)");
+  it("uses the shared fonts: one text family, the serif face for the page title only, no pixel face, no mono, no capitals labels", () => {
+    expect(BITBLUE_CSS).not.toMatch(/Silkscreen|Space Grotesk|Space Mono|monospace|--ff-label|--ff-display/);
+    expect(BITBLUE_CSS).toContain("var(--ff-body)");
+    expect(BITBLUE_CSS.match(/var\(--ff-serif\)/g)).toHaveLength(1); // the page title, nothing else
+    expect(JARVIS_CSS).not.toMatch(/text-transform:uppercase/);
+  });
+
+  it("has none of the old leftovers: bevels, the dotted ground, the rainbow quick-reply colours", () => {
+    expect(BITBLUE_CSS).not.toMatch(/--bb-bevel|--bb-dot|--bb-chip|radial-gradient/);
   });
 
   it("has no hard offset shadows", () => {

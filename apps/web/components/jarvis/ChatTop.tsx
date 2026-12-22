@@ -1,40 +1,59 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { copy } from "@/lib/jarvis/copy";
 
-/** The title with its last word set in the accent italic ("Why does a bulb glow?" -> "glow?"), the way the tutor screen is drawn. */
-function Title({ text }: { text: string }) {
-  const at = text.lastIndexOf(" ");
-  if (at < 1) return <>{text}</>;
-  return (
-    <>
-      {text.slice(0, at + 1)}
-      <em>{text.slice(at + 1)}</em>
-    </>
-  );
-}
-
 /**
- * The top of the conversation: the subject tags in small capitals, the title of what is being learned, and an honest "not yet checked"
- * badge when the picture has not been reviewed. (Practice and Progress live in the rail; they are not built on this screen yet.)
+ * The header of the conversation: the page title in the serif face (the only big title on the screen), the lesson steps as chips
+ * beneath it, and on the right the "Your way" bar, the status and the More menu. The steps live here, in the header, never over the
+ * thread. A 3D topic adds its own small heading and subject tags under the title, and an honest "not yet checked" badge when the
+ * picture has not been reviewed.
+ *
+ * On a phone the visible title is the short "Ask" (the full name is still what a screen reader hears).
  */
-export default function ChatTop({ title, tags, unchecked, status, subtitle }: { title: string; tags: string[]; unchecked: boolean; status: string; subtitle?: string }) {
+export default function ChatTop({
+  topic,
+  tags,
+  unchecked,
+  status,
+  track,
+  way,
+  menu,
+  demo,
+}: {
+  topic?: string;
+  tags: string[];
+  unchecked: boolean;
+  status: string;
+  track?: ReactNode;
+  way?: ReactNode;
+  menu?: ReactNode;
+  demo?: ReactNode;
+}) {
   return (
-    <div className="jv-top" data-testid="jv-top">
-      <div className="jv-ttl">
-        <div className="jv-ttl-main">
-          {tags.length ? (
-            <p className="jv-tags">
-              {tags.map((t) => (
-                <span key={t} className="jv-tag">{t}</span>
-              ))}
-            </p>
-          ) : null}
-          <h2>
-            <Title text={title} />
-          </h2>
-          {!tags.length && subtitle ? <p className="jv-sub">{subtitle}</p> : null}
-        </div>
+    <header className="jv-top" data-testid="jv-top">
+      {demo}
+      <div className="jv-top-main">
+        <h1 className="jv-title">
+          <span className="jv-sr">{copy({ key: "ui.title" })}</span>
+          <span className="jv-t-long" aria-hidden="true">{copy({ key: "ui.title" })}</span>
+          <span className="jv-t-short" aria-hidden="true">{copy({ key: "ui.title.short" })}</span>
+        </h1>
+        {track}
+        {topic ? (
+          <div className="jv-topic">
+            {tags.length ? (
+              <p className="jv-tags">
+                {tags.map((t) => (
+                  <span key={t} className="jv-tag">{t}</span>
+                ))}
+              </p>
+            ) : null}
+            <h2>{topic}</h2>
+          </div>
+        ) : null}
+      </div>
+      <div className="jv-top-side">
         {unchecked ? (
           <span className="jv-status warn" data-testid="jv-unchecked">
             <i aria-hidden="true" />
@@ -46,7 +65,9 @@ export default function ChatTop({ title, tags, unchecked, status, subtitle }: { 
             {status}
           </span>
         )}
+        {way}
+        {menu}
       </div>
-    </div>
+    </header>
   );
 }

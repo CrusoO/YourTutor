@@ -70,6 +70,8 @@ import Composer, { type ComposerMode } from "./Composer";
 import FigureCanvas from "./FigureCanvas";
 import Scene3D from "./Scene3D";
 import HeaderMenu from "./HeaderMenu";
+import YourWay from "./YourWay";
+import PhoneNav from "./PhoneNav";
 import HintBar from "./HintBar";
 import LearnerPanel from "./LearnerPanel";
 import WordsPanel from "./WordsPanel";
@@ -143,6 +145,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
   const [listening, setListening] = useState(false);
   // Brownie's face: a short mood after something happens, and sleepy when nothing has happened for a while
   const [mood, setMood] = useState<Mood | null>(null);
+  const [slow, setSlow] = useState(false); // "Slower" in Your way: read after mount, kept on this device
   const [idle, setIdle] = useState(false);
   const moodTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   function flash(m: Mood) {
@@ -267,7 +270,9 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
     setConverseYes(readChoice(CONVERSE_KEY) === true);
     setMicLang(readChoice(MIC_LANG_KEY) === true ? "hi" : currentLocale() === "hi" && readChoice(MIC_LANG_KEY) === null ? "hi" : "en");
     speaker.allowBrowserVoice(process.env.NEXT_PUBLIC_BROWSER_VOICE === "1");
-    speaker.setRate(readFlag(PACE_KEY, false) ? SLOW_RATE : 1); // a learner who asked for slower still gets it next time
+    const wantsSlow = readFlag(PACE_KEY, false);
+    setSlow(wantsSlow);
+    speaker.setRate(wantsSlow ? SLOW_RATE : 1); // a learner who asked for slower still gets it next time
     const canSpeak = jarvisVoiceEnabled() && speaker.available;
     setVoiceReady(canSpeak);
     setStreamOk(streamingOk());
@@ -1266,6 +1271,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
         return push({ who: "brownie", text: copy(say(cmd.on ? "ui.cmd.voice.on" : "ui.cmd.voice.off")) });
       case "pace":
         writeFlag(PACE_KEY, cmd.slow);
+        setSlow(cmd.slow);
         speaker.setRate(cmd.slow ? SLOW_RATE : 1);
         return said(say(cmd.slow ? "ui.cmd.pace.slow" : "ui.cmd.pace.normal"));
       case "stage":
@@ -1695,6 +1701,12 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
     if (last) speaker.say(last.text); // this tap is the gesture browsers need
   }
 
+  function setPace(nextSlow: boolean) {
+    writeFlag(PACE_KEY, nextSlow);
+    setSlow(nextSlow);
+    speaker.setRate(nextSlow ? SLOW_RATE : 1);
+  }
+
   function toggleOn(next: boolean) {
     setOn(next);
     writeFlag(TUTOR_ON_KEY, next);
@@ -1944,22 +1956,27 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [quickKey, mode, stage.k, on]);
 
+  const demoBanner = jarvisDemoEnabled() ? <p className="jv-demo" data-testid="jv-demo">{copy(say("ui.demo.banner"))}</p> : null;
+  const moreMenu = (
+    <HeaderMenu
+      tutorOn={on}
+      onTutor={toggleOn}
+      onNew={reset}
+      words={lesson ? { on: showWords } : null}
+      onWords={setShowWords}
+      learner={{ on: showLearner }}
+      onLearner={setShowLearner}
+    />
+  );
+  // With the tutor switched off the page shows this small header; with it on, the header is the top of the conversation (ChatTop).
   const head = (
     <header className="jv-head">
       <div>
         <h1>{copy(say("ui.title"))}</h1>
         <p className="jv-sr">{copy(say("ui.subtitle"))}</p>
       </div>
-      {jarvisDemoEnabled() ? <p className="jv-demo" data-testid="jv-demo">{copy(say("ui.demo.banner"))}</p> : null}
-      <HeaderMenu
-        tutorOn={on}
-        onTutor={toggleOn}
-        onNew={reset}
-        words={lesson ? { on: showWords } : null}
-        onWords={setShowWords}
-        learner={{ on: showLearner }}
-        onLearner={setShowLearner}
-      />
+      {demoBanner}
+      {moreMenu}
     </header>
   );
 
@@ -2064,28 +2081,19 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
     <main className="jv">
       <style>{JARVIS_CSS}</style>
       <Rail onNew={reset} />
-      {head}
       <div className={`jv-layout${showStage ? " jv-has-vis" : ""}`}>
+        <ChatTop
+          topic={scene3d ? copy(scene3d.title) : undefined}
+          tags={scene3d ? [scene3d.subject, "3d-lesson"] : []}
+          unchecked={scene3d?.provenance === "unreviewed"}
+          status={copy({ key: statusKey(faceEmotion) })}
+          track={stage.k === "lesson" && lesson && session ? <ProgressTrack lesson={lesson} phase={session.phase} /> : null}
+          way={<YourWay voice={voiceReady ? { on: voice, onToggle: () => setVoiceReplies(!voice) } : null} slow={voiceReady ? { on: slow, onToggle: () => setPace(!slow) } : null} />}
+          menu={moreMenu}
+          demo={demoBanner}
+        />
         {showStage ? (
           <div className={`jv-vis${picHidden ? " is-hidden" : ""}${phase === "explore" ? " jv-pin" : ""}`}>
-            <div className="jv-askbar">
-              <button type="button" className="jv-picbtn" aria-expanded={!picHidden} aria-controls="jv-board" onClick={() => setPicHidden(!picHidden)}>
-                {copy(say(picHidden ? "ui.pic.show" : "ui.pic.hide"))}
-              </button>
-              {!picHidden && hasVis ? (
-                <button
-                  type="button"
-                  className={`jv-picbtn${askPic ? " on" : ""}`}
-                  aria-pressed={askPic}
-                  onClick={() => {
-                    setAskPic(!askPic);
-                    setPickedPart(null);
-                  }}
-                >
-                  {copy(say(askPic ? "ui.ask.picture.stop" : "ui.ask.picture"))}
-                </button>
-              ) : null}
-            </div>
             <div id="jv-board" className="jv-board">
               <div className="jv-board-bar">
                 <span className="jv-board-name">
@@ -2093,12 +2101,13 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
                 </span>
                 {stageMode === "picture" && scene3d ? <span className="jv-board-live">{copy(say("ui.board.live"))}</span> : null}
                 <StageModes mode={stageMode} onChange={setStageMode} picture={hasVis} />
-                <button type="button" className="jv-win-btn" onClick={() => { setPicHidden(true); setBoardOpen(false); }} aria-label={copy(say("ui.stage.close"))} title={copy(say("ui.stage.close"))}>
+                <button type="button" className="jv-win-btn" onClick={() => { setPicHidden(true); setBoardOpen(false); }} aria-expanded={true} aria-controls="jv-board" aria-label={copy(say(hasStage && lesson && session ? "ui.pic.hide" : "ui.stage.close"))} title={copy(say(hasStage && lesson && session ? "ui.pic.hide" : "ui.stage.close"))}>
                   <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
                     <path d="M2 2l8 8M10 2l-8 8" />
                   </svg>
                 </button>
               </div>
+              <div id="jv-board-panel" role="tabpanel" aria-labelledby={`jv-tab-${stageMode}`} className="jv-tabpanel">
               {stageMode === "picture" && figure ? (
                 <>
               <div className="jv-stage">
@@ -2142,18 +2151,31 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
               ) : (
                 <VideoStage src={videoSrc} />
               )}
+              </div>
+            </div>
+            <div className="jv-askbar">
+              {picHidden ? (
+                <button type="button" className="jv-picbtn" aria-expanded={false} aria-controls="jv-board" onClick={() => setPicHidden(false)}>
+                  {copy(say("ui.pic.show"))}
+                </button>
+              ) : null}
+              {!picHidden && hasVis ? (
+                <button
+                  type="button"
+                  className={`jv-picbtn${askPic ? " on" : ""}`}
+                  aria-pressed={askPic}
+                  onClick={() => {
+                    setAskPic(!askPic);
+                    setPickedPart(null);
+                  }}
+                >
+                  {copy(say(askPic ? "ui.ask.picture.stop" : "ui.ask.picture"))}
+                </button>
+              ) : null}
             </div>
           </div>
         ) : null}
         <section className={`jv-chat${stage.k === "welcome" && msgs.length === 1 ? " welcome" : ""}`} aria-label={copy(say("ui.lesson.region"))}>
-          <ChatTop
-            title={scene3d ? copy(scene3d.title) : copy(say("ui.title"))}
-            tags={scene3d ? [scene3d.subject, "3d-lesson"] : []}
-            unchecked={scene3d?.provenance === "unreviewed"}
-            status={copy({ key: statusKey(faceEmotion) })}
-            subtitle={copy({ key: "ui.top.sub" })}
-          />
-          {stage.k === "lesson" && lesson && session ? <ProgressTrack lesson={lesson} phase={session.phase} /> : null}
           {deps.intro && !introDone ? (
             <div className="jv-introbar">
               {introTap ? <span className="jv-introtap">{copy(say("ui.intro.tap"))}</span> : <span />}
@@ -2392,6 +2414,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
           </div>
         </section>
       </div>
+      <PhoneNav onNew={reset} />
       <div className="jv-panels">
         {lesson && showWords ? <WordsPanel solution={lesson.solution} /> : null}
         {learner && showLearner ? (

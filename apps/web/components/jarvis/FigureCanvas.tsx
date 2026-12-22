@@ -244,7 +244,7 @@ export default function FigureCanvas({ view, cues, zonesLive, onZone, drag, band
     <svg
       ref={svgRef}
       viewBox={`0 0 ${view.viewBox.w} ${view.viewBox.h}`}
-      role="img"
+      role="group" // a group, not an image: it holds focusable parts (zones, the draggable handle), which an img may not
       aria-label={copy(view.alt)}
       data-testid="jv-figure"
       className={drag?.live ? "jv-playing" : undefined}

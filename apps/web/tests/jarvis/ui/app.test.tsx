@@ -594,10 +594,10 @@ describe("the stage's board", () => {
     render(<JarvisApp deps={fakeDeps()} />);
     await typeAndSend(user, "x");
     await yes(user);
-    await user.click(await screen.findByRole("button", { name: "Board" }));
+    await user.click(await screen.findByRole("tab", { name: "Board" }));
     expect(screen.getByTestId("jv-whiteboard")).toBeInTheDocument();
     expect(screen.queryByTestId("jv-wb-notes")).toBeNull(); // the guess comes first: no steps, no answer
-    await user.click(screen.getByRole("button", { name: "Picture" }));
+    await user.click(screen.getByRole("tab", { name: "Picture" }));
     expect(screen.queryByTestId("jv-whiteboard")).toBeNull();
   });
 });

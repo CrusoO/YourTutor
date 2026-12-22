@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { clearStudent, hasStudentToken } from "@/lib/api";
-import { toggleTheme } from "@/lib/comfort";
+import { useComfort, type ThemeChoice } from "@/lib/comfort";
 import { copy } from "@/lib/jarvis/copy";
 
 const stroke = { fill: "none", stroke: "currentColor", strokeWidth: 1.7, strokeLinecap: "round", strokeLinejoin: "round" } as const;
@@ -13,6 +13,71 @@ function Icon({ children }: { children: React.ReactNode }) {
     <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" {...stroke}>
       {children}
     </svg>
+  );
+}
+
+const THEMES: Array<[ThemeChoice, string]> = [
+  ["light", "ui.rail.theme.light"],
+  ["dark", "ui.rail.theme.dark"],
+  ["auto", "ui.rail.theme.auto"],
+];
+
+/** The theme switch: one round button that opens a small menu of Light, Dark and Match my device (the same setting as Comfort in Settings). */
+function ThemeMenu() {
+  const [comfort, update] = useComfort();
+  const [open, setOpen] = useState(false);
+  const wrap = useRef<HTMLDivElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    wrap.current?.querySelector<HTMLElement>('[role="menuitemradio"][aria-checked="true"]')?.focus();
+    const away = (e: Event) => {
+      if (wrap.current && !wrap.current.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener("pointerdown", away);
+    return () => document.removeEventListener("pointerdown", away);
+  }, [open]);
+  const onKey = (e: React.KeyboardEvent) => {
+    if (e.key === "Escape" && open) {
+      setOpen(false);
+      button.current?.focus();
+      return;
+    }
+    if (!open || (e.key !== "ArrowDown" && e.key !== "ArrowUp")) return;
+    e.preventDefault();
+    const items = [...(wrap.current?.querySelectorAll<HTMLElement>('[role="menuitemradio"]') ?? [])];
+    const at = items.indexOf(document.activeElement as HTMLElement);
+    items[(at + (e.key === "ArrowDown" ? 1 : items.length - 1)) % items.length]?.focus();
+  };
+  return (
+    <div className="jv-rail-menu" ref={wrap} onKeyDown={onKey}>
+      <button ref={button} type="button" className="jv-rail-btn" aria-haspopup="menu" aria-expanded={open} aria-label={copy({ key: "ui.rail.theme.menu" })} title={copy({ key: "ui.rail.theme" })} onClick={() => setOpen(!open)} data-testid="jv-rail-theme">
+        <Icon>
+          <circle cx="12" cy="12" r="8" />
+          <path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor" />
+        </Icon>
+      </button>
+      {open ? (
+        <div className="jv-rail-pop" role="menu" aria-label={copy({ key: "ui.rail.theme.menu" })}>
+          {THEMES.map(([id, key]) => (
+            <button
+              key={id}
+              type="button"
+              role="menuitemradio"
+              aria-checked={comfort.theme === id}
+              onClick={() => {
+                update({ theme: id });
+                setOpen(false);
+                button.current?.focus();
+              }}
+            >
+              {copy({ key })}
+              {comfort.theme === id ? <span aria-hidden="true">✓</span> : null}
+            </button>
+          ))}
+        </div>
+      ) : null}
+    </div>
   );
 }
 
@@ -67,12 +132,7 @@ export default function Rail({ onNew }: { onNew: () => void }) {
         </>,
       )}
       <span className="jv-rail-fill" />
-      <button type="button" className="jv-rail-btn" onClick={toggleTheme} aria-label={copy({ key: "ui.rail.theme" })} title={copy({ key: "ui.rail.theme" })}>
-        <Icon>
-          <circle cx="12" cy="12" r="4" />
-          <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
-        </Icon>
-      </button>
+      <ThemeMenu />
       {signedIn ? (
         <button
           type="button"

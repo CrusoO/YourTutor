@@ -8,15 +8,34 @@ afterEach(cleanup);
 
 /** The stage's three parts: the switch, the whiteboard and the video. */
 describe("the stage switch", () => {
-  it("shows which of picture, board and video is on, and changes it when pressed", () => {
+  it("shows which of picture, board and video is on, and changes it when pressed (a tablist now, so aria-selected, not aria-pressed)", () => {
     const onChange = vi.fn();
     render(<StageModes mode="board" onChange={onChange} />);
-    expect(screen.getByRole("button", { name: "Board" }).getAttribute("aria-pressed")).toBe("true");
-    expect(screen.getByRole("button", { name: "Picture" }).getAttribute("aria-pressed")).toBe("false");
-    fireEvent.click(screen.getByRole("button", { name: "Video" }));
+    expect(screen.getByRole("tablist", { name: "What to show" })).toBeDefined();
+    expect(screen.getByRole("tab", { name: "Board" }).getAttribute("aria-selected")).toBe("true");
+    expect(screen.getByRole("tab", { name: "Picture" }).getAttribute("aria-selected")).toBe("false");
+    fireEvent.click(screen.getByRole("tab", { name: "Video" }));
     expect(onChange).toHaveBeenCalledWith("video");
-    fireEvent.click(screen.getByRole("button", { name: "Picture" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Picture" }));
     expect(onChange).toHaveBeenLastCalledWith("picture");
+  });
+
+  it("keeps one tab in the tab order and moves with the arrow keys", () => {
+    const onChange = vi.fn();
+    render(<StageModes mode="picture" onChange={onChange} />);
+    const tabs = screen.getAllByRole("tab");
+    expect(tabs.map((t) => t.getAttribute("tabindex"))).toEqual(["0", "-1", "-1"]);
+    fireEvent.keyDown(tabs[0]!, { key: "ArrowRight" });
+    expect(onChange).toHaveBeenLastCalledWith("board");
+    fireEvent.keyDown(tabs[0]!, { key: "ArrowLeft" });
+    expect(onChange).toHaveBeenLastCalledWith("video"); // wraps round
+    fireEvent.keyDown(tabs[0]!, { key: "End" });
+    expect(onChange).toHaveBeenLastCalledWith("video");
+  });
+
+  it("leaves the picture tab out when there is no picture", () => {
+    render(<StageModes mode="board" onChange={() => {}} picture={false} />);
+    expect(screen.getAllByRole("tab").map((t) => t.textContent)).toEqual(["Board", "Video"]);
   });
 });
 
@@ -53,6 +72,43 @@ describe("the whiteboard's worked steps", () => {
     expect(screen.queryByTestId("jv-wb-notes")).toBeNull();
     expect(screen.getByText(/Draw or write here/)).toBeDefined();
   });
+});
+
+describe("the video's three states", () => {
+  it("EMPTY: a 16:9 frame with a heading and one line of help, controls switched off", () => {
+    const { container } = render(<VideoStage src={null} />);
+    expect(screen.getByRole("heading", { level: 2, name: "No video for this topic yet" })).toBeDefined();
+    expect(container.querySelector(".jv-video-empty > span:last-child")?.textContent).toBe("When one is ready for this topic, it plays here.");
+    expect(container.querySelector(".jv-video-frame")).not.toBeNull();
+    expect(container.querySelector("video, iframe")).toBeNull();
+    expect(screen.queryByRole("status")).toBeNull();
+  });
+
+  it("LOADING: says it is getting the video ready, as a status, with the controls still off", () => {
+    const { container } = render(<VideoStage src={null} loading />);
+    expect(screen.getByRole("status")).toHaveTextContent("Getting the video ready");
+    expect(screen.queryByText("No video for this topic yet")).toBeNull();
+    expect(container.querySelector(".jv-video-frame")).not.toBeNull();
+    expect((screen.getByRole("button", { name: "Play" }) as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it("PLAYING (test-only prop): a sandboxed iframe fills the same 16:9 frame, and the player bar is not drawn for it", () => {
+    const { container } = render(<VideoStage src={null} embed={{ src: "/story/atom/index.html", title: "Atoms, the story" }} />);
+    const frame = container.querySelector(".jv-video-frame");
+    const iframe = frame?.querySelector("iframe");
+    expect(iframe?.getAttribute("src")).toBe("/story/atom/index.html");
+    expect(iframe?.getAttribute("sandbox")).toBe("allow-scripts allow-same-origin");
+    expect(iframe?.getAttribute("title")).toBe("Atoms, the story");
+    expect(screen.queryByText("No video for this topic yet")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Play" })).toBeNull();
+  });
+
+  it("PLAYING with a video file keeps working: a video element in the same frame, controls on", () => {
+    const { container } = render(<VideoStage src="/v/atom.mp4" />);
+    expect(container.querySelector(".jv-video-frame video")?.getAttribute("src")).toBe("/v/atom.mp4");
+    expect((screen.getByRole("button", { name: "Play" }) as HTMLButtonElement).disabled).toBe(false);
+  });
+
 });
 
 describe("the video", () => {

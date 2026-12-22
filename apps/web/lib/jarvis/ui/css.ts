@@ -62,7 +62,7 @@ export const JARVIS_CSS = `
 :root[data-motion="reduce"] .jv-appear{animation:none}
 .jv details{border:1px solid var(--c-line);border-radius:var(--r-2);background:var(--c-surface);padding:10px 14px}
 .jv summary{cursor:pointer;font-weight:700;min-height:32px;color:var(--c-accent)}
-.jv details h3{font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--c-muted);margin:12px 0 4px}
+.jv details h3{font-size:.85rem;font-weight:600;color:var(--c-muted);margin:12px 0 4px}
 .jv details ol,.jv details ul{margin:0;padding-left:20px;overflow-wrap:anywhere}
 .jv details{min-width:0;overflow-wrap:anywhere}
 .jv details p{margin:6px 0}
@@ -96,7 +96,7 @@ export const JARVIS_CSS = `
 .jv-echo{align-self:flex-end;margin:0 6px;font-size:.82rem;color:var(--c-muted)}
 .jv-hero{position:relative;margin-top:108px;min-width:0}
 .jv-card2{position:relative;z-index:1;background:var(--c-surface);border:1px solid var(--c-line);border-radius:var(--r-4);padding:20px 22px 22px;box-shadow:var(--shadow-card)}
-.jv-who{margin:0 0 8px;font-size:.78rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--c-muted)}
+.jv-who{margin:0 0 8px;font-size:.8rem;font-weight:600;color:var(--c-muted)}
 .jv-herotext{font-family:var(--ff-body,inherit);font-size:clamp(1.05rem,.95rem + .5vw,1.3rem);font-weight:600;line-height:1.32;letter-spacing:-.012em;color:var(--c-text);overflow-wrap:anywhere}
 .jv-herotext p{margin:0}
 .jv-herotext .jv-mnote{margin:10px 0 0;font-family:var(--ff-body,inherit);font-size:.84rem;font-weight:500;letter-spacing:0;line-height:1.4;color:var(--c-muted)}
@@ -144,7 +144,7 @@ export const JARVIS_CSS = `
 .jv .jv-card.jv-card{display:flex;flex-direction:column;align-items:flex-start;gap:4px;width:100%;min-height:118px;padding:14px 14px 16px;border-radius:var(--r-3);border:1px solid var(--c-line);background:var(--c-surface);color:var(--c-text);font:inherit;text-align:left;text-transform:none;letter-spacing:0;cursor:pointer;box-shadow:var(--shadow-card);transition:transform .15s,border-color .15s,box-shadow .15s}
 .jv .jv-card.jv-card:hover{transform:translateY(-2px);border-color:var(--c-accent);box-shadow:0 14px 28px -16px color-mix(in srgb,var(--c-accent) 55%,transparent)}
 .jv-card-ic{display:grid;place-items:center;width:38px;height:38px;border-radius:var(--r-2);margin-bottom:6px;color:var(--c-accent);background:color-mix(in srgb,var(--c-accent) 14%,transparent)}
-.jv-card-tag{font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--c-muted)}
+.jv-card-tag{font-size:.78rem;font-weight:600;color:var(--c-muted)}
 .jv-card-t{font-size:.98rem;font-weight:650;line-height:1.28;letter-spacing:-.005em}
 .jv-note-t{display:flex;flex-direction:column;gap:4px}
 .jv-note-prog{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;font-size:.8rem;color:var(--c-muted)}
@@ -171,17 +171,9 @@ export const JARVIS_CSS = `
 .jv-starters ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .jv .jv-starter.jv-starter{display:flex;flex-direction:column;align-items:flex-start;gap:6px;width:100%;min-height:84px;padding:14px 16px;border-radius:var(--r-3);border:1px solid var(--c-line);background:var(--c-surface);color:var(--c-text);font:inherit;text-align:left;text-transform:none;letter-spacing:0;cursor:pointer;box-shadow:var(--shadow-card);transition:transform .15s,border-color .15s}
 .jv .jv-starter.jv-starter:hover{transform:translateY(-2px);border-color:var(--c-accent)}
-.jv-starter-tag{font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--c-accent)}
+.jv-starter-tag{font-size:.78rem;font-weight:600;color:var(--c-accent)}
 .jv-starter-q{font-size:1rem;font-weight:600;line-height:1.3;letter-spacing:-.005em}
 .jv-starters li:first-child{grid-column:1/-1}
-.jv-track{list-style:none;margin:6px 0 0;padding:0;display:flex;gap:6px;align-items:center}
-.jv-track li{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;font-size:.74rem;font-weight:600;color:var(--c-muted)}
-.jv-track i{display:block;height:4px;border-radius:2px;background:var(--c-line)}
-.jv-track li.done i{background:var(--c-teal)}
-.jv-track li.now{color:var(--c-text)}
-.jv-track li.now i{background:var(--c-accent)}
-.jv-track span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media (prefers-reduced-motion:reduce){.jv .jv-starter.jv-starter{transition:none}}
 .jv-prep{margin:0 0 6px;padding:0 8px;font-size:.8rem;color:var(--c-muted)}
 .jv-end{height:0}
 .jv-chips{display:flex;flex-wrap:wrap;gap:6px;padding:2px 4px 4px}
@@ -270,41 +262,4 @@ export const JARVIS_CSS = `
 .jv-stage svg{max-height:min(38vh,70vh)}
 .jv-panels{display:grid;gap:14px;align-content:start}
 .jv-panels:empty{display:none}
-/* Small phones: tighter gutters and a figure that never needs scrolling sideways */
-@media (max-width:380px){
-  .jv{padding-left:max(10px,env(safe-area-inset-left,0px));padding-right:max(10px,env(safe-area-inset-right,0px));gap:10px}
-  .jv .jv-btn.jv-btn{padding:8px 14px;font-size:.9rem}
-  .jv-card2{padding:16px 16px 18px}
-  .jv-avatar{left:18px}
-}
-/* Phones: the picture is pinned above and the message box below only while there is something to drag (the explore step). Otherwise it
-   scrolls with the page, so a question and its choices always have the room. It is smaller on a short phone, and has no caption. */
-@media (max-width:639px){
-  .jv .jv-layout .jv-vis:not(.jv-pin){position:static}
-}
-@media (max-width:639px) and (max-height:900px){
-  .jv .jv-layout .jv-stage svg{min-height:0;max-height:min(16vh,120px)}
-  .jv .jv-layout .jv-stage-cap{display:none}
-  .jv .jv-layout.jv-has-vis .jv-stage{margin-bottom:8px}
-}
-/* Tablets and small laptops: a wider single column */
-@media (min-width:640px){
-  .jv{max-width:760px;padding-top:24px}
-}
-/* Desktop: the picture is the shared board on the left, sticky, while the conversation runs on the right */
-@media (min-width:960px){
-  .jv{max-width:1600px;padding-left:max(48px,env(safe-area-inset-left,0px));padding-right:max(48px,env(safe-area-inset-right,0px));gap:18px;padding-top:32px}
-  .jv-stage svg{max-height:70vh}
-  .jv-layout.jv-has-vis{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px;align-items:start}
-  .jv-layout.jv-has-vis .jv-vis{top:16px;padding:0;background:transparent}
-  .jv-layout:not(.jv-has-vis){max-width:1040px;width:100%;margin:0 auto}
-  .jv-s-label{font-size:var(--fs-xs)}
-  .jv-zone text{font-size:var(--fs-xs)}
-  .jv-fnote{font-size:var(--fs-xs)}
-  .jv-panels{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
-  .jv-panels:has(> :only-child){grid-template-columns:minmax(0,760px);justify-content:center}
-}
-@media (min-width:1280px){
-  .jv-layout.jv-has-vis{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
-}
 `+BITBLUE_CSS;
