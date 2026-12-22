@@ -7,6 +7,8 @@ import { getChapters, type ChapterCard } from "@/lib/api";
 import { useStudent } from "@/lib/useStudent";
 import StatusChip from "@/components/flow/StatusChip";
 import { useCopy } from "@/lib/locale";
+import { SkeletonCard } from "@/components/learn/SkeletonCard";
+import { LEARN_COPY_EN } from "@/components/learn/copy";
 
 /** Chapter map: one recommended chapter, coming-soon cards, no locks between live chapters. */
 export default function ChaptersPage() {
@@ -32,7 +34,13 @@ export default function ChaptersPage() {
       </main>
     );
   }
-  if (!student || !chapters) return <p>…</p>;
+  if (!student || !chapters) {
+    return (
+      <main className="stack">
+        <SkeletonCard label={LEARN_COPY_EN.loading} />
+      </main>
+    );
+  }
 
   return (
     <main className="stack">

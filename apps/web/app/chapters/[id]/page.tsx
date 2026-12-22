@@ -16,6 +16,8 @@ import {
 import { useStudent } from "@/lib/useStudent";
 import StatusChip from "@/components/flow/StatusChip";
 import { useCopy } from "@/lib/locale";
+import { SkeletonCard } from "@/components/learn/SkeletonCard";
+import { LEARN_COPY_EN } from "@/components/learn/copy";
 
 /** Chapter page: the skill path, a start button, and Skip ahead on every skill. */
 export default function ChapterPage() {
@@ -66,7 +68,13 @@ export default function ChapterPage() {
     );
   }
 
-  if (!student || (!chapter && !error)) return <p>…</p>;
+  if (!student || (!chapter && !error)) {
+    return (
+      <main className="stack">
+        <SkeletonCard label={LEARN_COPY_EN.loading} />
+      </main>
+    );
+  }
 
   return (
     <main className="stack">

@@ -8,6 +8,8 @@ import { getChapters, setStudentId, startSession, studentId, today } from "@/lib
 import { weekDotsEnabled } from "@/lib/flags";
 import { useCopy } from "@/lib/locale";
 import { prefetchSession, useStarting } from "@/lib/useStarting";
+import { SkeletonCard } from "@/components/learn/SkeletonCard";
+import { LEARN_COPY_EN } from "@/components/learn/copy";
 
 // The week view loads only on this page and only when the flag is on, so it never adds to the homepage bundle.
 const WeekDots = lazy(() => import("@/components/today/WeekDots"));
@@ -63,7 +65,13 @@ export default function TodayPage() {
     );
   }
 
-  if (!data) return <p>{copy.todayTitle}…</p>;
+  if (!data) {
+    return (
+      <main className="stack">
+        <SkeletonCard label={LEARN_COPY_EN.loading} />
+      </main>
+    );
+  }
 
   return (
     <main className="stack">

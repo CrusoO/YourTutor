@@ -12,4 +12,11 @@ describe("step 6 leftovers", () => {
   it("the composer placeholder is short enough for a phone", () => {
     expect(uiCopy["ui.composer.placeholder"]).toBe("Type a question");
   });
+  it("page titles use the serif face on the app screens and on sign-in", () => {
+    expect(readFileSync("app/globals.css", "utf8")).toMatch(/\.phone h1 \{[^}]*font-family: var\(--ff-serif\)/);
+    expect(readFileSync("app/login/login.module.css", "utf8")).toMatch(/\.heading \{[^}]*font-family: var\(--ff-serif\)/);
+  });
+  it("the old classic top bar styles are gone", () => {
+    expect(readFileSync("app/globals.css", "utf8")).not.toMatch(/\.st-(bar|brand|link)\b/);
+  });
 });

@@ -9,6 +9,8 @@ import { answerOnboarding, startSession } from "@/lib/api";
 import { useStudent } from "@/lib/useStudent";
 import { useCopy } from "@/lib/locale";
 import { prefetchSession, useStarting } from "@/lib/useStarting";
+import { SkeletonCard } from "@/components/learn/SkeletonCard";
+import { LEARN_COPY_EN } from "@/components/learn/copy";
 
 /** Subjects. Maths is the only one for now. */
 export default function SubjectsPage() {
@@ -20,7 +22,14 @@ export default function SubjectsPage() {
   useEffect(() => {
     prefetchSession(router);
   }, [router]);
-  if (!student) return <p>…</p>;
+  if (!student) {
+    return (
+      <main className="stack">
+        <SkeletonCard label={LEARN_COPY_EN.loading} />
+      </main>
+    );
+  }
+  const firstRunShown = !answered && !!student.offer;
 
   function choose(choice: Choice) {
     if (choice === "not_now") {
@@ -46,7 +55,7 @@ export default function SubjectsPage() {
       {student.resume ? (
         <button
           type="button"
-          className="secondary"
+          className={firstRunShown ? "secondary" : undefined}
           onClick={() => void starting.run("resume", async () => router.push(`/session/${student.resume?.session_id}`))}
           {...starting.buttonProps("resume")}
         >
@@ -59,10 +68,22 @@ export default function SubjectsPage() {
           {starting.error}
         </p>
       ) : null}
-      <Link href="/chapters" className="card subject" data-testid="subject-math">
-        <strong>{copy.subjectMath}</strong>
-        <span className="muted">{copy.subjectMathHint}</span>
-      </Link>
+      <ul className="plain stack grid-cards">
+        <li>
+          <Link href="/chapters" className="card subject" data-testid="subject-math">
+            <strong>{copy.subjectMath}</strong>
+            <span className="muted">{copy.subjectMathHint}</span>
+          </Link>
+        </li>
+        {(Object.keys(LEARN_COPY_EN.subjects) as Array<keyof typeof LEARN_COPY_EN.subjects>).map((id) => (
+          <li key={id}>
+            <div className="card soon" aria-disabled="true" data-testid={`subject-${id}`}>
+              <strong>{LEARN_COPY_EN.subjects[id]}</strong>
+              <span>{LEARN_COPY_EN.comingNext}</span>
+            </div>
+          </li>
+        ))}
+      </ul>
       <Link href="/join" className="muted" data-testid="join-link">
         {copy.joinLink}
       </Link>

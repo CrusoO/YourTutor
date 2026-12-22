@@ -16,4 +16,6 @@ export const LEARN_COPY_EN = {
   tabs: { home: "Home", practice: "Practice", progress: "Progress", lessons: "Lessons" },
   navLabel: "Main",
   resume: "Continue",
+  comingNext: "Coming next",
+  subjects: { physics: "Physics", chemistry: "Chemistry", biology: "Biology" },
 } as const;
