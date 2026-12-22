@@ -908,129 +908,142 @@ a.card:focus-visible {
 }
 }
 
-/* ---- Study Table: the signed-in screens (today, subjects, chapters, practice). Scoped to .phone so sign-in and the tutor are untouched. ---- */
+/* ---- The signed-in and classic screens (UI polish step 6b): quiet cards, serif page titles, 44 px controls, one filled button. Scoped to .phone. ---- */
 .phone {
   background: var(--c-bg);
   box-shadow: none;
 }
 
-.st-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 22px;
-  margin: 0 0 28px;
-  padding: 0 0 12px;
-  border-bottom: 1px solid var(--c-line);
+/* The side rail from 768 px and the bottom bar on a phone are the shared BottomTabBar; leave room for them. */
+.app-shell {
+  padding-bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px));
 }
 
-.st-bar .st-brand {
-  font-family: var(--ff-heading);
-  font-size: 1.55rem;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  color: var(--c-text);
-  text-decoration: none;
-  margin-right: 8px;
+@media (min-width: 768px) {
+  .app-shell {
+    padding-bottom: 0;
+    padding-left: 6rem;
+  }
 }
 
-.st-bar .st-link {
-  font-size: 0.95rem;
-  color: var(--c-muted);
-  text-decoration: none;
-  padding: 0 6px;
-  min-height: 44px;
-  display: inline-flex;
-  align-items: center;
-  border-bottom: 2px solid transparent;
+.app-brand {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--r-2);
 }
 
-.st-bar .st-link:hover {
-  color: var(--c-text);
-}
-
-.st-bar .st-link[aria-current="page"] {
-  color: var(--c-text);
-  border-bottom-color: var(--c-accent);
-}
-
-.st-bar .st-link:focus-visible,
-.st-bar .st-brand:focus-visible {
+.app-brand:focus-visible {
   outline: 3px solid var(--c-focus);
-  outline-offset: 3px;
+  outline-offset: 2px;
 }
 
 .phone h1 {
-  font-size: clamp(1.8rem, 4.5vw, 2.5rem);
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  margin-bottom: 18px;
+  font-family: var(--ff-serif);
+  font-weight: 400;
+  font-size: clamp(2rem, 5vw, 3rem);
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  margin-bottom: 1.25rem;
 }
 
 .phone h2 {
-  font-size: 1.4rem;
-  margin: 18px 0 10px;
+  font-family: var(--ff-body);
+  font-weight: 600;
+  font-size: var(--fs-lg);
+  letter-spacing: 0;
+  margin: 1.5rem 0 0.75rem;
 }
 
 .st-eyebrow {
-  margin: 0 0 6px;
-  font-size: 0.8rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--c-accent-ink);
-  font-weight: 600;
+  margin: 0 0 0.25rem;
+  font-size: var(--fs-sm);
+  color: var(--c-muted);
+  font-weight: 400;
 }
 
 .phone .card {
-  border-radius: var(--r-1);
-  border-top: 3px solid var(--c-line);
-  padding: 16px 18px;
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-3, 1.25rem);
+  padding: 1.25rem 1.375rem;
+  background: var(--c-surface);
+  box-shadow: none;
 }
 
 .phone .card.recommended,
-.phone .card.current {
-  border: 1px solid var(--c-line);
-  border-top: 3px solid var(--c-accent);
+.phone .card.current,
+.phone .card.subject {
+  border: 1.5px solid var(--c-accent);
+}
+
+.phone .card.subject strong,
+.phone .card.chapter strong {
+  font-size: var(--fs-lg);
+  font-weight: 600;
+}
+
+/* Not ready yet: dashed, quiet, never a link. */
+.phone .card.soon {
+  border: 1px dashed var(--c-input-line);
+  background: transparent;
+  color: var(--c-muted);
 }
 
 .phone .card.skill {
-  border-top-width: 1px;
-  border-radius: var(--r-1);
+  border-radius: var(--r-2);
 }
 
 .phone .card.skill.current {
-  border-left: 4px solid var(--c-accent);
+  border-left: 1.5px solid var(--c-accent);
+}
+
+.phone .card.skill.dim {
+  background: transparent;
 }
 
 .st-figures {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-  margin: 0 0 20px;
+  gap: 0.875rem;
+  margin: 0 0 1.25rem;
 }
 
 .st-fig b {
-  font-family: var(--ff-heading);
-  font-weight: 400;
-  font-size: 2.6rem;
+  font-family: var(--ff-body);
+  font-weight: 600;
+  font-size: var(--fs-2xl);
   line-height: 1;
   color: var(--c-text);
 }
 
 .st-fig .muted {
-  font-size: 0.9rem;
+  font-size: var(--fs-sm);
 }
 
 .phone .back-link {
-  font-size: 0.95rem;
+  font-size: var(--fs-sm);
+}
+
+/* One filled button per screen: the others are outlines, and the quiet one is dashed. */
+.phone button.secondary {
+  background: transparent;
+  color: var(--c-text);
+  border: 1px solid var(--c-input-line);
+}
+
+.phone button.ghost {
+  background: transparent;
+  color: var(--c-muted);
+  border: 1px dashed var(--c-input-line);
 }
 
 .phone .card.skill button {
   width: auto;
   align-self: flex-start;
-  min-height: 0;
-  padding: 6px 16px;
-  font-size: 0.9rem;
+  min-height: 44px;
+  padding: 0.5rem 1rem;
+  font-size: var(--fs-sm);
 }
 
 /* 404: one clear way back, with a full-size hit area. */
@@ -1039,36 +1052,6 @@ a.card:focus-visible {
   align-items: center;
   min-height: 44px;
   font-weight: 600;
-}
-
-/* Classic top bar (UI polish step 3): one row. On a narrow screen it scrolls sideways instead of wrapping to a second row. */
-.st-bar {
-  flex-wrap: nowrap;
-  overflow-x: auto;
-  overflow-y: hidden;
-  scrollbar-width: none;
-  gap: 4px 14px;
-  padding: 4px 4px 12px;
-}
-
-.st-bar::-webkit-scrollbar {
-  display: none;
-}
-
-.st-bar > * {
-  flex: none;
-}
-
-.st-bar .st-brand {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  margin-right: 4px;
-}
-
-.st-bar .st-link {
-  min-width: 44px;
-  justify-content: center;
 }
 
 /* Links on the classic pages: a 44 px hit area. Links that stand alone get a block of that height; links inside a sentence get
@@ -1090,4 +1073,8 @@ a.card:focus-visible {
 
 .phone [data-testid="legal-nav"] ul {
   gap: 0 16px !important;
+}
+
+.phone .banner {
+  margin-bottom: 1rem;
 }

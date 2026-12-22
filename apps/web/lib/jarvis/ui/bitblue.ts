@@ -206,13 +206,6 @@ body:has(.jv){background:var(--c-bg);background-image:none}
 
 .jv .jv-rail{display:none}
 
-.jv-phonenav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:block;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));background:var(--c-bg);border-top:1px solid var(--c-line)}
-.jv-phonenav ul{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;margin:0;padding:0;list-style:none}
-.jv-phonenav li{min-width:0}
-.jv-phonenav a,.jv-phonenav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:100%;min-height:48px;padding:4px 2px;border:0;border-radius:var(--r-2);background:transparent;color:var(--c-muted);font:500 .75rem var(--ff-body);text-decoration:none;cursor:pointer}
-.jv-phonenav a[aria-current="page"]{background:var(--c-accent-soft);color:var(--c-accent-ink);font-weight:600}
-.jv-phonenav button:disabled{opacity:.55;cursor:not-allowed}
-.jv-phonenav :is(a,button):focus-visible{outline:3px solid var(--c-focus);outline-offset:-3px}
 
 @media (max-width:380px){
 .jv .jv-top{padding-inline:12px}

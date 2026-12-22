@@ -4,9 +4,22 @@ import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAudience } from "@/lib/useAudience";
+import { hasStudentToken } from "@/lib/api";
+import { BottomTabBar, type TabItem } from "@/components/learn/BottomTabBar";
+import { Brand } from "@/components/ui/brand";
 
 /** Routes that bring their own full-width layout (the new chat shell and the design gallery). */
 const BARE = [/^\/$/, /^\/ask(\/|$)/, /^\/brownie-chat(\/|$)/, /^\/login(\/|$)/, /^\/brownie(\/|$)/, /^\/dev\/ui(\/|$)/, /^\/dev\/video(\/|$)/];
+
+/** A practice session and a checkpoint have their own bottom bar and no navigation. */
+const NO_NAV = [/^\/session(\/|$)/, /^\/checkpoints(\/|$)/];
+
+const PLACES: ReadonlyArray<readonly [string, string, string, TabItem["icon"], boolean]> = [
+  ["ask", "/ask", "Ask", "chat", false],
+  ["learn", "/subjects", "Learn", "book", true],
+  ["practice", "/today", "Practice", "pencil", true],
+  ["progress", "/chapters", "Progress", "chart", true],
+];
 
 /**
  * The legacy phone-column wrapper for every other screen. When a screen runs inside the workspace panel
@@ -17,6 +30,8 @@ export default function AppFrame({ children }: { children: ReactNode }) {
   const path = usePathname() ?? "/";
   useAudience(); // sets the audience attributes on <html>; school unless a device choice or grade band says otherwise
   const [embedded, setEmbedded] = useState(false);
+  const [signedIn, setSignedIn] = useState(false);
+  useEffect(() => setSignedIn(hasStudentToken()), [path]);
 
   useEffect(() => {
     setEmbedded(window.name === "yt-embed" && window.parent !== window);
@@ -28,26 +43,24 @@ export default function AppFrame({ children }: { children: ReactNode }) {
   }, [embedded, path]);
 
   if (BARE.some((rule) => rule.test(path))) return <>{children}</>;
+  const withNav = !embedded && !NO_NAV.some((rule) => rule.test(path));
   return (
-    <div className={embedded ? "phone embed" : "phone"}>
-      {embedded ? null : (
-        <nav className="st-bar" aria-label="Brownie">
-          <Link href="/ask" className="st-brand" data-testid="back-to-ask">
-            Brownie
-          </Link>
-          {[
-            ["/ask", "Ask"],
-            ["/subjects", "Learn"],
-            ["/today", "Practice"],
-            ["/chapters", "Progress"],
-          ].map(([href, label]) => (
-            <Link key={href} href={href} className="st-link" aria-current={path === href || path.startsWith(`${href}/`) ? "page" : undefined}>
-              {label}
+    <div className={withNav ? "app-shell" : undefined}>
+      {withNav ? (
+        <BottomTabBar
+          label="Main"
+          testId="app-nav"
+          currentPath={path}
+          lockedTitle="Sign in to use this"
+          brand={
+            <Link href="/ask" className="app-brand" aria-label="Brownie, go to Ask" data-testid="back-to-ask">
+              <Brand showName={false} />
             </Link>
-          ))}
-        </nav>
-      )}
-      {children}
+          }
+          items={PLACES.map(([id, href, label, icon, needsSignIn]) => ({ id, href, label, icon, locked: needsSignIn && !signedIn, testId: `nav-${id}` }))}
+        />
+      ) : null}
+      <div className={embedded ? "phone embed" : "phone"}>{children}</div>
     </div>
   );
 }
