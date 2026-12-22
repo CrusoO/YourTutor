@@ -8,7 +8,7 @@ import SignoffBadge from "./SignoffBadge";
 import { opticsUnitOf } from "@/lib/jarvis/signoff/optics-unit";
 import { unitOf } from "@/lib/jarvis/signoff/unit";
 import { useImproveSend } from "./useImproveSend";
-import { jarvisConverseEnabled, jarvisDemoEnabled, jarvisDoorsEnabled, jarvisListenEnabled, jarvisModelEnabled, jarvisNeuralVoiceEnabled, jarvisVoiceEnabled } from "@/lib/flags";
+import { jarvisConverseEnabled, jarvisDemoEnabled, jarvisDoorsEnabled, jarvisListenEnabled, jarvisModelEnabled, jarvisNeuralVoiceEnabled, jarvisRecheckEnabled, jarvisVoiceEnabled } from "@/lib/flags";
 import { currentLocale } from "@/lib/locale";
 import { JARVIS_CSS } from "@/lib/jarvis/ui/css";
 import BrownieHang from "./BrownieHang";
@@ -56,6 +56,7 @@ import HomeCards from "./HomeCards";
 import { helpIntent } from "@/lib/jarvis/ui/help-intent";
 import { QUESTIONS, gapOf, gapsFound, summary, type ProbeQuestion } from "@/lib/jarvis/probe/light10";
 import { ALL_GAPS as GAPS, twinForAny as twinFor } from "@/lib/jarvis/probe/registry";
+import { opticsGapsFor } from "@/lib/jarvis/probe/optics-gaps";
 import { gapOfAttempt, levelGaps, levelQuestion, nextRung, practiceFor, startRung, type Attempt } from "@/lib/jarvis/probe/level";
 import type { Rung } from "@/lib/jarvis/probe/level-eq";
 import { activeNotes, addNotes, forget, forgetAll, readNotes, recordCheck, type Note } from "@/lib/jarvis/probe/notebook";
@@ -1556,6 +1557,21 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
       /* storage blocked: no notebook */
     }
   }, []);
+  // When a lesson ends after the concave-mirror mistakes, note them on this device (never sent), so a quick check with new numbers can follow on a later day.
+  const keptRef = useRef<Session | null>(null);
+  useEffect(() => {
+    if (!jarvisRecheckEnabled() || !session || session.phase !== "done" || keptRef.current === session) return;
+    keptRef.current = session;
+    const gaps = opticsGapsFor(session.mistakes);
+    if (!gaps.length) return;
+    try {
+      refreshNotes(addNotes(store(), gaps, new Date()));
+      tell(say("ui.remember.saved"));
+    } catch {
+      /* storage blocked: no note */
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [session]);
   function keepNotes(gaps: string[]) {
     refreshNotes(addNotes(store(), gaps, new Date()));
     setStage({ k: "idle" });

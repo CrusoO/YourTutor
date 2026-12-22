@@ -150,3 +150,11 @@ export function jarvisImproveEnabled(): boolean {
 export function jarvisConfrontEnabled(): boolean {
   return jarvisEnabled() && process.env.NEXT_PUBLIC_JARVIS_CONFRONT === "true";
 }
+
+/**
+ * Re-checks for the concave-mirror mistakes: when a lesson ends having shown "behind the mirror" or "between P and F", Brownie keeps a note
+ * of it on this device (the notebook), so a quick question with new numbers can follow on a later day. Nothing is sent. Off unless exactly "true".
+ */
+export function jarvisRecheckEnabled(): boolean {
+  return jarvisEnabled() && process.env.NEXT_PUBLIC_JARVIS_RECHECK === "true";
+}
