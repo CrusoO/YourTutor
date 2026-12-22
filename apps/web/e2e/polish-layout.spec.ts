@@ -35,12 +35,12 @@ async function smallTargets(page: Page, scope = "body") {
 }
 
 for (const width of WIDTHS) {
-  test(`landing at ${width}px: no sideways scroll, header, footer and research links are 44px`, async ({ page }) => {
+  test(`landing at ${width}px: no sideways scroll and every control is 44px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
     await page.goto("/");
     await settle(page);
     await noSidewaysScroll(page);
-    const small = [...(await smallTargets(page, "header")), ...(await smallTargets(page, "footer")), ...(await smallTargets(page, "[data-testid=trust]"))];
+    const small = await smallTargets(page, "main");
     expect(small, JSON.stringify(small)).toEqual([]);
   });
 }
@@ -475,3 +475,84 @@ for (const state of ["empty", "loading", "playing"] as const) {
     });
   }
 }
+
+// ---------------------------------------------------------------------------------------------------------------------
+// UI polish step 6a: the landing page as designed (light by default, theme switch, one language menu, no sideways scroll).
+// ---------------------------------------------------------------------------------------------------------------------
+async function axeViolations(page: Page) {
+  await page.addScriptTag({ path: require.resolve("axe-core") });
+  return page.evaluate(async () => {
+    const r = await (window as unknown as { axe: { run: (c: Document, o: object) => Promise<{ violations: Array<{ id: string; nodes: Array<{ target: string[] }> }> }> } }).axe.run(document, { runOnly: ["wcag2a", "wcag2aa", "best-practice"] });
+    return r.violations.map((v) => v.id + ": " + v.nodes.slice(0, 3).map((n) => n.target.join(" ")).join(" | "));
+  });
+}
+
+for (const theme of ["default", "light", "dark", "auto"] as const) {
+  for (const width of [390, 1440]) {
+    test(`landing axe at ${width}px, theme ${theme}: no violations`, async ({ page }) => {
+      await page.addInitScript((t) => {
+        if (t !== "default") localStorage.setItem("yt.comfort", JSON.stringify({ theme: t }));
+      }, theme);
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto("/");
+      await settle(page);
+      await expect(page.locator("html")).toHaveAttribute("data-theme", theme === "default" ? "light" : theme);
+      expect(await axeViolations(page)).toEqual([]);
+    });
+  }
+}
+
+test("landing: no theme choice means light; a saved text size is not a theme choice", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("yt.comfort", JSON.stringify({ text: "l" })));
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await page.getByTestId("landing-theme-toggle").click();
+  await page.keyboard.press("Escape");
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("yt.comfort") ?? "{}").theme)).toBeUndefined();
+});
+
+test("landing: the theme switch offers Light, Dark and Match my device and the choice sticks after a reload", async ({ page }) => {
+  await page.goto("/");
+  await page.getByTestId("landing-theme-toggle").click();
+  await expect(page.getByRole("menuitemradio")).toHaveText(["Light✓", "Dark", "Match my device"]);
+  await page.getByRole("menuitemradio", { name: "Dark" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect(page.getByTestId("brownie-landing")).toHaveCSS("background-color", "rgb(7, 11, 22)");
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await page.getByTestId("landing-theme-toggle").click();
+  await page.getByRole("menuitemradio", { name: "Match my device" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "auto");
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "auto");
+  await page.getByTestId("landing-theme-toggle").click();
+  await page.getByRole("menuitemradio", { name: "Light" }).click();
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+});
+
+test("landing: keyboard order is brand, links, theme, language, sign in, Ask Brownie, then the page", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  await settle(page);
+  const order: string[] = [];
+  for (let i = 0; i < 9; i++) {
+    await page.keyboard.press("Tab");
+    order.push(await page.evaluate(() => {
+      const e = document.activeElement as HTMLElement;
+      return (e.getAttribute("aria-label") || e.innerText || "").trim().replace(/\s+/g, " ").slice(0, 24);
+    }));
+  }
+  expect(order).toEqual(["Brownie home", "Your way", "The voice", "How it adapts", "Theme: Light. Change to ", "Language: English", "Sign in", "Ask Brownie", "Try one question"]);
+});
+
+test("landing: the language menu shows Hindi as coming and the frame tabs follow the arrow keys", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Language: English" }).click();
+  await expect(page.getByTestId("landing-language-hi")).toBeDisabled();
+  await page.keyboard.press("Escape");
+  await page.getByRole("tab", { name: "Video" }).focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByRole("tab", { name: "Steps" })).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByRole("tabpanel")).toContainText("I = 0.2 A");
+});
