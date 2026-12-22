@@ -143,11 +143,35 @@ function ensureLoaded() {
   }
 }
 
+/** True only when the visitor has picked a theme (or Match my device). A saved text size alone is not a theme choice. */
+function themeWasChosen(): boolean {
+  try {
+    const parsed = JSON.parse(window.localStorage.getItem(COMFORT_KEY) || "{}") as { theme?: unknown } | null;
+    return !!parsed && typeof parsed === "object" && ["auto", "light", "dark"].includes(parsed.theme as string);
+  } catch {
+    return false;
+  }
+}
+
 export function updateComfort(patch: Partial<Comfort>): void {
   ensureLoaded();
+  const chosen = "theme" in patch || themeWasChosen();
   store = { ...store, ...patch };
-  applyComfort(store);
-  saveComfort(store);
+  if (chosen) {
+    applyComfort(store);
+    saveComfort(store);
+  } else {
+    // No theme picked yet: keep the theme the page opened with (the landing is light) and do not write one.
+    const shown = document.documentElement.getAttribute("data-theme");
+    applyComfort({ ...store, theme: shown === "light" || shown === "auto" || shown === "dark" ? shown : store.theme });
+    const rest: Partial<Comfort> = { ...store };
+    delete rest.theme;
+    try {
+      window.localStorage.setItem(COMFORT_KEY, JSON.stringify(rest));
+    } catch {
+      /* storage can be blocked: the choice still applies for this visit */
+    }
+  }
   listeners.forEach((listener) => listener());
 }
 

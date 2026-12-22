@@ -146,4 +146,21 @@ describe("the Light/Dark switch", () => {
     toggleTheme({ clientX: 1, clientY: 1, detail: 1 });
     expect(document.documentElement.dataset.theme).toBe("light");
   });
+  it("a saved text size is not a theme choice: the landing page stays light and the theme is not written", () => {
+    const root = document.documentElement;
+    window.history.pushState({}, "", "/");
+    window.localStorage.setItem(COMFORT_KEY, JSON.stringify({ text: "l" }));
+    new Function(COMFORT_INIT_SCRIPT)();
+    expect(root.dataset.theme).toBe("light");
+    resetComfortStore();
+    updateComfort({ spacing: "relaxed" });
+    expect(root.dataset.theme).toBe("light"); // changing another setting must not flip the page to the dark default
+    expect(root.dataset.text).toBe("l");
+    const saved = JSON.parse(window.localStorage.getItem(COMFORT_KEY) || "{}");
+    expect(saved.theme).toBeUndefined();
+    expect(saved.spacing).toBe("relaxed");
+    updateComfort({ theme: "dark" });
+    expect(JSON.parse(window.localStorage.getItem(COMFORT_KEY) || "{}").theme).toBe("dark");
+    expect(root.dataset.theme).toBe("dark");
+  });
 });
