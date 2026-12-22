@@ -137,7 +137,7 @@ select,
 button {
   min-height: var(--tap);
   font-size: 1.05rem;
-  border-radius: 10px;
+  border-radius: var(--r-2);
   border: 1px solid var(--c-input-line);
   background: var(--c-surface);
   color: var(--c-text);
@@ -184,7 +184,7 @@ button:disabled {
   color: var(--c-text);
   border: 1px solid var(--c-warning);
   padding: 12px;
-  border-radius: 10px;
+  border-radius: var(--r-2);
 }
 
 .math {
@@ -244,7 +244,7 @@ button:disabled {
 .lp [tabindex]:focus-visible {
   outline: 3px solid var(--c-focus);
   outline-offset: 2px;
-  border-radius: 8px;
+  border-radius: var(--r-1);
 }
 .lp h2:focus {
   outline: none;
@@ -323,7 +323,7 @@ button:disabled {
 .lp-board {
   background: var(--lp-card);
   border: 1.5px solid var(--line);
-  border-radius: 18px;
+  border-radius: var(--r-3);
   padding: 8px;
   margin: 8px 0 12px;
 }
@@ -351,7 +351,7 @@ button:disabled {
 .lp-choice {
   background: var(--lp-card);
   border: 1.5px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--r-2);
   padding: 12px 6px;
   font-weight: 600;
   min-height: 48px;
@@ -368,7 +368,7 @@ button:disabled {
 }
 .lp-fb {
   margin: 12px 0 0;
-  border-radius: 12px;
+  border-radius: var(--r-2);
   font-size: max(16px, 0.95rem);
 }
 .lp-fb.good,
@@ -408,7 +408,7 @@ button:disabled {
 .lp-btn {
   border: 1.5px solid var(--line);
   background: var(--lp-card);
-  border-radius: 12px;
+  border-radius: var(--r-2);
   padding: 10px 14px;
   font-weight: 500;
   font-size: max(16px, 0.92rem);
@@ -454,7 +454,7 @@ button:disabled {
   font-size: 1.1rem;
   padding: 12px;
   border: 1.5px solid var(--c-input-line);
-  border-radius: 12px;
+  border-radius: var(--r-2);
 }
 .lp-bar {
   position: fixed;
@@ -471,7 +471,7 @@ button:disabled {
   max-width: 328px;
   margin: 0 auto;
   border: 0;
-  border-radius: 14px;
+  border-radius: var(--r-2);
   padding: 15px;
   background: var(--c-accent);
   color: var(--c-accent-fg) !important;
@@ -546,7 +546,7 @@ button:disabled {
 }
 .lp-ask {
   background: var(--tip-bg);
-  border-radius: 14px;
+  border-radius: var(--r-2);
   padding: 12px;
   margin: 0 0 10px;
 }
@@ -726,7 +726,7 @@ html[data-paper="grid"] .lp-g {
   gap: 6px;
   padding: 14px;
   border: 1px solid var(--c-line);
-  border-radius: 12px;
+  border-radius: var(--r-2);
   background: var(--c-surface);
   color: var(--ink);
   text-decoration: none;
@@ -769,41 +769,8 @@ a.card:focus-visible {
   font-weight: 700;
   color: var(--c-accent-fg);
   background: var(--accent);
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   padding: 2px 10px;
-}
-
-.chip {
-  display: inline-block;
-  align-self: flex-start;
-  font-size: 0.85rem;
-  font-weight: 600;
-  white-space: nowrap;
-  border-radius: 999px;
-  padding: 2px 10px;
-  background: var(--c-neutral-soft);
-  color: var(--c-neutral);
-}
-
-.chip-can_do_it,
-.chip-solid {
-  background: var(--c-success-soft);
-  color: var(--c-success);
-}
-
-.chip-learning {
-  background: var(--c-warning-soft);
-  color: var(--c-warning);
-}
-
-.chip-review_due {
-  background: var(--c-accent-soft);
-  color: var(--c-accent-ink);
-}
-
-.chip-coming_soon {
-  background: var(--c-neutral-soft);
-  color: var(--c-muted);
 }
 
 .banner.good {
@@ -832,7 +799,7 @@ a.card:focus-visible {
   font-size: max(12px, 0.74rem);
   color: var(--muted);
   border: 1px solid var(--muted);
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   padding: 3px 10px;
 }
 
@@ -895,7 +862,7 @@ a.card:focus-visible {
   align-items: flex-start;
   margin: 0 0 12px;
   padding: 12px 14px;
-  border-radius: 10px;
+  border-radius: var(--r-2);
   border: 1px solid currentColor;
   font-weight: 600;
 }
@@ -1015,7 +982,7 @@ a.card:focus-visible {
 }
 
 .phone .card {
-  border-radius: 8px;
+  border-radius: var(--r-1);
   border-top: 3px solid var(--c-line);
   padding: 16px 18px;
 }
@@ -1028,7 +995,7 @@ a.card:focus-visible {
 
 .phone .card.skill {
   border-top-width: 1px;
-  border-radius: 6px;
+  border-radius: var(--r-1);
 }
 
 .phone .card.skill.current {

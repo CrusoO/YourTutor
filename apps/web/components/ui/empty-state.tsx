@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { Icon, type IconName } from "@/components/ui/icons";
-import { langProps } from "./lang";
+import { langProps } from "@/components/learn/lang";
 
 /**
  * A calm "nothing here yet" panel: icon, title, one sentence, optional action. For a practice step that has no
