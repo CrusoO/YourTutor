@@ -50,11 +50,11 @@ for (const width of WIDTHS) {
 // ---------------------------------------------------------------------------------------------------------------------
 const LENS = "A convex lens has focal length 10 cm. An object is placed 30 cm from it. Where does the image form?";
 
-async function openLens(page: Page, width: number, height = 800) {
-  await page.addInitScript(() => {
-    localStorage.setItem("yt.comfort", JSON.stringify({ theme: "light" }));
+async function openLens(page: Page, width: number, height = 800, theme: "light" | "dark" = "light") {
+  await page.addInitScript((t) => {
+    localStorage.setItem("yt.comfort", JSON.stringify({ theme: t }));
     localStorage.setItem("yt_jarvis_neural", "0");
-  });
+  }, theme);
   await page.setViewportSize({ width, height });
   await page.goto("/ask");
   await settle(page);
@@ -94,7 +94,7 @@ for (const width of WIDTHS) {
   test(`ask stage at ${width}px: full titles, no ellipsis, 44px controls`, async ({ page }) => {
     await openLens(page, width, width >= 1000 ? 900 : 800);
     for (const mode of [null, /board/i, /video/i]) {
-      if (mode) await page.getByTestId("jv-modes").getByRole("button", { name: mode }).click();
+      if (mode) await page.getByTestId("jv-modes").getByRole("tab", { name: mode }).click();
       await page.waitForTimeout(700);
       const r = await page.evaluate(() => {
         const out: string[] = [];
@@ -102,7 +102,7 @@ for (const width of WIDTHS) {
         const cut = (e: Element) => (e as HTMLElement).scrollWidth > (e as HTMLElement).clientWidth + 1;
         if (bar) {
           const barBox = bar.getBoundingClientRect();
-          for (const e of bar.querySelectorAll(".jv-board-name,.jv-modes button")) {
+          for (const e of bar.querySelectorAll(".jv-modes [role=tab]")) {
             if (cut(e)) out.push(`cut: ${e.textContent}`);
             const b = e.getBoundingClientRect();
             if (b.right > barBox.right + 1 || b.left < barBox.left - 1) out.push(`outside bar: ${e.textContent}`);
@@ -280,3 +280,198 @@ test("keyboard focus is visible on the landing, the Ask screen and the classic p
     expect(bad, `${path}: no focus indicator on ${JSON.stringify(bad)}`).toEqual([]);
   }
 });
+
+// ---------------------------------------------------------------------------------------------------------------------
+// UI polish step 5: the Ask screen as designed (rail, header with steps, Your way, panel tabs, notice slot, composer, phone nav).
+// ---------------------------------------------------------------------------------------------------------------------
+for (const width of WIDTHS) {
+  test(`ask at ${width}px: no sideways scroll, equal whole tabs, one primary, steps in the header, question whole`, async ({ page }) => {
+    await openLens(page, width, width >= 1000 ? 900 : 800);
+    await noSidewaysScroll(page);
+    const r = await page.evaluate(() => {
+      const vis = (e: Element) => {
+        const b = e.getBoundingClientRect();
+        const st = getComputedStyle(e);
+        return b.width > 0 && b.height > 0 && st.visibility !== "hidden" && st.display !== "none";
+      };
+      const box = (e: Element) => e.getBoundingClientRect();
+      const tabs = [...document.querySelectorAll(".jv-modes [role=tab]")];
+      const widths = tabs.map((t) => Math.round(box(t).width));
+      const cut = tabs.filter((t) => (t as HTMLElement).scrollWidth > (t as HTMLElement).clientWidth + 1).map((t) => t.textContent);
+      const primaries = [...document.querySelectorAll(".jv .jv-btn.pri")].filter((e) => vis(e) && !e.closest(".jv-notice") && !e.classList.contains("jv-send")).map((e) => (e as HTMLElement).innerText.trim());
+      const track = document.querySelector(".jv-track");
+      const top = document.querySelector(".jv-top")!;
+      const thread = document.querySelector("[data-testid=jv-thread]") as HTMLElement;
+      const lines = [...document.querySelectorAll("[data-testid=jv-line]")];
+      const q = lines[lines.length - 1]!;
+      const tr = thread.getBoundingClientRect();
+      const qr = q.getBoundingClientRect();
+      const notice = [...document.querySelectorAll(".jv-notice")].filter(vis);
+      const composer = document.querySelector("[data-testid=jv-composer]")!.getBoundingClientRect();
+      const quick = document.querySelector(".jv-quick")?.getBoundingClientRect();
+      return {
+        tablists: document.querySelectorAll("[role=tablist]").length,
+        tabs: tabs.length,
+        widths,
+        heights: tabs.map((t) => Math.round(box(t).height)),
+        cut,
+        primaries,
+        trackInHeader: !!track && top.contains(track),
+        trackInThread: !!track && thread.contains(track),
+        trackBottomAboveThread: track ? box(track).bottom <= tr.top + 1 : false,
+        headerBottomAboveThread: box(top).bottom <= tr.top + 1 || window.innerWidth < 960,
+        questionWhole: q.querySelectorAll("[aria-hidden=true]").length === 0 && qr.top >= tr.top - 1 && qr.bottom <= Math.max(tr.bottom, window.innerHeight) + 1,
+        questionWide: (q as HTMLElement).scrollWidth <= (q as HTMLElement).clientWidth + 1,
+        notices: notice.length,
+        noticeAboveComposer: notice.every((n) => box(n).bottom <= composer.top + 1),
+        noticeBelowChoices: !quick || notice.every((n) => box(n).top >= quick.bottom - 1),
+        noticeInChoices: notice.some((n) => !!n.closest(".jv-quick")),
+      };
+    });
+    expect(r.tablists).toBe(1);
+    expect(r.tabs).toBe(3);
+    expect(Math.max(...r.widths) - Math.min(...r.widths), `tab widths ${r.widths}`).toBeLessThanOrEqual(2);
+    expect(Math.min(...r.heights), `tab heights ${r.heights}`).toBeGreaterThanOrEqual(44);
+    expect(r.cut, `cut tabs ${r.cut}`).toEqual([]);
+    expect(r.primaries.length, `primaries ${JSON.stringify(r.primaries)}`).toBeLessThanOrEqual(1);
+    expect(r.trackInHeader && !r.trackInThread).toBe(true);
+    expect(r.trackBottomAboveThread, "the steps overlap the thread").toBe(true);
+    expect(r.headerBottomAboveThread, "the header overlaps the thread").toBe(true);
+    expect(r.questionWhole, "the question is cut or half revealed").toBe(true);
+    expect(r.questionWide).toBe(true);
+    expect(r.notices).toBeLessThanOrEqual(1);
+    expect(r.noticeAboveComposer && r.noticeBelowChoices && !r.noticeInChoices).toBe(true);
+  });
+
+  test(`ask at ${width}px: the right navigation shows (rail from 960, bottom nav below), with the current place marked`, async ({ page }) => {
+    await openLens(page, width, width >= 1000 ? 900 : 800);
+    const r = await page.evaluate(() => {
+      const vis = (e: Element | null) => !!e && getComputedStyle(e).display !== "none" && e.getBoundingClientRect().width > 0;
+      const rail = document.querySelector("[data-testid=jv-rail]");
+      const nav = document.querySelector("[data-testid=jv-phonenav]");
+      const items = nav ? [...nav.querySelectorAll("li > a, li > button")].map((e) => ({ w: Math.round(e.getBoundingClientRect().width), h: Math.round(e.getBoundingClientRect().height), t: (e as HTMLElement).innerText.trim() })) : [];
+      const comp = document.querySelector("[data-testid=jv-composer]")!.getBoundingClientRect();
+      const navBox = nav?.getBoundingClientRect();
+      return {
+        railShown: vis(rail),
+        navShown: vis(nav),
+        railCurrent: rail?.querySelector("[aria-current=page]")?.textContent?.trim() ?? null,
+        navCurrent: nav?.querySelector("[aria-current=page]")?.textContent?.trim() ?? null,
+        items,
+        composerBottom: comp.bottom,
+        navTop: navBox?.top ?? 99999,
+      };
+    });
+    if (width >= 960) {
+      expect(r.railShown).toBe(true);
+      expect(r.navShown).toBe(false);
+      expect(r.railCurrent).toBe("Ask");
+    } else {
+      expect(r.railShown).toBe(false);
+      expect(r.navShown).toBe(true);
+      expect(r.navCurrent).toBe("Ask");
+      expect(r.items.map((i) => i.t)).toEqual(["Ask", "Learn", "Practice", "Progress"]);
+      expect(Math.max(...r.items.map((i) => i.w)) - Math.min(...r.items.map((i) => i.w))).toBeLessThanOrEqual(2);
+      expect(Math.min(...r.items.map((i) => i.h))).toBeGreaterThanOrEqual(44);
+      expect(r.composerBottom, "the bottom nav covers the composer").toBeLessThanOrEqual(r.navTop + 1);
+    }
+  });
+}
+
+for (const width of WIDTHS) {
+  test(`ask at ${width}px: a notice sits in the one slot, between the choices and the composer, never among the choices`, async ({ page }) => {
+    await openLens(page, width, width >= 1000 ? 900 : 800);
+    await page.getByTestId("jv-mic").click(); // the first press asks for the microphone: a consent notice
+    const notice = page.getByTestId("jv-mic-notice");
+    await expect(notice).toBeVisible();
+    await expect(page.locator(".jv-notice")).toHaveCount(1);
+    const r = await page.evaluate(() => {
+      const n = document.querySelector("[data-testid=jv-mic-notice]")!.getBoundingClientRect();
+      const c = document.querySelector("[data-testid=jv-composer]")!.getBoundingClientRect();
+      const quickEl = document.querySelector(".jv-quick");
+      const nEl = document.querySelector("[data-testid=jv-mic-notice]")!;
+      const cEl = document.querySelector("[data-testid=jv-composer]")!;
+      // in reading order the notice comes after the choices and before the composer (the dock is sticky on a phone, so its box can float over them)
+      const after = (a: Element, b: Element) => !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+      const btns = [...document.querySelectorAll("[data-testid=jv-mic-notice] button")].map((b) => ({ w: b.getBoundingClientRect().width, h: b.getBoundingClientRect().height }));
+      return { above: n.bottom <= c.top + 1, below: !quickEl || (after(quickEl, nEl) && after(nEl, cEl)), inChoices: !!document.querySelector(".jv-quick .jv-notice"), btns, scroll: document.documentElement.scrollWidth - document.documentElement.clientWidth };
+    });
+    expect(r.above, "the notice is not above the composer").toBe(true);
+    expect(r.below, "the notice is not below the choices").toBe(true);
+    expect(r.inChoices).toBe(false);
+    expect(r.scroll).toBeLessThanOrEqual(0);
+    for (const b of r.btns) expect(b.h).toBeGreaterThanOrEqual(44);
+  });
+}
+
+test("ask: the screen-reader names are in place (tablist and tabs, steps list, composer label, current place)", async ({ page }) => {
+  await openLens(page, 1440, 900);
+  await expect(page.getByRole("tablist", { name: "What to show" })).toBeVisible();
+  await expect(page.getByRole("tab", { name: "Picture" })).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByRole("tabpanel")).toBeVisible();
+  await expect(page.getByRole("list", { name: "Lesson progress" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Ask Brownie" })).toBeVisible();
+  await expect(page.getByLabel("Type your problem")).toBeVisible();
+  await expect(page.getByRole("group", { name: "Your way" })).toBeVisible();
+  await expect(page.getByTestId("jv-rail").locator("[aria-current=page]")).toHaveText(/Ask/);
+});
+
+test("ask at 1440px: keyboard order is rail, header, panel tabs, thread actions, composer", async ({ page }) => {
+  await openLens(page, 1440, 900);
+  await page.getByTestId("jv-rail").getByRole("link").first().focus(); // start at the top of the page: the first rail link
+  const seen: string[] = ["rail"];
+  for (let i = 0; i < 30; i++) {
+    await page.keyboard.press("Tab");
+    const where = await page.evaluate(() => {
+      const e = document.activeElement as HTMLElement | null;
+      if (!e || e === document.body) return "";
+      if (e.closest("[data-testid=jv-rail]")) return "rail";
+      if (e.closest("[data-testid=jv-top]")) return "header";
+      if (e.closest("[role=tablist]")) return "tabs";
+      if (e.closest(".jv-vis")) return "panel";
+      if (e.closest("[data-testid=jv-composer]")) return "composer";
+      if (e.closest(".jv-chat")) return "thread";
+      return "other";
+    });
+    if (where && seen[seen.length - 1] !== where) seen.push(where);
+  }
+  const order = ["rail", "header", "tabs", "panel", "thread", "composer"];
+  const filtered = seen.filter((w) => order.includes(w));
+  const firstAt = (w: string) => filtered.indexOf(w);
+  for (let i = 1; i < order.length; i++) {
+    if (firstAt(order[i]!) >= 0 && firstAt(order[i - 1]!) >= 0) expect(firstAt(order[i]!), `${order[i]} should come after ${order[i - 1]} in ${JSON.stringify(seen)}`).toBeGreaterThan(firstAt(order[i - 1]!));
+  }
+  for (const w of ["rail", "header", "tabs", "thread", "composer"]) expect(seen, `Tab never reached the ${w}: ${JSON.stringify(seen)}`).toContain(w);
+});
+
+test("the theme menu in the rail offers Light, Dark and Match my device, and the choice sticks after a reload", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/ask");
+  await settle(page);
+  await page.getByRole("button", { name: "Theme" }).click();
+  await expect(page.getByRole("menuitemradio")).toHaveText([/Light/, /Dark/, /Match my device/]);
+  await page.getByRole("menuitemradio", { name: "Dark" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+});
+
+for (const state of ["empty", "loading", "playing"] as const) {
+  for (const width of WIDTHS) {
+    test(`video fixture ${state} at ${width}px: a 16:9 frame that fits`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto(`/dev/video?state=${state}`);
+      await settle(page);
+      await noSidewaysScroll(page);
+      const f = await page.evaluate(() => {
+        const b = document.querySelector(".jv-video-frame")!.getBoundingClientRect();
+        const parent = document.querySelector(".jv-video")!.getBoundingClientRect();
+        return { ratio: b.width / b.height, w: b.width, pw: parent.width, iframe: document.querySelector(".jv-video-frame iframe")?.getAttribute("sandbox") ?? null };
+      });
+      expect(f.ratio).toBeGreaterThan(1.75);
+      expect(f.ratio).toBeLessThan(1.8);
+      expect(f.w).toBeLessThanOrEqual(f.pw + 1);
+      if (state === "playing") expect(f.iframe).toBe("allow-scripts allow-same-origin");
+    });
+  }
+}
