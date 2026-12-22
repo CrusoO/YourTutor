@@ -47,6 +47,28 @@ describe("comfort settings", () => {
     expect(() => new Function(COMFORT_INIT_SCRIPT)()).not.toThrow();
   });
 
+  it("the landing page alone opens in light when the visitor has made no choice; a saved choice always wins", () => {
+    const root = document.documentElement;
+    const at = (path: string) => {
+      window.history.pushState({}, "", path);
+      root.removeAttribute("data-theme");
+      new Function(COMFORT_INIT_SCRIPT)();
+      return root.dataset.theme;
+    };
+    window.localStorage.removeItem(COMFORT_KEY);
+    expect(at("/")).toBe("light");
+    expect(at("/brownie")).toBe("light");
+    expect(at("/ask")).toBe("dark"); // the app keeps its default
+    expect(at("/subjects")).toBe("dark");
+    window.localStorage.setItem(COMFORT_KEY, JSON.stringify({ theme: "dark" }));
+    expect(at("/")).toBe("dark");
+    window.localStorage.setItem(COMFORT_KEY, JSON.stringify({ theme: "auto" }));
+    expect(at("/")).toBe("auto");
+    window.localStorage.setItem(COMFORT_KEY, JSON.stringify({ theme: "light" }));
+    expect(at("/ask")).toBe("light");
+    window.history.pushState({}, "", "/");
+  });
+
   it("Reduce effects is on when chosen and on its own for data-saver or very low memory hints", () => {
     applyComfort({ ...DEFAULT_COMFORT, effects: "reduce" });
     expect(document.documentElement.dataset.effects).toBe("reduce");
