@@ -168,47 +168,55 @@ async function loginMid(page: Page) {
   await page.waitForTimeout(1500);
 }
 
-async function classicChecks(page: Page, label: string) {
+async function classicChecks(page: Page, label: string, width: number) {
   await settle(page);
   await noSidewaysScroll(page);
   const r = await page.evaluate(() => {
-    const bar = document.querySelector(".st-bar") as HTMLElement | null;
-    if (!bar) return { rows: -1, small: [] as unknown[] };
-    const tops = new Set([...bar.children].map((c) => Math.round(c.getBoundingClientRect().top)));
+    const nav = document.querySelector("[data-testid=app-nav]") as HTMLElement | null;
     const vis = (e: Element) => {
       const r = e.getBoundingClientRect();
       const s = getComputedStyle(e);
       return r.width > 0 && r.height > 0 && s.visibility !== "hidden" && s.display !== "none";
     };
-    const small = [...document.querySelectorAll(".phone a[href], .phone button")]
+    const items = nav ? [...nav.querySelectorAll("ul > li")].map((li) => li.getBoundingClientRect()) : [];
+    const small = [...document.querySelectorAll(".phone a[href], .phone button, [data-testid=app-nav] a, [data-testid=app-nav] button")]
       .filter(vis)
       .map((e) => {
         const b = e.getBoundingClientRect();
         return { t: ((e as HTMLElement).innerText || e.getAttribute("aria-label") || "").trim().slice(0, 28), w: Math.round(b.width), h: Math.round(b.height) };
       })
       .filter((x) => x.w < 44 || x.h < 44);
-    return { rows: tops.size, small };
+    return {
+      navShown: !!nav && vis(nav),
+      count: items.length,
+      sameRow: new Set(items.map((b) => Math.round(b.top))).size === 1,
+      sameColumn: new Set(items.map((b) => Math.round(b.left))).size === 1,
+      small,
+    };
   });
-  expect(r.rows, `${label}: the top bar wraps onto ${r.rows} rows`).toBe(1);
+  expect(r.navShown, `${label}: the navigation is missing`).toBe(true);
+  expect(r.count).toBe(4);
+  // a bottom bar on a phone (one row), a side rail from 768 px (one column): never wrapped
+  expect(width < 768 ? r.sameRow : r.sameColumn, `${label}: the navigation wraps`).toBe(true);
   expect(r.small, `${label}: ${JSON.stringify(r.small)}`).toEqual([]);
 }
 
 for (const width of WIDTHS) {
-  test(`signed-out classic pages at ${width}px: one-row top bar, 44px links`, async ({ page }) => {
+  test(`signed-out classic pages at ${width}px: one navigation that never wraps, 44px links`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
     for (const path of ["/privacy", "/start", "/this-page-does-not-exist", "/settings/agreements"]) {
       await page.goto(path);
-      await classicChecks(page, path);
+      await classicChecks(page, path, width);
     }
   });
 
-  test(`signed-in classic pages at ${width}px: one-row top bar, 44px links, one primary on Practice`, async ({ page }) => {
+  test(`signed-in classic pages at ${width}px: one navigation that never wraps, 44px links`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
     await loginMid(page);
     for (const path of ["/subjects", "/chapters", "/today", "/join", "/offline"]) {
       await page.goto(path);
       await page.waitForTimeout(1500);
-      await classicChecks(page, path);
+      await classicChecks(page, path, width);
     }
   });
 }
@@ -555,4 +563,95 @@ test("landing: the language menu shows Hindi as coming and the frame tabs follow
   await page.keyboard.press("ArrowRight");
   await expect(page.getByRole("tab", { name: "Steps" })).toHaveAttribute("aria-selected", "true");
   await expect(page.getByRole("tabpanel")).toContainText("I = 0.2 A");
+});
+
+// ---------------------------------------------------------------------------------------------------------------------
+// UI polish step 6b: the app screens (one navigation, quiet cards, serif titles, one filled button, axe in light and dark).
+// ---------------------------------------------------------------------------------------------------------------------
+const SIGNED_OUT = ["/start", "/start/child", "/join", "/privacy", "/terms", "/grievance", "/settings/agreements", "/staff/login", "/login", "/this-page-does-not-exist"];
+const SIGNED_IN = ["/subjects", "/chapters", "/today", "/join", "/offline"];
+
+for (const theme of ["light", "dark"] as const) {
+  test(`app screens, signed out, ${theme}: no axe violations at 390 and 1440`, async ({ page }) => {
+    await page.addInitScript((t) => localStorage.setItem("yt.comfort", JSON.stringify({ theme: t })), theme);
+    for (const width of [390, 1440]) {
+      await page.setViewportSize({ width, height: 800 });
+      for (const path of SIGNED_OUT) {
+        await page.goto(path);
+        await settle(page);
+        expect(await axeViolations(page), `${path} at ${width} (${theme})`).toEqual([]);
+      }
+    }
+  });
+
+  test(`app screens, signed in, ${theme}: no axe violations at 390 and 1440`, async ({ page }) => {
+    await page.addInitScript((t) => localStorage.setItem("yt.comfort", JSON.stringify({ theme: t })), theme);
+    await loginMid(page);
+    for (const width of [390, 1440]) {
+      await page.setViewportSize({ width, height: 800 });
+      for (const path of SIGNED_IN) {
+        await page.goto(path);
+        await page.waitForTimeout(1500);
+        expect(await axeViolations(page), `${path} at ${width} (${theme})`).toEqual([]);
+      }
+    }
+  });
+}
+
+test("navigation before sign-in: Learn, Practice and Progress are locked, Ask works", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto("/start");
+  const nav = page.getByTestId("app-nav");
+  await expect(nav.getByRole("link", { name: "Ask" })).toHaveAttribute("href", "/ask");
+  for (const name of ["Learn", "Practice", "Progress"]) {
+    await expect(nav.getByRole("button", { name })).toBeDisabled();
+    await expect(nav.getByRole("button", { name })).toHaveAttribute("title", "Sign in to use this");
+  }
+});
+
+test("navigation after sign-in marks the current place, on a phone and on a wide screen", async ({ page }) => {
+  await loginMid(page);
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 800 });
+    for (const [path, name] of [["/subjects", "Learn"], ["/today", "Practice"], ["/chapters", "Progress"]] as const) {
+      await page.goto(path);
+      await expect(page.getByTestId("app-nav").locator("[aria-current=page]")).toHaveText(name);
+    }
+  }
+});
+
+test("Learn shows Maths and three Coming next subjects; Practice has exactly one filled button; titles are serif", async ({ page }) => {
+  await loginMid(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/subjects");
+  await expect(page.getByTestId("subject-math")).toBeVisible();
+  for (const id of ["physics", "chemistry", "biology"]) await expect(page.getByTestId(`subject-${id}`)).toContainText("Coming next");
+  expect(await page.locator("h1").evaluate((e) => getComputedStyle(e).fontFamily)).toContain("Instrument Serif");
+  await page.goto("/today");
+  await page.waitForTimeout(1200);
+  const filled = await page.evaluate(() => {
+    const bg = (e: Element) => getComputedStyle(e).backgroundColor;
+    const accent = getComputedStyle(document.documentElement).getPropertyValue("--c-accent").trim();
+    const probe = document.createElement("span");
+    probe.style.color = accent;
+    document.body.appendChild(probe);
+    const accentRgb = getComputedStyle(probe).color;
+    probe.remove();
+    return [...document.querySelectorAll(".phone button")].filter((b) => bg(b) === accentRgb).length;
+  });
+  expect(filled).toBe(1);
+});
+
+test("keyboard order on Practice: the rail first, then the page's actions in reading order", async ({ page }) => {
+  await loginMid(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/today");
+  await page.waitForTimeout(1200);
+  const order: string[] = [];
+  for (let i = 0; i < 8; i++) {
+    await page.keyboard.press("Tab");
+    order.push(await page.evaluate(() => ((document.activeElement as HTMLElement).getAttribute("aria-label") || (document.activeElement as HTMLElement).innerText || "").trim().replace(/\s+/g, " ").slice(0, 30)));
+  }
+  expect(order.slice(0, 5)).toEqual(["Brownie, go to Ask", "Ask", "Learn", "Practice", "Progress"]);
+  expect(order.slice(5)).toEqual(expect.arrayContaining([expect.stringMatching(/practice|continue|resume/i)]));
 });
