@@ -160,7 +160,7 @@ describe("links from the landing page", () => {
     for (const link of legalLinks) expect(footer.getByRole("link", { name: link.label })).toHaveAttribute("href", link.href);
   });
 
-  it("points the remember and child answers at the privacy page and keeps them pending", () => {
+  it("keeps the remember and child answers pointing at the privacy page, pending, and the landing footer links the privacy page", () => {
     const rows = trust.items.filter((i) => "link" in i);
     expect(rows.map((i) => i.id)).toEqual(["remember", "child"]);
     for (const row of rows) {
@@ -169,7 +169,6 @@ describe("links from the landing page", () => {
     }
     window.history.replaceState({}, "", "/");
     render(<BrownieLanding />);
-    const link = within(screen.getByTestId("trust-remember")).getByRole("link", { name: /privacy page/i });
-    expect(link).toHaveAttribute("href", "/privacy");
+    expect(within(screen.getByTestId("footer-legal")).getByRole("link", { name: "Privacy" })).toHaveAttribute("href", "/privacy");
   });
 });

@@ -8,8 +8,6 @@
 
 export const heroExtras = {
   description: "Brownie starts with one small question, then teaches just the part you missed.",
-  /** The second half of the promise, written by hand beside the headline. */
-  hand: "then teaches the gap ✓",
   note: "No sign-up needed. Brownie is an AI and can make mistakes.",
   themeSwitch: "Switch between light and dark",
 } as const;

@@ -1,341 +1,268 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import {
-  BrownieChatDemo,
-  BrownieFeedback,
-  DemoVideo,
-  LandingLanguages,
-  MasteryChart,
-  RobinOpening,
-} from "./Interactions";
-import { LandingLanguageProvider, useLandingLanguage } from "./LandingLanguage";
-import { ComingSoon, GuessChat, HowItWorks, LearningMapView, TrustStrip, VideoDemos } from "./LandingExtras";
-import { heroExtras, learningMap, videoUi, type SettingId, type StoryBeatId } from "./landing-extras";
+import { useRef, useState } from "react";
 import { legalLinks, legalNavLabel } from "@/lib/legal-copy";
 import { INDEPENDENCE_FOOTER } from "@/lib/independence";
-import { StoryArt } from "./StoryArt";
-import { HeroVisual } from "./HeroVisual";
-import { toggleTheme } from "@/lib/comfort";
-import styles from "./BrownieLanding.module.css";
-import { reducedMotion } from "@/lib/motion";
+import { heroCheck } from "./landing-extras";
+import { CircuitFrame, HeartDrawing, MicIcon, PictureFigure, PlayIcon, StepLines, VoiceWave } from "./LandingArt";
+import { LandingHeader } from "./LandingHeader";
+import styles from "./Landing.module.css";
 
-const storyBeatParagraphs = [[0], [1], [2], [3, 4], [5]];
-const storyBeatIds: StoryBeatId[] = ["nod", "silence", "missed", "belief", "asked"];
-const SETTINGS: readonly SettingId[] = ["class", "work", "alone"];
+const NOTE = "No sign-up. Brownie is an AI and can make mistakes.";
 
-function StoryBeatIllustration({ index }: { index: number }) {
-  if (index === 0) {
-    return (
-      <div className={styles.classroomArt}>
-        {Array.from({ length: 24 }, (_, dot) => (
-          <span key={dot} className={dot === 14 ? styles.studentDot : ""} />
-        ))}
-      </div>
-    );
-  }
+type WayId = "picture" | "video" | "steps" | "talk";
+const WAYS: ReadonlyArray<readonly [WayId, string]> = [
+  ["picture", "Picture"],
+  ["video", "Video"],
+  ["steps", "Steps"],
+  ["talk", "Talk"],
+];
 
-  if (index === 1) {
-    return (
-      <div className={styles.silenceArt}>
-        <span className={styles.studentSilhouette} />
-        <span className={styles.unaskedQuestions} aria-hidden="true">? ? ?</span>
-        <span className={styles.silenceMark} aria-hidden="true">···</span>
-      </div>
-    );
-  }
-
-  if (index === 2) {
-    return (
-      <div className={styles.lessonPathArt}>
-        {[5, 4, 3, 2, 1].map((lesson, step) => (
-          <span key={lesson} className={step === 3 ? styles.missedLesson : ""}>
-            <i />
-          </span>
-        ))}
-      </div>
-    );
-  }
-
-  if (index === 3) {
-    return (
-      <div className={styles.beliefArt}>
-        <span className={styles.quoteMark} aria-hidden="true">“</span>
-        <span className={styles.beliefLine} />
-        <span className={styles.notTrueMark} />
-      </div>
-    );
-  }
-
+/** "Show me as": one frame, four ways. Arrow keys move between the tabs. */
+function ShowMeAs() {
+  const [way, setWay] = useState<WayId>("video");
+  const tabs = useRef<Array<HTMLButtonElement | null>>([]);
+  const move = (e: React.KeyboardEvent, at: number) => {
+    const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+    if (!step && e.key !== "Home" && e.key !== "End") return;
+    e.preventDefault();
+    const to = e.key === "Home" ? 0 : e.key === "End" ? WAYS.length - 1 : (at + step + WAYS.length) % WAYS.length;
+    setWay(WAYS[to]![0]);
+    tabs.current[to]?.focus();
+  };
   return (
-    <div className={styles.conversationArt}>
-      <div className={styles.lessonPathMini}>
-        {[5, 4, 3, 2, 1].map((lesson) => <span key={lesson} className={lesson === 2 ? styles.foundLesson : ""} />)}
+    <div className={styles.frameCard} data-testid="hero-frame">
+      <div role="tablist" aria-label="Show me as" className={styles.tabs}>
+        {WAYS.map(([id, text], at) => (
+          <button
+            key={id}
+            ref={(el) => {
+              tabs.current[at] = el;
+            }}
+            type="button"
+            role="tab"
+            id={`way-tab-${id}`}
+            aria-selected={way === id}
+            aria-controls="way-panel"
+            tabIndex={way === id ? 0 : -1}
+            className={styles.tab}
+            onClick={() => setWay(id)}
+            onKeyDown={(e) => move(e, at)}
+          >
+            {text}
+          </button>
+        ))}
       </div>
-      <div className={styles.questionBubble}>
-        <span />
-        <i />
-        <i />
+      <div role="tabpanel" id="way-panel" aria-labelledby={`way-tab-${way}`}>
+        {way === "picture" ? <PictureFigure /> : null}
+        {way === "video" ? <CircuitFrame /> : null}
+        {way === "steps" ? (
+          <div className={styles.stageBox}>
+            <StepLines />
+          </div>
+        ) : null}
+        {way === "talk" ? <VoiceWave /> : null}
       </div>
-      <span className={styles.conversationLine} aria-hidden="true" />
+      <p className={styles.sampleNote}>{heroCheck.scripted}</p>
     </div>
   );
 }
 
-/** "Finds out what you know first. Then teaches." -> the first sentence is the headline, the rest is written by hand beside it. */
-function splitTagline(tagline: string): { main: string; rest: string } {
-  const parts = tagline.split(/(?<=[.।!?])\s+/);
-  return { main: parts[0] ?? tagline, rest: parts.slice(1).join(" ") };
-}
+type Pace = "Slower" | "Normal";
+type Words = "Simpler" | "Normal";
 
-/** English headline: a highlighter swipe under the word "know". Other languages show the sentence as it is translated. */
-function Headline({ text, highlight }: { text: string; highlight: boolean }) {
-  const at = highlight ? text.search(/\bknow\b/) : -1;
-  if (at < 0) return <>{text}</>;
-  return (
-    <>
-      {text.slice(0, at)}
-      <span className={styles.know}>
-        know
-        <svg viewBox="0 0 120 14" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-          <path d="M3 9 C30 3 80 13 117 6" />
-        </svg>
-      </span>
-      {text.slice(at + 4)}
-    </>
+/** Pace and Words change the line under the sample chat; Hindi is shown as coming. */
+function VoiceSection() {
+  const [pace, setPace] = useState<Pace>("Slower");
+  const [words, setWords] = useState<Words>("Simpler");
+  const chip = (group: string, value: string, on: boolean, set: () => void) => (
+    <button key={value} type="button" className={styles.chip} aria-pressed={on} onClick={set} data-testid={`voice-${group}-${value.toLowerCase()}`}>
+      {value}
+    </button>
   );
-}
-
-function ThemeIcon() {
   return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
-      <circle cx="12" cy="12" r="8.5" />
-      <path d="M12 3.5v17" />
-      <path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" stroke="none" />
-    </svg>
-  );
-}
-
-function LandingPageContent() {
-  const { language, copy } = useLandingLanguage();
-  const [audienceIndex, setAudienceIndex] = useState(0);
-  const [sceneId, setSceneId] = useState<string | null>(null);
-  const [preview, setPreview] = useState(false);
-  const english = language === "en";
-  const tagline = splitTagline(copy.hero.tagline);
-  // The pictures follow the reader's choice of who Robin is; a classroom is the default.
-  const setting: SettingId = SETTINGS.find((id) => id === sceneId) ?? "class";
-
-  // The owner's local video picker stays reachable at /?preview=1; visitors never see it.
-  useEffect(() => setPreview(new URLSearchParams(window.location.search).get("preview") === "1"), []);
-
-  useEffect(() => {
-    if (reducedMotion()) return; // the first line stays; nothing rotates on its own
-    const timer = window.setInterval(() => {
-      setAudienceIndex((index) => (index + 1) % copy.hero.audiences.length);
-    }, 3200);
-    return () => window.clearInterval(timer);
-  }, [copy.hero.audiences.length]);
-
-  useEffect(() => setAudienceIndex(0), [language]);
-
-  return (
-    <main
-      className={styles.landing}
-      aria-label={copy.accessibility.main}
-      lang={language}
-      data-testid="brownie-landing"
-    >
-      <header id="top" className={styles.hero}>
-        <nav className={styles.heroTop} aria-label={copy.accessibility.main}>
-          <a className={styles.heroBrand} href="/" aria-label={copy.hero.homepage}>
-            <span className={styles.brandIdentity}>
-              <span className={styles.brandLockup} data-testid="landing-brand">
-                <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
-                  <rect x="2" y="2" width="36" height="36" rx="11" fill="var(--c-accent)" />
-                  <circle cx="14" cy="17" r="2.8" fill="var(--c-accent-fg)" />
-                  <circle cx="26" cy="17" r="2.8" fill="var(--c-accent-fg)" />
-                  <path d="M13 25c2 3 5 4.4 7 4.4s5-1.4 7-4.4" fill="none" stroke="var(--c-accent-fg)" strokeWidth="2.6" strokeLinecap="round" />
-                </svg>
-                <span className={styles.brandName}>{copy.brand}</span>
-              </span>
-              <span className={styles.brandSlogan} data-testid="landing-brand-slogan">
-                {copy.hero.topNote}
-              </span>
-            </span>
-          </a>
-          <div className={styles.heroTopRight}>
-            <a className={styles.signInLink} href={`/login?lang=${language}`}>{copy.hero.signIn}</a>
-            <LandingLanguages />
-            <button type="button" className={styles.themeToggle} onClick={toggleTheme} aria-label={heroExtras.themeSwitch} title={heroExtras.themeSwitch} data-testid="landing-theme-toggle">
-              <ThemeIcon />
-            </button>
-          </div>
-        </nav>
-
-        <div className={styles.heroLayout}>
-          <div className={styles.heroMain}>
-            <h1 className={styles.wordmark} data-testid="landing-wordmark">
-              <span className={styles.askWord}>{copy.hero.ask}</span>
-              <span className={styles.brownieWord}>{copy.hero.name}</span>
-            </h1>
-            <div className={styles.heroCopy} data-testid="landing-hero-copy">
-              <p className={styles.heroTagline}>
-                <span className={styles.statement}>
-                  <Headline text={tagline.main} highlight={english} />
-                </span>{" "}
-                <span className={styles.statementHand}>{english ? heroExtras.hand : tagline.rest}</span>
-              </p>
-              <h2 className={styles.audienceLine}>
-                <span>{copy.hero.audienceLead}</span>
-                <span className={styles.audienceWords} aria-live="polite" data-testid="audience-words" data-active-index={audienceIndex}>
-                  {copy.hero.audiences.map((audience, index) => (
-                    <span
-                      key={audience}
-                      className={index === audienceIndex ? styles.audienceCurrent : styles.audienceHidden}
-                      aria-hidden={index !== audienceIndex}
-                    >
-                      {audience}
-                    </span>
-                  ))}
-                </span>
-              </h2>
-              <p className={styles.heroDescription}>{english ? heroExtras.description : copy.hero.description}</p>
-              <div className={styles.actions}>
-                <a className={styles.primaryButton} href="/brownie-chat">{copy.hero.tryBrownie}</a>
-                <a className={styles.ghostButton} href="#chapter-one">{copy.hero.readStory}</a>
-              </div>
-              <div className={styles.exploreMessage}>
-                <span>{english ? heroExtras.note : copy.hero.exploreNote}</span>
-              </div>
+    <section id="voice" className={styles.band} aria-labelledby="voice-title">
+      <div className={styles.split}>
+        <div>
+          <h2 id="voice-title" className={styles.h2}>A voice that talks the way you like.</h2>
+          <p className={styles.body}>Slower or quicker. Simpler words when you need them. Say “say that again, simpler” and it does, with an everyday example.</p>
+          <div className={styles.controls}>
+            <div className={styles.controlRow} role="group" aria-label="Pace">
+              <span className={styles.controlLabel} aria-hidden="true">Pace</span>
+              {chip("pace", "Slower", pace === "Slower", () => setPace("Slower"))}
+              {chip("pace", "Normal", pace === "Normal", () => setPace("Normal"))}
+            </div>
+            <div className={styles.controlRow} role="group" aria-label="Words">
+              <span className={styles.controlLabel} aria-hidden="true">Words</span>
+              {chip("words", "Simpler", words === "Simpler", () => setWords("Simpler"))}
+              {chip("words", "Normal", words === "Normal", () => setWords("Normal"))}
+            </div>
+            <div className={styles.controlRow} role="group" aria-label="Language">
+              <span className={styles.controlLabel} aria-hidden="true">Language</span>
+              <button type="button" className={styles.chip} aria-pressed="true">English</button>
+              <button type="button" className={styles.chip} disabled data-testid="voice-hindi">हिन्दी · coming</button>
             </div>
           </div>
-          <HeroVisual english={english} />
         </div>
-      </header>
-
-      <div className={styles.story} aria-label={copy.accessibility.chapters}>
-        <section id="chapter-one" className={`${styles.chapter} ${styles.chapterStory}`} aria-labelledby="chapter-one-title">
-          <div className={styles.chapterMarker}>
-            <p>{copy.chapterOne.chapter}</p>
-            <span>{copy.chapterOne.label}</span>
+        <div className={styles.chat}>
+          <p className={styles.bubbleYou}>Say that again, simpler?</p>
+          <p className={styles.bubbleBrownie}>Sure. Think of the cell as a pump and each resistor as a narrow pipe. In a single loop, every drop of water goes through every pipe. So the current is the same everywhere.</p>
+          <div className={styles.listening}>
+            <span className={styles.mic}><MicIcon /></span>
+            <span data-testid="voice-status">Listening · {pace.toLowerCase()} · {words.toLowerCase()} words</span>
           </div>
-          <div className={styles.chapterContent}>
-            <p className={styles.storyHook}>{copy.chapterOne.hook}</p>
-            <h2 id="chapter-one-title">{copy.chapterOne.headline}</h2>
-            <div className={styles.storyTimeline} data-testid="story-timeline">
-              {storyBeatParagraphs.map((paragraphIndexes, index) => (
-                <article className={styles.storyBeat} key={index} data-testid="story-beat">
-                  <span className={styles.storyBeatNumber} aria-hidden="true">
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
-                  <div className={styles.storyBeatArt} data-mascot aria-hidden={english ? undefined : true}>
-                    {english ? <StoryArt beat={storyBeatIds[index]!} setting={setting} /> : <StoryBeatIllustration index={index} />}
-                  </div>
-                  <div className={styles.storyBeatCopy}>
-                    {paragraphIndexes.map((paragraphIndex) =>
-                      paragraphIndex === 0 ? (
-                        <RobinOpening
-                          key={paragraphIndex}
-                          fallback={copy.chapterOne.paragraphs[paragraphIndex]}
-                          sceneId={sceneId}
-                          onSceneChange={setSceneId}
-                        />
-                      ) : (
-                        <p key={paragraphIndex}>{copy.chapterOne.paragraphs[paragraphIndex]}</p>
-                      ),
-                    )}
-                  </div>
-                </article>
-              ))}
-            </div>
-            <p className={styles.storyInvitation}>{copy.chapterOne.invitation}</p>
-            <p className={styles.storyStats}>{copy.chapterOne.stats}</p>
-          </div>
-        </section>
-
-        <section id="chapter-two" className={styles.chapter} aria-labelledby="chapter-two-title">
-          <div className={styles.chapterMarker}>
-            <p>{copy.chapterTwo.chapter}</p>
-            <span>{copy.chapterTwo.label}</span>
-          </div>
-          <div className={styles.chapterContent}>
-            <h2 id="chapter-two-title">
-              {copy.chapterTwo.headlineStart}<br />
-              <em>{copy.chapterTwo.headlineEmphasis}</em>
-            </h2>
-            {copy.chapterTwo.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
-            <ul className={styles.questionList}>
-              {copy.chapterTwo.questions.map((question) => <li key={question}>{question}</li>)}
-            </ul>
-            <p>{copy.chapterTwo.invitation}</p>
-            {english ? <GuessChat /> : <BrownieChatDemo />}
-            {copy.chapterTwo.afterPanel.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
-          </div>
-        </section>
-
-        <section id="demo" className={styles.demoSection} aria-labelledby="demo-title">
-          <div className={styles.demoHeading}>
-            <h2 id="demo-title">
-              {english ? videoUi.heading : <>{copy.demo.headlineStart}<br /><em>{copy.demo.headlineEnd}</em></>}
-            </h2>
-            <p>{english ? videoUi.note : copy.demo.note}</p>
-          </div>
-          {english && !preview ? <VideoDemos /> : <DemoVideo />}
-        </section>
-
-        <section className={styles.chapter} aria-labelledby="chapter-three-title">
-          <div className={styles.chapterMarker}>
-            <p>{copy.chapterThree.chapter}</p>
-            <span>{copy.chapterThree.label}</span>
-          </div>
-          <div className={styles.chapterContent}>
-            <h2 id="chapter-three-title">
-              {copy.chapterThree.headlineStart}<br />
-              {copy.chapterThree.headlineEnd}
-            </h2>
-            <p>{english ? learningMap.lead : copy.chapterThree.body}</p>
-            <div className={styles.chartFrame}>
-              <div className={styles.chartHeading}>
-                <span>{english ? learningMap.title : copy.chapterThree.chartTitle}</span>
-                <span>{english ? learningMap.label : copy.chapterThree.chartLabel}</span>
-              </div>
-              {english ? <LearningMapView /> : <MasteryChart />}
-            </div>
-          </div>
-        </section>
+        </div>
       </div>
+    </section>
+  );
+}
 
-      {english ? <HowItWorks /> : null}
-
-      {english ? <TrustStrip /> : null}
-
-      {english ? <ComingSoon /> : null}
-
-      <BrownieFeedback />
-
-      <footer className={styles.footer}>
-        <span>{copy.footer.brand}</span>
-        <span>{copy.footer.line}</span>
-        <nav aria-label={legalNavLabel} className={styles.footerLinks} data-testid="footer-legal">
-          {legalLinks.map((link) => (
-            <a key={link.id} href={link.href}>
-              {link.label}
-            </a>
-          ))}
-        </nav>
-        <small data-testid="footer-independence" style={{ flexBasis: "100%" }}>
-          {INDEPENDENCE_FOOTER}
-        </small>
-      </footer>
-    </main>
+function HeartSection() {
+  const [xray, setXray] = useState(true);
+  const [focus, setFocus] = useState(true);
+  return (
+    <section className={styles.split} aria-labelledby="heart-title">
+      <div className={styles.heartBox}>
+        <HeartDrawing xray={xray} focus={focus} />
+      </div>
+      <div>
+        <h2 id="heart-title" className={styles.h2}>And some things, you turn in your hands.</h2>
+        <p className={styles.body}>Built in 3D from maths, so you can rotate it, see through it, and tap the part your question is about.</p>
+        <div className={styles.heartControls}>
+          <button type="button" className={styles.chip} aria-pressed={xray} onClick={() => setXray(!xray)} data-testid="heart-xray">X-ray</button>
+          <button type="button" className={styles.chip} aria-pressed={focus} onClick={() => setFocus(!focus)} data-testid="heart-focus">Focus</button>
+        </div>
+      </div>
+    </section>
   );
 }
 
 export default function BrownieLanding() {
   return (
-    <LandingLanguageProvider>
-      <LandingPageContent />
-    </LandingLanguageProvider>
+    <main className={styles.landing} lang="en" data-testid="brownie-landing" aria-label="Brownie">
+      <LandingHeader />
+
+      <section className={styles.hero} aria-label="Brownie">
+        <div data-testid="landing-hero-copy">
+          <h1 className={styles.h1} data-testid="landing-wordmark">
+            A tutor that learns <span className={styles.accent}>you</span> first.
+          </h1>
+          <p className={styles.lead}>It finds what you already know. Then it explains the rest your way: a picture, a short video made for your question, step by step, or out loud in a voice that talks like you want.</p>
+          <div className={styles.actions}>
+            <a className={`${styles.pill} ${styles.pillLarge}`} href="/brownie-chat">Try one question</a>
+            <a className={styles.textLink} href="#ways">See it four ways →</a>
+          </div>
+          <p className={styles.note}>{NOTE}</p>
+        </div>
+        <ShowMeAs />
+      </section>
+
+      <section className={styles.band} aria-label="Robin">
+        <div className={styles.bandInner}>
+          <p className={styles.quote}>
+            “Does everyone understand?” Robin nodded. <span className={styles.accent}>Robin didn’t.</span>
+          </p>
+          <p className={styles.quoteNote}>A class moves at one speed and explains one way. Robin needed it slower, with a picture, and from the step before.</p>
+        </div>
+      </section>
+
+      <section className={styles.split} aria-labelledby="first-title">
+        <div className={styles.question} data-testid="first-question">
+          <p className={styles.eyebrow}>Step 1 · Brownie asks first</p>
+          <p className={styles.qText}>If x² = 9, what is x?</p>
+          <ul className={styles.options}>
+            <li className={`${styles.option} ${styles.optionHit}`}><span>x = 3</span><span className={styles.optionTag}>forgot the negative root</span></li>
+            <li className={styles.option}><span>x = 3 or x = −3</span></li>
+            <li className={styles.option}><span>x = 4.5</span><span className={styles.optionTag}>halved instead of square root</span></li>
+          </ul>
+        </div>
+        <div>
+          <h2 id="first-title" className={styles.h2}>First it learns what you know.</h2>
+          <p className={styles.body}>One small question, and each wrong choice points to a different slip. So it never re-teaches what you already have, and never skips the step you missed.</p>
+        </div>
+      </section>
+
+      <section id="ways" className={styles.section} aria-labelledby="ways-title">
+        <div className={styles.sectionInner}>
+          <h2 id="ways-title" className={`${styles.h2} ${styles.sectionTitle}`}>Then it explains the same idea your way.</h2>
+          <p className={styles.sectionLead}>One idea, Ohm’s law, four ways. Switch any time. Brownie remembers what worked for you, only if you let it.</p>
+          <div className={styles.cards}>
+            <div className={styles.card}>
+              <PictureFigure className={styles.mini} />
+              <h3 className={styles.cardTitle}>A picture</h3>
+              <p className={styles.cardText}>Tap any part to ask about it.</p>
+            </div>
+            <div className={styles.card}>
+              <div className={styles.mini} aria-hidden="true"><span className={styles.playDot}><PlayIcon /></span></div>
+              <h3 className={styles.cardTitle}>A video made for you</h3>
+              <p className={styles.cardText}>About a minute, narrated, built around your question and your gap.</p>
+            </div>
+            <div className={styles.card}>
+              <div className={styles.miniSteps}><StepLines /></div>
+              <h3 className={styles.cardTitle}>Step by step</h3>
+              <p className={styles.cardText}>One line at a time. You try the next line.</p>
+            </div>
+            <div className={`${styles.card} ${styles.cardTalk}`}>
+              <VoiceWave className={styles.mini} />
+              <h3 className={styles.cardTitle}>Talk it through</h3>
+              <p className={styles.cardText}>Ask out loud. It answers out loud, your way.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <VoiceSection />
+
+      <HeartSection />
+
+      <section id="why" className={styles.section} aria-labelledby="why-title">
+        <div className={styles.sectionInner}>
+          <h2 id="why-title" className={`${styles.h2} ${styles.sectionTitle}`}>Personal, on your terms.</h2>
+          <p className={styles.sectionLead} style={{ marginBottom: 0 }}>Not “visual learner” labels. Brownie adapts to what you know, and lets you choose how it shows and says it.</p>
+        </div>
+      </section>
+
+      <section className={styles.band} aria-labelledby="next-title">
+        <div className={styles.closing}>
+          <h2 id="next-title" className={styles.closingTitle}>
+            Every question, explained <span className={styles.accent}>your way.</span>
+          </h2>
+          <p className={styles.closingLead}>Where Brownie is going, and where it is today.</p>
+          <div className={styles.plan} data-testid="plan">
+            <div className={styles.planCard}>
+              <p className={styles.planLabel} style={{ color: "var(--c-accent-ink)" }}>Live now</p>
+              <p>Asks first, then checks maths problems step by step, with pictures.</p>
+            </div>
+            <div className={styles.planCard}>
+              <p className={styles.planLabel}>In testing</p>
+              <p>Personalised explanation videos, the 3D heart and lungs, and the talking voice.</p>
+            </div>
+            <div className={`${styles.planCard} ${styles.planNext}`}>
+              <p className={styles.planLabel} style={{ color: "var(--c-muted)" }}>Coming next</p>
+              <p>Physics, Chemistry and Biology. A Hindi voice, checked by a native speaker. Nepali after that.</p>
+            </div>
+          </div>
+          <div className={styles.closingAction}>
+            <a className={`${styles.pill} ${styles.pillXL}`} href="/brownie-chat">Try one question</a>
+            <p className={styles.note}>{NOTE}</p>
+          </div>
+        </div>
+      </section>
+
+      <footer className={styles.footer}>
+        <div className={styles.footerInner}>
+          <nav aria-label={legalNavLabel} className={styles.footerLinks} data-testid="footer-legal">
+            {legalLinks.map((link) => (
+              <a key={link.id} href={link.href}>
+                {link.label}
+              </a>
+            ))}
+          </nav>
+          <small className={styles.independence} data-testid="footer-independence">
+            {INDEPENDENCE_FOOTER}
+          </small>
+        </div>
+      </footer>
+    </main>
   );
 }

@@ -55,7 +55,7 @@ describe("accessibility stylesheet", () => {
 });
 
 describe("text size floor", () => {
-  const files = ["app/globals.css", "app/identity.css", "app/tokens.css", "app/semantic.css", "app/a11y.css", "app/brownie/BrownieLanding.module.css", "app/brownie/LandingExtras.module.css", "components/chat/ChatHome.module.css"];
+  const files = ["app/globals.css", "app/identity.css", "app/tokens.css", "app/semantic.css", "app/a11y.css", "app/brownie/Landing.module.css", "components/chat/ChatHome.module.css"];
   it("no font-size below 12 px in the shared and landing stylesheets", () => {
     for (const f of files) {
       const css = read(f);

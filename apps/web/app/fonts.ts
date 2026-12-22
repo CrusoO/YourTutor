@@ -2,7 +2,7 @@ import localFont from "next/font/local";
 
 /*
  * Self-hosted (OFL-1.1, from @fontsource 5.3.0; licences and sources in app/font-files/). No request to Google at build or run time.
- * Devanagari subset for the two Noto Devanagari faces. The Latin faces (Geist, Geist Mono, Inter, Kalam) are plain @font-face rules in app/fonts-latin.css.
+ * Devanagari subset for the two Noto Devanagari faces. The Latin faces (Geist, Geist Mono, Inter) are plain @font-face rules in app/fonts-latin.css.
  */
 export const notoSerifDevanagari = localFont({
   src: [

@@ -1,13 +1,13 @@
 /* Design tokens. One file holds the palette, type, motion and shape: every component reads these variables, nothing
    hard-codes a colour. The look is "Bento + Pen": cool paper and ink-blue by day, the SAME blue family as a deep
-   ink-blue night (never a different hue in the other mode), rounded bento cards, a handwritten accent for margin notes.
+   ink-blue night (never a different hue in the other mode), rounded bento cards, no handwriting font.
    The theme is Auto (follows the device), Light or Dark: html[data-theme] is set before first paint by the inline
    script in app/layout.tsx. Every text/background pair is checked by tests/ui/tokens.test.ts (4.5:1 text, 7:1 body
    and muted text, 3:1 for borders, focus rings and meaningful icons), and the dark values below exist twice (Auto and
    forced Dark); that test also checks the two copies are identical.
    Surfaces are solid in both themes (--blur-glass is 0), so every contrast pair is measured against the colour a card
    really shows. Elevation in dark is a lighter surface, not a heavier shadow. */
-@import "./fonts-latin.css"; /* Geist, Geist Mono, Inter, Kalam (OFL-1.1, self-hosted in public/fonts). */
+@import "./fonts-latin.css"; /* Geist, Geist Mono, Inter (OFL-1.1, self-hosted in public/fonts). */
 
 :root,
 [data-theme="light"] {
@@ -246,8 +246,6 @@ html[data-motion="reduce"] * {
   --ff-sans: var(--ff-body);
   /* Headings: Geist, tightly tracked and slightly heavy (the Pen look); Hindi and Nepali use Noto Sans Devanagari. */
   --ff-heading: "Geist", "Inter", system-ui, "Segoe UI", "Noto Sans", Roboto, sans-serif;
-  /* Legacy: handwritten margin notes (Kalam). Nothing new uses it; the landing rebuild (Step 6) removes it. */
-  --ff-hand: "Kalam", "Segoe Print", "Bradley Hand", "Nirmala UI", cursive;
 }
 @media all {
   :lang(hi),
