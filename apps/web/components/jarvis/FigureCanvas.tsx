@@ -27,7 +27,7 @@ interface Props {
 function Candle({ s }: { s: Extract<Shape, { t: "object" }> }) {
   const sign = s.h < 0 ? -1 : 1;
   const h = Math.abs(s.h);
-  const cls = s.style === "image" || s.style === "virtualImage" ? `jv-s-${s.style}` : "jv-s-object";
+  const cls = s.style === "image" || s.style === "virtualImage" || s.style === "guess" ? `jv-s-${s.style}` : "jv-s-object";
   return (
     <g transform={`translate(${s.x} ${s.y}) scale(1 ${sign})`} className={s.faded ? "jv-faded" : undefined}>
       <rect className={cls} x={-4} y={-h} width={8} height={h} rx={1} />

@@ -8,7 +8,7 @@ const EN = copyTables();
 const ph = (t: string) => [...t.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
 const nums = (t: string) => (t.match(/\d+/g) ?? []).join(",");
 /** Lines that are a letter, a point name or a bare template, so they carry no Devanagari. */
-const NO_WORDS = new Set(["optics.pt.P", "optics.pt.F", "optics.pt.C", "optics.pt.O", "optics.pt.2F", "optics.val.dist", "optics.val.dash"]);
+const NO_WORDS = new Set(["optics.pt.P", "optics.pt.F", "optics.pt.C", "optics.pt.O", "optics.pt.2F", "optics.val.dist", "optics.val.dash", "optics.guess.mark"]);
 
 describe("the Nepali draft of the mirrors-and-lenses unit", () => {
   it("is a draft, and the app's copy tables never read it", () => {

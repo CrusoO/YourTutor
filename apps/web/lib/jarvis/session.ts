@@ -100,6 +100,7 @@ function enter(s0: Session, index: number, preface: Say[] = []): StepResult {
     const done: Session = { ...s, phase: "done", line: closing, stepIndex: s.lesson.steps.length, understood };
     return { session: done, effects: [...preface.map(speak), speak(closing), { t: "log", entry: understood ? "lesson_done" : "lesson_done_check" }] };
   }
+  if (step.kind === "reveal" && step.onlyFor && !step.onlyFor.some((m) => s.mistakes.includes(m))) return enter(s0, index + 1, preface); // not this learner's mistake
   switch (step.kind) {
     case "predict": {
       const all = [...step.choices, ...(step.nothingChoice ? [step.nothingChoice] : [])];
@@ -128,6 +129,7 @@ function enter(s0: Session, index: number, preface: Say[] = []): StepResult {
     }
     case "reveal": {
       effects.push({ t: "log", entry: `step:${step.id}` });
+      if (step.clear?.length) s.figureState = { params: s.figureState.params, cues: s.figureState.cues.filter((c) => !step.clear!.includes(c)) };
       if (preface.length > 0) {
         const intro = preface[preface.length - 1];
         const next: Session = { ...s, phase, beatIndex: -1, line: intro };

@@ -118,7 +118,7 @@ export interface FigureState {
   cues: Cue[]; // cues turned on so far
 }
 
-export type ShapeStyle = "axis" | "mirror" | "lens" | "ray1" | "ray2" | "ray3" | "back" | "object" | "image" | "virtualImage" | "point" | "label" | "guide" | "zone" | "bar" | "barAccent" | "handle" | "node" | "nodeAccent" | "nodeText" | "title" | "caption" | "arrow";
+export type ShapeStyle = "axis" | "mirror" | "lens" | "ray1" | "ray2" | "ray3" | "back" | "object" | "image" | "virtualImage" | "guess" | "point" | "label" | "guide" | "zone" | "bar" | "barAccent" | "handle" | "node" | "nodeAccent" | "nodeText" | "title" | "caption" | "arrow";
 
 /** Shapes a figure module returns. The canvas draws them; it never computes physics. Coordinates are in the viewBox. */
 export type Shape =
@@ -206,7 +206,15 @@ export type LessonStep =
       skill: SkillId;
     }
   | { kind: "attempt"; id: string; prompt: Say; unit: string; displayUnit: string; scale: number; skill: SkillId; hints?: Say[] } // the student types a number; hints go from a nudge to the next move, never the answer
-  | { kind: "reveal"; id: string; beats: RevealBeat[] }
+  | {
+      kind: "reveal";
+      id: string;
+      beats: RevealBeat[];
+      /** Shown only when the learner made one of these mistakes in this lesson; otherwise the step is skipped and nothing about it is said. */
+      onlyFor?: MisconceptionId[];
+      /** Cues switched off on entering this step (the wrong picture of a confront step must not stay on during the true one). */
+      clear?: Cue[];
+    }
   | { kind: "explore"; id: string; goal: ExploreGoal }
   | { kind: "recap"; id: string; say: Say; chips: BeatChip[] };
 

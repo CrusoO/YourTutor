@@ -154,6 +154,17 @@ export function renderOptics(device: Device, spec: FigureSpec, state: FigureStat
     }
   }
 
+  // the learner's own guess, drawn only in the confront step of a concave-mirror lesson: a plain outline marked "?" and "your guess".
+  // It is deliberately not dashed and not the image style: in this figure dashed lines mean the back-extension of a ray to a virtual image.
+  const guess = cues.has("guess_behind") ? "behind" : cues.has("guess_pf") ? "pf" : null;
+  if (guess && device === "mirror" && conv) {
+    const gx = guess === "behind" ? x0 - 42 : x0 + FPX / 2;
+    const cue = `guess_${guess}`;
+    shapes.push({ t: "object", id: "guess_obj", x: gx, y: AX, h: OBJ_H, style: "guess", cue, faded: true });
+    shapes.push({ t: "text", id: "guess_q", x: gx, y: AX - OBJ_H - 8, text: say("optics.guess.mark"), style: "label", anchor: "middle", cue });
+    shapes.push({ t: "text", id: "guess_lbl", x: gx, y: AX + 22, text: say("optics.guess.label"), style: "label", anchor: "middle", cue });
+  }
+
   // image
   let note: Say | undefined;
   if (img.none) {

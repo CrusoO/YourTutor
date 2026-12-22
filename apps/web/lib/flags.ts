@@ -140,3 +140,13 @@ export function jarvisDoorsEnabled(): boolean {
 export function jarvisImproveEnabled(): boolean {
   return jarvisEnabled() && process.env.NEXT_PUBLIC_JARVIS_IMPROVE === "true";
 }
+
+/**
+ * The "confront" step of the concave-mirror lesson: after a learner picks "behind the mirror" or "between P and F" wrongly, Brownie draws
+ * that guess on the picture (marked "?" and "your guess"), follows the two real rays to show neither reaches it, then shows the true
+ * picture; the lesson still ends with a check using new numbers. Off unless exactly "true" (and the guided tutor is on). When off, the
+ * lessons are exactly as before, and so is the teacher sign-off stamp.
+ */
+export function jarvisConfrontEnabled(): boolean {
+  return jarvisEnabled() && process.env.NEXT_PUBLIC_JARVIS_CONFRONT === "true";
+}
