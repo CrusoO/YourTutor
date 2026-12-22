@@ -380,7 +380,7 @@ export const uiCopy: Record<string, string> = {
   "ui.echo": "You chose: {choice}",
 
   "ui.composer.label": "Type your problem",
-  "ui.composer.placeholder": "Type a problem or question",
+  "ui.composer.placeholder": "Type a question",
   "ui.composer.send": "Send",
   "ui.composer.privacy.ai": "Your words are read on this device first. When you ask an idea question, they are sent to Brownie's AI to answer. You said yes to that.",
   "ui.composer.privacy": "Your words are read on this device first. Nothing is sent anywhere unless you say yes.",

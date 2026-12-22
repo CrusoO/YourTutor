@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { useAudience } from "@/lib/useAudience";
 
 /** Routes that bring their own full-width layout (the new chat shell and the design gallery). */
-const BARE = [/^\/$/, /^\/ask(\/|$)/, /^\/brownie-chat(\/|$)/, /^\/login(\/|$)/, /^\/brownie(\/|$)/, /^\/dev\/ui(\/|$)/];
+const BARE = [/^\/$/, /^\/ask(\/|$)/, /^\/brownie-chat(\/|$)/, /^\/login(\/|$)/, /^\/brownie(\/|$)/, /^\/dev\/ui(\/|$)/, /^\/dev\/video(\/|$)/];
 
 /**
  * The legacy phone-column wrapper for every other screen. When a screen runs inside the workspace panel
