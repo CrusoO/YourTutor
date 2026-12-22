@@ -35,12 +35,12 @@ async function smallTargets(page: Page, scope = "body") {
 }
 
 for (const width of WIDTHS) {
-  test(`landing at ${width}px: no sideways scroll, header controls are 44px`, async ({ page }) => {
+  test(`landing at ${width}px: no sideways scroll, header, footer and research links are 44px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
     await page.goto("/");
     await settle(page);
     await noSidewaysScroll(page);
-    const small = await smallTargets(page, "header");
+    const small = [...(await smallTargets(page, "header")), ...(await smallTargets(page, "footer")), ...(await smallTargets(page, "[data-testid=trust]"))];
     expect(small, JSON.stringify(small)).toEqual([]);
   });
 }
