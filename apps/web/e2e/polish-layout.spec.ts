@@ -204,7 +204,7 @@ async function classicChecks(page: Page, label: string, width: number) {
 for (const width of WIDTHS) {
   test(`signed-out classic pages at ${width}px: one navigation that never wraps, 44px links`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
-    for (const path of ["/privacy", "/start", "/this-page-does-not-exist", "/settings/agreements"]) {
+    for (const path of ["/privacy", "/this-page-does-not-exist", "/settings/agreements"]) {
       await page.goto(path);
       await classicChecks(page, path, width);
     }
@@ -600,7 +600,7 @@ for (const theme of ["light", "dark"] as const) {
 
 test("navigation before sign-in: Learn, Practice and Progress are locked, Ask works", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 800 });
-  await page.goto("/start");
+  await page.goto("/privacy");
   const nav = page.getByTestId("app-nav");
   await expect(nav.getByRole("link", { name: "Ask" })).toHaveAttribute("href", "/ask");
   for (const name of ["Learn", "Practice", "Progress"]) {
@@ -654,4 +654,15 @@ test("keyboard order on Practice: the rail first, then the page's actions in rea
   }
   expect(order.slice(0, 5)).toEqual(["Brownie, go to Ask", "Ask", "Learn", "Practice", "Progress"]);
   expect(order.slice(5)).toEqual(expect.arrayContaining([expect.stringMatching(/practice|continue|resume/i)]));
+});
+
+test("the setup flow has no navigation, so it stays distraction-free", async ({ page }) => {
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 800 });
+    for (const path of ["/start", "/start/child"]) {
+      await page.goto(path);
+      await settle(page);
+      await expect(page.getByTestId("app-nav"), path).toHaveCount(0);
+    }
+  }
 });

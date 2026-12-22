@@ -76,7 +76,7 @@ describe("the app frame navigation", () => {
   });
 
   it("is the one navigation on every classic page, with the logo going to Ask", () => {
-    for (const path of ["/privacy", "/start", "/join", "/offline", "/settings/agreements"]) {
+    for (const path of ["/privacy", "/terms", "/join", "/offline", "/settings/agreements"]) {
       pathname = path;
       const { unmount } = render(<AppFrame>page</AppFrame>);
       expect(nav()).toBeInTheDocument();
@@ -86,8 +86,8 @@ describe("the app frame navigation", () => {
     }
   });
 
-  it("has no navigation inside a practice session or a checkpoint, which have their own bottom bar", () => {
-    for (const path of ["/session/abc", "/checkpoints/xyz"]) {
+  it("has no navigation inside a practice session, a checkpoint or the setup flow", () => {
+    for (const path of ["/session/abc", "/checkpoints/xyz", "/start", "/start/child"]) {
       pathname = path;
       const { unmount } = render(<AppFrame>page</AppFrame>);
       expect(screen.queryByRole("navigation", { name: "Main" })).toBeNull();
