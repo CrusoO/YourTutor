@@ -1,11 +1,13 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import AdultStart from "@/components/agreement/AdultStart";
 import AgreementForm from "@/components/agreement/AgreementForm";
 import AgreementShell from "@/components/agreement/AgreementShell";
+import SignInPrompt from "@/components/SignInPrompt";
+import { SkeletonCard } from "@/components/learn/SkeletonCard";
+import { LEARN_COPY_EN } from "@/components/learn/copy";
 import { ui, type Role } from "@/lib/agreement-copy";
 import { ApiError, acceptAgreement } from "@/lib/agreements-api";
 import { staffToken, whoAmI } from "@/lib/api";
@@ -69,12 +71,8 @@ export default function AgreementPage() {
 
   return (
     <AgreementShell title="Before you start">
-      {step === "loading" ? <p>…</p> : null}
-      {step === "signin" ? (
-        <p>
-          {ui.signInFirst} <Link href="/staff/login">{ui.signInLink}</Link>
-        </p>
-      ) : null}
+      {step === "loading" ? <SkeletonCard label={LEARN_COPY_EN.loading} /> : null}
+      {step === "signin" ? <SignInPrompt /> : null}
       {step === "choose" ? (
         <section className="stack" data-testid="choose-role">
           <h2>{ui.chooseRole}</h2>

@@ -8,6 +8,8 @@ export const LEARN_COPY_EN = {
   lookAgainTitle: "Not quite, let's look at this",
   hint: { first: "Show a hint", next: "Show the next hint", steps: "Show full steps", stepsLocked: "Open a hint first" },
   loading: "Loading",
+  errorTitle: "Something went wrong. Try again.",
+  retry: "Try again",
   tabs: { home: "Home", practice: "Practice", progress: "Progress", lessons: "Lessons" },
   navLabel: "Main",
   comingNext: "Coming next",
