@@ -83,6 +83,10 @@ describe("progress and feedback", () => {
     expect(screen.getByTestId("progress-count")).toHaveTextContent("Question 3");
     expect(screen.getByTestId("progress").textContent).not.toMatch(/%/);
   });
+  it("names the page with a heading so the screen has an h1", () => {
+    render(<ProgressHeader copy={copy} done={0} />);
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(copy.practiceLabel);
+  });
   it("caps the dots", () => {
     const { container } = render(<ProgressHeader copy={copy} done={40} />);
     expect(container.querySelectorAll(".prog-dot").length).toBe(11);

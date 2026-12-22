@@ -11,7 +11,7 @@ export default function ProgressHeader({ copy, done }: { copy: SessionCopy; done
   const dots = Math.min(finished, MAX_DOTS);
   return (
     <header className="prog" data-testid="progress">
-      <span className="prog-label">{copy.practiceLabel}</span>
+      <h1 className="prog-label">{copy.practiceLabel}</h1>
       <span className="prog-dots" aria-hidden="true">
         {Array.from({ length: dots }, (_, i) => (
           <i key={i} className="prog-dot done" />

@@ -21,7 +21,12 @@ export const SESSION_CSS = `/* ---- Practice session look (visual refresh). Ever
   font-size: 0.875rem;
   color: var(--s-text-subtle);
 }
-.prog-label {
+.prog h1.prog-label {
+  margin: 0;
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  letter-spacing: inherit;
   font-weight: 700;
   color: var(--s-text-action);
 }
