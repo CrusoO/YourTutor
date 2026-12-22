@@ -19,4 +19,9 @@ describe("step 6 leftovers", () => {
   it("the old classic top bar styles are gone", () => {
     expect(readFileSync("app/globals.css", "utf8")).not.toMatch(/\.st-(bar|brand|link)\b/);
   });
+  it("the app pages leave room above the title and under the language switch", () => {
+    const css = readFileSync("app/globals.css", "utf8");
+    expect(css).toMatch(/\.app-shell \.phone \{[^}]*padding-top: 1\.5rem/);
+    expect(css).toMatch(/\.phone \.lang \{[^}]*margin-bottom: 1rem/);
+  });
 });

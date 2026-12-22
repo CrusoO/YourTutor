@@ -659,7 +659,7 @@ test("keyboard order on Practice: the rail first, then the page's actions in rea
 test("the setup flow has no navigation, so it stays distraction-free", async ({ page }) => {
   for (const width of [390, 1440]) {
     await page.setViewportSize({ width, height: 800 });
-    for (const path of ["/start", "/start/child"]) {
+    for (const path of ["/start", "/start/child", "/staff/login"]) {
       await page.goto(path);
       await settle(page);
       await expect(page.getByTestId("app-nav"), path).toHaveCount(0);

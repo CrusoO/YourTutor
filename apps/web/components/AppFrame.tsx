@@ -11,8 +11,8 @@ import { Brand } from "@/components/ui/brand";
 /** Routes that bring their own full-width layout (the new chat shell and the design gallery). */
 const BARE = [/^\/$/, /^\/ask(\/|$)/, /^\/brownie-chat(\/|$)/, /^\/login(\/|$)/, /^\/brownie(\/|$)/, /^\/dev\/ui(\/|$)/, /^\/dev\/video(\/|$)/];
 
-/** A practice session and a checkpoint have their own bottom bar, and the setup flow stays distraction-free: none of them carries the navigation. */
-const NO_NAV = [/^\/session(\/|$)/, /^\/checkpoints(\/|$)/, /^\/start(\/|$)/];
+/** A practice session and a checkpoint have their own bottom bar, and the setup flow and staff sign-in stay distraction-free: none of them carries the navigation. */
+const NO_NAV = [/^\/session(\/|$)/, /^\/checkpoints(\/|$)/, /^\/start(\/|$)/, /^\/staff\/login(\/|$)/];
 
 const PLACES: ReadonlyArray<readonly [string, string, string, TabItem["icon"], boolean]> = [
   ["ask", "/ask", "Ask", "chat", false],

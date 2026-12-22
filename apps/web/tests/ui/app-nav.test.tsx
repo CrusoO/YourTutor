@@ -86,8 +86,8 @@ describe("the app frame navigation", () => {
     }
   });
 
-  it("has no navigation inside a practice session, a checkpoint or the setup flow", () => {
-    for (const path of ["/session/abc", "/checkpoints/xyz", "/start", "/start/child"]) {
+  it("has no navigation inside a practice session, a checkpoint, the setup flow or staff sign-in", () => {
+    for (const path of ["/session/abc", "/checkpoints/xyz", "/start", "/start/child", "/staff/login"]) {
       pathname = path;
       const { unmount } = render(<AppFrame>page</AppFrame>);
       expect(screen.queryByRole("navigation", { name: "Main" })).toBeNull();
