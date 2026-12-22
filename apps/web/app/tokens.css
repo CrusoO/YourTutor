@@ -11,23 +11,25 @@
 
 :root,
 [data-theme="light"] {
-  --c-bg: #eef1f5;
+  --c-bg: #fbfcfe;
   --c-surface: #ffffff;
-  --c-home-bg: #eef1f5;
+  --c-home-bg: #fbfcfe;
   --c-card-solid: #ffffff;
-  --c-bg-deep: #e4eaf3;
-  --c-surface-2: #e6ecf4;
+  --c-bg-deep: #f4f6fb;
+  --c-surface-2: #e9edfb;
   --c-lesson: #ffffff;
-  --c-text: #141a2e;
-  --c-muted: #3f465e;
-  --c-line: rgba(20, 26, 46, 0.12);
+  --c-surface-alt: #f4f6fb;
+  --c-warm: #c97a1c; /* drawings only, never text */
+  --c-text: #0e1320;
+  --c-muted: #444f63;
+  --c-line: #e1e5ee;
   --c-input-line: #6a7390;
-  --c-accent: #2342c2;
+  --c-accent: #2341d6;
   --c-accent-fg: #ffffff;
-  --c-accent-ink: #2342c2;
-  --c-accent-soft: #e3e9fb;
-  --c-success: #1f7a4d;
-  --c-success-soft: #ddf3e8;
+  --c-accent-ink: #2341d6;
+  --c-accent-soft: #e9edfb;
+  --c-success: #0b7a55;
+  --c-success-soft: #e3f5ee;
   --c-warning: #8f5400;
   --c-warning-soft: #fbebcb;
   --c-info: #1d4ed8;
@@ -38,23 +40,28 @@
   --c-neutral-soft: #e9ebf3;
   --c-danger: #b42323;
   --c-danger-soft: #fbe5e5;
-  --c-focus: #2342c2;
+  --c-focus: #2341d6;
   --c-highlight: #fff07a;
   --c-highlight-soft: #fff8c9;
   --c-rule: #e3eaf5;
   --c-pen-red: #d9534f;
   --c-glow-from: #8fa4f2;
-  --c-glow-to: #2342c2;
+  --c-glow-to: #2341d6;
   --c-glow-label: #0b1020;
   --c-glass: #ffffff;
-  --c-glass-edge: rgba(20, 26, 46, 0.12);
+  --c-glass-edge: #e1e5ee;
   --c-popover: #ffffff;
   --blur-glass: 0px; /* the shared look uses solid surfaces in both themes */
   --glass-filter: none;
-  --radius-card: 1.5rem;
+  --radius-card: 28px;
+  --r-1: 8px;
+  --r-2: 14px;
+  --r-3: 20px;
+  --r-4: 28px;
   --radius-pill: 999px;
-  --shadow-card: 0 1px 0 rgba(20, 26, 46, 0.06), 0 12px 32px -14px rgba(20, 26, 46, 0.2);
-  --shadow-lift: 0 2px 4px rgba(20, 26, 46, 0.08), 0 18px 38px -14px rgba(20, 26, 46, 0.26);
+  --r-pill: 999px;
+  --shadow-card: 0 1px 2px rgba(14, 19, 32, 0.05), 0 8px 24px -12px rgba(14, 19, 32, 0.14);
+  --shadow-lift: var(--shadow-card);
   --dur: 200ms;
   --ease: cubic-bezier(0.2, 0, 0, 1);
   --lh-body: 1.5;
@@ -65,23 +72,25 @@
 
 @media (prefers-color-scheme: dark) {
   :root[data-theme="auto"], :root:not([data-theme]) {
-    --c-bg: #0b1020;
-    --c-surface: #141b30;
-    --c-home-bg: #0b1020;
-    --c-card-solid: #141b30;
-    --c-bg-deep: #080c18;
-    --c-surface-2: #1b2440;
-    --c-lesson: #0b1020;
-    --c-text: #e6eaf5;
-    --c-muted: #a9b3cc;
-    --c-line: rgba(230, 234, 245, 0.12);
+    --c-bg: #070b16;
+    --c-surface: #0f1626;
+    --c-home-bg: #070b16;
+    --c-card-solid: #0f1626;
+    --c-bg-deep: #0b1120;
+    --c-surface-2: #17213a;
+    --c-lesson: #070b16;
+    --c-surface-alt: #0b1120;
+    --c-warm: #f2b880;
+    --c-text: #eef2fb;
+    --c-muted: #a1aec9;
+    --c-line: #1f2a44;
     --c-input-line: #7b87ab;
-    --c-accent: #9db1ff;
-    --c-accent-fg: #0b1020;
-    --c-accent-ink: #9db1ff;
-    --c-accent-soft: #1e2a52;
-    --c-success: #6fd3a0;
-    --c-success-soft: #0f2a1f;
+    --c-accent: #8ea6ff;
+    --c-accent-fg: #070b16;
+    --c-accent-ink: #8ea6ff;
+    --c-accent-soft: #17213a;
+    --c-success: #7fd1b9;
+    --c-success-soft: #12312b;
     --c-warning: #f3b45e;
     --c-warning-soft: #2a2414;
     --c-info: #8fb8ff;
@@ -95,40 +104,42 @@
     --c-focus: #c7d3ff;
     --c-highlight: #f3d36b;
     --c-highlight-soft: #2a2614;
-    --c-rule: #1a2238;
+    --c-rule: #141c30;
     --c-pen-red: #f08a80;
-    --c-glow-from: #9db1ff;
-    --c-glow-to: #9db1ff;
-    --c-glow-label: #0b1020;
-    --c-glass: #141b30;
-    --c-glass-edge: rgba(230, 234, 245, 0.12);
-    --c-popover: #1b2440;
+    --c-glow-from: #8ea6ff;
+    --c-glow-to: #8ea6ff;
+    --c-glow-label: #070b16;
+    --c-glass: #0f1626;
+    --c-glass-edge: #1f2a44;
+    --c-popover: #17213a;
     --blur-glass: 0px;
     --glass-filter: none;
-    --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.04), 0 16px 40px -16px rgba(0, 0, 0, 0.6);
-    --shadow-lift: 0 2px 4px rgba(0, 0, 0, 0.5), 0 18px 40px -14px rgba(0, 0, 0, 0.7);
+    --shadow-card: none;
+    --shadow-lift: none;
     color-scheme: dark;
   }
 }
 
 [data-theme="dark"] {
-  --c-bg: #0b1020;
-  --c-surface: #141b30;
-  --c-home-bg: #0b1020;
-  --c-card-solid: #141b30;
-  --c-bg-deep: #080c18;
-  --c-surface-2: #1b2440;
-  --c-lesson: #0b1020;
-  --c-text: #e6eaf5;
-  --c-muted: #a9b3cc;
-  --c-line: rgba(230, 234, 245, 0.12);
+  --c-bg: #070b16;
+  --c-surface: #0f1626;
+  --c-home-bg: #070b16;
+  --c-card-solid: #0f1626;
+  --c-bg-deep: #0b1120;
+  --c-surface-2: #17213a;
+  --c-lesson: #070b16;
+  --c-surface-alt: #0b1120;
+  --c-warm: #f2b880;
+  --c-text: #eef2fb;
+  --c-muted: #a1aec9;
+  --c-line: #1f2a44;
   --c-input-line: #7b87ab;
-  --c-accent: #9db1ff;
-  --c-accent-fg: #0b1020;
-  --c-accent-ink: #9db1ff;
-  --c-accent-soft: #1e2a52;
-  --c-success: #6fd3a0;
-  --c-success-soft: #0f2a1f;
+  --c-accent: #8ea6ff;
+  --c-accent-fg: #070b16;
+  --c-accent-ink: #8ea6ff;
+  --c-accent-soft: #17213a;
+  --c-success: #7fd1b9;
+  --c-success-soft: #12312b;
   --c-warning: #f3b45e;
   --c-warning-soft: #2a2414;
   --c-info: #8fb8ff;
@@ -142,18 +153,18 @@
   --c-focus: #c7d3ff;
   --c-highlight: #f3d36b;
   --c-highlight-soft: #2a2614;
-  --c-rule: #1a2238;
+  --c-rule: #141c30;
   --c-pen-red: #f08a80;
-  --c-glow-from: #9db1ff;
-  --c-glow-to: #9db1ff;
-  --c-glow-label: #0b1020;
-  --c-glass: #141b30;
-  --c-glass-edge: rgba(230, 234, 245, 0.12);
-  --c-popover: #1b2440;
+  --c-glow-from: #8ea6ff;
+  --c-glow-to: #8ea6ff;
+  --c-glow-label: #070b16;
+  --c-glass: #0f1626;
+  --c-glass-edge: #1f2a44;
+  --c-popover: #17213a;
   --blur-glass: 0px;
   --glass-filter: none;
-  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.04), 0 16px 40px -16px rgba(0, 0, 0, 0.6);
-  --shadow-lift: 0 2px 4px rgba(0, 0, 0, 0.5), 0 18px 40px -14px rgba(0, 0, 0, 0.7);
+  --shadow-card: none;
+  --shadow-lift: none;
   color-scheme: dark;
 }
 
@@ -217,12 +228,15 @@ html[data-motion="reduce"] * {
    screen (Class 12, Maths) come from Geist. The serif Devanagari is for large display greetings only. The font file
    is fetched only when a Devanagari glyph is drawn, so English never pays for it. */
 :root {
-  --ff-display: "Geist Mono", ui-monospace, "SFMono-Regular", "Cascadia Mono", Menlo, Consolas, monospace;
+  --ff-display: "Geist", "Inter", system-ui, "Segoe UI", "Noto Sans", Roboto, sans-serif; /* one family: labels use Geist, not mono */
+  --ff-mono: "Geist Mono", ui-monospace, "SFMono-Regular", "Cascadia Mono", Menlo, Consolas, monospace; /* code and numbers only */
+  /* Big headings only (Instrument Serif, OFL-1.1, self-hosted). Never running text, buttons or labels. */
+  --ff-serif: "Instrument Serif", Georgia, "Times New Roman", serif;
   --ff-body: "Geist", "Inter", system-ui, "Segoe UI", "Noto Sans", Roboto, sans-serif;
   --ff-sans: var(--ff-body);
   /* Headings: Geist, tightly tracked and slightly heavy (the Pen look); Hindi and Nepali use Noto Sans Devanagari. */
   --ff-heading: "Geist", "Inter", system-ui, "Segoe UI", "Noto Sans", Roboto, sans-serif;
-  /* Handwritten margin notes (Kalam, Latin). Use for one short accent line, never for running text. */
+  /* Legacy: handwritten margin notes (Kalam). Nothing new uses it; the landing rebuild (Step 6) removes it. */
   --ff-hand: "Kalam", "Segoe Print", "Bradley Hand", "Nirmala UI", cursive;
 }
 @media all {
@@ -235,6 +249,7 @@ html[data-motion="reduce"] * {
 :lang(ne) {
   --ff-display: var(--font-noto-sans-deva), "Geist", "Nirmala UI", "Mangal", system-ui, sans-serif;
   --ff-body: var(--font-noto-sans-deva), "Geist", "Nirmala UI", "Mangal", system-ui, sans-serif;
+  --ff-serif: var(--font-noto-sans-deva), "Geist", "Nirmala UI", "Mangal", system-ui, sans-serif;
 }
 
 /* The "हिन्दी" button on an English screen is one word: draw it with the device's own Devanagari font so an English
@@ -273,9 +288,23 @@ html:lang(en) [lang="hi"] {
   --font-display: var(--ff-display);
   --font-body: var(--ff-body);
   --font-heading: var(--ff-heading);
+  --font-serif: var(--ff-serif);
+  --color-surface-alt: var(--c-surface-alt);
+  --color-warm: var(--c-warm);
   --color-glass: var(--c-glass);
   --color-card-solid: var(--c-card-solid);
-  --radius-card: 1.5rem;
+  --radius-card: var(--r-4);
+}
+
+/* Form controls never fall back to the browser's Arial/system-ui: they inherit the page font. */
+@layer base {
+  button,
+  input,
+  select,
+  textarea {
+    font-family: inherit;
+    letter-spacing: inherit;
+  }
 }
 
 /* The new shell and its components. */
