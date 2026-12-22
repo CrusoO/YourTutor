@@ -57,6 +57,7 @@ import { helpIntent } from "@/lib/jarvis/ui/help-intent";
 import { QUESTIONS, gapOf, gapsFound, summary, type ProbeQuestion } from "@/lib/jarvis/probe/light10";
 import { ALL_GAPS as GAPS, twinForAny as twinFor } from "@/lib/jarvis/probe/registry";
 import { opticsGapsFor } from "@/lib/jarvis/probe/optics-gaps";
+import { seedFor } from "@/lib/jarvis/optics/seed";
 import { gapOfAttempt, levelGaps, levelQuestion, nextRung, practiceFor, startRung, type Attempt } from "@/lib/jarvis/probe/level";
 import type { Rung } from "@/lib/jarvis/probe/level-eq";
 import { activeNotes, addNotes, forget, forgetAll, readNotes, recordCheck, type Note } from "@/lib/jarvis/probe/notebook";
@@ -639,9 +640,16 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
     lastProblemRef.current = problem;
     setAskPic(false);
     setPickedPart(null);
+    // A note kept on this device (never sent) can open a concave-mirror lesson on the idea the learner held last time; off unless both flags are on.
+    let seed: string | null = null;
+    try {
+      seed = seedFor(built, readNotes(window.localStorage), new Date());
+    } catch {
+      /* storage blocked: no seed */
+    }
     const runner = new LessonRunner({
       lesson: built,
-      start: deps.startSession,
+      start: (l) => deps.startSession(l, seed ?? undefined),
       step: deps.step,
       diagnose: deps.diagnose,
       onChange: setSession,

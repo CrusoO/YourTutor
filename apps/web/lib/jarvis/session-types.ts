@@ -52,6 +52,8 @@ export interface Session {
   videoOffered: boolean; // "I am stuck": a fix video is offered
   attemptSpec: { unit: string; displayUnit: string; scale: number } | null;
   mistakes: string[]; // misconception ids seen in this lesson
+  /** Set when the lesson started from a note kept on the device (a misconception id): the confront step for it is shown first, and the lesson is not "understood" until a check with new numbers. */
+  seeded?: string;
   /** Set when the lesson ends: true only when the learner got through without a wrong turn. False asks for a new-numbers check before it counts as understood. */
   understood?: boolean;
 }

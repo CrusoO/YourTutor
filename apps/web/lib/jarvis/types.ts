@@ -172,6 +172,8 @@ export interface BeatChip {
 
 export interface RevealBeat {
   say: Say;
+  /** Said instead of `say` when this step was started from a note kept on the device, not from a choice made just now. */
+  seededSay?: Say;
   cues: Cue[]; // turned on when this beat starts
   chips: BeatChip[];
   holdMs?: number; // how long to wait before the next beat when no audio timing exists (default from text length)

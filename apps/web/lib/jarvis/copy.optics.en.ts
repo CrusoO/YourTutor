@@ -185,6 +185,8 @@ export const opticsCopy: Record<string, string> = {
   "optics.guess.label": "your guess",
   "optics.confront.guess.behind": "You picked behind the mirror. Here is that spot, marked with a question mark.",
   "optics.confront.guess.pf": "You picked between P and F. Here is that spot, marked with a question mark.",
+  "optics.confront.seeded.behind": "Last time you thought the image would form behind the mirror. Here is that spot, marked with a question mark.",
+  "optics.confront.seeded.pf": "Last time you thought the image would form between P and F. Here is that spot, marked with a question mark.",
   "optics.confront.rays": "Now follow the two rays after they bounce off the mirror. Neither one goes to your spot.",
   "optics.chip.parallel_ray": "parallel ray",
   "optics.chip.focus": "focus F",

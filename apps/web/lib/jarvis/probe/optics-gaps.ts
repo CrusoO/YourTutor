@@ -24,6 +24,11 @@ const FROM_MISTAKE: Record<string, string> = {
   "JV.MIRROR.IMAGE_NEAR_POLE": "mirror-image-near-pole",
 };
 
+/** The lesson mistake behind a kept note, or undefined for a note that is not one of these. */
+export function opticsMistakeFor(gapId: string): string | undefined {
+  return Object.entries(FROM_MISTAKE).find(([, g]) => g === gapId)?.[0];
+}
+
 /** The notes to keep after a lesson: one per mistake the lesson saw that has a re-check, each once. */
 export function opticsGapsFor(mistakes: string[]): string[] {
   const out: string[] = [];

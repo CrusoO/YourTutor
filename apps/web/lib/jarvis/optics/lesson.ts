@@ -148,7 +148,7 @@ export function buildLesson(problem: ParsedProblem): Lesson {
         id: `confront.${zone}`,
         onlyFor: [mis],
         beats: [
-          { say: say(`optics.confront.guess.${zone}`), cues: [`guess_${zone}`], chips: [{ say: say("optics.chip.your_guess") }], holdMs: 3200 },
+          { say: say(`optics.confront.guess.${zone}`), seededSay: say(`optics.confront.seeded.${zone}`), cues: [`guess_${zone}`], chips: [{ say: say("optics.chip.your_guess") }], holdMs: 3200 },
           {
             say: say("optics.confront.rays"),
             cues: ["ray1_in", "ray1_out", "ray3_in", "ray3_out"],

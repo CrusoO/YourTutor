@@ -35,7 +35,7 @@ export interface JarvisDeps {
   readBack(problem: ParsedProblem): Say;
   buildLesson(problem: ParsedProblem): Lesson;
   diagnose: Diagnose;
-  startSession(lesson: Lesson): StepResult;
+  startSession(lesson: Lesson, seed?: string): StepResult;
   /** Absent: no "Help improve Brownie" choice is shown and nothing is sent. */
   improve?: ImproveDeps;
   step(session: Session, event: SessionEvent, diagnose: (stepId: string, answer: string | number) => import("../types").Diagnosis): StepResult;
