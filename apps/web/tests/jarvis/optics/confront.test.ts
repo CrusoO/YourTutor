@@ -78,6 +78,7 @@ describe("a wrong guess walks into the confront step, then the true picture", ()
     expect(d.s.figureState.cues).toContain("ray1_out");
     expect(d.s.figureState.cues).toContain("guess_behind"); // the guess stays on screen while the rays are followed
     d.send({ t: "beat_done" });
+    expect(copy(d.s.actions[0].label)).toBe("Continue"); // the true picture comes next, not "Now you try"
     d.send({ t: "next" });
     expect(l.steps[d.s.stepIndex].id).toBe("reveal");
     expect(d.s.figureState.cues).not.toContain("guess_behind"); // the true picture is not mixed with the wrong one

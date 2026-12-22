@@ -162,7 +162,8 @@ export function renderOptics(device: Device, spec: FigureSpec, state: FigureStat
     const cue = `guess_${guess}`;
     shapes.push({ t: "object", id: "guess_obj", x: gx, y: AX, h: OBJ_H, style: "guess", cue, faded: true });
     shapes.push({ t: "text", id: "guess_q", x: gx, y: AX - OBJ_H - 8, text: say("optics.guess.mark"), style: "label", anchor: "middle", cue });
-    shapes.push({ t: "text", id: "guess_lbl", x: gx, y: AX + 22, text: say("optics.guess.label"), style: "label", anchor: "middle", cue });
+    // beside the mirror the label starts clear of the arc instead of being centred under a guess that sits close to it
+    shapes.push({ t: "text", id: "guess_lbl", x: guess === "pf" ? x0 + 14 : gx, y: guess === "pf" ? AX + 42 : AX + 22, text: say("optics.guess.label"), style: "label", anchor: guess === "pf" ? "start" : "middle", cue });
   }
 
   // image

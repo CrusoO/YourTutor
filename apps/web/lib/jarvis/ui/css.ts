@@ -37,7 +37,7 @@ export const JARVIS_CSS = `
 .jv-s-object{fill:var(--c-warning);stroke:var(--c-text);stroke-width:1}
 .jv-s-image{fill:var(--c-teal);fill-opacity:.4;stroke:var(--c-teal);stroke-width:1.2}
 .jv-s-virtualImage{fill:var(--c-teal);fill-opacity:.25;stroke:var(--c-teal);stroke-width:1.2;stroke-dasharray:3 2}
-.jv-s-guess{fill:none;stroke:var(--c-muted);stroke-width:1.6}
+.jv-s-guess{fill:var(--c-muted);fill-opacity:.25;stroke:var(--c-text);stroke-width:1.8}
 .jv-s-point{fill:var(--c-text);stroke:none}
 .jv-s-bar{fill:var(--c-info);fill-opacity:.7;stroke:none}
 .jv-s-barAccent{fill:var(--c-warning);stroke:none}
