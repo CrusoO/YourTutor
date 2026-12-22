@@ -1154,5 +1154,52 @@
         "fact": "A kidney has one ureter."
       }
     ]
+  },
+  "roots": {
+    "reviewed": false,
+    "rules": [
+      {
+        "rel": "above",
+        "a": "primary-root",
+        "b": "root-cap",
+        "fact": "The root cap is at the lowest tip of the main root."
+      },
+      {
+        "rel": "overlaps",
+        "a": "primary-root",
+        "b": "lateral-roots",
+        "fact": "Side roots branch off the main root."
+      },
+      {
+        "rel": "overlaps",
+        "a": "lateral-roots",
+        "b": "root-hairs",
+        "fact": "Root hairs grow on the side roots."
+      },
+      {
+        "rel": "overlaps",
+        "a": "primary-root",
+        "b": "root-cap",
+        "fact": "The cap sits on the tip of the main root."
+      },
+      {
+        "rel": "count_at_least",
+        "a": "root-hairs",
+        "n": 1,
+        "fact": "There are many root hairs."
+      },
+      {
+        "rel": "larger",
+        "a": "lateral-roots",
+        "b": "root-cap",
+        "fact": "The side roots spread through far more soil than the cap covers."
+      },
+      {
+        "rel": "above",
+        "a": "lateral-roots",
+        "b": "root-cap",
+        "fact": "The cap is below the side roots."
+      }
+    ]
   }
 }
