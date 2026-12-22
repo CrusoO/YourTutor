@@ -12,7 +12,9 @@ export const ROOT_PARTS = ["primary-root", "lateral-roots", "root-hairs", "root-
 
 /** Where the main root runs: top (soil level) to tip. */
 const TOP = 1.7, TIP = -1.7;
-const LATERAL_AT = [1.05, 0.6, 0.15, -0.3, -0.8];
+const LATERAL_AT = [1.3, 1.0, 0.7, 0.4, 0.1, -0.2, -0.5, -0.85];
+/** Levels of branching on each side root; hairs grow on the tips of the last level. */
+export const LATERAL_DEPTH = 2;
 
 export function rootLaterals(): Branch[] {
   return LATERAL_AT.flatMap((y, i) => {
@@ -22,13 +24,13 @@ export function rootLaterals(): Branch[] {
       seed: 11 + i,
       start: [0.02 * Math.sin(along * 3), y, 0],
       dir: [side, -0.55, 0.25 * (i % 3 - 1)],
-      length: 0.95 - 0.12 * along * 3,
-      radius: 0.05,
-      depth: 1,
+      length: 0.95 - 0.5 * along,
+      radius: 0.065,
+      depth: LATERAL_DEPTH,
       children: 2,
-      spread: 0.6,
-      shrink: 0.55,
-      taper: 0.6,
+      spread: 0.65,
+      shrink: 0.62,
+      taper: 0.72,
     });
   });
 }
@@ -78,10 +80,10 @@ export function buildRoots(three: typeof T, _palette: Palette): BuiltObject {
 
   // root hairs: a few fine threads from each side-root tip
   const hairs: T.Mesh[] = [];
-  for (const b of laterals.filter((x) => x.depth === 1)) {
+  for (const b of laterals.filter((x) => x.depth === LATERAL_DEPTH)) {
     const d = new three.Vector3(...b.to).sub(new three.Vector3(...b.from)).normalize();
-    for (let k = 0; k < 6; k++) {
-      const turn = (k / 6) * Math.PI * 2;
+    for (let k = 0; k < 7; k++) {
+      const turn = (k / 7) * Math.PI * 2;
       const dir = d.clone().add(new three.Vector3(Math.cos(turn) * 0.9, Math.sin(turn) * 0.9, Math.sin(turn * 2) * 0.6)).normalize();
       const from: V3 = [b.to[0] - d.x * 0.06, b.to[1] - d.y * 0.06, b.to[2] - d.z * 0.06];
       hairs.push(rod({ from, to: [from[0] + dir.x * 0.2, from[1] + dir.y * 0.2, from[2] + dir.z * 0.2], r0: 0.012, r1: 0.004 }, pale, 5));

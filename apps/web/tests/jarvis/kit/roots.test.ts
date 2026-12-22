@@ -35,3 +35,12 @@ describe("roots, built from the branching kit", () => {
     for (const b of all) expect(b.to[1]).toBeLessThan(Math.max(...starts.map((s) => s.from[1])) + 0.05);
   });
 });
+
+describe("roots are dense", () => {
+  it("has at least 8 side roots, each branching twice, so at least 56 branches", async () => {
+    const { rootLaterals } = await import("@/lib/jarvis/scene/roots3d");
+    const l = rootLaterals();
+    expect(l.filter((b) => b.depth === 0).length).toBeGreaterThanOrEqual(8);
+    expect(l.length).toBeGreaterThanOrEqual(56);
+  });
+});
