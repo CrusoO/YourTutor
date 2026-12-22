@@ -1,5 +1,6 @@
 import type * as T from "three";
 import { blob, bumpTexture, tube } from "./heart3d";
+import { growTree, type Branch } from "./kit/tree";
 import type { BuiltObject, Palette } from "./three-build";
 
 /**
@@ -8,6 +9,15 @@ import type { BuiltObject, Palette } from "./three-build";
  * Parts: trachea (windpipe and airways), right-lung, left-lung, diaphragm.
  */
 export const LUNG_PARTS = ["trachea", "right-lung", "left-lung", "diaphragm"] as const;
+
+const mid = (b: Branch): [number, number, number] => [(b.from[0] + b.to[0]) / 2, (b.from[1] + b.to[1]) / 2, (b.from[2] + b.to[2]) / 2];
+
+/** The smaller airways of each lung, grown from the end of its main airway by the kit's rule: deterministic, thinning, kept inside the lung. */
+export function lungBranches(): Branch[] {
+  return ([-1, 1] as const).flatMap((side) =>
+    growTree({ seed: side > 0 ? 31 : 17, start: [side * 0.62, 0.78, 0.05], dir: [side * 0.45, -1, 0.05], length: 0.6, radius: 0.06, depth: 2, children: 2, spread: 0.55, shrink: 0.72, taper: 0.75 }),
+  );
+}
 
 export function buildLungs(three: typeof T, _palette: Palette): BuiltObject {
   const planes: T.Plane[] = [];
@@ -47,15 +57,11 @@ export function buildLungs(three: typeof T, _palette: Palette): BuiltObject {
   const airMat = () => mat({ color: "#E6D2BF", roughness: 0.45, clearcoat: 0.5 });
   const pipe = (pts: Array<[number, number, number]>, r: number) => new three.Mesh(tube(three, pts, r), airMat());
   const airways: T.Mesh[] = [
+    // the windpipe and the two main airways are placed by hand (anatomy); everything smaller is grown by the branching kit
     pipe([[0, 2.35, 0], [0, 1.9, 0], [0, 1.35, 0]], 0.14),
     pipe([[0, 1.35, 0], [-0.3, 1.1, 0.02], [-0.62, 0.78, 0.05]], 0.095),
     pipe([[0, 1.35, 0], [0.3, 1.1, 0.02], [0.62, 0.78, 0.05]], 0.095),
-    pipe([[-0.62, 0.78, 0.05], [-0.82, 0.45, 0.08], [-0.95, 0.05, 0.1]], 0.06),
-    pipe([[-0.62, 0.78, 0.05], [-0.98, 0.7, 0.05], [-1.2, 0.52, 0.08]], 0.05),
-    pipe([[0.62, 0.78, 0.05], [0.82, 0.45, 0.08], [0.95, 0.05, 0.1]], 0.06),
-    pipe([[0.62, 0.78, 0.05], [0.98, 0.7, 0.05], [1.18, 0.52, 0.08]], 0.05),
-    pipe([[-0.82, 0.45, 0.08], [-0.78, 0.05, 0.1], [-0.7, -0.4, 0.12]], 0.045),
-    pipe([[0.82, 0.45, 0.08], [0.78, 0.05, 0.1], [0.7, -0.4, 0.12]], 0.045),
+    ...lungBranches().map((br) => pipe([br.from, mid(br), br.to], (br.r0 + br.r1) / 2)),
   ];
   part("trachea", [0, 1.9, 0.12], airways);
 
