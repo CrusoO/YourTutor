@@ -51,9 +51,11 @@
   --c-glass: #ffffff;
   --c-glass-edge: #e1e5ee;
   --c-popover: #ffffff;
+  --c-scrim: rgba(14, 19, 32, 0.5);
   --blur-glass: 0px; /* the shared look uses solid surfaces in both themes */
   --glass-filter: none;
   --radius-card: 28px;
+  --r-0: 4px;
   --r-1: 8px;
   --r-2: 14px;
   --r-3: 20px;
@@ -66,6 +68,12 @@
   --ease: cubic-bezier(0.2, 0, 0, 1);
   --lh-body: 1.5;
   --fs-body: 1rem;
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.875rem;
+  --fs-md: 1rem;
+  --fs-lg: 1.25rem;
+  --fs-xl: 1.75rem;
+  --fs-2xl: 2.5rem;
   --fs-read: max(18px, 1.125rem);
   color-scheme: light;
 }
@@ -112,6 +120,7 @@
     --c-glass: #0f1626;
     --c-glass-edge: #1f2a44;
     --c-popover: #17213a;
+    --c-scrim: rgba(0, 0, 0, 0.65);
     --blur-glass: 0px;
     --glass-filter: none;
     --shadow-card: none;
@@ -161,6 +170,7 @@
   --c-glass: #0f1626;
   --c-glass-edge: #1f2a44;
   --c-popover: #17213a;
+  --c-scrim: rgba(0, 0, 0, 0.65);
   --blur-glass: 0px;
   --glass-filter: none;
   --shadow-card: none;

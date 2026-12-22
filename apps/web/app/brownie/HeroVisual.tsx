@@ -33,7 +33,7 @@ function MoleculeArt() {
     <svg viewBox="0 0 80 64" aria-hidden="true" focusable="false">
       <path d="M40 30L19 48M40 30L61 48" stroke="var(--c-muted)" strokeWidth="4" strokeLinecap="round" />
       <circle cx="40" cy="28" r="15" fill="var(--c-pen-red)" />
-      <circle cx="35" cy="23" r="4" fill="#fff" opacity=".45" />
+      <circle cx="35" cy="23" r="4" fill="var(--c-surface)" opacity=".45" />
       <circle cx="17" cy="49" r="9" fill="var(--c-surface-2)" stroke="var(--c-muted)" strokeWidth="1.5" />
       <circle cx="63" cy="49" r="9" fill="var(--c-surface-2)" stroke="var(--c-muted)" strokeWidth="1.5" />
     </svg>

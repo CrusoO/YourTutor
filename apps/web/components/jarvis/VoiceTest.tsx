@@ -148,7 +148,7 @@ export default function VoiceTest() {
         <strong>Brownie says:</strong> <span data-testid="vt-spoken">{spoken}</span>
       </p>
       <p style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap", margin: "0 0 16px" }}>
-        <button type="button" onClick={() => play(best)} style={{ padding: "10px 18px", borderRadius: 999, border: 0, background: "var(--c-accent)", color: "var(--c-accent-fg,#fff)", font: "inherit", fontWeight: 700, cursor: "pointer" }}>
+        <button type="button" onClick={() => play(best)} style={{ padding: "10px 18px", borderRadius: "var(--r-pill)", border: 0, background: "var(--c-accent)", color: "var(--c-accent-fg)", font: "inherit", fontWeight: 700, cursor: "pointer" }}>
           Play with Brownie's pick
         </button>
         <label>
@@ -168,7 +168,7 @@ export default function VoiceTest() {
             <li style={{ color: "var(--c-muted)", wordBreak: "break-all" }}>Browser: {mic.agent}</li>
           </ul>
         ) : null}
-        <button type="button" onClick={testMic} disabled={micListening} data-testid="vt-mic-test" style={{ padding: "8px 16px", borderRadius: 999, border: "1px solid var(--c-line)", background: "transparent", color: "var(--c-text)", font: "inherit", cursor: "pointer" }}>
+        <button type="button" onClick={testMic} disabled={micListening} data-testid="vt-mic-test" style={{ padding: "8px 16px", borderRadius: "var(--r-pill)", border: "1px solid var(--c-line)", background: "transparent", color: "var(--c-text)", font: "inherit", cursor: "pointer" }}>
           {micListening ? "Listening..." : "Test the microphone"}
         </button>
         <ul data-testid="vt-mic-log" style={{ margin: "10px 0 0", paddingLeft: 18 }}>
@@ -183,10 +183,10 @@ export default function VoiceTest() {
           Downloads once (about {DOWNLOAD_MB} MB), then works without internet and sends nothing anywhere.
         </p>
         <p style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap", margin: 0 }}>
-          <button type="button" onClick={() => void loadNatural()} disabled={nState === "loading" || nState === "ready" || nState === "slow"} data-testid="vt-load" style={{ padding: "8px 16px", borderRadius: 999, border: "1px solid var(--c-line)", background: "transparent", color: "var(--c-text)", font: "inherit", cursor: "pointer" }}>
+          <button type="button" onClick={() => void loadNatural()} disabled={nState === "loading" || nState === "ready" || nState === "slow"} data-testid="vt-load" style={{ padding: "8px 16px", borderRadius: "var(--r-pill)", border: "1px solid var(--c-line)", background: "transparent", color: "var(--c-text)", font: "inherit", cursor: "pointer" }}>
             {nState === "ready" ? "Loaded" : nState === "slow" ? "Too slow here" : nState === "loading" ? `Loading ${nPercent}%` : "Load the natural voice"}
           </button>
-          <button type="button" onClick={() => void playNatural()} disabled={nState !== "ready"} data-testid="vt-play-natural" style={{ padding: "8px 16px", borderRadius: 999, border: 0, background: "var(--c-accent)", color: "var(--c-accent-fg,#fff)", font: "inherit", fontWeight: 700, cursor: "pointer" }}>
+          <button type="button" onClick={() => void playNatural()} disabled={nState !== "ready"} data-testid="vt-play-natural" style={{ padding: "8px 16px", borderRadius: "var(--r-pill)", border: 0, background: "var(--c-accent)", color: "var(--c-accent-fg)", font: "inherit", fontWeight: 700, cursor: "pointer" }}>
             Play with the natural voice
           </button>
           <span data-testid="vt-neural-state">{nState}</span>
@@ -197,7 +197,7 @@ export default function VoiceTest() {
       <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: 6 }}>
         {ranked.map(({ v, score }) => (
           <li key={`${v.name}-${v.lang}`} style={{ display: "flex", gap: 10, alignItems: "center", padding: "8px 12px", border: "1px solid var(--c-line)", borderRadius: 12, background: v === best ? "color-mix(in srgb, var(--c-accent) 12%, var(--c-surface))" : "var(--c-surface)" }}>
-            <button type="button" onClick={() => play(v)} aria-label={`Play ${v.name}`} style={{ padding: "6px 14px", borderRadius: 999, border: "1px solid var(--c-line)", background: "transparent", color: "var(--c-text)", font: "inherit", cursor: "pointer" }}>
+            <button type="button" onClick={() => play(v)} aria-label={`Play ${v.name}`} style={{ padding: "6px 14px", borderRadius: "var(--r-pill)", border: "1px solid var(--c-line)", background: "transparent", color: "var(--c-text)", font: "inherit", cursor: "pointer" }}>
               Play
             </button>
             <span style={{ flex: 1, minWidth: 0 }}>

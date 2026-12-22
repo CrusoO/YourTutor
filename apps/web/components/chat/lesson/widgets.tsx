@@ -22,11 +22,11 @@ export function fmt(n: number): string {
 }
 
 const SERIES_COLOR: Record<AiSeries["color"], string> = {
-  blue: "#3b82f6",
-  red: "#ef4444",
-  green: "#22c55e",
-  orange: "#f59e0b",
-  purple: "#a855f7",
+  blue: "var(--c-accent)",
+  red: "var(--c-danger)",
+  green: "var(--c-success)",
+  orange: "var(--c-warm)",
+  purple: "var(--c-teal)",
 };
 
 const RANGE = "h-2 w-full cursor-pointer accent-[var(--c-accent)]";

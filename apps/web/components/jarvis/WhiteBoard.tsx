@@ -17,13 +17,12 @@ interface Stroke {
 }
 const COLORS = ["ink", "blue", "red", "green"] as const;
 type ColorName = (typeof COLORS)[number];
-const FIXED: Record<Exclude<ColorName, "ink" | "blue">, string> = { red: "#E5483A", green: "#2FA04A" };
+const TOKEN: Record<Exclude<ColorName, "ink">, string> = { blue: "--c-accent", red: "--c-danger", green: "--c-success" };
 
 function colourOf(name: ColorName, el: HTMLElement): string {
   const cs = getComputedStyle(el);
   if (name === "ink") return cs.color;
-  if (name === "blue") return cs.getPropertyValue("--c-accent").trim() || "#2A5CAA";
-  return FIXED[name];
+  return cs.getPropertyValue(TOKEN[name]).trim() || cs.color;
 }
 
 export interface BoardNotes {

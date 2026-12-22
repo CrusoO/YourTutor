@@ -43,7 +43,7 @@ const markStyle = (on: boolean, colour: string): React.CSSProperties => ({
   borderRadius: 8,
   border: `2px solid ${colour}`,
   background: on ? colour : "transparent",
-  color: on ? "#fff" : colour,
+  color: on ? "var(--c-bg)" : colour,
   fontWeight: 700,
   textTransform: "none",
   letterSpacing: 0,
@@ -164,17 +164,17 @@ export default function ObjectReview() {
                   onMouseEnter={() => setHover(r.a)}
                   onFocus={() => setHover(r.a)}
                   onMouseLeave={() => setHover(null)}
-                  style={{ border: "1px solid var(--c-border, #8884)", borderRadius: 10, padding: 10 }}
+                  style={{ border: "1px solid var(--c-line)", borderRadius: "var(--r-2)", padding: 10 }}
                 >
                   <div style={{ fontWeight: 600 }}>{r.fact}</div>
-                  <div style={{ fontSize: ".8rem", color: result === null ? "var(--c-ok, #1a7f37)" : result ? "var(--c-danger, #b42318)" : "var(--c-muted)" }}>
+                  <div style={{ fontSize: ".8rem", color: result === null ? "var(--c-success)" : result ? "var(--c-danger)" : "var(--c-muted)" }}>
                     {result === undefined ? "Measuring..." : result === null ? "Measured on the 3D model: holds" : `Measured on the 3D model: ${result}`}
                   </div>
                   <div style={{ display: "flex", gap: 8, margin: "8px 0", flexWrap: "wrap" }}>
-                    <button type="button" aria-pressed={draft.marks[i] === "ok"} onClick={() => setMark(i, "ok")} data-testid={`ok-${i}`} style={markStyle(draft.marks[i] === "ok", "#1a7f37")}>
+                    <button type="button" aria-pressed={draft.marks[i] === "ok"} onClick={() => setMark(i, "ok")} data-testid={`ok-${i}`} style={markStyle(draft.marks[i] === "ok", "var(--c-success)")}>
                       Right
                     </button>
-                    <button type="button" aria-pressed={draft.marks[i] === "flag"} onClick={() => setMark(i, "flag")} data-testid={`flag-${i}`} style={markStyle(draft.marks[i] === "flag", "#b42318")}>
+                    <button type="button" aria-pressed={draft.marks[i] === "flag"} onClick={() => setMark(i, "flag")} data-testid={`flag-${i}`} style={markStyle(draft.marks[i] === "flag", "var(--c-danger)")}>
                       Wrong or unsure
                     </button>
                   </div>
@@ -209,7 +209,7 @@ export default function ObjectReview() {
                 Paste this into <code>packages/shared/fixtures/scene_objects/signatures.json</code> and set <code>reviewed</code> to <code>true</code> for {id} in{" "}
                 <code>structure.json</code>. If the facts change later, the signature goes stale and the object drops back to checked.
               </p>
-              <pre data-testid="signature" style={{ overflow: "auto", maxHeight: 260, padding: 8, background: "var(--c-surface-2, #0001)", borderRadius: 8 }}>
+              <pre data-testid="signature" style={{ overflow: "auto", maxHeight: 260, padding: 8, background: "var(--c-surface-2)", borderRadius: 8 }}>
                 {json}
               </pre>
               <button type="button" onClick={() => void copyIt()}>

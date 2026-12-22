@@ -7,14 +7,14 @@ import type { ReactNode } from "react";
 
 export type LessonArtKey = "runwalk" | "twotrains" | "timebars" | "distance" | "equation" | "speedometer" | "clock" | "bus" | "recap";
 
-const INK = "#3b4651";
-const BLUE = "#bfe6f1";
-const BLUE_D = "#8fd0e4";
-const ORANGE = "#f2b27a";
-const YELLOW = "#f6e58d";
-const GREEN = "#bfe3c6";
-const RED = "#e5565f";
-const GROUND = "#c9ccd6";
+const INK = "var(--c-text)";
+const BLUE = "var(--c-accent-soft)";
+const BLUE_D = "color-mix(in srgb, var(--c-accent) 40%, var(--c-surface))";
+const ORANGE = "var(--c-warm)";
+const YELLOW = "var(--c-highlight)";
+const GREEN = "var(--c-success-soft)";
+const RED = "var(--c-danger)";
+const GROUND = "var(--c-surface-2)";
 
 function Rails({ x, y, w }: { x: number; y: number; w: number }) {
   const ties = Math.floor(w / 4);
@@ -52,7 +52,7 @@ function Train({ x, y, scale = 1, tint = BLUE }: { x: number; y: number; scale?:
       {coach(21)}
       <path d="M 42,-2 L 42,-9.4 C 42,-10.4 42.6,-10.8 43.4,-10.8 L 55,-10.8 C 59,-10.8 61.4,-6.4 62,-2 Z" fill={tint} stroke={INK} strokeWidth={0.4} />
       <rect x={42.2} y={-6.4} width={19} height={0.9} fill={ORANGE} />
-      <path d="M 54,-10 L 56,-10 C 57.4,-9 58.4,-7.6 58.8,-6.6 L 54,-6.6 Z" fill="#ffffff" stroke={INK} strokeWidth={0.2} />
+      <path d="M 54,-10 L 56,-10 C 57.4,-9 58.4,-7.6 58.8,-6.6 L 54,-6.6 Z" fill="var(--c-surface)" stroke={INK} strokeWidth={0.2} />
       <rect x={47} y={-9.6} width={5} height={2.6} rx={0.4} fill={YELLOW} stroke={INK} strokeWidth={0.2} />
       <path d="M 46,-10.8 L 49,-14 L 52,-10.8 M 47.4,-14 L 50.6,-14" fill="none" stroke={INK} strokeWidth={0.35} />
       <circle cx={61.2} cy={-4} r={0.7} fill={YELLOW} stroke={INK} strokeWidth={0.15} />
@@ -152,7 +152,7 @@ function Scene({ kind }: { kind: LessonArtKey }) {
     case "speedometer":
       return (
         <>
-          <path d="M 14,52 A 36,36 0 0 1 86,52" fill="#ffffff" stroke={INK} strokeWidth={0.8} />
+          <path d="M 14,52 A 36,36 0 0 1 86,52" fill="var(--c-surface)" stroke={INK} strokeWidth={0.8} />
           {Array.from({ length: 9 }, (_, i) => {
             const a = Math.PI - (i * Math.PI) / 8;
             return <line key={i} x1={50 + 31 * Math.cos(a)} y1={52 - 31 * Math.sin(a)} x2={50 + 35 * Math.cos(a)} y2={52 - 35 * Math.sin(a)} stroke={INK} strokeWidth={0.6} />;
@@ -169,7 +169,7 @@ function Scene({ kind }: { kind: LessonArtKey }) {
     case "clock":
       return (
         <>
-          <circle cx={26} cy={26} r={18} fill="#ffffff" stroke={INK} strokeWidth={0.8} />
+          <circle cx={26} cy={26} r={18} fill="var(--c-surface)" stroke={INK} strokeWidth={0.8} />
           {Array.from({ length: 12 }, (_, i) => {
             const a = (i * Math.PI) / 6;
             return <line key={i} x1={26 + 15 * Math.sin(a)} y1={26 - 15 * Math.cos(a)} x2={26 + 17 * Math.sin(a)} y2={26 - 17 * Math.cos(a)} stroke={INK} strokeWidth={0.5} />;
@@ -194,8 +194,8 @@ function Scene({ kind }: { kind: LessonArtKey }) {
           <rect x={22} y={41} width={42} height={1.4} fill={RED} opacity={0.8} />
           <circle cx={32} cy={47} r={3.6} fill={INK} />
           <circle cx={54} cy={47} r={3.6} fill={INK} />
-          <circle cx={32} cy={47} r={1.2} fill="#ffffff" />
-          <circle cx={54} cy={47} r={1.2} fill="#ffffff" />
+          <circle cx={32} cy={47} r={1.2} fill="var(--c-surface)" />
+          <circle cx={54} cy={47} r={1.2} fill="var(--c-surface)" />
           <rect x={4} y={50.4} width={92} height={1.6} fill={GROUND} stroke={INK} strokeWidth={0.25} />
           <T x={50} y={64} size={5.5}>+ 20 km/h → 1 hour less</T>
         </>
