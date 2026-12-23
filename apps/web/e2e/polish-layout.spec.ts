@@ -568,7 +568,7 @@ test("landing: the language menu shows Hindi as coming and the frame tabs follow
 // ---------------------------------------------------------------------------------------------------------------------
 // UI polish step 6b: the app screens (one navigation, quiet cards, serif titles, one filled button, axe in light and dark).
 // ---------------------------------------------------------------------------------------------------------------------
-const SIGNED_OUT = ["/start", "/start/child", "/join", "/privacy", "/terms", "/grievance", "/settings/agreements", "/staff/login", "/login", "/this-page-does-not-exist"];
+const SIGNED_OUT = ["/start", "/start/child", "/join", "/privacy", "/terms", "/grievance", "/settings/agreements", "/staff/login", "/login", "/agreement", "/guardian", "/teacher", "/groups", "/approve", "/staff/review", "/this-page-does-not-exist"];
 const SIGNED_IN = ["/subjects", "/chapters", "/today", "/join", "/offline"];
 
 for (const theme of ["light", "dark"] as const) {
