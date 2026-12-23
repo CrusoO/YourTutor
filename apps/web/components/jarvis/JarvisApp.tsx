@@ -8,7 +8,7 @@ import SignoffBadge from "./SignoffBadge";
 import { opticsUnitOf } from "@/lib/jarvis/signoff/optics-unit";
 import { unitOf } from "@/lib/jarvis/signoff/unit";
 import { useImproveSend } from "./useImproveSend";
-import { jarvisConverseEnabled, jarvisDemoEnabled, jarvisDoorsEnabled, jarvisListenEnabled, jarvisModelEnabled, jarvisNeuralVoiceEnabled, jarvisRecheckEnabled, jarvisVoiceEnabled } from "@/lib/flags";
+import { jarvisConverseEnabled, jarvisDemoEnabled, jarvisDoorsEnabled, jarvisHindiEnabled, jarvisListenEnabled, jarvisModelEnabled, jarvisNeuralVoiceEnabled, jarvisRecheckEnabled, jarvisVoiceEnabled } from "@/lib/flags";
 import { currentLocale } from "@/lib/locale";
 import { JARVIS_CSS } from "@/lib/jarvis/ui/css";
 import BrownieHang from "./BrownieHang";
@@ -29,6 +29,7 @@ import { pauseBeat } from "@/lib/jarvis/ui/endpoint";
 import { FILLER_DELAY_MS, pickFiller, wantsFiller } from "@/lib/jarvis/ui/fillers";
 import { hintWords, isEcho, isEchoLoose, isInterrupt } from "@/lib/jarvis/ui/speech-pick";
 import { guestFetch } from "@/lib/jarvis/ui/session";
+import { hindiOn, readHindi, setHindi, writeHindi } from "@/lib/jarvis/language";
 import { startVoiceDebug, vlog } from "@/lib/jarvis/ui/voice-debug";
 import { isAskable, partSay } from "@/lib/jarvis/parts";
 import { sceneProblem } from "@/lib/jarvis/scene/family";
@@ -194,6 +195,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
   const [pickedPart, setPickedPart] = useState<string | null>(null);
   const [showWords, setShowWords] = useState(false); // the steps and the profile appear only when asked for
   const [showLearner, setShowLearner] = useState(false);
+  const [hindi, setHindiState] = useState(false);
 
   const screenRef = useRef<ScreenFn | null>(null);
   const typedRef = useRef(""); // the last typed message, in memory only; it goes nowhere unless the learner taps "Ask Brownie"
@@ -261,8 +263,14 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
     return () => clearInterval(id);
   }, []);
 
+  useEffect(() => () => setHindi(false), []); // the language is the learner's, not the page's: nothing leaks past this screen
+
   useEffect(() => {
     alive.current = true;
+    if (jarvisHindiEnabled() && readHindi(window.localStorage)) {
+      setHindi(true);
+      setHindiState(true);
+    }
     setOn(readFlag(TUTOR_ON_KEY, true));
     setConverseYes(readChoice(CONVERSE_KEY) === true);
     setMicLang(readChoice(MIC_LANG_KEY) === true ? "hi" : currentLocale() === "hi" && readChoice(MIC_LANG_KEY) === null ? "hi" : "en");
@@ -493,6 +501,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
   /** Speaks a line when voice replies are on. A line that arrives while the mic is open closes the mic first, so Brownie never hears itself. */
   function speakLine(text: string, lines?: { lines: string[]; onLine: (i: number) => void }) {
     if (!speaker.enabled) return;
+    if (hindiOn()) return; // no Hindi voice yet: silent in Hindi, never English sounds over Hindi words
     recentSaid.current = [...recentSaid.current, text].slice(-6); // what her voice may bring back into the mic
     if (listenerRef.current?.active) {
       listenerRef.current.abort();
@@ -1981,6 +1990,14 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
         onWords={setShowWords}
         learner={{ on: showLearner }}
         onLearner={setShowLearner}
+        hindi={jarvisHindiEnabled() ? { on: hindi } : null}
+        onHindi={(next) => {
+          setHindi(next);
+          setHindiState(next);
+          writeHindi(window.localStorage, next);
+          speaker.stop();
+          reset(); // a new conversation, so every line is in one language
+        }}
       />
     </header>
   );

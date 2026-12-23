@@ -158,3 +158,11 @@ export function jarvisConfrontEnabled(): boolean {
 export function jarvisRecheckEnabled(): boolean {
   return jarvisEnabled() && process.env.NEXT_PUBLIC_JARVIS_RECHECK === "true";
 }
+
+/**
+ * Hindi for the mirrors-and-lenses lesson (a DRAFT, written by a model, not yet read by a teacher). With this on, the More menu offers a
+ * Hindi switch; the choice stays on the device. There is no Hindi voice yet, so Brownie is silent in Hindi. Off unless exactly "true".
+ */
+export function jarvisHindiEnabled(): boolean {
+  return jarvisEnabled() && process.env.NEXT_PUBLIC_JARVIS_HI === "true";
+}
