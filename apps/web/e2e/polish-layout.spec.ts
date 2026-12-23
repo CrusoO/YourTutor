@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
 /**
@@ -666,3 +667,28 @@ test("the setup flow has no navigation, so it stays distraction-free", async ({ 
     }
   }
 });
+
+// Step 7 walk: the pulsing "Tap anywhere to hear Brownie" hint faded to 35% opacity, which fails contrast at that frame.
+for (const theme of ["light", "dark"] as const) {
+  test(`ask intro hint stays readable at its faintest frame (${theme})`, async ({ page }) => {
+    await page.addInitScript((t) => {
+      localStorage.setItem("yt.comfort", JSON.stringify({ theme: t }));
+      localStorage.setItem("yt_jarvis_neural", "0");
+    }, theme);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/ask");
+    await settle(page);
+    // the hint only shows when the browser blocks the first voice, so make sure one is on the page, styled by the app's own CSS
+    await page.evaluate(() => {
+      if (document.querySelector(".jv-introtap")) return;
+      const span = document.createElement("span");
+      span.className = "jv-introtap";
+      span.textContent = "Tap anywhere to hear Brownie";
+      (document.querySelector(".jv-top, .jv") as HTMLElement).appendChild(span);
+    });
+    // freeze every animation on its first frame (the faintest one) and measure there
+    await page.evaluate(() => document.getAnimations().forEach((a) => { a.pause(); a.currentTime = 0; }));
+    const result = await new AxeBuilder({ page }).include(".jv-introtap").withRules(["color-contrast"]).analyze();
+    expect(result.violations.map((v) => v.id + ": " + v.nodes.map((n) => n.target.join(" ")).join(", "))).toEqual([]);
+  });
+}

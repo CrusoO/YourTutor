@@ -129,6 +129,7 @@ export const JARVIS_CSS = `
 .jv-dot:nth-of-type(2){animation-delay:.15s}.jv-dot:nth-of-type(3){animation-delay:.3s}
 .jv-think{margin-left:6px;font-size:.9rem;color:var(--c-muted)}
 @keyframes jv-bob{0%,80%,100%{opacity:.35;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
+@keyframes jv-taphint{0%,80%,100%{opacity:.8;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
 @keyframes jv-pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .jv-pop{animation:jv-pop .28s ease both}
 @media (prefers-reduced-motion:reduce){.jv-pop,.jv-dot,.jv-mic.on::after,.jv-avatar .av-eyes,.jv-avatar .av-talk,.jv-avatar .av-ring,.jv-avatar .av-dots circle,.jv-avatar .av-z,.jv-avatar.hello svg{animation:none}}
@@ -136,7 +137,7 @@ export const JARVIS_CSS = `
 /* Example cards on the blank screen, and the lesson tracker */
 /* the warm start: a Skip pill while Brownie greets, then three cards to begin with */
 .jv-introbar{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:34px}
-.jv-introtap{font-size:.84rem;font-weight:600;color:var(--c-accent);animation:jv-bob 1.6s ease-in-out infinite}
+.jv-introtap{font-size:.84rem;font-weight:600;color:var(--c-accent);animation:jv-taphint 1.6s ease-in-out infinite}
 .jv .jv-skip.jv-skip{width:auto;margin:0;padding:6px 14px;border-radius:var(--r-pill);border:1px solid var(--c-line);background:var(--c-surface);color:var(--c-muted);font:inherit;font-size:.84rem;font-weight:600;text-transform:none;letter-spacing:0;cursor:pointer}
 .jv .jv-skip.jv-skip:hover{color:var(--c-text);border-color:var(--c-accent)}
 .jv-cards{padding:4px 0 2px}
