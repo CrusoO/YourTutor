@@ -72,11 +72,16 @@ export function buildRoots(three: typeof T, _palette: Palette): BuiltObject {
   // the main root: a gently bending tube, thick at the top and thin at the tip
   const bend = (t: number): V3 => [0.02 * Math.sin(t * 3), TOP + (TIP + 0.12 - TOP) * t, 0];
   const mainPts = [0, 0.25, 0.5, 0.75, 1].map(bend);
-  part("primary-root", [0.05, 0.5, 0.1], [new three.Mesh(tube(three, mainPts, 0.11), tan)]);
+  part("primary-root", [0.02, 1.25, 0.1], [new three.Mesh(tube(three, mainPts, 0.11), tan)]);
 
   // side roots, grown by the kit
   const laterals = rootLaterals();
-  part("lateral-roots", [0.9, 0.2, 0.1], laterals.map((b) => rod(b, tan)));
+  // label spots, spread out so the names never sit on top of each other: side roots on the left, hairs on the right and low
+  const firsts = laterals.filter((b) => b.depth === 0);
+  const sideAnchor: V3 = [...firsts[3].to] as V3;
+  const hairTip = laterals.filter((b) => b.depth === LATERAL_DEPTH && b.from[1] < firsts[6].from[1] + 0.05 && b.to[0] > 0).sort((a, b) => b.to[0] - a.to[0])[0];
+  const hairAnchor: V3 = [...hairTip.to] as V3;
+  part("lateral-roots", sideAnchor, laterals.map((b) => rod(b, tan)));
 
   // root hairs: a few fine threads from each side-root tip
   const hairs: T.Mesh[] = [];
@@ -89,7 +94,7 @@ export function buildRoots(three: typeof T, _palette: Palette): BuiltObject {
       hairs.push(rod({ from, to: [from[0] + dir.x * 0.2, from[1] + dir.y * 0.2, from[2] + dir.z * 0.2], r0: 0.012, r1: 0.004 }, pale, 5));
     }
   }
-  part("root-hairs", [1.2, -0.6, 0.1], hairs);
+  part("root-hairs", hairAnchor, hairs);
 
   // the cap: a rounded hood over the growing tip
   const cap = new three.Mesh(new three.SphereGeometry(0.17, 24, 16), mat({ color: "#8E6B4A" }));

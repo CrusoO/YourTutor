@@ -44,3 +44,18 @@ describe("roots are dense", () => {
     expect(l.length).toBeGreaterThanOrEqual(56);
   });
 });
+
+describe("roots: label spots", () => {
+  it("are far enough apart on the screen's plane that two names cannot overlap", async () => {
+    const three = await import("three");
+    const { proceduralById } = await import("@/lib/jarvis/scene/objects-procedural");
+    const { FALLBACK_PALETTE } = await import("@/lib/jarvis/scene/three-build");
+    const b = proceduralById("roots")!.build(three, FALLBACK_PALETTE);
+    const a = [...b.parts.values()].map((p) => p.anchor);
+    for (let i = 0; i < a.length; i++)
+      for (let j = i + 1; j < a.length; j++) {
+        const dx = a[i].x - a[j].x, dy = a[i].y - a[j].y;
+        expect(Math.hypot(dx * 0.6, dy), `labels ${i} and ${j}`).toBeGreaterThan(0.55);
+      }
+  });
+});
