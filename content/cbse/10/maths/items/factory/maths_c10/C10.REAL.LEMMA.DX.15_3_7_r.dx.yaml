@@ -1,0 +1,131 @@
+id: C10.REAL.LEMMA.DX.15_3_7_r.dx
+skill_ids:
+- MATH.NUM.REAL.DIVISION_LEMMA
+difficulty: 0.31
+pool: diagnostic
+role: procedure
+stem:
+  en: Write 52 in the form 15q + r with 0 ≤ r < 15. Find the remainder.
+hints:
+- level: 1
+  en: The remainder must always be smaller than the divisor.
+- level: 2
+  en: Find the biggest multiple of the divisor that does not go past the number. The
+    gap left over is the remainder.
+- level: 3
+  en: 'Full method: divide, keep the whole-number quotient, multiply it back by the
+    divisor, and subtract from the number to get the remainder. Check that 0 ≤ remainder
+    < divisor.'
+prediction_prompt:
+  en: Should the remainder be bigger or smaller than the divisor?
+status: draft
+template_id: TPL.C10.REAL.LEMMA.DX
+generator_version: factory-2
+template_hash: 48d79be72c9ed7d4ee1249ac674529cfb8663911fa085d36992f53294a44a639
+provenance:
+  original: true
+  author: app.factory
+type: mcq
+options:
+- id: a
+  en: '7'
+- id: b
+  en: '22'
+- id: c
+  en: '8'
+- id: d
+  en: '3'
+answer:
+  sympy: a
+  accept: []
+misconception_rules:
+- id: MC.NUM.LEMMA_REMAINDER_TOO_BIG
+  when_answer_equals:
+  - b
+- id: MC.NUM.LEMMA_DIVISOR_MINUS_REMAINDER
+  when_answer_equals:
+  - c
+- id: MC.NUM.LEMMA_QUOTIENT_GIVEN
+  when_answer_equals:
+  - d
+solution_steps:
+- en: Euclid's lemma says a = b × q + r with 0 ≤ r < b. Here a = 52 and b = 15.
+- en: 15 goes into 52 exactly 3 times, since 15 × 3 = 45, and 52 − 45 = 7.
+- en: So q = 3 and r = 7. The remainder is 7.
+- en: The correct option is a.
+tier: A
+verification:
+  schema: vrec/1
+  item_hash: fdc50510980314755383882ec6529a8917f0f0008cc3399e3bea7a73c24d4932
+  template_hash: 48d79be72c9ed7d4ee1249ac674529cfb8663911fa085d36992f53294a44a639
+  certificate_hash: 99cc77ec26326b1896314e4503a9fab84d5b628d9fc0136d64fa659b34e9eb42
+  label: calculation-checked
+  tier: A
+  lane: maths_c10
+  chapter_ref: cbse.10.maths.ch01
+  methods_agreeing:
+  - kernel.algebra
+  - maths.real_lemma.closed
+  - maths.real_lemma.enumeration
+  - maths.real_lemma.sympy
+  checks:
+  - id: schema.strict
+    v: '1'
+    status: pass
+  - id: rights.gate
+    v: '1'
+    status: pass
+  - id: syllabus.scope
+    v: '1'
+    status: pass
+  - id: wellposed.predicates
+    v: '1'
+    status: pass
+  - id: units.dimension
+    v: '1'
+    status: skip
+  - id: verify.method_1
+    v: '1'
+    status: pass
+  - id: verify.methods_2n
+    v: '1'
+    status: pass
+  - id: syllabus.allowed_methods
+    v: '1'
+    status: pass
+  - id: answer.key_consistency
+    v: '1'
+    status: pass
+  - id: mcq.distractors
+    v: '1'
+    status: pass
+  - id: leak.hints
+    v: '1'
+    status: pass
+  - id: language.lint
+    v: '1'
+    status: pass
+  - id: facts.lookup
+    v: '1'
+    status: skip
+  - id: diagram.package
+    v: '1'
+    status: skip
+  - id: originality.gate
+    v: '1'
+    status: pass
+  - id: dedupe
+    v: '1'
+    status: pass
+  - id: stamp
+    v: '1'
+    status: pass
+  generated_by:
+    tool: app.factory
+    generator_version: factory-2
+    kernel_version: '1'
+    constants_hash: c1b7f8c872cdeec17ea4188c93b26fb2093931619bc686415385297491023531
+    git_sha: adb13395
+  llm_involved: false
+  stamped_at: '2026-12-26T18:40:39+00:00'
+  record_hash: 22b1004de839949a2d4a3e4946d31ac516d74c13de6efd6b218fb5d754fc7c27

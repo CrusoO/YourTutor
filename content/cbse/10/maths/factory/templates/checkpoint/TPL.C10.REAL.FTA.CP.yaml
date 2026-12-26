@@ -1,0 +1,49 @@
+id: TPL.C10.REAL.FTA.CP
+short: C10.REAL.FTA.CP
+schema: factory-template/1
+lane: maths_c10
+family: real_fta
+family_version: '1'
+skill_id: MATH.NUM.REAL.HCF_LCM_PRIMES
+box:
+  a2:
+    choices:
+    - 0
+    - 3
+  a3:
+    choices:
+    - 0
+    - 3
+  a5:
+    choices:
+    - 0
+    - 2
+  ask:
+    choices:
+    - hcf
+    - lcm
+  b2:
+    choices:
+    - 0
+    - 3
+  b3:
+    choices:
+    - 0
+    - 3
+  b5:
+    choices:
+    - 0
+    - 2
+form:
+  marks: 3
+  kind: worked_problem_as_mcq
+syllabus:
+  grade: 10
+  chapter_ref: cbse.10.maths.ch01
+  skill_id: MATH.NUM.REAL.HCF_LCM_PRIMES
+  allowed_methods:
+  - prime_factorisation
+  forbidden_content:
+  - irrationality_proofs
+  - calculator_use
+variant: checkpoint

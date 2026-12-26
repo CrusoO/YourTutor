@@ -1,0 +1,132 @@
+id: C10.REAL.FTA.CP.0_3_2_3_0_2_lcm.cp
+skill_ids:
+- MATH.NUM.REAL.HCF_LCM_PRIMES
+difficulty: 0.56
+pool: checkpoint
+role: procedure
+stem:
+  en: Find the LCM of 675 and 200 by writing each as a product of primes.
+hints:
+- level: 1
+  en: Which primes appear in both numbers, and how many times in each?
+- level: 2
+  en: Compare the powers of each prime in the two numbers, then decide which power
+    to keep for this question.
+- level: 3
+  en: 'Full method: HCF takes each common prime with its smaller power. LCM takes
+    each prime that appears with its bigger power. Multiply the chosen powers.'
+prediction_prompt:
+  en: Should the answer be smaller than both numbers, between them, or bigger than
+    both?
+status: draft
+template_id: TPL.C10.REAL.FTA.CP
+generator_version: factory-2
+template_hash: 4ce92aac6dae5f9a653b3fbcd767ceaee6f6a5568dd32769c87ed937127b31f1
+provenance:
+  original: true
+  author: app.factory
+type: mcq
+options:
+- id: a
+  en: '25'
+- id: b
+  en: '30'
+- id: c
+  en: '135000'
+- id: d
+  en: '5400'
+answer:
+  sympy: d
+  accept: []
+misconception_rules:
+- id: MC.NUM.FTA_OTHER_ONE
+  when_answer_equals:
+  - a
+- id: MC.NUM.FTA_PRIMES_ONCE
+  when_answer_equals:
+  - b
+- id: MC.NUM.FTA_PRODUCT
+  when_answer_equals:
+  - c
+solution_steps:
+- en: 'Prime factorisation: 675 = 3^3 × 5^2 and 200 = 2^3 × 5^2.'
+- en: For the LCM, take each prime with the bigger of its two powers (every prime
+    that appears).
+- en: 'Multiply them: the LCM is 5400.'
+- en: The correct option is d.
+tier: A
+verification:
+  schema: vrec/1
+  item_hash: eefc775f1fc799fb1312264e705b8c783d307841b07ffc6791c28ed99a220298
+  template_hash: 4ce92aac6dae5f9a653b3fbcd767ceaee6f6a5568dd32769c87ed937127b31f1
+  certificate_hash: 51200f53b71a6165f64dc61b828bef5626b4d4b9162a374d8060cd9e485d6bc9
+  label: calculation-checked
+  tier: A
+  lane: maths_c10
+  chapter_ref: cbse.10.maths.ch01
+  methods_agreeing:
+  - kernel.algebra
+  - maths.real_fta.closed
+  - maths.real_fta.enumeration
+  - maths.real_fta.sympy
+  checks:
+  - id: schema.strict
+    v: '1'
+    status: pass
+  - id: rights.gate
+    v: '1'
+    status: pass
+  - id: syllabus.scope
+    v: '1'
+    status: pass
+  - id: wellposed.predicates
+    v: '1'
+    status: pass
+  - id: units.dimension
+    v: '1'
+    status: skip
+  - id: verify.method_1
+    v: '1'
+    status: pass
+  - id: verify.methods_2n
+    v: '1'
+    status: pass
+  - id: syllabus.allowed_methods
+    v: '1'
+    status: pass
+  - id: answer.key_consistency
+    v: '1'
+    status: pass
+  - id: mcq.distractors
+    v: '1'
+    status: pass
+  - id: leak.hints
+    v: '1'
+    status: pass
+  - id: language.lint
+    v: '1'
+    status: pass
+  - id: facts.lookup
+    v: '1'
+    status: skip
+  - id: diagram.package
+    v: '1'
+    status: skip
+  - id: originality.gate
+    v: '1'
+    status: pass
+  - id: dedupe
+    v: '1'
+    status: pass
+  - id: stamp
+    v: '1'
+    status: pass
+  generated_by:
+    tool: app.factory
+    generator_version: factory-2
+    kernel_version: '1'
+    constants_hash: c1b7f8c872cdeec17ea4188c93b26fb2093931619bc686415385297491023531
+    git_sha: adb13395
+  llm_involved: false
+  stamped_at: '2026-12-26T18:43:54+00:00'
+  record_hash: 92466026950601d069803ecc552750993a2392b51025dbb32555049e1f15ef12

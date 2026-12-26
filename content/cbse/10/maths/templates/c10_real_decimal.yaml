@@ -1,0 +1,29 @@
+id: TPL.C10.REAL.DECIMAL
+short: C10.REAL.DECIMAL
+schema: factory-template/1
+lane: maths_c10
+family: real_decimal
+family_version: '1'
+skill_id: MATH.NUM.REAL.DECIMAL_EXPANSION
+box:
+  m:
+    min: 0
+    max: 5
+  n:
+    min: 0
+    max: 5
+  num:
+    min: 1
+    max: 30
+form:
+  marks: 2
+  kind: short_answer_as_mcq
+syllabus:
+  grade: 10
+  chapter_ref: cbse.10.maths.ch01
+  skill_id: MATH.NUM.REAL.DECIMAL_EXPANSION
+  allowed_methods:
+  - terminating_decimal
+  forbidden_content:
+  - irrationality_proofs
+  - calculator_use

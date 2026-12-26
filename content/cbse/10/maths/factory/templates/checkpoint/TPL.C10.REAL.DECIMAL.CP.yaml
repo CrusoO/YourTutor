@@ -1,0 +1,39 @@
+id: TPL.C10.REAL.DECIMAL.CP
+short: C10.REAL.DECIMAL.CP
+schema: factory-template/1
+lane: maths_c10
+family: real_decimal
+family_version: '1'
+skill_id: MATH.NUM.REAL.DECIMAL_EXPANSION
+box:
+  m:
+    choices:
+    - 0
+    - 2
+    - 3
+    - 5
+  n:
+    choices:
+    - 0
+    - 2
+    - 3
+    - 5
+  num:
+    choices:
+    - 1
+    - 11
+    - 20
+    - 30
+form:
+  marks: 2
+  kind: short_answer_as_mcq
+syllabus:
+  grade: 10
+  chapter_ref: cbse.10.maths.ch01
+  skill_id: MATH.NUM.REAL.DECIMAL_EXPANSION
+  allowed_methods:
+  - terminating_decimal
+  forbidden_content:
+  - irrationality_proofs
+  - calculator_use
+variant: checkpoint

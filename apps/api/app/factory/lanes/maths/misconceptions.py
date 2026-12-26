@@ -926,4 +926,113 @@ TEXT.update(
     }
 )
 
+TEXT.update(
+    {
+        "MC.NUM.EUCLID_LCM": (
+            "Gives the LCM instead of the HCF",
+            "You may have found the lowest common multiple. The HCF is the biggest number that divides both.",
+        ),
+        "MC.NUM.EUCLID_DIFFERENCE": (
+            "Gives the difference of the two numbers",
+            "You may have subtracted the numbers and stopped. The algorithm keeps going with remainders.",
+        ),
+        "MC.NUM.EUCLID_SMALLER_NUMBER": (
+            "Gives the smaller number",
+            "You may have taken the smaller number as the HCF. It only is when it divides the bigger one exactly.",
+        ),
+        "MC.NUM.EUCLID_FIRST_REMAINDER": (
+            "Stops after the first division",
+            "You may have given the first remainder. Keep dividing until the remainder is zero.",
+        ),
+        "MC.NUM.EUCLID_STOPPED_EARLY": (
+            "Gives the last remainder instead of the last divisor",
+            "You may have given the last non-zero remainder from one step too early. The HCF is the divisor when the remainder reaches zero.",
+        ),
+        "MC.NUM.LEMMA_QUOTIENT_GIVEN": (
+            "Gives the quotient instead of the remainder",
+            "You may have given how many times the divisor fits. The remainder is what is left over.",
+        ),
+        "MC.NUM.LEMMA_DIVISOR_MINUS_REMAINDER": (
+            "Takes the remainder away from the divisor",
+            "You may have worked out how much more would make the next multiple.",
+        ),
+        "MC.NUM.LEMMA_REMAINDER_TOO_BIG": (
+            "Gives a remainder bigger than the divisor",
+            "You may have added the divisor again. The remainder must be smaller than the divisor.",
+        ),
+        "MC.NUM.LEMMA_ROUNDED_UP_QUOTIENT_REMAINDER": (
+            "Rounds the quotient up",
+            "You may have used the next multiple of the divisor, which is past the number.",
+        ),
+        "MC.NUM.LEMMA_REMAINDER_GIVEN": (
+            "Gives the remainder instead of the quotient",
+            "You may have given what is left over. The quotient is how many times the divisor fits.",
+        ),
+        "MC.NUM.LEMMA_QUOTIENT_ROUNDED_UP": (
+            "Rounds the quotient up",
+            "You may have used the next multiple of the divisor, which is past the number.",
+        ),
+        "MC.NUM.LEMMA_DIVISOR_GIVEN": (
+            "Gives the divisor",
+            "You may have repeated the divisor from the question.",
+        ),
+        "MC.NUM.LEMMA_QUOTIENT_ONE_LESS": (
+            "Is one short on the quotient",
+            "You may have stopped one multiple too early.",
+        ),
+        "MC.NUM.FTA_OTHER_ONE": (
+            "Mixes up HCF and LCM",
+            "You may have found the other one of the two. Check which is asked.",
+        ),
+        "MC.NUM.FTA_PRODUCT": (
+            "Multiplies the two numbers",
+            "You may have multiplied the two numbers. The product is HCF times LCM, not either of them.",
+        ),
+        "MC.NUM.FTA_PRIMES_ONCE": (
+            "Uses each prime only once",
+            "You may have left out the powers. Each prime is taken with its right power.",
+        ),
+        "MC.NUM.FTA_LARGER_NUMBER": (
+            "Gives the larger number",
+            "You may have given one of the numbers instead of working out the answer.",
+        ),
+        "MC.NUM.FTA_SMALLER_NUMBER": (
+            "Gives the smaller number",
+            "You may have given one of the numbers instead of working out the answer.",
+        ),
+        "MC.NUM.DECIMAL_ADD_POWERS": (
+            "Adds the powers of 2 and 5",
+            "You may have added the two powers. Only the bigger one matters.",
+        ),
+        "MC.NUM.DECIMAL_SMALLER_POWER": (
+            "Takes the smaller power",
+            "You may have taken the smaller power. To make a power of ten you need to match the bigger one.",
+        ),
+        "MC.NUM.DECIMAL_POWER_OF_TWO_ONLY": (
+            "Uses the power of 2 only",
+            "You may have looked at the power of 2 and ignored the power of 5.",
+        ),
+        "MC.NUM.DECIMAL_POWER_OF_FIVE_ONLY": (
+            "Uses the power of 5 only",
+            "You may have looked at the power of 5 and ignored the power of 2.",
+        ),
+        "MC.NUM.DECIMAL_ONE_TOO_MANY": (
+            "Counts one place too many",
+            "You may have added one place. Match the bigger power exactly.",
+        ),
+        "MC.NUM.DECIMAL_ONE_TOO_FEW": (
+            "Counts one place too few",
+            "You may have taken one place away. Match the bigger power exactly.",
+        ),
+        "MC.NUM.DECIMAL_DOUBLE": (
+            "Doubles the number of places",
+            "You may have doubled the bigger power. It is used once.",
+        ),
+        "MC.NUM.DECIMAL_DIGITS_OF_DENOMINATOR": (
+            "Counts the digits of the denominator",
+            "You may have counted the digits of the denominator. Look at its prime factors instead.",
+        ),
+    }
+)
+
 TEXT.update(PAIR_TEXT)

@@ -1,0 +1,133 @@
+id: C10.REAL.EUCLID.EX.25_4_3.ex
+skill_ids:
+- MATH.NUM.REAL.EUCLID_HCF
+difficulty: 0.47
+pool: practice
+role: explain
+stem:
+  en: Use Euclid's division algorithm to find the HCF of 175 and 100. A classmate
+    says the answer is 700. Work it out yourself and choose the correct answer.
+hints:
+- level: 1
+  en: Which number goes on top in the first division, the bigger or the smaller?
+- level: 2
+  en: Repeat the division with the old divisor and the remainder until the remainder
+    is zero. The HCF is the divisor of the last step.
+- level: 3
+  en: 'Full method: write each step as dividend = divisor × quotient + remainder,
+    then use the divisor and remainder as the next pair. Stop when the remainder is
+    0. The last divisor is the HCF.'
+prediction_prompt:
+  en: Is the HCF bigger or smaller than the smaller of the two numbers?
+status: draft
+template_id: TPL.C10.REAL.EUCLID.EX
+generator_version: factory-2
+template_hash: c24e685467c570fda3993e8bdf53763d55045a46b2ba4ab269bf0409028b3509
+provenance:
+  original: true
+  author: app.factory
+type: mcq
+options:
+- id: a
+  en: '700'
+- id: b
+  en: '75'
+- id: c
+  en: '25'
+- id: d
+  en: '100'
+answer:
+  sympy: c
+  accept: []
+misconception_rules:
+- id: MC.NUM.EUCLID_LCM
+  when_answer_equals:
+  - a
+- id: MC.NUM.EUCLID_DIFFERENCE
+  when_answer_equals:
+  - b
+- id: MC.NUM.EUCLID_SMALLER_NUMBER
+  when_answer_equals:
+  - d
+solution_steps:
+- en: 'Divide the bigger number by the smaller one and keep dividing the divisor by
+    the remainder: 175 = 100 × 1 + 75; 100 = 75 × 1 + 25; 75 = 25 × 3 + 0.'
+- en: The last divisor before the remainder becomes zero is the HCF.
+- en: So the HCF of 175 and 100 is 25.
+- en: The correct option is c.
+tier: A
+verification:
+  schema: vrec/1
+  item_hash: b2c0ca8b8f10a48e29f2f7f70d83d969b3bf95bb1cf9c560d7ca3dc53e01e3da
+  template_hash: c24e685467c570fda3993e8bdf53763d55045a46b2ba4ab269bf0409028b3509
+  certificate_hash: 44c5e21028dcf360142be31ee849764f0228cd5ea3296a8fdc47e1e2c213c826
+  label: calculation-checked
+  tier: A
+  lane: maths_c10
+  chapter_ref: cbse.10.maths.ch01
+  methods_agreeing:
+  - kernel.algebra
+  - maths.real_euclid.closed
+  - maths.real_euclid.enumeration
+  - maths.real_euclid.sympy
+  checks:
+  - id: schema.strict
+    v: '1'
+    status: pass
+  - id: rights.gate
+    v: '1'
+    status: pass
+  - id: syllabus.scope
+    v: '1'
+    status: pass
+  - id: wellposed.predicates
+    v: '1'
+    status: pass
+  - id: units.dimension
+    v: '1'
+    status: skip
+  - id: verify.method_1
+    v: '1'
+    status: pass
+  - id: verify.methods_2n
+    v: '1'
+    status: pass
+  - id: syllabus.allowed_methods
+    v: '1'
+    status: pass
+  - id: answer.key_consistency
+    v: '1'
+    status: pass
+  - id: mcq.distractors
+    v: '1'
+    status: pass
+  - id: leak.hints
+    v: '1'
+    status: pass
+  - id: language.lint
+    v: '1'
+    status: pass
+  - id: facts.lookup
+    v: '1'
+    status: skip
+  - id: diagram.package
+    v: '1'
+    status: skip
+  - id: originality.gate
+    v: '1'
+    status: pass
+  - id: dedupe
+    v: '1'
+    status: pass
+  - id: stamp
+    v: '1'
+    status: pass
+  generated_by:
+    tool: app.factory
+    generator_version: factory-2
+    kernel_version: '1'
+    constants_hash: c1b7f8c872cdeec17ea4188c93b26fb2093931619bc686415385297491023531
+    git_sha: adb13395
+  llm_involved: false
+  stamped_at: '2026-12-26T18:42:40+00:00'
+  record_hash: c2e0117a2c6098922674f9db7e1bfcfb61d917e03c83161fc2d5531cea3ef0e9

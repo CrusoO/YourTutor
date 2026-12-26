@@ -20,6 +20,7 @@ from app.factory.lanes.maths import (
     catalog_lin2,
     catalog_prob,
     catalog_quad,
+    catalog_real,
     catalog_stats,
     catalog_surf,
     catalog_trig,
@@ -41,6 +42,7 @@ CHAPTERS: dict[str, dict[str, str]] = {
     "cbse.10.maths.ch04": {"key": "quadratic_equations", "title": "Quadratic Equations"},
     "cbse.10.maths.ch05": {"key": "arithmetic_progressions", "title": "Arithmetic Progressions"},
     "cbse.10.maths.ch07": {"key": "coordinate_geometry", "title": "Coordinate Geometry"},
+    "cbse.10.maths.ch01": {"key": "real_numbers", "title": "Real Numbers"},
     "cbse.10.maths.ch15": {"key": "probability", "title": "Probability"},
     "cbse.10.maths.ch14": {"key": "statistics", "title": "Statistics"},
     "cbse.10.maths.ch13": {"key": "surface_areas_and_volumes", "title": "Surface Areas and Volumes"},
@@ -146,6 +148,7 @@ def all_templates() -> list[dict[str, Any]]:
         *catalog_surf.TEMPLATES,
         *catalog_stats.TEMPLATES,
         *catalog_prob.TEMPLATES,
+        *catalog_real.TEMPLATES,
     ]
     for t in out:  # the template records the generator version it was written for
         t["family_version"] = FAMILIES[t["family"]].version
@@ -197,6 +200,8 @@ def skill_records() -> list[dict[str, Any]]:
         out.append(record(catalog_stats.P + suffix, title, band, prereq))
     for suffix, title, band, prereq, _ in catalog_prob.SKILLS:
         out.append(record(catalog_prob.P + suffix, title, band, prereq))
+    for suffix, title, band, prereq, _ in catalog_real.SKILLS:
+        out.append(record(catalog_real.P + suffix, title, band, prereq))
     stubs = [record(sid, title, band, prereq) for sid, title, band, prereq in PREREQUISITES]
     return [*out, *stubs]
 

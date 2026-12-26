@@ -1,0 +1,134 @@
+id: C10.REAL.DECIMAL.CP.2_2_1.cp
+skill_ids:
+- MATH.NUM.REAL.DECIMAL_EXPANSION
+difficulty: 0.44
+pool: checkpoint
+role: procedure
+stem:
+  en: 1/100 is a terminating decimal. How many digits come after the decimal point?
+hints:
+- level: 1
+  en: Break the denominator into its prime factors.
+- level: 2
+  en: Look at the powers of two and of five in the denominator. To get ten, one hundred
+    or one thousand you need as many twos as fives.
+- level: 3
+  en: 'Full method: write the denominator as a power of two times a power of five.
+    Multiply top and bottom so that both powers match the larger one. The number of
+    decimal places is that larger power.'
+prediction_prompt:
+  en: Will a bigger power of 2 or 5 in the denominator mean more decimal places or
+    fewer?
+status: draft
+template_id: TPL.C10.REAL.DECIMAL.CP
+generator_version: factory-2
+template_hash: 63255cd772650c70afb7d7df4a949373438c4a113a4ebd0e2ea4d8b1c6d30ea4
+provenance:
+  original: true
+  author: app.factory
+type: mcq
+options:
+- id: a
+  en: '1'
+- id: b
+  en: '3'
+- id: c
+  en: '2'
+- id: d
+  en: '4'
+answer:
+  sympy: c
+  accept: []
+misconception_rules:
+- id: MC.NUM.DECIMAL_ONE_TOO_FEW
+  when_answer_equals:
+  - a
+- id: MC.NUM.DECIMAL_DIGITS_OF_DENOMINATOR
+  when_answer_equals:
+  - b
+- id: MC.NUM.DECIMAL_ADD_POWERS
+  when_answer_equals:
+  - d
+solution_steps:
+- en: 'Write the denominator in prime factors: 100 = 2^2 × 5^2.'
+- en: To turn the denominator into a power of 10, make both powers equal to the bigger
+    one.
+- en: The bigger power is 2, so the denominator becomes 10^2 and the decimal ends
+    after 2 places.
+- en: The correct option is c.
+tier: A
+verification:
+  schema: vrec/1
+  item_hash: 31650f2ca54581684dda11cd75a5f2eef1ad1b7ad1b9a9439f3f1b91f06e9985
+  template_hash: 63255cd772650c70afb7d7df4a949373438c4a113a4ebd0e2ea4d8b1c6d30ea4
+  certificate_hash: 76759cf80d76c79dca643f85ec156e71d92fed5b6e834d924a8785d7e32cda5f
+  label: calculation-checked
+  tier: A
+  lane: maths_c10
+  chapter_ref: cbse.10.maths.ch01
+  methods_agreeing:
+  - kernel.algebra
+  - maths.real_decimal.closed
+  - maths.real_decimal.enumeration
+  - maths.real_decimal.sympy
+  checks:
+  - id: schema.strict
+    v: '1'
+    status: pass
+  - id: rights.gate
+    v: '1'
+    status: pass
+  - id: syllabus.scope
+    v: '1'
+    status: pass
+  - id: wellposed.predicates
+    v: '1'
+    status: pass
+  - id: units.dimension
+    v: '1'
+    status: skip
+  - id: verify.method_1
+    v: '1'
+    status: pass
+  - id: verify.methods_2n
+    v: '1'
+    status: pass
+  - id: syllabus.allowed_methods
+    v: '1'
+    status: pass
+  - id: answer.key_consistency
+    v: '1'
+    status: pass
+  - id: mcq.distractors
+    v: '1'
+    status: pass
+  - id: leak.hints
+    v: '1'
+    status: pass
+  - id: language.lint
+    v: '1'
+    status: pass
+  - id: facts.lookup
+    v: '1'
+    status: skip
+  - id: diagram.package
+    v: '1'
+    status: skip
+  - id: originality.gate
+    v: '1'
+    status: pass
+  - id: dedupe
+    v: '1'
+    status: pass
+  - id: stamp
+    v: '1'
+    status: pass
+  generated_by:
+    tool: app.factory
+    generator_version: factory-2
+    kernel_version: '1'
+    constants_hash: c1b7f8c872cdeec17ea4188c93b26fb2093931619bc686415385297491023531
+    git_sha: adb13395
+  llm_involved: false
+  stamped_at: '2026-12-26T18:43:09+00:00'
+  record_hash: 2ead0d743a251f443c400fee552c500c702288d9db82d4db505045b9b7c0c0ce

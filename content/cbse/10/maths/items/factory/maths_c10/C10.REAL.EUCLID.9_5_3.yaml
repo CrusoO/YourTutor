@@ -1,0 +1,134 @@
+id: C10.REAL.EUCLID.9_5_3
+skill_ids:
+- MATH.NUM.REAL.EUCLID_HCF
+difficulty: 0.5
+pool: practice
+role: procedure
+stem:
+  en: Find the highest common factor of 72 and 45 using Euclid's division lemma.
+hints:
+- level: 1
+  en: Euclid's method keeps replacing the pair of numbers by the smaller number and
+    the remainder.
+- level: 2
+  en: Repeat the division with the old divisor and the remainder until the remainder
+    is zero. The HCF is the divisor of the last step.
+- level: 3
+  en: 'Full method: write each step as dividend = divisor × quotient + remainder,
+    then use the divisor and remainder as the next pair. Stop when the remainder is
+    0. The last divisor is the HCF.'
+prediction_prompt:
+  en: Is the HCF bigger or smaller than the smaller of the two numbers?
+status: draft
+template_id: TPL.C10.REAL.EUCLID
+generator_version: factory-2
+template_hash: e2179a5ea4a11fd0f651ab0b08b1cb791a04139d8e8a061c5ae961787016ee5a
+provenance:
+  original: true
+  author: app.factory
+type: mcq
+options:
+- id: a
+  en: '45'
+- id: b
+  en: '360'
+- id: c
+  en: '9'
+- id: d
+  en: '27'
+answer:
+  sympy: c
+  accept: []
+misconception_rules:
+- id: MC.NUM.EUCLID_SMALLER_NUMBER
+  when_answer_equals:
+  - a
+- id: MC.NUM.EUCLID_LCM
+  when_answer_equals:
+  - b
+- id: MC.NUM.EUCLID_DIFFERENCE
+  when_answer_equals:
+  - d
+solution_steps:
+- en: 'Divide the bigger number by the smaller one and keep dividing the divisor by
+    the remainder: 72 = 45 × 1 + 27; 45 = 27 × 1 + 18; 27 = 18 × 1 + 9; 18 = 9 × 2
+    + 0.'
+- en: The last divisor before the remainder becomes zero is the HCF.
+- en: So the HCF of 72 and 45 is 9.
+- en: The correct option is c.
+tier: A
+verification:
+  schema: vrec/1
+  item_hash: e972cdf5b1c671f308dfd0f6862f68e4195f9af4c84e6b2a77bde4b8bb72af7c
+  template_hash: e2179a5ea4a11fd0f651ab0b08b1cb791a04139d8e8a061c5ae961787016ee5a
+  certificate_hash: 09e0e9c1bd98c8ae864aeec2817cb35ce6be5a057007c6f3419eb64e1d15e731
+  label: calculation-checked
+  tier: A
+  lane: maths_c10
+  chapter_ref: cbse.10.maths.ch01
+  methods_agreeing:
+  - kernel.algebra
+  - maths.real_euclid.closed
+  - maths.real_euclid.enumeration
+  - maths.real_euclid.sympy
+  checks:
+  - id: schema.strict
+    v: '1'
+    status: pass
+  - id: rights.gate
+    v: '1'
+    status: pass
+  - id: syllabus.scope
+    v: '1'
+    status: pass
+  - id: wellposed.predicates
+    v: '1'
+    status: pass
+  - id: units.dimension
+    v: '1'
+    status: skip
+  - id: verify.method_1
+    v: '1'
+    status: pass
+  - id: verify.methods_2n
+    v: '1'
+    status: pass
+  - id: syllabus.allowed_methods
+    v: '1'
+    status: pass
+  - id: answer.key_consistency
+    v: '1'
+    status: pass
+  - id: mcq.distractors
+    v: '1'
+    status: pass
+  - id: leak.hints
+    v: '1'
+    status: pass
+  - id: language.lint
+    v: '1'
+    status: pass
+  - id: facts.lookup
+    v: '1'
+    status: skip
+  - id: diagram.package
+    v: '1'
+    status: skip
+  - id: originality.gate
+    v: '1'
+    status: pass
+  - id: dedupe
+    v: '1'
+    status: pass
+  - id: stamp
+    v: '1'
+    status: pass
+  generated_by:
+    tool: app.factory
+    generator_version: factory-2
+    kernel_version: '1'
+    constants_hash: c1b7f8c872cdeec17ea4188c93b26fb2093931619bc686415385297491023531
+    git_sha: adb13395
+  llm_involved: false
+  stamped_at: '2026-12-26T18:38:17+00:00'
+  record_hash: 3ac54ad917604fb0452d626e4dc618c2c80191c620e1867be826af0ca230ca3b

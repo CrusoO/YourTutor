@@ -24,6 +24,7 @@ from app.factory.lanes.maths.lin2_k import K_FAMILIES
 from app.factory.lanes.maths.lin2_word import WORD_FAMILIES
 from app.factory.lanes.maths.prob import PROB_FAMILIES
 from app.factory.lanes.maths.quad import QUAD_FAMILIES
+from app.factory.lanes.maths.realn import REAL_FAMILIES
 from app.factory.lanes.maths.stats import STAT_FAMILIES
 from app.factory.lanes.maths.surf import SURF_FAMILIES
 from app.factory.lanes.maths.trig import TRIG_FAMILIES
@@ -41,6 +42,7 @@ FAMILIES: dict[str, Family] = {
     **SURF_FAMILIES,
     **STAT_FAMILIES,
     **PROB_FAMILIES,
+    **REAL_FAMILIES,
 }
 LANE_NAME = "maths_c10"
 
