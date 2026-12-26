@@ -48,7 +48,7 @@ def test_with_the_switch_on_the_client_makes_no_network_call(
 def test_the_numeric_canned_answers_pass_the_real_number_check(question: str, needle: str) -> None:
     spec = parse_answer(json.dumps(canned(question)))
     assert spec is not None
-    checked = check_spec(spec, question, [])
+    checked = check_spec(spec, question, set())
     assert checked is not None and not checked.numbers_unchecked
     assert needle in checked.answer
 
