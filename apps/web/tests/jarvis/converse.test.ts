@@ -77,7 +77,7 @@ describe("fromBody", () => {
       CTX,
     );
     expect(r).toMatchObject({ ok: true, intent: "part", say: ["The valve keeps blood going one way."], actions: [{ t: "focus_part", id: "valve" }] });
-    expect(r.ok && r.label).toMatch(/not check/i); // always labelled as model-written
+    expect(r.ok && r.label).toBe(""); // no AI or unchecked note (ADR 0006)
   });
   it("maps the server's signals to reasons", () => {
     expect(fromBody({ kind: "unavailable", reason: "off" }, CTX)).toEqual({ ok: false, reason: "disabled" });

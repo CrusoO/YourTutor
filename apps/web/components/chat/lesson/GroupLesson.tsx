@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { ReportMistake } from "../ReportMistake";
 import { openGroup, type GroupLesson } from "@/lib/api";
 import { usableBlocks, type UsableBlock } from "@/lib/lessons/ai-lesson";
 import { useCopy } from "@/lib/locale";
@@ -15,7 +16,7 @@ import { SendResults } from "./SendResults";
  */
 export function GroupLessonBody({ code }: { code: string }) {
   const copy = useCopy();
-  const { closeLesson } = useChatApi();
+  const { closeLesson, role } = useChatApi();
   const [state, setState] = useState<"loading" | "missing" | { group: GroupLesson; blocks: UsableBlock[] }>("loading");
 
   useEffect(() => {
@@ -65,9 +66,6 @@ export function GroupLessonBody({ code }: { code: string }) {
               <p className="m-0 break-words text-[0.9375rem] text-ink" data-testid="lesson-prompt">
                 {state.group.prompt}
               </p>
-              <p className="m-0 text-[0.75rem] text-muted" data-testid="group-note">
-                {copy.groupNote}
-              </p>
             </header>
             <LessonBlocks
               blocks={state.blocks}
@@ -84,6 +82,8 @@ export function GroupLessonBody({ code }: { code: string }) {
                 </div>
               )}
             />
+            {/* POST /explain/report is for a signed-in student only: nobody else is shown a button that would fail */}
+            {role === "student" ? <ReportMistake /> : null}
           </>
         )}
       </article>

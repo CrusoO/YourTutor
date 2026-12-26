@@ -51,6 +51,7 @@ import type { Choice, FigureView, LearnerState, Lesson, ParsedProblem, Say } fro
 import type { Session, SessionEvent } from "@/lib/jarvis/session-types";
 import { isAskingPhase } from "@/lib/jarvis/ui/asking";
 import { activeNotice } from "@/lib/jarvis/ui/notices";
+import { REPORT_REASONS, type AnswerData, type AnswerResult } from "@/lib/jarvis/answer-types";
 import type { AskResult } from "@/lib/jarvis/ask-types";
 import ProgressTrack from "./ProgressTrack";
 import Confidence, { type Sure } from "./Confidence";
@@ -97,7 +98,12 @@ type Stage =
   | { k: "gap"; gap: Gap; sent: boolean } // a topic we have not drawn yet: said honestly, no guessed picture
   | { k: "asking" }
   | { k: "answered" }
-  | { k: "converse"; options: string[] }; // Brownie asked a short either-or question after a live turn
+  | { k: "converse"; options: string[] } // Brownie asked a short either-or question after a live turn
+  | { k: "nudged"; data: AnswerData } // the answer lane: one guiding question is shown; the checked answer waits behind "Show the answer"
+  | { k: "revealed"; data: AnswerData; reported?: boolean }
+  | { k: "reporting"; data?: AnswerData; back?: Stage } // "Report a mistake": reason chips only, no free text; `back` is where a chat or live-turn report returns to
+  | { k: "answer_blocked"; reason: "signup" | "agreement" } // guest, or signed in without the AI item: one button leads on
+  | { k: "answer_failed"; text: string }; // the answer lane could not answer: one tap tries again
 
 const say = (key: string, params?: Record<string, string | number>): Say => (params ? { key, params } : { key });
 const PRESS_DENY = new Set(["team", "ask", "draw"]); // tell the team (sends a topic id), ask Brownie's AI, draw a model-written picture
@@ -236,6 +242,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
   const planRef = useRef<{ topic: TopicId; index: number; cls: string } | null>(null); // the learner's class flow, in memory only
   const queueRef = useRef<ParsedProblem[]>([]); // practice problems made ahead, in the background
   const alive = useRef(true);
+  const reportSending = useRef(false);
   const submitRef = useRef<(text: string) => void>(() => undefined);
   const reopenRef = useRef<() => void>(() => undefined);
   const lastScrolled = useRef(1);
@@ -719,13 +726,16 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
         if (helpRun.current >= 2) r.say = say(helpRun.current === 2 ? "core.route.help2" : "core.route.help3");
       } else helpRun.current = 0;
       const talk = canConverse && readChoice(CONVERSE_KEY) !== false && (r.kind === "concept" || (r.kind === "unsure" && r.reason === "no_family" && !findGap(text)));
+      // The answer lane (ADR 0006): what the device cannot answer goes to Brownie's AI at once, with no tap, for a learner who signed up.
+      // Safety, help phrases, small talk and every problem a family can solve stay on the device.
+      const answerLane = canAnswer && !talk && (r.kind === "concept" || (r.kind === "unsure" && (r.reason === "no_family" || r.reason === "equation_alone" || r.reason === "off_syllabus")));
       // A question Brownie cannot place ("what is the capital of France") in the middle of a lesson does not throw the lesson away:
       // she says so and the lesson, its picture and its choices stay where they were.
       // An idea question is kept too when there is nothing else to offer for it here (no live answers, no "ask Brownie's AI" button).
-      const keepIdea = midLesson && !talk && r.kind === "concept" && !canAsk && !findGap(text);
-      const keepLesson = keepIdea || (midLesson && !talk && r.kind === "unsure");
+      const keepIdea = midLesson && !talk && !answerLane && r.kind === "concept" && !canAsk && !findGap(text);
+      const keepLesson = keepIdea || (midLesson && !talk && !answerLane && r.kind === "unsure");
       if (keepLesson) speaker.stop();
-      else if (talk) pauseLesson();
+      else if (talk || answerLane) pauseLesson();
       else {
         speaker.stop();
         endLesson();
@@ -741,7 +751,8 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
       else if (r.kind === "ambiguous" && r.choices?.length) {
         setStage({ k: "choose", choices: r.choices });
         tell(say("ui.choose.prompt"));
-      } else if (r.kind === "concept") conversation(text);
+      } else if (answerLane) void answerNow(text);
+      else if (r.kind === "concept") conversation(text);
       else if (r.kind === "unsure" && r.reason === "no_family" && findGap(text)) showGap(findGap(text)!);
       else if (r.kind === "unsure" && r.reason === "no_family" && canConverse) conversation(text);
       else {
@@ -891,6 +902,54 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
     if (!alive.current) return;
     if (ok) setStage({ k: "gap", gap, sent: true });
     tell(say(ok ? "ui.gap.sent" : "ui.gap.failed"));
+  }
+
+  // ---- the answer lane: ask before telling ----
+  const canAnswer = !!deps.answer && jarvisModelEnabled();
+
+  /** Send what the device could not answer to Brownie's AI. No tap and no notice: signing up was the consent, and a guest is told to
+   *  sign up and nothing is posted. The first thing shown is one guiding question; the checked answer waits behind a tap. */
+  async function answerNow(text: string) {
+    if (!deps.answer) return;
+    const epoch = epochRef.current;
+    const mine = ++askRef.current;
+    setStage({ k: "asking" });
+    let result: AnswerResult;
+    try {
+      result = await deps.answer(text);
+    } catch {
+      result = { ok: false, reason: "error" };
+    }
+    if (epoch !== epochRef.current || mine !== askRef.current || !alive.current) return;
+    if (result.ok) {
+      setStage({ k: "nudged", data: result.data });
+      tell(result.data.nudge || say("ui.answer.nonudge"));
+      return;
+    }
+    if (result.reason === "error") {
+      setStage({ k: "answer_failed", text });
+      return tell(say("ui.ask.error"));
+    }
+    setStage({ k: "idle" });
+    if (result.reason === "disabled") return tell(say("ui.ask.disabled"));
+    if (result.reason === "signup" || result.reason === "agreement") {
+      setStage({ k: "answer_blocked", reason: result.reason });
+      return tell(say(result.reason === "signup" ? "ui.answer.signup" : "ui.answer.agreement"));
+    }
+    if (result.reason === "limit") return tell(result.message ?? say("ui.answer.limit"));
+    tell(result.message ?? say(result.reason === "scope" ? "ui.answer.scope" : "ui.ask.error"));
+  }
+
+  /** "Show the answer": the checked answer, then the steps, then one question to try. Voice speaks the answer only. */
+  function revealAnswer(data: AnswerData) {
+    setStage({ k: "revealed", data });
+    if (data.answer) tell(data.answer); // a trimmed answer (a working sentence was removed) still shows
+    else tell(say("ui.answer.unchecked"));
+    for (const step of data.steps) {
+      push({ who: "brownie", text: step.say });
+      if (step.setup) push({ who: "brownie", text: copy(say("ui.answer.setup", { text: step.setup })) }); // the sum as our code ran it
+    }
+    if (data.checkQuestion && data.answer) push({ who: "brownie", text: data.checkQuestion });
   }
 
   // ---- live conversation: any words, understood against what is on screen ----
@@ -1055,7 +1114,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
       }
       planRef.current = null;
       practiceRef.current = 0;
-      tell(say("ui.draw.intro"), { note: [copy(say(PROVENANCE_NOTE[scene.provenance])), ...(jarvisDemoEnabled() ? [copy(say("ui.demo.note"))] : [])].join(" ") });
+      tell(say("ui.draw.intro"), { note: [copy(say(PROVENANCE_NOTE[scene.provenance])), ...(jarvisDemoEnabled() ? [copy(say("ui.demo.note"))] : [])].filter(Boolean).join(" ") });
       startLesson(sceneProblem(scene.id));
       return;
     }
@@ -1737,6 +1796,8 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
   // The understanding gate: a lesson that had a wrong turn is not "done". Brownie asks for one more with new numbers, and goes on asking
   // (the lesson re-teaches each time) until it is got right with no wrong turn, up to MAX_CHECKS, then says so honestly.
   const needsCheck = practiceOffer && !isScene && session?.understood === false && practiceRef.current < MAX_CHECKS;
+  const reportAction = (back: Stage) =>
+    deps.report ? [{ id: "report", kind: "secondary" as const, label: say("ui.answer.report"), onPick: () => { setStage({ k: "reporting", back }); tell(say("ui.answer.report.ask")); } }] : [];
   let actions: BarAction[] = [];
   if (stage.k === "welcome") {
     actions = SUBJECTS.map((s) => ({ id: s.id, kind: "choice", label: say(`ui.subject.${s.id}`), onPick: () => pickSubject(s.id) }));
@@ -1804,6 +1865,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
           tell(say("ui.scene.another.reply"));
         },
       },
+      ...reportAction(stage),
     ];
   } else if (practiceOffer) {
     const base = lastProblemRef.current as ParsedProblem;
@@ -1860,9 +1922,63 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
         : { id: "ask", kind: deps.draw ? ("choice" as const) : ("primary" as const), label: say(stage.retry ? "ui.ask.retry" : "ui.concept.button"), onPick: () => void askNow() },
     ];
   } else if (stage.k === "converse") {
-    actions = stage.options.map((o) => ({ id: `o:${o}`, kind: "choice" as const, label: say("ui.literal", { text: o }), onPick: () => submit(o) }));
+    actions = [
+      ...stage.options.map((o) => ({ id: `o:${o}`, kind: "choice" as const, label: say("ui.literal", { text: o }), onPick: () => submit(o) })),
+      ...reportAction(stage),
+    ];
+  } else if (stage.k === "nudged") {
+    const data = stage.data;
+    actions = [
+      { id: "reveal", kind: "primary", label: say("ui.answer.reveal"), onPick: () => revealAnswer(data) },
+      { id: "try", kind: "choice", label: say("ui.answer.try"), onPick: () => { setStage({ k: "idle" }); tell(say("ui.answer.try.reply")); } },
+    ];
+  } else if (stage.k === "answer_blocked") {
+    const reason = stage.reason;
+    actions = [
+      {
+        id: "go",
+        kind: "primary",
+        label: say(reason === "signup" ? "ui.answer.signup.button" : "ui.answer.agreement.button"),
+        onPick: () => window.location.assign(reason === "signup" ? "/login" : "/agreement"),
+      },
+    ];
+  } else if (stage.k === "reporting") {
+    const { data, back } = stage;
+    // One tap sends one report: the chips go away at once (the stage changes before the answer comes back).
+    actions = [
+      ...REPORT_REASONS.map((code) => ({
+        id: `r:${code}`,
+        kind: "choice" as const,
+        label: say(`ui.answer.report.${code}`),
+        onPick: () => {
+          if (reportSending.current) return;
+          reportSending.current = true;
+          setStage(data ? { k: "revealed", data, reported: true } : (back ?? { k: "idle" }));
+          void (deps.report?.(code) ?? Promise.resolve(false)).then((sent) => {
+            reportSending.current = false;
+            if (!alive.current) return;
+            if (!sent && data) setStage((cur) => (cur.k === "revealed" ? { ...cur, reported: false } : cur));
+            tell(say(sent ? "ui.answer.report.thanks" : "ui.answer.report.fail"));
+          });
+        },
+      })),
+      { id: "r:cancel", kind: "secondary" as const, label: say("ui.answer.report.cancel"), onPick: () => setStage(data ? { k: "revealed", data } : (back ?? { k: "idle" })) },
+    ];
+  } else if (stage.k === "revealed") {
+    const shown = stage.data;
+    actions = [
+      ...stage.data.followUps.map((q) => ({ id: `f:${q}`, kind: "choice" as const, label: say("ui.literal", { text: q }), onPick: () => submit(q) })),
+      { id: "another", kind: "choice" as const, label: say("ui.ask.another"), onPick: () => { setStage({ k: "idle" }); tell(say("ui.ask.another.reply")); } },
+      ...(deps.report && !stage.reported
+        ? [{ id: "report", kind: "secondary" as const, label: say("ui.answer.report"), onPick: () => { setStage({ k: "reporting", data: shown }); tell(say("ui.answer.report.ask")); } }]
+        : []),
+    ];
+  } else if (stage.k === "answer_failed") {
+    const again = stage.text;
+    actions = [{ id: "again", kind: "primary", label: say("ui.ask.retry"), onPick: () => void answerNow(again) }];
   } else if (stage.k === "answered") {
     actions = [
+      ...reportAction(stage),
       {
         id: "numbers",
         kind: "choice",
@@ -2085,7 +2201,6 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
         <ChatTop
           topic={scene3d ? copy(scene3d.title) : undefined}
           tags={scene3d ? [scene3d.subject, "3d-lesson"] : []}
-          unchecked={scene3d?.provenance === "unreviewed"}
           status={copy({ key: statusKey(faceEmotion) })}
           track={stage.k === "lesson" && lesson && session ? <ProgressTrack lesson={lesson} phase={session.phase} /> : null}
           way={<YourWay voice={voiceReady ? { on: voice, onToggle: () => setVoiceReplies(!voice) } : null} slow={voiceReady ? { on: slow, onToggle: () => setPace(!slow) } : null} />}
@@ -2401,6 +2516,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
               ref={inputRef}
               mode={mode}
               aiOn={converseYes}
+              lane={canAnswer}
               unit={session?.attemptSpec?.displayUnit}
               error={error}
               value={draft}

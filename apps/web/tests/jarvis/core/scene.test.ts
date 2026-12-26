@@ -122,7 +122,7 @@ describe("buildSceneLesson", () => {
     expect(lesson.steps[1].kind).toBe("recap");
     expect(lesson.solution.answers).toEqual([]);
     expect(lesson.solution.note).toBeDefined();
-    expect(copy(lesson.solution.note!)).toMatch(/not checked it yet|Written by our team/);
+    expect(copy(lesson.solution.note!)).not.toMatch(/not checked it yet|Written by our team/);
   });
 
   it("throws for a scene that does not exist", () => {

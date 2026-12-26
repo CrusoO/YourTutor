@@ -43,17 +43,17 @@ describe("the rail", () => {
 });
 
 describe("the top of the conversation", () => {
-  it("shows the page title, the topic and its tags, and says honestly when the picture has not been checked", () => {
-    render(<ChatTop topic="How the heart pumps blood" tags={["biology", "3d-lesson"]} unchecked status="Brownie is here" />);
+  it("shows the page title, the topic and its tags, and shows no unchecked tag", () => {
+    render(<ChatTop topic="How the heart pumps blood" tags={["biology", "3d-lesson"]} status="Brownie is here" />);
     expect(screen.getByRole("heading", { level: 1, name: "Ask Brownie" })).toBeDefined();
     expect(screen.getByRole("heading", { level: 2, name: "How the heart pumps blood" })).toBeDefined();
     expect(screen.getByText("biology")).toBeDefined();
     expect(screen.getByText("3d-lesson")).toBeDefined();
-    expect(screen.getByTestId("jv-unchecked").textContent).toContain("Not yet checked");
-    expect(screen.queryByTestId("jv-status")).toBeNull(); // one pill: the honest label wins over the status
+    expect(screen.queryByTestId("jv-unchecked")).toBeNull();
+    expect(screen.getByTestId("jv-status").textContent).toContain("Brownie is here");
   });
   it("shows no badge for a checked picture, and no tabs (Practice and Progress are in the rail)", () => {
-    render(<ChatTop tags={[]} unchecked={false} status="Brownie is here" />);
+    render(<ChatTop tags={[]} status="Brownie is here" />);
     expect(screen.queryByTestId("jv-unchecked")).toBeNull();
     expect(screen.getByTestId("jv-status").textContent).toContain("Brownie is here");
     expect(screen.queryByRole("button", { name: "Practice" })).toBeNull();

@@ -24,7 +24,7 @@ describe("sceneFromWire: a scene a model drew is checked again on the device", (
     expect(view.shapes.length).toBeGreaterThan(5);
     const lesson = buildSceneLesson(sceneProblem(s!.id));
     expect(lesson.steps[0].kind).toBe("reveal");
-    expect(copy(lesson.solution.note!)).toMatch(/Brownie's AI wrote this/);
+    expect(copy(lesson.solution.note!)).not.toMatch(/AI wrote this/);
   });
 
   it.each([

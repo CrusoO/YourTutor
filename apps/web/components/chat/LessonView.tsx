@@ -10,6 +10,7 @@ import { LessonBlocks } from "./lesson/LessonBlocks";
 import { GroupLessonBody } from "./lesson/GroupLesson";
 import { ShareLesson } from "./lesson/ShareLesson";
 import { Helplines } from "./Helplines";
+import { ReportMistake } from "./ReportMistake";
 import { SourcesDrawer } from "./SourcesDrawer";
 import { VideoCard } from "./VideoCard";
 import { PreparedVideo, VideoDialog } from "./PreparedVideo";
@@ -416,10 +417,6 @@ function LessonBody({ prompt }: { prompt: string }) {
             <p className="m-0 text-[0.75rem] text-muted" data-testid="prepared-note">
               Prepared in advance. Brownie builds lessons like this ahead of time for common questions. The maths in it has been checked.
             </p>
-          ) : blocks ? (
-            <p className="m-0 text-[0.75rem] text-muted" data-testid="lesson-draft-note">
-              {copy.lessonDraftNote}
-            </p>
           ) : null}
         </header>
 
@@ -528,6 +525,7 @@ function LessonBody({ prompt }: { prompt: string }) {
             </Button>
           </div>
         ) : null}
+        {blocks || written ? <ReportMistake /> : null}
       </article>
       {dialogAt !== null && usePrepared && prepared.current ? (
         <VideoDialog src={prepared.current.video} title={prepared.current.title} poster={prepared.current.poster} startAt={dialogAt} onClose={() => setDialogAt(null)} />

@@ -25,7 +25,7 @@ describe("a topic we have not drawn yet is said honestly, never drawn as a guess
   it("says it has not drawn the topic, offers words, and does not offer to draw it (and sends nothing)", async () => {
     const draw = fakeDraw(), words = fakeAsk();
     const user = userEvent.setup();
-    render(<JarvisApp deps={{ ...defaultDeps(), route: () => concept, ask: words, draw }} />);
+    render(<JarvisApp deps={{ ...defaultDeps(), answer: undefined, route: () => concept, ask: words, draw }} />);
     await typeIt(user, "how does a nephron work");
     expect(await screen.findByText(/I have not drawn the nephron and urine formation yet, and I will not draw a guess in its place/)).toBeInTheDocument();
     expect(screen.getByTestId("jv-thread")).toHaveTextContent("only after it has been built and checked against the real structure");
@@ -39,7 +39,7 @@ describe("a topic we have not drawn yet is said honestly, never drawn as a guess
 
   it("works for a short topic word that the problem reader did not understand", async () => {
     const user = userEvent.setup();
-    render(<JarvisApp deps={{ ...defaultDeps(), route: () => unsure, ask: fakeAsk(), draw: fakeDraw() }} />);
+    render(<JarvisApp deps={{ ...defaultDeps(), answer: undefined, route: () => unsure, ask: fakeAsk(), draw: fakeDraw() }} />);
     await typeIt(user, "nephron");
     expect(await screen.findByText(/I have not drawn the nephron and urine formation yet/)).toBeInTheDocument();
   });
@@ -47,7 +47,7 @@ describe("a topic we have not drawn yet is said honestly, never drawn as a guess
   it("'Tell the team' sends only the topic id, after the tap, and then goes away", async () => {
     const sent: string[] = [];
     const user = userEvent.setup();
-    render(<JarvisApp deps={{ ...defaultDeps(), route: () => concept, ask: fakeAsk(), draw: fakeDraw(), requestTopic: async (id) => (sent.push(id), true) }} />);
+    render(<JarvisApp deps={{ ...defaultDeps(), answer: undefined, route: () => concept, ask: fakeAsk(), draw: fakeDraw(), requestTopic: async (id) => (sent.push(id), true) }} />);
     await typeIt(user, "how does a nephron work, my name is Asha");
     const button = await screen.findByRole("button", { name: "Tell the team I want this" });
     expect(sent).toEqual([]);
@@ -60,12 +60,12 @@ describe("a topic we have not drawn yet is said honestly, never drawn as a guess
 
   it("says so honestly when the team cannot be reached, and offers no button when no way to reach them is wired", async () => {
     const user = userEvent.setup();
-    const { unmount } = render(<JarvisApp deps={{ ...defaultDeps(), route: () => concept, ask: fakeAsk(), requestTopic: async () => false }} />);
+    const { unmount } = render(<JarvisApp deps={{ ...defaultDeps(), answer: undefined, route: () => concept, ask: fakeAsk(), requestTopic: async () => false }} />);
     await typeIt(user, "what is the human ear");
     await user.click(await screen.findByRole("button", { name: "Tell the team I want this" }));
     expect(await screen.findByText(/could not reach the team just now/)).toBeInTheDocument();
     unmount();
-    render(<JarvisApp deps={{ ...defaultDeps(), route: () => concept, ask: fakeAsk() }} />);
+    render(<JarvisApp deps={{ ...defaultDeps(), answer: undefined, route: () => concept, ask: fakeAsk() }} />);
     await typeIt(user, "what is the human ear");
     await screen.findByText(/I have not drawn the human ear yet/);
     expect(screen.queryByRole("button", { name: "Tell the team I want this" })).toBeNull();
@@ -74,7 +74,7 @@ describe("a topic we have not drawn yet is said honestly, never drawn as a guess
   it("changes nothing for a question that is not about an undrawn topic: the drawing is still offered", async () => {
     const draw = fakeDraw();
     const user = userEvent.setup();
-    render(<JarvisApp deps={{ ...defaultDeps(), route: () => concept, ask: fakeAsk(), draw }} />);
+    render(<JarvisApp deps={{ ...defaultDeps(), answer: undefined, route: () => concept, ask: fakeAsk(), draw }} />);
     await typeIt(user, "why is the sky blue");
     expect(await screen.findByRole("button", { name: "Draw it for me" })).toBeInTheDocument();
     expect(screen.queryByText(/I have not drawn/)).toBeNull();

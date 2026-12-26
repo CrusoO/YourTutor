@@ -73,12 +73,12 @@ describe("LessonView content (the one-call path, when the fast opening is not av
     vi.mocked(api.explainLessonOpening).mockResolvedValue({ kind: "unavailable", reason: "checks" });
   });
 
-  it("shows the interactive lesson, labels it as an AI draft, and does not ask for the written page", async () => {
+  it("shows the interactive lesson, shows no AI note, and does not ask for the written page", async () => {
     vi.mocked(api.explainLesson).mockResolvedValue(LESSON);
     render(<LessonView />);
     expect(await screen.findByTestId("lesson-blocks")).toBeInTheDocument();
     expect(screen.getByTestId("block-hook")).toBeInTheDocument();
-    expect(screen.getByTestId("lesson-draft-note")).toHaveTextContent("Brownie is an AI and wrote this");
+    expect(screen.queryByTestId("lesson-draft-note")).toBeNull();
     expect(screen.getByTestId("lesson-video-card")).toBeInTheDocument();
     expect(api.explainQuestion).not.toHaveBeenCalled();
   });

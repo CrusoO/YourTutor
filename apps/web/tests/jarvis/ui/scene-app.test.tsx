@@ -33,7 +33,7 @@ describe("explainer topics in the conversation (real modules, no fakes)", () => 
     expect(fig).toHaveAccessibleName("Diagram: Inside an animal cell");
     const thread = screen.getByTestId("jv-thread");
     expect(thread).toHaveTextContent("Let me show you. Watch the picture build as I explain.");
-    expect(thread).toHaveTextContent("A subject reviewer has not checked it yet");
+    expect(thread).not.toHaveTextContent("has not checked it yet");
     // the title is there at once; parts appear with their beats, so none is drawn before the first beat is spoken
     expect(within(fig).queryByText("Nucleus")).toBeNull();
     expect(fig.textContent).toContain("Inside an animal cell");
@@ -76,7 +76,7 @@ describe("3D explainers (no WebGL here, so the flat diagram stands in)", () => {
     await user.click(screen.getByRole("button", { name: "Physics" }));
     await user.click(await screen.findByRole("button", { name: "A jet engine in 3D" }));
     expect(await screen.findByTestId("jv-figure")).toHaveAccessibleName("Diagram: How a jet engine works");
-    expect(screen.getByTestId("jv-thread")).toHaveTextContent("A subject reviewer has not checked it yet");
+    expect(screen.getByTestId("jv-thread")).not.toHaveTextContent("has not checked it yet");
     await user.click(screen.getByRole("button", { name: "Ask about the picture" }));
     await waitFor(() => expect(screen.getByTestId("jv-figure").querySelectorAll("[data-part]").length).toBeGreaterThan(0));
   });
@@ -153,7 +153,7 @@ describe("recorded narration in a scene", () => {
     vi.stubGlobal("speechSynthesis", { speak: (u: { text: string; onend?: () => void }) => utterances.push(u), cancel: vi.fn(), getVoices: () => [] });
     const clips = new NarrationClips("/narration/en", (async () => ({ ok: true, json: async () => manifest })) as unknown as typeof fetch);
     const user = userEvent.setup();
-    render(<JarvisApp deps={{ ...defaultDeps(), clips }} />);
+    render(<JarvisApp deps={{ ...defaultDeps(), answer: undefined, clips }} />);
     await user.click(screen.getByRole("button", { name: "Physics" }));
     await user.click(await screen.findByRole("button", { name: "A lever in 3D" }));
     await waitFor(() => expect(utterances.length).toBeGreaterThan(0)); // Brownie's intro line (no recording) is heard first, in full
@@ -191,7 +191,7 @@ describe("the guide cursor", () => {
 
 describe("Draw it for me (the live planner, with a fake model)", () => {
   const concept: Route = { kind: "concept", reason: "no_family" };
-  const deps = (draw = fakeDraw()) => ({ ...defaultDeps(), route: () => concept, ask: fakeAsk(), draw });
+  const deps = (draw = fakeDraw()) => ({ ...defaultDeps(), answer: undefined, route: () => concept, ask: fakeAsk(), draw });
 
   it("is offered with the notice, sends nothing until tapped, then draws the picture labelled as model-written", async () => {
     vi.stubEnv("NEXT_PUBLIC_JARVIS_MODEL", "true");
@@ -206,7 +206,7 @@ describe("Draw it for me (the live planner, with a fake model)", () => {
     await user.click(button);
     expect(draw.calls).toEqual(["why is the sky blue"]);
     expect(await screen.findByTestId("jv-figure")).toHaveAccessibleName("Diagram: How rain forms");
-    expect(screen.getByTestId("jv-thread")).toHaveTextContent("Brownie's AI wrote this. Nothing checked it");
+    expect(screen.getByTestId("jv-thread")).not.toHaveTextContent("AI wrote this");
   });
 
   it("is not offered when the model switch is off", async () => {

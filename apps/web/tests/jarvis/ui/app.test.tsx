@@ -984,7 +984,7 @@ describe("microphone", () => {
 
 describe("idea questions", () => {
   const concept = { kind: "concept" as const, reason: "no_family", say: s("t.hello") };
-  const label = "Brownie's AI wrote this in words. Your device did not check it, so check anything important with your teacher or your book.";
+  const label = "";
 
   it("offers an explicit Ask Brownie button with the notice, and never sends on its own", async () => {
     vi.stubEnv("NEXT_PUBLIC_JARVIS_MODEL", "true");
@@ -998,7 +998,7 @@ describe("idea questions", () => {
     expect(ask.calls).toEqual([]);
     await user.click(button);
     expect(await screen.findByText("A fake answer in words.")).toBeInTheDocument();
-    expect(screen.getByText(label)).toBeInTheDocument();
+    expect(screen.queryByText(/AI wrote this|did not check/)).toBeNull(); // no AI or unchecked note (ADR 0006)
     expect(ask.calls).toEqual(["what is organic chemistry"]);
     expect(screen.queryByRole("button", { name: "Ask Brownie" })).toBeNull();
     expect(screen.getByTestId("jv-thread")).toHaveTextContent("You chose: Ask Brownie");
@@ -1067,7 +1067,7 @@ describe("idea questions", () => {
 
   it.each([
     ["disabled", /switched off here/],
-    ["consent", /guardian's consent/],
+    ["consent", /Sign up to ask Brownie anything/],
     ["limit", /try again a little later/],
   ] as const)("maps the %s reason to a friendly Brownie message", async (reason, expected) => {
     vi.stubEnv("NEXT_PUBLIC_JARVIS_MODEL", "true");

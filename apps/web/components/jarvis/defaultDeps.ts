@@ -1,3 +1,4 @@
+import { answerBrownie, reportMistake } from "@/lib/jarvis/answer";
 import { askBrownie } from "@/lib/jarvis/ask";
 import { askDemo, drawDemo } from "@/lib/jarvis/demo";
 import { improveStatus, sendImproveEvent, setImprove } from "@/lib/api";
@@ -75,6 +76,8 @@ export function defaultDeps(): JarvisDeps {
     // Demo mode swaps the two model calls for one fixed example; everything after the call is the real code.
     ask: jarvisDemoEnabled() ? askDemo : askBrownie,
     draw: jarvisDemoEnabled() ? drawDemo : drawBrownie,
+    answer: jarvisDemoEnabled() ? undefined : answerBrownie,
+    report: jarvisDemoEnabled() ? undefined : reportMistake,
     converse: jarvisConverseEnabled() ? converseBrownie : undefined,
     neural: new NeuralVoice(),
     clips: new NarrationClips(),

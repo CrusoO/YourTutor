@@ -31,7 +31,6 @@ describe("the Ask header (UI polish step 5)", () => {
       <ChatTop
         tags={[]}
         status="Brownie is here"
-        unchecked={false}
         track={<ol aria-label="Lesson progress"><li>Guess</li></ol>}
         way={<div role="group" aria-label="Your way" />}
         menu={<button type="button">More</button>}
@@ -45,10 +44,10 @@ describe("the Ask header (UI polish step 5)", () => {
   });
 
   it("shows a 3D topic as a smaller heading under the page title", () => {
-    render(<ChatTop topic="The heart" tags={["biology"]} status="" unchecked={true} />);
+    render(<ChatTop topic="The heart" tags={["biology"]} status="" />);
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
     expect(screen.getByRole("heading", { level: 2, name: "The heart" })).toBeInTheDocument();
-    expect(screen.getByTestId("jv-unchecked")).toBeInTheDocument();
+    expect(screen.queryByTestId("jv-unchecked")).toBeNull();
   });
 });
 

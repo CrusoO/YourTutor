@@ -107,7 +107,10 @@ export function jarvisNeuralVoiceEnabled(): boolean {
   return process.env.NODE_ENV === "development";
 }
 
-/** A model that words explanations for problems the device cannot solve. Off unless exactly "true". Not built yet: this only reserves the switch. */
+/**
+ * Brownie's AI for questions the device cannot answer: the answer lane (POST /explain/answer), the older tap-to-ask button and the model-drawn
+ * picture all need this. Off unless exactly "true". The server has its own switches (EXPLAIN_ENABLED, EXPLAIN_ANSWER_ENABLED).
+ */
 export function jarvisModelEnabled(): boolean {
   return jarvisEnabled() && (process.env.NEXT_PUBLIC_JARVIS_MODEL === "true" || jarvisDemoEnabled());
 }

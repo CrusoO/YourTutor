@@ -62,7 +62,7 @@ describe("a live conversation turn", () => {
     expect(await screen.findByText(/Nothing is sent anywhere unless you say yes/)).toBeInTheDocument();
     await say(user, "explain me about rockets");
     await user.click(within(await screen.findByTestId("jv-converse-notice")).getByRole("button", { name: "Yes, turn it on" }));
-    await screen.findByText(/sent to Brownie's AI to answer/);
+    await screen.findByText(/read on this device first/);
     expect(screen.queryByText(/Nothing is sent anywhere unless you say yes/)).toBeNull();
   });
 
@@ -345,7 +345,7 @@ describe("a live conversation turn", () => {
   });
 
   it.each([
-    ["consent", /guardian's consent/],
+    ["consent", /Sign up to ask Brownie anything/],
     ["limit", /answered a lot of questions/],
     ["error", /could not answer that just now/],
   ] as const)("says so plainly when it is %s", async (reason, text) => {
@@ -354,5 +354,18 @@ describe("a live conversation turn", () => {
     render(<JarvisApp deps={fakeDeps({ route: () => concept, converse: async () => ({ ok: false, reason }) })} />);
     await say(user, "rockets");
     await waitFor(() => expect(screen.getByTestId("jv-thread")).toHaveTextContent(text));
+  });
+  it("Report a mistake is offered on a live reply, and one tap sends exactly one reason code", async () => {
+    window.localStorage.setItem("yt_jarvis_converse", "1");
+    const report = vi.fn(async () => true);
+    const user = userEvent.setup();
+    render(<JarvisApp deps={fakeDeps({ route: () => concept, converse: fakeConverse(), report })} />);
+    await say(user, "why is the sky blue");
+    await user.click(await screen.findByRole("button", { name: "Report a mistake" }));
+    const chip = await screen.findByRole("button", { name: "The idea is wrong" });
+    await user.dblClick(chip); // a second tap must not send a second report
+    await waitFor(() => expect(report).toHaveBeenCalledTimes(1));
+    expect(report).toHaveBeenCalledWith("wrong_idea");
+    expect(screen.queryByRole("button", { name: "The idea is wrong" })).toBeNull();
   });
 });

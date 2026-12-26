@@ -1,6 +1,7 @@
 import type { ScopeFn } from "@/lib/jarvis/scope";
 import type { FigureSpec, FigureState, FigureView, LearnerState, Lesson, ParsedProblem, Route, Say } from "../types";
 import type { Session, SessionEvent, StepResult } from "../session-types";
+import type { AnswerFn, ReportFn } from "../answer-types";
 import type { AskFn } from "../ask-types";
 import type { ConverseFn } from "../converse";
 import type { DrawFn } from "../draw";
@@ -53,6 +54,10 @@ export interface JarvisDeps {
   practice?(problem: ParsedProblem, n: number): ParsedProblem | null;
   /** Idea questions, answered by Brownie's model. Only ever called after the learner taps "Ask Brownie". Absent: no button is shown. */
   ask?: AskFn;
+  /** The answer lane: a question the device cannot answer goes to Brownie's AI with no tap, for a learner who signed up for it (ADR 0006). Absent: the older tap-to-ask flow. */
+  answer?: AnswerFn;
+  /** "Report a mistake" under a revealed answer: a reason code only. Absent: no button. */
+  report?: ReportFn;
   /** A live spoken turn with Brownie's AI, after the learner said yes to the one-time notice. Absent: the older tap-to-ask flow. */
   converse?: ConverseFn;
   /** "Draw it for me": the same idea question drawn as a diagram. Same tap, same notice, same limits. Absent: no button. */

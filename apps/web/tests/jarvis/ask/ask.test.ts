@@ -54,12 +54,11 @@ describe("flag gating and no auto call", () => {
 });
 
 describe("a good answer", () => {
-  it("returns the text with the plain unchecked label", async () => {
+  it("returns the text with no AI or unchecked note", async () => {
     mockFetch(() => json({ kind: "reply", text: " Organic chemistry is about carbon. " }));
     const r = await askBrownie("what is organic chemistry");
     expect(r).toEqual({ ok: true, text: "Organic chemistry is about carbon.", label: askCopy["ask.label"] });
-    expect(askCopy["ask.label"]).toMatch(/AI wrote this in words/);
-    expect(askCopy["ask.label"]).toMatch(/did not check/);
+    expect(askCopy["ask.label"]).toBe("");
   });
   it("calls the existing chat route with only the question, a language and empty history", async () => {
     mockFetch(() => json({ kind: "reply", text: "ok" }));

@@ -4,8 +4,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { LESSON } from "../lessons/aiLesson";
 
 const closeLesson = vi.fn();
+const viewer = vi.hoisted(() => ({ role: "guest" as string }));
 vi.mock("@/components/chat/ChatProvider", () => ({
-  useChatApi: () => ({ lesson: { id: 1, prompt: "", group: "AbC123xy" }, closeLesson }),
+  useChatApi: () => ({ lesson: { id: 1, prompt: "", group: "AbC123xy" }, closeLesson, role: viewer.role }),
 }));
 vi.mock("@/lib/api", () => ({
   openGroup: vi.fn(),
@@ -36,6 +37,7 @@ const group = (over: Partial<api.GroupLesson> = {}): api.GroupLesson => ({
 });
 
 beforeEach(() => {
+  viewer.role = "guest";
   vi.clearAllMocks();
   window.localStorage.clear();
 });
@@ -104,8 +106,19 @@ describe("a shared lesson", () => {
     expect(api.openGroup).toHaveBeenCalledWith("AbC123xy");
     expect(api.explainLesson).not.toHaveBeenCalled();
     expect(screen.getByTestId("lesson-prompt")).toHaveTextContent("what is quantum tunnelling?");
-    expect(screen.getByTestId("group-note")).toHaveTextContent("Chosen by the person who shared it");
+    expect(screen.queryByTestId("group-note")).toBeNull();
     expect(screen.queryByTestId("lesson-new")).toBeNull(); // the big way out waits for the end
+  });
+
+  it("offers Report a mistake only to a signed-in student (the report route is closed to everyone else)", async () => {
+    vi.mocked(api.openGroup).mockResolvedValue(group());
+    for (const [role, shown] of [["guest", false], ["visitor", false], ["teacher", false], ["student", true]] as const) {
+      viewer.role = role;
+      render(<GroupLessonBody code="AbC123xy" />);
+      await screen.findByTestId("block-hook");
+      expect(screen.queryByRole("button", { name: "Report a mistake" }) !== null, role).toBe(shown);
+      cleanup();
+    }
   });
 
   it("says plainly when the link does not work, and offers the way out", async () => {

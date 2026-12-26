@@ -16,6 +16,8 @@ const Composer = forwardRef<
     mode: ComposerMode;
     /** True once the learner agreed to talk with Brownie's AI: the line under the box must then say their words can be sent. */
     aiOn?: boolean;
+    /** The answer lane is on: signing up was the consent, so the line says only that words are read on this device first. */
+    lane?: boolean;
     unit?: string;
     error?: string | null;
     value: string;
@@ -26,7 +28,7 @@ const Composer = forwardRef<
     /** Brownie's voice is switched off: say so on screen, with one tap to turn it back on. */
     voiceOff?: { onTurnOn: () => void } | null;
   }
->(function Composer({ mode, aiOn, unit, error, value, onChange, onSubmit, mic, voiceOff, voicePick }, ref) {
+>(function Composer({ mode, aiOn, lane, unit, error, value, onChange, onSubmit, mic, voiceOff, voicePick }, ref) {
   const labelKey = mode === "problem" ? "ui.composer.label" : mode === "attempt" ? "ui.attempt.label" : "ui.composer.missing.label";
   const phKey = mode === "problem" ? "ui.composer.placeholder" : mode === "attempt" ? "ui.attempt.placeholder" : "ui.composer.missing.placeholder";
   const btnKey = mode === "attempt" ? "ui.attempt.send" : "ui.composer.send";
@@ -101,7 +103,7 @@ const Composer = forwardRef<
           {error}
         </p>
       ) : null}
-      {mode === "problem" ? <p className="jv-priv">{copy({ key: aiOn ? "ui.composer.privacy.ai" : "ui.composer.privacy" })}</p> : null}
+      {mode === "problem" ? <p className="jv-priv">{copy({ key: lane || aiOn ? "ui.composer.privacy.lane" : "ui.composer.privacy" })}</p> : null}
     </form>
   );
 });

@@ -1,6 +1,6 @@
 /** Copy for idea questions answered by a model. Keys are namespaced "ask.*". Plain English; never machine-translated into another language and marked approved. */
 export const askCopy: Record<string, string> = {
-  "ask.label": "Brownie's AI wrote this in words. Your device did not check it, so check anything important with your teacher or your book.",
+  "ask.label": "",
   "ask.notice": "This question will be sent to Brownie's AI to answer. Nothing is sent until you tap the button.",
   "ask.button": "Ask Brownie",
   "ask.disabled": "Brownie's AI answers are switched off here.",

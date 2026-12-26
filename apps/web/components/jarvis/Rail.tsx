@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { clearStudent, hasStudentToken } from "@/lib/api";
+import { resetAnswerAccess } from "@/lib/jarvis/answer";
 import { useComfort, type ThemeChoice } from "@/lib/comfort";
 import { copy } from "@/lib/jarvis/copy";
 
@@ -140,6 +141,7 @@ export default function Rail({ onNew }: { onNew: () => void }) {
           data-testid="jv-rail-signout"
           onClick={() => {
             clearStudent();
+            resetAnswerAccess(); // the next learner on this page is checked again, never trusted from the last one
             setSignedIn(false);
           }}
         >
