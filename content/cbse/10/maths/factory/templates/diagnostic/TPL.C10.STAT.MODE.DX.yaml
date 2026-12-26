@@ -1,0 +1,43 @@
+id: TPL.C10.STAT.MODE.DX
+short: C10.STAT.MODE.DX
+schema: factory-template/1
+lane: maths_c10
+family: stat_mode
+family_version: '1'
+skill_id: MATH.STAT.GROUPED.MODE
+box:
+  k:
+    choices:
+    - 4
+    - 5
+  row:
+    choices:
+    - 0
+    - 23
+    - 46
+    - 70
+    - 93
+  s:
+    choices:
+    - 0
+    - 10
+    - 20
+  w:
+    choices:
+    - 5
+    - 10
+    - 20
+form:
+  marks: 3
+  kind: worked_problem_as_mcq
+syllabus:
+  grade: 10
+  chapter_ref: cbse.10.maths.ch14
+  skill_id: MATH.STAT.GROUPED.MODE
+  allowed_methods:
+  - grouped_mode
+  forbidden_content:
+  - ogive_drawing
+  - step_deviation_only
+  - standard_deviation
+variant: diagnostic

@@ -1,0 +1,135 @@
+id: C10.STAT.MEDIAN.1_0_5_5
+skill_ids:
+- MATH.STAT.GROUPED.MEDIAN
+difficulty: 0.67
+pool: practice
+role: procedure
+stem:
+  en: 'The ages of 44 people are grouped as class interval: frequency. 0-5: 10; 5-10:
+    11; 10-15: 5; 15-20: 4; 20-25: 14. Find the median.'
+hints:
+- level: 1
+  en: Find the middle position of the whole data first. Which class does that position
+    fall in?
+- level: 2
+  en: Once you know the median class, you need its lower limit, the cumulative frequency
+    before it, its own frequency and the class width.
+- level: 3
+  en: 'Full method: median = l + ((n/2 − cf) ÷ f) × h, where l is the lower limit
+    of the median class, cf the cumulative frequency before it, f its frequency and
+    h the class width.'
+prediction_prompt:
+  en: Will the median lie in the first half of the class intervals or the second half?
+status: draft
+template_id: TPL.C10.STAT.MEDIAN
+generator_version: factory-2
+template_hash: 32a506952d58219689ef8687b54437dca9912482ee7f7f055692d779209493bd
+provenance:
+  original: true
+  author: app.factory
+type: mcq
+options:
+- id: a
+  en: '11'
+- id: b
+  en: '33'
+- id: c
+  en: '10'
+- id: d
+  en: '15'
+answer:
+  sympy: a
+  accept: []
+misconception_rules:
+- id: MC.STAT.MEDIAN_N_NOT_HALVED
+  when_answer_equals:
+  - b
+- id: MC.STAT.MEDIAN_LOWER_LIMIT
+  when_answer_equals:
+  - c
+- id: MC.STAT.MEDIAN_UPPER_LIMIT
+  when_answer_equals:
+  - d
+solution_steps:
+- en: Total frequency n = 44, so n/2 = 22. Find the first class whose cumulative frequency
+    is at least n/2.
+- en: The median class is 10-15. Its lower limit is 10, the cumulative frequency before
+    it is 21, its frequency is 5 and the class width is 5.
+- en: Median = 10 + (22 − 21)/5 × 5 = 11.
+- en: The correct option is a.
+tier: A
+verification:
+  schema: vrec/1
+  item_hash: ac202c2490a1d6176a1ca46453b48406b990bd402fcd74f7dc221fc3eaece20b
+  template_hash: 32a506952d58219689ef8687b54437dca9912482ee7f7f055692d779209493bd
+  certificate_hash: 913c35105cc31aff769e3c572d7eb996ba2406f0e01b4cb55cdef2ae0c698665
+  label: calculation-checked
+  tier: A
+  lane: maths_c10
+  chapter_ref: cbse.10.maths.ch14
+  methods_agreeing:
+  - kernel.algebra
+  - maths.stat_median.closed
+  - maths.stat_median.enumeration
+  - maths.stat_median.sympy
+  checks:
+  - id: schema.strict
+    v: '1'
+    status: pass
+  - id: rights.gate
+    v: '1'
+    status: pass
+  - id: syllabus.scope
+    v: '1'
+    status: pass
+  - id: wellposed.predicates
+    v: '1'
+    status: pass
+  - id: units.dimension
+    v: '1'
+    status: skip
+  - id: verify.method_1
+    v: '1'
+    status: pass
+  - id: verify.methods_2n
+    v: '1'
+    status: pass
+  - id: syllabus.allowed_methods
+    v: '1'
+    status: pass
+  - id: answer.key_consistency
+    v: '1'
+    status: pass
+  - id: mcq.distractors
+    v: '1'
+    status: pass
+  - id: leak.hints
+    v: '1'
+    status: pass
+  - id: language.lint
+    v: '1'
+    status: pass
+  - id: facts.lookup
+    v: '1'
+    status: skip
+  - id: diagram.package
+    v: '1'
+    status: skip
+  - id: originality.gate
+    v: '1'
+    status: pass
+  - id: dedupe
+    v: '1'
+    status: pass
+  - id: stamp
+    v: '1'
+    status: pass
+  generated_by:
+    tool: app.factory
+    generator_version: factory-2
+    kernel_version: '1'
+    constants_hash: c1b7f8c872cdeec17ea4188c93b26fb2093931619bc686415385297491023531
+    git_sha: 48dfc848
+  llm_involved: false
+  stamped_at: '2026-12-26T16:43:17+00:00'
+  record_hash: 012d4e16b9b1d5acae8dd025e2b6f977e86de0b7919e0981dc96db807489799e

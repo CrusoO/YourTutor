@@ -820,4 +820,69 @@ TEXT.update(
     }
 )
 
+TEXT.update(
+    {
+        "MC.STAT.MEAN_UNWEIGHTED": (
+            "Averages the class marks without the frequencies",
+            "You may have averaged the class marks and ignored how many observations each class has.",
+        ),
+        "MC.STAT.MEAN_DIVIDED_BY_CLASSES": (
+            "Divides by the number of classes",
+            "You may have divided by the number of classes. Divide by the total frequency instead.",
+        ),
+        "MC.STAT.MEAN_LOWER_LIMITS": (
+            "Uses lower limits instead of class marks",
+            "You may have used the lower limit of each class. A class is represented by its middle value.",
+        ),
+        "MC.STAT.MEAN_NOT_DIVIDED": (
+            "Stops before dividing",
+            "You may have found the total of frequency times class mark and stopped before dividing.",
+        ),
+        "MC.STAT.MEAN_UPPER_LIMITS": (
+            "Uses upper limits instead of class marks",
+            "You may have used the upper limit of each class. A class is represented by its middle value.",
+        ),
+        "MC.STAT.MEDIAN_LOWER_LIMIT": (
+            "Gives the lower limit of the median class",
+            "You may have named where the median class starts and not worked out where the median lies inside it.",
+        ),
+        "MC.STAT.MEDIAN_CLASS_MIDDLE": (
+            "Gives the middle of the median class",
+            "You may have taken the class mark of the median class. The formula puts the median inside it.",
+        ),
+        "MC.STAT.MEDIAN_NO_WIDTH": (
+            "Leaves out the class width",
+            "You may have forgotten to multiply by the class width.",
+        ),
+        "MC.STAT.MEDIAN_N_NOT_HALVED": (
+            "Uses n instead of n/2",
+            "You may have used the whole total frequency in place of half of it.",
+        ),
+        "MC.STAT.MEDIAN_UPPER_LIMIT": (
+            "Gives the upper limit of the median class",
+            "You may have named where the median class ends.",
+        ),
+        "MC.STAT.MODE_LOWER_LIMIT": (
+            "Gives the lower limit of the modal class",
+            "You may have named where the modal class starts and not worked out the mode inside it.",
+        ),
+        "MC.STAT.MODE_CLASS_MIDDLE": (
+            "Gives the middle of the modal class",
+            "You may have taken the class mark. The mode formula moves it towards the busier neighbour.",
+        ),
+        "MC.STAT.MODE_NEIGHBOURS_SWAPPED": (
+            "Swaps the neighbouring frequencies",
+            "You may have subtracted the frequency after the modal class where the one before it belongs.",
+        ),
+        "MC.STAT.MODE_WRONG_DENOMINATOR": (
+            "Adds the three frequencies at the bottom",
+            "You may have added the frequencies in the denominator. It is twice the modal frequency take away the two neighbours.",
+        ),
+        "MC.STAT.MODE_UPPER_LIMIT": (
+            "Gives the upper limit of the modal class",
+            "You may have named where the modal class ends.",
+        ),
+    }
+)
+
 TEXT.update(PAIR_TEXT)

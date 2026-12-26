@@ -1,0 +1,134 @@
+id: C10.STAT.MODE.83_20_20_4
+skill_ids:
+- MATH.STAT.GROUPED.MODE
+difficulty: 0.62
+pool: practice
+role: procedure
+stem:
+  en: 'The daily wages of 34 workers are grouped as class interval: number of workers.
+    20-40: 9; 40-60: 11; 60-80: 9; 80-100: 5. Find the mode.'
+hints:
+- level: 1
+  en: Look for the class with the largest frequency. It is the most crowded one.
+- level: 2
+  en: Note the frequency of the modal class and of the classes just before and just
+    after it, together with the lower limit and the class width.
+- level: 3
+  en: 'Full method: mode = l + ((f1 − f0) ÷ (2 × f1 − f0 − f2)) × h, where f1 is the
+    modal class frequency, f0 the one before it, f2 the one after it, and l and h
+    are the lower limit and width of the modal class.'
+prediction_prompt:
+  en: Will the mode lie closer to the lower or the upper end of the modal class?
+status: draft
+template_id: TPL.C10.STAT.MODE
+generator_version: factory-2
+template_hash: 5bbc5b5ae7953ade17112ea5c804a9f90c59ce1d15466aa2befde66c39c55ccd
+provenance:
+  original: true
+  author: app.factory
+type: mcq
+options:
+- id: a
+  en: 1200/29
+- id: b
+  en: '60'
+- id: c
+  en: '50'
+- id: d
+  en: '40'
+answer:
+  sympy: c
+  accept: []
+misconception_rules:
+- id: MC.STAT.MODE_WRONG_DENOMINATOR
+  when_answer_equals:
+  - a
+- id: MC.STAT.MODE_UPPER_LIMIT
+  when_answer_equals:
+  - b
+- id: MC.STAT.MODE_LOWER_LIMIT
+  when_answer_equals:
+  - d
+solution_steps:
+- en: 'The modal class is the class with the highest frequency: 40-60, with frequency
+    11.'
+- en: The frequency before it is 9 and the frequency after it is 9. The class width
+    is 20.
+- en: Mode = 40 + (11 − 9) / (2 × 11 − 9 − 9) × 20 = 50.
+- en: The correct option is c.
+tier: A
+verification:
+  schema: vrec/1
+  item_hash: a5a4cbeaa5e66746b2da06953226e9526c09cc9a6361ea5e21981a0a66fecac7
+  template_hash: 5bbc5b5ae7953ade17112ea5c804a9f90c59ce1d15466aa2befde66c39c55ccd
+  certificate_hash: 74a7c58bea6062b46fc7eec4eb11eb59e0b822d8beb14460660f92eb04b8b5f8
+  label: calculation-checked
+  tier: A
+  lane: maths_c10
+  chapter_ref: cbse.10.maths.ch14
+  methods_agreeing:
+  - kernel.algebra
+  - maths.stat_mode.closed
+  - maths.stat_mode.enumeration
+  - maths.stat_mode.sympy
+  checks:
+  - id: schema.strict
+    v: '1'
+    status: pass
+  - id: rights.gate
+    v: '1'
+    status: pass
+  - id: syllabus.scope
+    v: '1'
+    status: pass
+  - id: wellposed.predicates
+    v: '1'
+    status: pass
+  - id: units.dimension
+    v: '1'
+    status: skip
+  - id: verify.method_1
+    v: '1'
+    status: pass
+  - id: verify.methods_2n
+    v: '1'
+    status: pass
+  - id: syllabus.allowed_methods
+    v: '1'
+    status: pass
+  - id: answer.key_consistency
+    v: '1'
+    status: pass
+  - id: mcq.distractors
+    v: '1'
+    status: pass
+  - id: leak.hints
+    v: '1'
+    status: pass
+  - id: language.lint
+    v: '1'
+    status: pass
+  - id: facts.lookup
+    v: '1'
+    status: skip
+  - id: diagram.package
+    v: '1'
+    status: skip
+  - id: originality.gate
+    v: '1'
+    status: pass
+  - id: dedupe
+    v: '1'
+    status: pass
+  - id: stamp
+    v: '1'
+    status: pass
+  generated_by:
+    tool: app.factory
+    generator_version: factory-2
+    kernel_version: '1'
+    constants_hash: c1b7f8c872cdeec17ea4188c93b26fb2093931619bc686415385297491023531
+    git_sha: 48dfc848
+  llm_involved: false
+  stamped_at: '2026-12-26T16:43:36+00:00'
+  record_hash: dfaa1396e546676632c5b717b5c010d11d7b8741556cff63ba011df4d8cc176b

@@ -56,6 +56,7 @@ def _need_whole(v: Fraction) -> None:
 def _whole_first(wrong: list[tuple[str, Fraction]]) -> list[tuple[str, Fraction]]:
     """Whole-number options first, and refuse the item unless three distinct ones exist, so the
     keyed whole number is never the only option that looks like one."""
+    wrong = [(mc, F(v)) for mc, v in wrong]
     ordered = sorted(wrong, key=lambda t: t[1].denominator != 1)
     if len({v for _, v in ordered if v.denominator == 1}) < 3:
         raise IllPosed("fewer_than_three_whole_number_wrong_options")

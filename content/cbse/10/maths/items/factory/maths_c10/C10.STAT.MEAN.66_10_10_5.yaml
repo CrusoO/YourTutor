@@ -1,0 +1,134 @@
+id: C10.STAT.MEAN.66_10_10_5
+skill_ids:
+- MATH.STAT.GROUPED.MEAN
+difficulty: 0.52
+pool: practice
+role: procedure
+stem:
+  en: 'A survey of 50 families gives the following table of class interval: frequency.
+    10-20: 13; 20-30: 8; 30-40: 8; 40-50: 13; 50-60: 8. What is the mean of the data?'
+hints:
+- level: 1
+  en: The classes have different frequencies, so their middle values should not count
+    equally.
+- level: 2
+  en: Multiply every class mark by its frequency, add up these products, and divide
+    by the total frequency, not by the number of classes.
+- level: 3
+  en: 'Full method: class mark = (lower limit + upper limit) ÷ 2. Mean = total of
+    (frequency × class mark) ÷ total of frequencies.'
+prediction_prompt:
+  en: Which class has the biggest frequency, and so which way should the mean lean?
+status: draft
+template_id: TPL.C10.STAT.MEAN
+generator_version: factory-2
+template_hash: 5ecb39a5d519479825555f24ef8b405aa4871a623815faec0f95255455463fa3
+provenance:
+  original: true
+  author: app.factory
+type: mcq
+options:
+- id: a
+  en: '34'
+- id: b
+  en: '35'
+- id: c
+  en: '340'
+- id: d
+  en: '29'
+answer:
+  sympy: a
+  accept: []
+misconception_rules:
+- id: MC.STAT.MEAN_UNWEIGHTED
+  when_answer_equals:
+  - b
+- id: MC.STAT.MEAN_DIVIDED_BY_CLASSES
+  when_answer_equals:
+  - c
+- id: MC.STAT.MEAN_LOWER_LIMITS
+  when_answer_equals:
+  - d
+solution_steps:
+- en: For grouped data, take the middle value (class mark) of each class and weight
+    it by the class frequency.
+- en: 'Class marks: 15, 25, 35, 45, 55. The total of frequency × class mark is 1700
+    and the number of observations is 50.'
+- en: Mean = 1700 ÷ 50 = 34.
+- en: The correct option is a.
+tier: A
+verification:
+  schema: vrec/1
+  item_hash: bf6473ecd128b8953ea89bfc12fe87809f2f9a719bba77856ac1c9e8acf4c8ab
+  template_hash: 5ecb39a5d519479825555f24ef8b405aa4871a623815faec0f95255455463fa3
+  certificate_hash: db3735ac7e7caf997982ea62272e4ca5ffc7ef523c802c395731a8773df6550a
+  label: calculation-checked
+  tier: A
+  lane: maths_c10
+  chapter_ref: cbse.10.maths.ch14
+  methods_agreeing:
+  - kernel.algebra
+  - maths.stat_mean.closed
+  - maths.stat_mean.enumeration
+  - maths.stat_mean.sympy
+  checks:
+  - id: schema.strict
+    v: '1'
+    status: pass
+  - id: rights.gate
+    v: '1'
+    status: pass
+  - id: syllabus.scope
+    v: '1'
+    status: pass
+  - id: wellposed.predicates
+    v: '1'
+    status: pass
+  - id: units.dimension
+    v: '1'
+    status: skip
+  - id: verify.method_1
+    v: '1'
+    status: pass
+  - id: verify.methods_2n
+    v: '1'
+    status: pass
+  - id: syllabus.allowed_methods
+    v: '1'
+    status: pass
+  - id: answer.key_consistency
+    v: '1'
+    status: pass
+  - id: mcq.distractors
+    v: '1'
+    status: pass
+  - id: leak.hints
+    v: '1'
+    status: pass
+  - id: language.lint
+    v: '1'
+    status: pass
+  - id: facts.lookup
+    v: '1'
+    status: skip
+  - id: diagram.package
+    v: '1'
+    status: skip
+  - id: originality.gate
+    v: '1'
+    status: pass
+  - id: dedupe
+    v: '1'
+    status: pass
+  - id: stamp
+    v: '1'
+    status: pass
+  generated_by:
+    tool: app.factory
+    generator_version: factory-2
+    kernel_version: '1'
+    constants_hash: c1b7f8c872cdeec17ea4188c93b26fb2093931619bc686415385297491023531
+    git_sha: 48dfc848
+  llm_involved: false
+  stamped_at: '2026-12-26T16:42:57+00:00'
+  record_hash: 63d049bd6ec5dcdbffb1586427b5d0bc61c85af6e71f7fb23688c1eca53aac2b
