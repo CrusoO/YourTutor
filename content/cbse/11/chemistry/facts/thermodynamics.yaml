@@ -1,0 +1,77 @@
+# Brownie's own fact layer for Class 11 chemistry, chapter "thermodynamics".
+# One claim per entry, in our own words, never copied from a book. `status: draft` until the offline
+# book check has run and every flag is settled. Check with:
+#   python -m app.bookcheck claims --class 11 --subject chemistry
+chapter: thermodynamics
+book_file: 05_kech105.pdf  # a pointer only; the text stays outside the repo
+status: draft
+facts:
+  - id: chem11-thermo-01
+    topic: terms
+    claim: "A system is the part of the universe under study, and the surroundings are everything else."
+  - id: chem11-thermo-02
+    topic: terms
+    claim: "An open system exchanges matter and energy, a closed system exchanges only energy, and an isolated system exchanges neither."
+  - id: chem11-thermo-03
+    topic: terms
+    claim: "Internal energy, enthalpy and entropy are state functions, since each depends only on the present state and not on the route taken to reach it."
+  - id: chem11-thermo-04
+    topic: first_law
+    claim: "The first law of thermodynamics says the change in internal energy equals the heat absorbed plus the work done on the system."
+  - id: chem11-thermo-05
+    topic: first_law
+    claim: "The internal energy of an isolated system is constant."
+  - id: chem11-thermo-06
+    topic: first_law
+    claim: "The work done by a gas expanding against a constant pressure is the pressure times the change in volume."
+  - id: chem11-thermo-07
+    topic: enthalpy
+    claim: "Enthalpy is the internal energy plus the pressure times the volume, H equal to U plus P V."
+  - id: chem11-thermo-08
+    topic: enthalpy
+    claim: "At constant pressure the heat absorbed or released equals the change in enthalpy."
+  - id: chem11-thermo-09
+    topic: enthalpy
+    claim: "An exothermic reaction has a negative enthalpy change, and an endothermic reaction has a positive one."
+  - id: chem11-thermo-10
+    topic: enthalpy
+    claim: "Standard enthalpy of formation is the heat change for making a single mole of a compound out of its elements in their standard states."
+  - id: chem11-thermo-11
+    topic: enthalpy
+    claim: "The standard enthalpy of formation of an element in its most stable form is zero."
+  - id: chem11-thermo-12
+    topic: enthalpy
+    claim: "The enthalpy of combustion is the heat released when one mole of a substance burns completely in oxygen."
+  - id: chem11-thermo-13
+    topic: hess
+    claim: "Hess's law says that the total enthalpy change of a reaction is the same whether it takes place in one step or in several steps."
+  - id: chem11-thermo-14
+    topic: hess
+    claim: "Bond enthalpy is the energy needed to break one mole of a particular bond in gaseous molecules."
+  - id: chem11-thermo-15
+    topic: hess
+    claim: "Lattice enthalpy can be found from a Born-Haber cycle, which applies Hess's law."
+  - id: chem11-thermo-16
+    topic: entropy
+    claim: "Entropy is a measure of the disorder or randomness of a system."
+  - id: chem11-thermo-17
+    topic: entropy
+    claim: "Entropy increases when a solid melts or a liquid vaporises."
+  - id: chem11-thermo-18
+    topic: entropy
+    claim: "The second law says that the total entropy of the universe increases in a spontaneous process."
+  - id: chem11-thermo-19
+    topic: entropy
+    claim: "The third law says the entropy of a perfectly crystalline substance is zero at absolute zero."
+  - id: chem11-thermo-20
+    topic: gibbs
+    claim: "The Gibbs energy change is delta G equal to delta H minus T delta S."
+  - id: chem11-thermo-21
+    topic: gibbs
+    claim: "A process is spontaneous at constant temperature and pressure if the Gibbs energy change is negative."
+  - id: chem11-thermo-22
+    topic: gibbs
+    claim: "Delta G is zero at equilibrium."
+  - id: chem11-thermo-23
+    topic: gibbs
+    claim: "The standard Gibbs energy change is related to the equilibrium constant by delta G naught equal to minus R T ln K."
