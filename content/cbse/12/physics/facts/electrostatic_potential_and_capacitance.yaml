@@ -1,0 +1,80 @@
+# Brownie's own fact layer for Class 12 physics, chapter "electrostatic_potential_and_capacitance".
+# One claim per entry, in our own words, never copied from a book. `status: draft` until the offline
+# book check has run and every flag is settled. Check with:
+#   python -m app.bookcheck claims --class 12 --subject physics
+chapter: electrostatic_potential_and_capacitance
+book_file: 02_leph102.pdf  # a pointer only; the text stays outside the repo
+status: draft
+facts:
+  - id: phy12-pot-01
+    topic: potential
+    claim: "Potential at a point equals the work needed per unit positive charge to bring a test charge there from infinity."
+  - id: phy12-pot-02
+    topic: potential
+    claim: "The potential of a point charge q at distance r is k q over r."
+  - id: phy12-pot-03
+    topic: potential
+    claim: "The SI unit of potential is the volt, which is one joule per coulomb."
+  - id: phy12-pot-04
+    topic: potential
+    claim: "The potential at a point due to several charges is the algebraic sum of their separate potentials."
+  - id: phy12-pot-05
+    topic: potential
+    claim: "The electric field equals the negative of the rate of change of potential with distance."
+  - id: phy12-pot-06
+    topic: potential
+    claim: "An equipotential surface is one on which the potential has the same value everywhere."
+  - id: phy12-pot-07
+    topic: potential
+    claim: "The electric field is always at right angles to an equipotential surface."
+  - id: phy12-pot-08
+    topic: potential
+    claim: "A charge carried between points of one equipotential surface gains or loses no energy."
+  - id: phy12-pot-09
+    topic: energy
+    claim: "The potential energy of a pair of point charges is k q1 q2 over r."
+  - id: phy12-pot-10
+    topic: energy
+    claim: "The potential energy of a dipole in a field is minus p E cos theta."
+  - id: phy12-pot-11
+    topic: conductors
+    claim: "Inside a charged conductor in equilibrium the electric field is zero."
+  - id: phy12-pot-12
+    topic: conductors
+    claim: "Right at the surface of a conductor the electric field points along the normal to the surface."
+  - id: phy12-pot-13
+    topic: conductors
+    claim: "All points of a conductor have the same potential, and any excess charge stays on its surface."
+  - id: phy12-pot-14
+    topic: conductors
+    claim: "Electrostatic shielding means the field inside a hollow conductor is zero whatever the field outside."
+  - id: phy12-pot-15
+    topic: dielectrics
+    claim: "A dielectric is an insulating material that becomes polarised in an electric field."
+  - id: phy12-pot-16
+    topic: dielectrics
+    claim: "The polarisation of a dielectric reduces the field inside it."
+  - id: phy12-pot-17
+    topic: capacitor
+    claim: "A capacitor stores charge and energy, and it is made of two conductors separated by an insulator."
+  - id: phy12-pot-18
+    topic: capacitor
+    claim: "The capacitance is the charge on a plate divided by the potential difference, and its unit is the farad."
+  - id: phy12-pot-19
+    topic: capacitor
+    claim: "A parallel plate capacitor with plate area A and gap d has capacitance epsilon zero A over d."
+  - id: phy12-pot-20
+    topic: capacitor
+    claim: "Inserting a dielectric of constant K between the plates multiplies the capacitance by K."
+  - id: phy12-pot-21
+    topic: capacitor
+    claim: "Capacitors in parallel add their capacitances."
+  - id: phy12-pot-22
+    topic: capacitor
+    claim: "For capacitors in series, the reciprocal of the total capacitance is the sum of the reciprocals."
+  - id: phy12-pot-23
+    topic: capacitor
+    claim: "The energy stored in a capacitor is one half C V squared."
+  - id: phy12-pot-24
+    topic: capacitor
+    claim: "The energy per unit volume of an electric field is one half epsilon zero E squared."

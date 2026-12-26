@@ -1,0 +1,77 @@
+# Brownie's own fact layer for Class 12 physics, chapter "current_electricity".
+# One claim per entry, in our own words, never copied from a book. `status: draft` until the offline
+# book check has run and every flag is settled. Check with:
+#   python -m app.bookcheck claims --class 12 --subject physics
+chapter: current_electricity
+book_file: 03_leph103.pdf  # a pointer only; the text stays outside the repo
+status: draft
+facts:
+  - id: phy12-cur-01
+    topic: current
+    claim: "Electric current is the rate of flow of charge, and its SI unit is the ampere."
+  - id: phy12-cur-02
+    topic: current
+    claim: "In a conductor the free electrons drift slowly, with a drift velocity of the order of millimetres per second."
+  - id: phy12-cur-03
+    topic: current
+    claim: "The current through a conductor is I equal to n e A v d."
+  - id: phy12-cur-04
+    topic: ohm
+    claim: "Ohm's law says that the current through a conductor is proportional to the potential difference across it, if the temperature stays constant."
+  - id: phy12-cur-05
+    topic: ohm
+    claim: "The resistance of a wire is proportional to its length and inversely proportional to its area of cross section."
+  - id: phy12-cur-06
+    topic: ohm
+    claim: "The resistivity of a material does not depend on the shape and size of the conductor."
+  - id: phy12-cur-07
+    topic: ohm
+    claim: "The SI unit of resistivity is the ohm metre, and the unit of conductivity is the siemens per metre."
+  - id: phy12-cur-08
+    topic: ohm
+    claim: "The resistivity of metals increases with temperature."
+  - id: phy12-cur-09
+    topic: ohm
+    claim: "The resistivity of semiconductors decreases when the temperature rises."
+  - id: phy12-cur-10
+    topic: ohm
+    claim: "The relation J equal to sigma E is the microscopic form of Ohm's law."
+  - id: phy12-cur-11
+    topic: ohm
+    claim: "Alloys such as manganin and constantan have resistivity that changes very little with temperature."
+  - id: phy12-cur-12
+    topic: combos
+    claim: "Resistors in series add their resistances."
+  - id: phy12-cur-13
+    topic: combos
+    claim: "For resistors in parallel, the reciprocal of the total resistance is the sum of the reciprocals."
+  - id: phy12-cur-14
+    topic: heating
+    claim: "The heat produced in a resistor is I squared R t."
+  - id: phy12-cur-15
+    topic: heating
+    claim: "Electric power is P equal to V I, which equals I squared R and V squared over R."
+  - id: phy12-cur-16
+    topic: cells
+    claim: "The emf of a cell is the potential difference across its terminals when no current is drawn."
+  - id: phy12-cur-17
+    topic: cells
+    claim: "The terminal voltage of a cell delivering current is its emf minus I r, where r is the internal resistance."
+  - id: phy12-cur-18
+    topic: cells
+    claim: "Cells in series add their emfs, and cells in parallel are used to lower the internal resistance."
+  - id: phy12-cur-19
+    topic: kirchhoff
+    claim: "Kirchhoff's junction rule says that the total current entering a junction equals the total current leaving it."
+  - id: phy12-cur-20
+    topic: kirchhoff
+    claim: "Kirchhoff's loop rule says that the sum of potential changes around a closed loop is zero."
+  - id: phy12-cur-21
+    topic: kirchhoff
+    claim: "The junction rule follows from conservation of charge, and the loop rule from conservation of energy."
+  - id: phy12-cur-22
+    topic: bridge
+    claim: "A Wheatstone bridge is balanced when P over Q equals R over S."
+  - id: phy12-cur-23
+    topic: bridge
+    claim: "A metre bridge uses the balance condition of a Wheatstone bridge to find an unknown resistance."

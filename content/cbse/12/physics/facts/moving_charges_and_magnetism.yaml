@@ -1,0 +1,68 @@
+# Brownie's own fact layer for Class 12 physics, chapter "moving_charges_and_magnetism".
+# One claim per entry, in our own words, never copied from a book. `status: draft` until the offline
+# book check has run and every flag is settled. Check with:
+#   python -m app.bookcheck claims --class 12 --subject physics
+chapter: moving_charges_and_magnetism
+book_file: 04_leph104.pdf  # a pointer only; the text stays outside the repo
+status: draft
+facts:
+  - id: phy12-mc-01
+    topic: force
+    claim: "A charge moving in a magnetic field feels a force F equal to q v B sin theta."
+  - id: phy12-mc-02
+    topic: force
+    claim: "The magnetic force on a moving charge is perpendicular to both its velocity and the field, so it does no work."
+  - id: phy12-mc-03
+    topic: force
+    claim: "The Lorentz force is the total force on a charge in electric and magnetic fields."
+  - id: phy12-mc-04
+    topic: force
+    claim: "A charge moving perpendicular to a uniform magnetic field goes round in a circle of radius m v over q B."
+  - id: phy12-mc-05
+    topic: force
+    claim: "The time period of a charged particle in a magnetic field does not depend on its speed."
+  - id: phy12-mc-06
+    topic: biot
+    claim: "The Biot-Savart law gives the magnetic field of a current element as proportional to I dl sin theta divided by r squared."
+  - id: phy12-mc-07
+    topic: biot
+    claim: "The field at the centre of a circular loop of radius R carrying current I is mu zero I over 2 R."
+  - id: phy12-mc-08
+    topic: biot
+    claim: "The field at distance r from a long straight wire is mu zero I over 2 pi r."
+  - id: phy12-mc-09
+    topic: ampere
+    claim: "Ampere's circuital law says the line integral of the field around a closed loop equals mu zero times the current enclosed."
+  - id: phy12-mc-10
+    topic: ampere
+    claim: "A long solenoid with n turns per unit length carrying current I has a field of mu zero n I along its axis inside."
+  - id: phy12-mc-11
+    topic: ampere
+    claim: "A toroid is a solenoid bent into a ring."
+  - id: phy12-mc-12
+    topic: wires
+    claim: "The force per unit length between two long parallel wires is mu zero I1 I2 over 2 pi d."
+  - id: phy12-mc-13
+    topic: wires
+    claim: "Parallel wires carrying current in the same direction attract each other, and opposite currents repel."
+  - id: phy12-mc-14
+    topic: wires
+    claim: "The ampere is defined from the force between two long parallel current-carrying wires."
+  - id: phy12-mc-15
+    topic: loop
+    claim: "The torque on a current loop in a uniform field is m B sin theta, with magnetic moment m equal to N I A."
+  - id: phy12-mc-16
+    topic: loop
+    claim: "A current loop behaves like a magnetic dipole."
+  - id: phy12-mc-17
+    topic: galvanometer
+    claim: "A moving coil galvanometer detects current through the torque on a coil in a radial magnetic field."
+  - id: phy12-mc-18
+    topic: galvanometer
+    claim: "A galvanometer is changed into an ammeter by connecting a small shunt resistance in parallel."
+  - id: phy12-mc-19
+    topic: galvanometer
+    claim: "A galvanometer is changed into a voltmeter by connecting a large resistance in series."
+  - id: phy12-mc-20
+    topic: cyclotron
+    claim: "A cyclotron accelerates charged particles using a magnetic field and an alternating electric field."

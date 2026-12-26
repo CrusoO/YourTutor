@@ -1,0 +1,53 @@
+# Brownie's own fact layer for Class 12 physics, chapter "electromagnetic_induction".
+# One claim per entry, in our own words, never copied from a book. `status: draft` until the offline
+# book check has run and every flag is settled. Check with:
+#   python -m app.bookcheck claims --class 12 --subject physics
+chapter: electromagnetic_induction
+book_file: 06_leph106.pdf  # a pointer only; the text stays outside the repo
+status: draft
+facts:
+  - id: phy12-emi-01
+    topic: faraday
+    claim: "Faraday found that a changing magnetic flux through a circuit produces an emf in it."
+  - id: phy12-emi-02
+    topic: faraday
+    claim: "Magnetic flux through a surface is B A cos theta, and its SI unit is the weber."
+  - id: phy12-emi-03
+    topic: faraday
+    claim: "Faraday's law says the induced emf equals the negative of the rate of change of flux."
+  - id: phy12-emi-04
+    topic: lenz
+    claim: "Lenz's law says the direction of the induced current is such that it opposes the change that causes it."
+  - id: phy12-emi-05
+    topic: lenz
+    claim: "Lenz's law is an example of conservation of energy."
+  - id: phy12-emi-06
+    topic: motional
+    claim: "A conductor of length l moving at speed v in a field B has a motional emf of B l v."
+  - id: phy12-emi-07
+    topic: motional
+    claim: "Eddy currents are loops of current induced in a bulk piece of metal by a changing flux."
+  - id: phy12-emi-08
+    topic: motional
+    claim: "Eddy currents are used in induction furnaces and in braking systems of trains."
+  - id: phy12-emi-09
+    topic: inductance
+    claim: "A changing current in a coil induces an emf in the same coil, which is called self-induction."
+  - id: phy12-emi-10
+    topic: inductance
+    claim: "The self-inductance L is defined by emf equal to minus L times the rate of change of current."
+  - id: phy12-emi-11
+    topic: inductance
+    claim: "The SI unit of inductance is the henry."
+  - id: phy12-emi-12
+    topic: inductance
+    claim: "The self-inductance of a long solenoid is mu zero n squared A l."
+  - id: phy12-emi-13
+    topic: inductance
+    claim: "Mutual inductance is the induced emf in one coil due to a changing current in a nearby coil."
+  - id: phy12-emi-15
+    topic: ac_generator
+    claim: "An AC generator turns mechanical energy into electrical energy by rotating a coil in a magnetic field."
+  - id: phy12-emi-16
+    topic: ac_generator
+    claim: "The emf of a rotating coil is e equal to N B A omega sin omega t."

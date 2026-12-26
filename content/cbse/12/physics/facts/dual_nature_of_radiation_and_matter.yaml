@@ -1,0 +1,50 @@
+# Brownie's own fact layer for Class 12 physics, chapter "dual_nature_of_radiation_and_matter".
+# One claim per entry, in our own words, never copied from a book. `status: draft` until the offline
+# book check has run and every flag is settled. Check with:
+#   python -m app.bookcheck claims --class 12 --subject physics
+chapter: dual_nature_of_radiation_and_matter
+book_file: 03_leph203.pdf  # a pointer only; the text stays outside the repo
+status: draft
+facts:
+  - id: phy12-dual-01
+    topic: photoelectric
+    claim: "In the photoelectric effect, electrons are emitted from a metal surface when light of high enough frequency falls on it."
+  - id: phy12-dual-02
+    topic: photoelectric
+    claim: "Emission occurs only when the frequency is above the threshold frequency."
+  - id: phy12-dual-03
+    topic: photoelectric
+    claim: "The work function is the minimum energy needed to remove an electron from a metal."
+  - id: phy12-dual-04
+    topic: photoelectric
+    claim: "The maximum kinetic energy of the photoelectrons depends on the frequency and not on the intensity of the light."
+  - id: phy12-dual-05
+    topic: photoelectric
+    claim: "The number of photoelectrons per second is proportional to the intensity of the light."
+  - id: phy12-dual-06
+    topic: photoelectric
+    claim: "The stopping potential is the negative potential at which the photocurrent becomes zero."
+  - id: phy12-dual-07
+    topic: photoelectric
+    claim: "Wave theory could not explain the threshold frequency or the instant emission of electrons."
+  - id: phy12-dual-08
+    topic: einstein
+    claim: "Einstein explained the effect with photons, each carrying energy h times frequency."
+  - id: phy12-dual-09
+    topic: einstein
+    claim: "Einstein's equation is the maximum kinetic energy equal to h nu minus the work function."
+  - id: phy12-dual-10
+    topic: einstein
+    claim: "The momentum of a photon is h divided by its wavelength."
+  - id: phy12-dual-11
+    topic: debroglie
+    claim: "de Broglie proposed that matter has a wave nature with wavelength h over momentum."
+  - id: phy12-dual-12
+    topic: debroglie
+    claim: "The de Broglie wavelength of a particle is smaller if its momentum is larger."
+  - id: phy12-dual-13
+    topic: debroglie
+    claim: "The Davisson-Germer experiment showed the diffraction of electrons and confirmed the wave nature of matter."
+  - id: phy12-dual-14
+    topic: debroglie
+    claim: "The wave nature of matter is not noticed for large objects because their wavelength is extremely small."

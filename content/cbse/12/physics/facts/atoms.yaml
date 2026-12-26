@@ -1,0 +1,47 @@
+# Brownie's own fact layer for Class 12 physics, chapter "atoms".
+# One claim per entry, in our own words, never copied from a book. `status: draft` until the offline
+# book check has run and every flag is settled. Check with:
+#   python -m app.bookcheck claims --class 12 --subject physics
+chapter: atoms
+book_file: 04_leph204.pdf  # a pointer only; the text stays outside the repo
+status: draft
+facts:
+  - id: phy12-atom-01
+    topic: thomson
+    claim: "Thomson's plum pudding model pictured the atom as a sphere of positive charge with electrons embedded in it."
+  - id: phy12-atom-02
+    topic: rutherford
+    claim: "In the alpha particle scattering experiment, most alpha particles went through the gold foil and a few were scattered through large angles."
+  - id: phy12-atom-03
+    topic: rutherford
+    claim: "The alpha-scattering results led Rutherford to picture a small nucleus holding all the positive charge and nearly all the mass."
+  - id: phy12-atom-05
+    topic: rutherford
+    claim: "Rutherford's model could not explain the stability of atoms or their line spectra."
+  - id: phy12-atom-06
+    topic: bohr
+    claim: "Bohr's first postulate says electrons revolve in certain stable orbits without radiating energy."
+  - id: phy12-atom-07
+    topic: bohr
+    claim: "Bohr's second postulate says the angular momentum of an electron in a stable orbit is a whole number multiple of h over 2 pi."
+  - id: phy12-atom-08
+    topic: bohr
+    claim: "Bohr's third postulate says radiation is emitted or absorbed when an electron jumps between orbits, with photon energy equal to the energy difference."
+  - id: phy12-atom-09
+    topic: bohr
+    claim: "The energy of the electron in the nth orbit of hydrogen is minus 13.6 electron volts over n squared."
+  - id: phy12-atom-10
+    topic: bohr
+    claim: "The radius of the nth Bohr orbit is proportional to n squared."
+  - id: phy12-atom-11
+    topic: bohr
+    claim: "The ground state energy of hydrogen is minus 13.6 electron volts, so 13.6 electron volts is the ionisation energy."
+  - id: phy12-atom-12
+    topic: spectra
+    claim: "The hydrogen spectrum has series called Lyman in the ultraviolet, Balmer in the visible and Paschen in the infrared."
+  - id: phy12-atom-13
+    topic: spectra
+    claim: "The Rydberg formula gives the wavelengths of the hydrogen spectral lines."
+  - id: phy12-atom-14
+    topic: debroglie
+    claim: "de Broglie's idea explains Bohr's quantised orbits as standing waves of the electron."

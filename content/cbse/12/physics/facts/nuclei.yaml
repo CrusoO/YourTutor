@@ -1,0 +1,68 @@
+# Brownie's own fact layer for Class 12 physics, chapter "nuclei".
+# One claim per entry, in our own words, never copied from a book. `status: draft` until the offline
+# book check has run and every flag is settled. Check with:
+#   python -m app.bookcheck claims --class 12 --subject physics
+chapter: nuclei
+book_file: 05_leph205.pdf  # a pointer only; the text stays outside the repo
+status: draft
+facts:
+  - id: phy12-nuc-01
+    topic: composition
+    claim: "The nucleus is made of protons and neutrons, which together are called nucleons."
+  - id: phy12-nuc-02
+    topic: composition
+    claim: "Z counts the protons in a nucleus and A counts all the nucleons, the protons and the neutrons together."
+  - id: phy12-nuc-03
+    topic: composition
+    claim: "Isotopes have the same Z and different A, and isobars have the same A and different Z."
+  - id: phy12-nuc-04
+    topic: composition
+    claim: "The atomic mass unit is one twelfth of the mass of a carbon-12 atom."
+  - id: phy12-nuc-05
+    topic: composition
+    claim: "The nuclear radius is proportional to the cube root of the mass number."
+  - id: phy12-nuc-06
+    topic: composition
+    claim: "Nuclear density is nearly the same for all nuclei, and is extremely large."
+  - id: phy12-nuc-07
+    topic: energy
+    claim: "Einstein's relation E equal to m c squared connects mass and energy."
+  - id: phy12-nuc-08
+    topic: energy
+    claim: "The mass defect is the difference between the total mass of the separate nucleons and the mass of the nucleus."
+  - id: phy12-nuc-09
+    topic: energy
+    claim: "The binding energy is the energy needed to separate a nucleus into its nucleons, and it equals the mass defect times c squared."
+  - id: phy12-nuc-10
+    topic: energy
+    claim: "The binding energy per nucleon is highest for nuclei around iron, so they are the most stable."
+  - id: phy12-nuc-11
+    topic: force
+    claim: "The nuclear force is strong, short ranged and independent of charge."
+  - id: phy12-nuc-12
+    topic: decay
+    claim: "In radioactive decay the number of nuclei falls exponentially with time."
+  - id: phy12-nuc-13
+    topic: decay
+    claim: "The half life is the time in which half the radioactive nuclei decay."
+  - id: phy12-nuc-14
+    topic: decay
+    claim: "The decay constant is related to the half life by half life equal to 0.693 divided by the decay constant."
+  - id: phy12-nuc-15
+    topic: decay
+    claim: "In alpha decay a nucleus emits a helium nucleus, and in beta decay it emits an electron or a positron."
+  - id: phy12-nuc-16
+    topic: decay
+    claim: "Gamma rays are emitted when a nucleus drops from an excited state to a lower state."
+  - id: phy12-nuc-17
+    topic: fission
+    claim: "Nuclear fission is the splitting of a heavy nucleus into lighter nuclei, with the release of energy."
+  - id: phy12-nuc-18
+    topic: fission
+    claim: "A chain reaction in a nuclear reactor is controlled using moderators and control rods."
+  - id: phy12-nuc-19
+    topic: fusion
+    claim: "Nuclear fusion is the joining of light nuclei to form a heavier one, and it powers the Sun."
+  - id: phy12-nuc-20
+    topic: fusion
+    claim: "Fusion needs very high temperatures to overcome the repulsion between nuclei."

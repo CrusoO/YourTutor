@@ -1,0 +1,62 @@
+# Brownie's own fact layer for Class 12 physics, chapter "semiconductor_electronics".
+# One claim per entry, in our own words, never copied from a book. `status: draft` until the offline
+# book check has run and every flag is settled. Check with:
+#   python -m app.bookcheck claims --class 12 --subject physics
+chapter: semiconductor_electronics
+book_file: 06_leph206.pdf  # a pointer only; the text stays outside the repo
+status: draft
+facts:
+  - id: phy12-semi-01
+    topic: bands
+    claim: "In a solid the energy levels spread into the valence band and the conduction band."
+  - id: phy12-semi-02
+    topic: bands
+    claim: "Metals have overlapping bands or a partly filled conduction band and conduct well."
+  - id: phy12-semi-03
+    topic: bands
+    claim: "Insulators have a large energy gap between the valence and conduction bands."
+  - id: phy12-semi-04
+    topic: bands
+    claim: "Semiconductors have a small energy gap, and silicon and germanium are common examples."
+  - id: phy12-semi-05
+    topic: intrinsic
+    claim: "In an intrinsic semiconductor the number of electrons equals the number of holes."
+  - id: phy12-semi-06
+    topic: doping
+    claim: "Doping is the addition of small amounts of impurity to a pure semiconductor to increase its conductivity."
+  - id: phy12-semi-07
+    topic: doping
+    claim: "An n-type semiconductor is made by doping with a pentavalent impurity and has electrons as the majority carriers."
+  - id: phy12-semi-08
+    topic: doping
+    claim: "A p-type semiconductor is made by doping with a trivalent impurity and has holes as the majority carriers."
+  - id: phy12-semi-09
+    topic: doping
+    claim: "Both n-type and p-type semiconductors are electrically neutral."
+  - id: phy12-semi-10
+    topic: junction
+    claim: "A p-n junction is formed when a p-type and an n-type semiconductor are joined."
+  - id: phy12-semi-11
+    topic: junction
+    claim: "A depletion region forms at a junction, and it has no mobile charge carriers."
+  - id: phy12-semi-12
+    topic: junction
+    claim: "In forward bias the barrier at the junction is lowered, and a large current flows."
+  - id: phy12-semi-13
+    topic: junction
+    claim: "In reverse bias the barrier is raised, and only a very small current flows."
+  - id: phy12-semi-14
+    topic: diode
+    claim: "A p-n junction diode conducts in one direction only, so it is used as a rectifier."
+  - id: phy12-semi-15
+    topic: diode
+    claim: "A half-wave rectifier uses one diode, and a full-wave rectifier uses two or four diodes."
+  - id: phy12-semi-16
+    topic: diode
+    claim: "A Zener diode is used as a voltage regulator when operated in reverse breakdown."
+  - id: phy12-semi-18
+    topic: diode
+    claim: "A solar cell converts light energy into electrical energy at a p-n junction."
+  - id: phy12-semi-20
+    topic: logic
+    claim: "The OR gate output is high if at least one input is high, and the AND gate output is high only if all inputs are high."

@@ -1,0 +1,44 @@
+# Brownie's own fact layer for Class 12 physics, chapter "electromagnetic_waves".
+# One claim per entry, in our own words, never copied from a book. `status: draft` until the offline
+# book check has run and every flag is settled. Check with:
+#   python -m app.bookcheck claims --class 12 --subject physics
+chapter: electromagnetic_waves
+book_file: 08_leph108.pdf  # a pointer only; the text stays outside the repo
+status: draft
+facts:
+  - id: phy12-emw-01
+    topic: displacement
+    claim: "Maxwell added the displacement current, produced by a changing electric field, to Ampere's law."
+  - id: phy12-emw-02
+    topic: displacement
+    claim: "Displacement current is given by epsilon zero multiplied by how fast the electric flux is changing."
+  - id: phy12-emw-03
+    topic: waves
+    claim: "Electromagnetic waves are produced by accelerated charges and they are transverse waves."
+  - id: phy12-emw-04
+    topic: waves
+    claim: "The E field, the B field and the direction of propagation of an electromagnetic wave are all mutually at right angles."
+  - id: phy12-emw-05
+    topic: waves
+    claim: "Electromagnetic waves travel in vacuum with the speed of light, equal to 1 over the root of mu zero epsilon zero."
+  - id: phy12-emw-06
+    topic: waves
+    claim: "Electromagnetic waves carry energy and momentum and need no medium."
+  - id: phy12-emw-07
+    topic: waves
+    claim: "Hertz produced electromagnetic waves in the laboratory, and Maxwell predicted them."
+  - id: phy12-emw-08
+    topic: spectrum
+    claim: "The electromagnetic spectrum, from long to short wavelength, runs through radio waves, microwaves, infrared, visible light, ultraviolet, X-rays and gamma rays."
+  - id: phy12-emw-09
+    topic: spectrum
+    claim: "Radio waves are used in communication, and microwaves are used in radar and microwave ovens."
+  - id: phy12-emw-10
+    topic: spectrum
+    claim: "Hot bodies give off infrared waves, which find use in remote controls and in physiotherapy."
+  - id: phy12-emw-11
+    topic: spectrum
+    claim: "Ultraviolet radiation is absorbed by the ozone layer, and X-rays are used in medical imaging."
+  - id: phy12-emw-12
+    topic: spectrum
+    claim: "Gamma rays have the shortest wavelength and are used in treating cancer."

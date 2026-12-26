@@ -1,0 +1,53 @@
+# Brownie's own fact layer for Class 12 physics, chapter "magnetism_and_matter".
+# One claim per entry, in our own words, never copied from a book. `status: draft` until the offline
+# book check has run and every flag is settled. Check with:
+#   python -m app.bookcheck claims --class 12 --subject physics
+chapter: magnetism_and_matter
+book_file: 05_leph105.pdf  # a pointer only; the text stays outside the repo
+status: draft
+facts:
+  - id: phy12-mag-01
+    topic: bar_magnet
+    claim: "A bar magnet has two poles, and the field lines come out of the north pole and enter the south pole."
+  - id: phy12-mag-03
+    topic: bar_magnet
+    claim: "A bar magnet in a uniform field feels a torque and tends to line up along the field."
+  - id: phy12-mag-04
+    topic: bar_magnet
+    claim: "A solenoid carrying current behaves like a bar magnet."
+  - id: phy12-mag-05
+    topic: gauss
+    claim: "If you add up magnetic flux over any closed surface, you always get zero, which is Gauss's law for magnetism."
+  - id: phy12-mag-06
+    topic: earth
+    claim: "The Earth's magnetic field is like that of a bar magnet near its centre, with its south pole near the geographic north."
+  - id: phy12-mag-07
+    topic: earth
+    claim: "The magnetic declination is the angle between the geographic and magnetic meridians."
+  - id: phy12-mag-08
+    topic: earth
+    claim: "The angle of dip is the angle the Earth's field makes with the horizontal."
+  - id: phy12-mag-09
+    topic: earth
+    claim: "The dip is zero at the magnetic equator and 90 degrees at the magnetic poles."
+  - id: phy12-mag-10
+    topic: materials
+    claim: "Diamagnetic substances are weakly repelled by a magnet and have negative susceptibility."
+  - id: phy12-mag-11
+    topic: materials
+    claim: "Paramagnetic substances are weakly attracted by a magnet."
+  - id: phy12-mag-12
+    topic: materials
+    claim: "Ferromagnetic substances are strongly attracted and can be made into permanent magnets."
+  - id: phy12-mag-13
+    topic: materials
+    claim: "Above the Curie temperature a ferromagnetic substance becomes paramagnetic."
+  - id: phy12-mag-14
+    topic: materials
+    claim: "Susceptibility is the ratio of magnetisation to the magnetising field."
+  - id: phy12-mag-15
+    topic: hysteresis
+    claim: "A hysteresis loop shows how magnetisation lags behind the magnetising field."
+  - id: phy12-mag-16
+    topic: hysteresis
+    claim: "Soft iron has a narrow hysteresis loop and is used in transformers and electromagnets."
