@@ -1,0 +1,49 @@
+id: A.9.biology.earth_as_a_system.human_impact_on_earth.02
+skill_ids:
+- SK.A.9.biology.human_impact_on_earth
+difficulty: 0.2
+pool: practice
+role: recall
+stem:
+  en: What happens to the carbon dioxide in the air when forests are cut down?
+hints:
+- level: 1
+  en: Plants take in a gas from the air.
+- level: 2
+  en: Fewer plants means less taken in.
+- level: 3
+  en: Think about what happens to the gas that is not absorbed.
+prediction_prompt:
+  en: Before you work it out, what do you think the answer will be, and why?
+status: draft
+provenance:
+  original: true
+  author: model-draft
+type: mcq
+options:
+- id: a
+  en: Nothing changes at all
+- id: b
+  en: It turns into oxygen on its own
+- id: c
+  en: Less of it stays in the air
+- id: d
+  en: More of it stays in the air because fewer plants absorb it
+answer:
+  sympy: d
+  accept: []
+misconception_rules:
+- id: MC.A.0A83AE9F9ED5
+  when_answer_equals:
+  - c
+- id: MC.A.23DCAD2A827A
+  when_answer_equals:
+  - b
+- id: MC.A.5F4C205E1067
+  when_answer_equals:
+  - a
+solution_steps:
+- en: Plants take in carbon dioxide in photosynthesis.
+- en: Fewer plants means less carbon dioxide absorbed, so more stays in the air.
+- en: The correct option is d.
+tier: C

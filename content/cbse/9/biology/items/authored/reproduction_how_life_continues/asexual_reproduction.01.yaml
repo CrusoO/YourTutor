@@ -1,0 +1,49 @@
+id: A.9.biology.reproduction_how_life_continues.asexual_reproduction.01
+skill_ids:
+- SK.A.9.biology.asexual_reproduction
+difficulty: 0.2
+pool: practice
+role: recall
+stem:
+  en: How many parents are needed in asexual reproduction?
+hints:
+- level: 1
+  en: Think about how many individuals take part.
+- level: 2
+  en: No gametes need to join.
+- level: 3
+  en: The offspring copy a single organism.
+prediction_prompt:
+  en: Before you work it out, what do you think the answer will be, and why?
+status: draft
+provenance:
+  original: true
+  author: model-draft
+type: mcq
+options:
+- id: a
+  en: One
+- id: b
+  en: Two
+- id: c
+  en: None, since the young appear on their own
+- id: d
+  en: Three
+answer:
+  sympy: a
+  accept: []
+misconception_rules:
+- id: MC.A.03F4F63A44D0
+  when_answer_equals:
+  - b
+- id: MC.A.2BFBA0C5CC92
+  when_answer_equals:
+  - d
+- id: MC.A.B98FCDD3D353
+  when_answer_equals:
+  - c
+solution_steps:
+- en: In asexual reproduction a single organism produces offspring.
+- en: The offspring are genetically identical to that parent.
+- en: The correct option is a.
+tier: C

@@ -1,0 +1,49 @@
+id: A.9.biology.earth_as_a_system.heating_and_winds.04
+skill_ids:
+- SK.A.9.biology.heating_and_winds
+difficulty: 0.6
+pool: practice
+role: apply
+stem:
+  en: In the daytime, in which direction does the sea breeze blow near a coast?
+hints:
+- level: 1
+  en: The land is warmer than the sea in the day.
+- level: 2
+  en: Warm air rises over the land.
+- level: 3
+  en: Cool air from the sea moves in to take its place.
+prediction_prompt:
+  en: Before you work it out, what do you think the answer will be, and why?
+status: draft
+provenance:
+  original: true
+  author: model-draft
+type: mcq
+options:
+- id: a
+  en: Straight up from the sea only
+- id: b
+  en: It does not blow at all
+- id: c
+  en: From the land to the sea
+- id: d
+  en: From the sea to the land
+answer:
+  sympy: d
+  accept: []
+misconception_rules:
+- id: MC.A.32606A65FB3A
+  when_answer_equals:
+  - c
+- id: MC.A.843374300401
+  when_answer_equals:
+  - a
+- id: MC.A.38C65F61E7DB
+  when_answer_equals:
+  - b
+solution_steps:
+- en: In the day the land is warmer, so the air above it rises and cooler air from the sea moves in.
+- en: This is the sea breeze.
+- en: The correct option is d.
+tier: C

@@ -1,0 +1,49 @@
+id: A.9.biology.earth_as_a_system.heating_and_winds.02
+skill_ids:
+- SK.A.9.biology.heating_and_winds
+difficulty: 0.2
+pool: practice
+role: recall
+stem:
+  en: Which heats up and cools down faster, land or water?
+hints:
+- level: 1
+  en: Compare a sandy beach with the sea on a sunny day.
+- level: 2
+  en: One of them changes temperature more quickly.
+- level: 3
+  en: It is the surface that feels hot in the afternoon.
+prediction_prompt:
+  en: Before you work it out, what do you think the answer will be, and why?
+status: draft
+provenance:
+  original: true
+  author: model-draft
+type: mcq
+options:
+- id: a
+  en: Both heat up at exactly the same rate
+- id: b
+  en: Water
+- id: c
+  en: Neither changes temperature
+- id: d
+  en: Land
+answer:
+  sympy: d
+  accept: []
+misconception_rules:
+- id: MC.A.2BA590BEE918
+  when_answer_equals:
+  - b
+- id: MC.A.2C4A00D098D9
+  when_answer_equals:
+  - a
+- id: MC.A.F225E0968DD3
+  when_answer_equals:
+  - c
+solution_steps:
+- en: Land heats up and cools down faster than water.
+- en: This difference helps to drive winds such as sea and land breezes.
+- en: The correct option is d.
+tier: C

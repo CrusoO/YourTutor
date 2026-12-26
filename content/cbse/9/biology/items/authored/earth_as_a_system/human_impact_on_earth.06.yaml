@@ -1,0 +1,49 @@
+id: A.9.biology.earth_as_a_system.human_impact_on_earth.06
+skill_ids:
+- SK.A.9.biology.human_impact_on_earth
+difficulty: 0.9
+pool: practice
+role: transfer
+stem:
+  en: Which action would reduce the extra carbon dioxide in the air?
+hints:
+- level: 1
+  en: One action adds a gas, and one removes it.
+- level: 2
+  en: Use less of what releases the gas.
+- level: 3
+  en: Plant more of what absorbs it.
+prediction_prompt:
+  en: Before you work it out, what do you think the answer will be, and why?
+status: draft
+provenance:
+  original: true
+  author: model-draft
+type: mcq
+options:
+- id: a
+  en: Planting trees and using less fossil fuel
+- id: b
+  en: Cutting forests for new fields
+- id: c
+  en: Burning more coal for energy
+- id: d
+  en: Stopping all plant growth
+answer:
+  sympy: a
+  accept: []
+misconception_rules:
+- id: MC.A.9D99BACB0AFC
+  when_answer_equals:
+  - b
+- id: MC.A.EDE88AE4ED28
+  when_answer_equals:
+  - c
+- id: MC.A.C3EAB776FD18
+  when_answer_equals:
+  - d
+solution_steps:
+- en: Trees take in carbon dioxide during photosynthesis, and using less fossil fuel releases less carbon dioxide.
+- en: Together they help lower the level in the air.
+- en: The correct option is a.
+tier: C

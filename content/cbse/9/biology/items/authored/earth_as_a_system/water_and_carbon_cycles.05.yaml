@@ -1,0 +1,49 @@
+id: A.9.biology.earth_as_a_system.water_and_carbon_cycles.05
+skill_ids:
+- SK.A.9.biology.water_and_carbon_cycles
+difficulty: 0.9
+pool: practice
+role: explain
+stem:
+  en: Why does burning coal and petrol raise the amount of carbon dioxide in the air?
+hints:
+- level: 1
+  en: Think about what the fuels are made of.
+- level: 2
+  en: Burning releases stored carbon.
+- level: 3
+  en: The gas formed is carried into the air.
+prediction_prompt:
+  en: Before you work it out, what do you think the answer will be, and why?
+status: draft
+provenance:
+  original: true
+  author: model-draft
+type: mcq
+options:
+- id: a
+  en: Burning makes new carbon from nothing
+- id: b
+  en: The carbon stored in these fuels is released as carbon dioxide when they burn
+- id: c
+  en: The fuels already contain pure oxygen
+- id: d
+  en: Burning removes carbon dioxide from the air
+answer:
+  sympy: b
+  accept: []
+misconception_rules:
+- id: MC.A.00A26ACFB450
+  when_answer_equals:
+  - a
+- id: MC.A.A65FF1D9B12D
+  when_answer_equals:
+  - d
+- id: MC.A.D7F59B53B8BB
+  when_answer_equals:
+  - c
+solution_steps:
+- en: Fossil fuels contain carbon that was locked away for a very long time.
+- en: Burning releases it into the air as carbon dioxide.
+- en: The correct option is b.
+tier: C

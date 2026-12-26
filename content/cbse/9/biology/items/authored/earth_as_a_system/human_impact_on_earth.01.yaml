@@ -1,0 +1,49 @@
+id: A.9.biology.earth_as_a_system.human_impact_on_earth.01
+skill_ids:
+- SK.A.9.biology.human_impact_on_earth
+difficulty: 0.2
+pool: practice
+role: recall
+stem:
+  en: Which two gases are named as greenhouse gases that trap heat in the atmosphere?
+hints:
+- level: 1
+  en: They trap heat.
+- level: 2
+  en: One of them is released when fuels burn.
+- level: 3
+  en: Neither is one of the two main gases in air.
+prediction_prompt:
+  en: Before you work it out, what do you think the answer will be, and why?
+status: draft
+provenance:
+  original: true
+  author: model-draft
+type: mcq
+options:
+- id: a
+  en: Oxygen and nitrogen
+- id: b
+  en: Hydrogen and argon
+- id: c
+  en: Helium and neon
+- id: d
+  en: Carbon dioxide and methane
+answer:
+  sympy: d
+  accept: []
+misconception_rules:
+- id: MC.A.EB08C8167285
+  when_answer_equals:
+  - a
+- id: MC.A.8F73274BAB08
+  when_answer_equals:
+  - c
+- id: MC.A.62302B98280C
+  when_answer_equals:
+  - b
+solution_steps:
+- en: Greenhouse gases such as carbon dioxide and methane trap heat in the atmosphere.
+- en: An increase in them adds to global warming.
+- en: The correct option is d.
+tier: C

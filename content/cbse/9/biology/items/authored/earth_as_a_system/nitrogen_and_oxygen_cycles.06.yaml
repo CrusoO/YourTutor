@@ -1,0 +1,49 @@
+id: A.9.biology.earth_as_a_system.nitrogen_and_oxygen_cycles.06
+skill_ids:
+- SK.A.9.biology.nitrogen_and_oxygen_cycles
+difficulty: 0.9
+pool: practice
+role: transfer
+stem:
+  en: A farmer grows legumes in a field before growing wheat. Why can this help the wheat?
+hints:
+- level: 1
+  en: Think about the root nodules of legumes.
+- level: 2
+  en: The bacteria help with the nitrogen supply.
+- level: 3
+  en: The next crop benefits from the soil.
+prediction_prompt:
+  en: Before you work it out, what do you think the answer will be, and why?
+status: draft
+provenance:
+  original: true
+  author: model-draft
+type: mcq
+options:
+- id: a
+  en: Legumes make the wheat grow through photosynthesis for it
+- id: b
+  en: Legumes add carbon dioxide to the soil
+- id: c
+  en: Bacteria in the legume root nodules add usable nitrogen to the soil
+- id: d
+  en: Legumes remove all nitrogen from the soil
+answer:
+  sympy: c
+  accept: []
+misconception_rules:
+- id: MC.A.C05253E0E0BE
+  when_answer_equals:
+  - b
+- id: MC.A.A70376F7FA1E
+  when_answer_equals:
+  - d
+- id: MC.A.EE7C3B2126A4
+  when_answer_equals:
+  - a
+solution_steps:
+- en: Bacteria in the root nodules of legumes change nitrogen gas into forms plants can use.
+- en: The soil is then richer in nitrogen for the next crop.
+- en: The correct option is c.
+tier: C

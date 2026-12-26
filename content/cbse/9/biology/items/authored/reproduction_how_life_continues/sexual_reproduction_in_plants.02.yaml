@@ -1,0 +1,49 @@
+id: A.9.biology.reproduction_how_life_continues.sexual_reproduction_in_plants.02
+skill_ids:
+- SK.A.9.biology.sexual_reproduction_in_plants
+difficulty: 0.2
+pool: practice
+role: recall
+stem:
+  en: What is pollination?
+hints:
+- level: 1
+  en: Pollination happens before fertilisation.
+- level: 2
+  en: It is about where the pollen goes.
+- level: 3
+  en: The anther makes pollen and the stigma receives it.
+prediction_prompt:
+  en: Before you work it out, what do you think the answer will be, and why?
+status: draft
+provenance:
+  original: true
+  author: model-draft
+type: mcq
+options:
+- id: a
+  en: The joining of the male and female gametes
+- id: b
+  en: The release of a pollen tube into the soil
+- id: c
+  en: The transfer of pollen from the anther to the stigma
+- id: d
+  en: The growth of a seed into a plant
+answer:
+  sympy: c
+  accept: []
+misconception_rules:
+- id: MC.A.84D56D153896
+  when_answer_equals:
+  - a
+- id: MC.A.69A220C867A7
+  when_answer_equals:
+  - d
+- id: MC.A.D84984424F54
+  when_answer_equals:
+  - b
+solution_steps:
+- en: Pollination is the movement of pollen from the anther to the stigma.
+- en: Fertilisation comes later when the gametes fuse.
+- en: The correct option is c.
+tier: C

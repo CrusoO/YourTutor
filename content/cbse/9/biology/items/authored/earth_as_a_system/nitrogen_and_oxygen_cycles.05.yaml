@@ -1,0 +1,49 @@
+id: A.9.biology.earth_as_a_system.nitrogen_and_oxygen_cycles.05
+skill_ids:
+- SK.A.9.biology.nitrogen_and_oxygen_cycles
+difficulty: 0.9
+pool: practice
+role: explain
+stem:
+  en: What mainly replaces the oxygen in the air as it is used up?
+hints:
+- level: 1
+  en: Which process releases oxygen?
+- level: 2
+  en: It is carried out by green organisms.
+- level: 3
+  en: Respiration and burning use oxygen.
+prediction_prompt:
+  en: Before you work it out, what do you think the answer will be, and why?
+status: draft
+provenance:
+  original: true
+  author: model-draft
+type: mcq
+options:
+- id: a
+  en: Respiration by plants and animals
+- id: b
+  en: Burning of fuels
+- id: c
+  en: Photosynthesis by plants and algae
+- id: d
+  en: Evaporation of water
+answer:
+  sympy: c
+  accept: []
+misconception_rules:
+- id: MC.A.7F8170EE970B
+  when_answer_equals:
+  - a
+- id: MC.A.5A1C75EDC681
+  when_answer_equals:
+  - b
+- id: MC.A.61378C708D1F
+  when_answer_equals:
+  - d
+solution_steps:
+- en: Plants and algae release oxygen during photosynthesis.
+- en: This replaces the oxygen that living things and burning use up.
+- en: The correct option is c.
+tier: C

@@ -1,0 +1,49 @@
+id: A.9.biology.earth_as_a_system.nitrogen_and_oxygen_cycles.02
+skill_ids:
+- SK.A.9.biology.nitrogen_and_oxygen_cycles
+difficulty: 0.2
+pool: practice
+role: recall
+stem:
+  en: In what form do plants take up nitrogen from the soil?
+hints:
+- level: 1
+  en: Plants take in a dissolved compound.
+- level: 2
+  en: It is not a gas.
+- level: 3
+  en: The name begins with nitr.
+prediction_prompt:
+  en: Before you work it out, what do you think the answer will be, and why?
+status: draft
+provenance:
+  original: true
+  author: model-draft
+type: mcq
+options:
+- id: a
+  en: Nitrogen gas directly
+- id: b
+  en: Carbonates
+- id: c
+  en: Nitrates
+- id: d
+  en: Sugar
+answer:
+  sympy: c
+  accept: []
+misconception_rules:
+- id: MC.A.9F124255B942
+  when_answer_equals:
+  - a
+- id: MC.A.1A5AD2C6FF09
+  when_answer_equals:
+  - b
+- id: MC.A.37B7EE690924
+  when_answer_equals:
+  - d
+solution_steps:
+- en: Plants take up nitrates from the soil.
+- en: Animals get nitrogen by eating plants or other animals.
+- en: The correct option is c.
+tier: C

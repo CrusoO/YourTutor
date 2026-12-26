@@ -1,0 +1,49 @@
+id: A.9.biology.reproduction_how_life_continues.reproduction_in_animals.03
+skill_ids:
+- SK.A.9.biology.reproduction_in_animals
+difficulty: 0.6
+pool: practice
+role: apply
+stem:
+  en: In frogs the eggs and sperm join in water outside the body. What is this kind of fertilisation?
+hints:
+- level: 1
+  en: Where do the gametes meet?
+- level: 2
+  en: Outside the body means external.
+- level: 3
+  en: Fish and frogs share this kind.
+prediction_prompt:
+  en: Before you work it out, what do you think the answer will be, and why?
+status: draft
+provenance:
+  original: true
+  author: model-draft
+type: mcq
+options:
+- id: a
+  en: Cross-pollination
+- id: b
+  en: Internal fertilisation
+- id: c
+  en: External fertilisation
+- id: d
+  en: Budding
+answer:
+  sympy: c
+  accept: []
+misconception_rules:
+- id: MC.A.4CFD2F17909D
+  when_answer_equals:
+  - b
+- id: MC.A.4C38F9924E2E
+  when_answer_equals:
+  - a
+- id: MC.A.FB68D63BB7C7
+  when_answer_equals:
+  - d
+solution_steps:
+- en: Fertilisation is external when gametes join outside the body.
+- en: In internal fertilisation they join inside the female, as in birds and mammals.
+- en: The correct option is c.
+tier: C

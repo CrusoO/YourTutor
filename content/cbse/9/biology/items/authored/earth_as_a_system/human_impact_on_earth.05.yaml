@@ -1,0 +1,49 @@
+id: A.9.biology.earth_as_a_system.human_impact_on_earth.05
+skill_ids:
+- SK.A.9.biology.human_impact_on_earth
+difficulty: 0.9
+pool: practice
+role: explain
+stem:
+  en: Why can a rapid growth of algae harm fish in a pond?
+hints:
+- level: 1
+  en: Think about what the fish need from the water.
+- level: 2
+  en: Decay uses oxygen.
+- level: 3
+  en: Dead algae are broken down by bacteria.
+prediction_prompt:
+  en: Before you work it out, what do you think the answer will be, and why?
+status: draft
+provenance:
+  original: true
+  author: model-draft
+type: mcq
+options:
+- id: a
+  en: The algae release too much oxygen for the fish
+- id: b
+  en: The algae make the water too warm to freeze
+- id: c
+  en: The algae eat the fish
+- id: d
+  en: The algae and their decay use up the oxygen dissolved in the water
+answer:
+  sympy: d
+  accept: []
+misconception_rules:
+- id: MC.A.AB712D72772D
+  when_answer_equals:
+  - c
+- id: MC.A.A09CF00BBA04
+  when_answer_equals:
+  - a
+- id: MC.A.9C8B7EB0ACE0
+  when_answer_equals:
+  - b
+solution_steps:
+- en: When the algae die, bacteria decay them and use up the oxygen in the water.
+- en: Fish need dissolved oxygen, so they may die.
+- en: The correct option is d.
+tier: C

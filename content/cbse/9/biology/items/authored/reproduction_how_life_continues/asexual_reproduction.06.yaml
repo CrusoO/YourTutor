@@ -1,0 +1,49 @@
+id: A.9.biology.reproduction_how_life_continues.asexual_reproduction.06
+skill_ids:
+- SK.A.9.biology.asexual_reproduction
+difficulty: 0.9
+pool: practice
+role: transfer
+stem:
+  en: A disease attacks a field where all plants came from one parent by vegetative propagation. Why can the whole field be at greater risk?
+hints:
+- level: 1
+  en: Think about variation among the plants.
+- level: 2
+  en: Identical plants respond in the same way.
+- level: 3
+  en: One weakness is then shared by all.
+prediction_prompt:
+  en: Before you work it out, what do you think the answer will be, and why?
+status: draft
+provenance:
+  original: true
+  author: model-draft
+type: mcq
+options:
+- id: a
+  en: The plants are too far apart
+- id: b
+  en: They have too much variation
+- id: c
+  en: The plants are genetically identical, so they share the same weakness
+- id: d
+  en: Vegetative propagation weakens each plant
+answer:
+  sympy: c
+  accept: []
+misconception_rules:
+- id: MC.A.28F89BB23736
+  when_answer_equals:
+  - d
+- id: MC.A.E05261947E1E
+  when_answer_equals:
+  - a
+- id: MC.A.CBEDCB685FD9
+  when_answer_equals:
+  - b
+solution_steps:
+- en: Asexual reproduction gives very little variation.
+- en: If one plant is weak to a disease, the identical plants are likely to be weak too.
+- en: The correct option is c.
+tier: C

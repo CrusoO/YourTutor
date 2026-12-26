@@ -1,0 +1,49 @@
+id: A.9.biology.reproduction_how_life_continues.human_reproduction.06
+skill_ids:
+- SK.A.9.biology.human_reproduction
+difficulty: 0.9
+pool: practice
+role: transfer
+stem:
+  en: After fertilisation, which order shows what happens to the human zygote?
+hints:
+- level: 1
+  en: The zygote divides many times.
+- level: 2
+  en: The embryo then settles in the uterus.
+- level: 3
+  en: Seeds and fruits belong to plants.
+prediction_prompt:
+  en: Before you work it out, what do you think the answer will be, and why?
+status: draft
+provenance:
+  original: true
+  author: model-draft
+type: mcq
+options:
+- id: a
+  en: It becomes a seed and then a fruit
+- id: b
+  en: It divides into sperm and eggs
+- id: c
+  en: It divides to form an embryo that settles in the uterus and grows into a baby
+- id: d
+  en: It settles in the uterus first and then divides into gametes
+answer:
+  sympy: c
+  accept: []
+misconception_rules:
+- id: MC.A.12BBAD7152FB
+  when_answer_equals:
+  - d
+- id: MC.A.19380F4E59BD
+  when_answer_equals:
+  - b
+- id: MC.A.72EC11E95D9E
+  when_answer_equals:
+  - a
+solution_steps:
+- en: A fertilised egg divides repeatedly to form an embryo.
+- en: The embryo settles in the uterus and develops into a baby.
+- en: The correct option is c.
+tier: C

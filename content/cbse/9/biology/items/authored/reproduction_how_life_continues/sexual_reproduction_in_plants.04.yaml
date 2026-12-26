@@ -1,0 +1,49 @@
+id: A.9.biology.reproduction_how_life_continues.sexual_reproduction_in_plants.04
+skill_ids:
+- SK.A.9.biology.sexual_reproduction_in_plants
+difficulty: 0.6
+pool: practice
+role: apply
+stem:
+  en: Pollen moves from the anther of one flower to the stigma of a flower on a different plant. What is this called?
+hints:
+- level: 1
+  en: Compare the two plants involved.
+- level: 2
+  en: Different plants are involved here.
+- level: 3
+  en: Same plant would be self-pollination.
+prediction_prompt:
+  en: Before you work it out, what do you think the answer will be, and why?
+status: draft
+provenance:
+  original: true
+  author: model-draft
+type: mcq
+options:
+- id: a
+  en: Binary fission
+- id: b
+  en: Cross-pollination
+- id: c
+  en: Self-pollination
+- id: d
+  en: Germination
+answer:
+  sympy: b
+  accept: []
+misconception_rules:
+- id: MC.A.EDC468568693
+  when_answer_equals:
+  - c
+- id: MC.A.F60278FBA7F4
+  when_answer_equals:
+  - a
+- id: MC.A.775306BDAADF
+  when_answer_equals:
+  - d
+solution_steps:
+- en: When pollen reaches a flower of a different plant, it is cross-pollination.
+- en: Pollen reaching a flower of the same plant is self-pollination.
+- en: The correct option is b.
+tier: C

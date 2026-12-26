@@ -1,0 +1,48 @@
+id: A.9.biology.earth_as_a_system.nitrogen_and_oxygen_cycles.01
+skill_ids:
+- SK.A.9.biology.nitrogen_and_oxygen_cycles
+difficulty: 0.2
+pool: practice
+role: recall
+stem:
+  en: Which living things in the soil and root nodules change nitrogen gas into forms that plants can use?
+hints:
+- level: 1
+  en: They are tiny single-celled organisms.
+- level: 2
+  en: Legumes keep them in root nodules.
+- level: 3
+  en: They help plants get nitrogen.
+prediction_prompt:
+  en: Before you work it out, what do you think the answer will be, and why?
+status: draft
+provenance:
+  original: true
+  author: model-draft
+type: mcq
+options:
+- id: a
+  en: Birds
+- id: b
+  en: Bacteria
+- id: c
+  en: Fungi spores only
+- id: d
+  en: Earthworms
+answer:
+  sympy: b
+  accept: []
+misconception_rules:
+- id: MC.A.05B7E50118EC
+  when_answer_equals:
+  - d
+- id: MC.A.32AE7B80B19A
+  when_answer_equals:
+  - c
+- id: MC.A.11F28E951D61
+  when_answer_equals:
+  - a
+solution_steps:
+- en: In the nitrogen cycle, bacteria in the soil and in the root nodules of legumes change nitrogen gas into forms that plants can use.
+- en: The correct option is b.
+tier: C

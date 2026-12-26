@@ -1,0 +1,49 @@
+id: A.9.biology.reproduction_how_life_continues.human_reproduction.03
+skill_ids:
+- SK.A.9.biology.human_reproduction
+difficulty: 0.6
+pool: practice
+role: apply
+stem:
+  en: Where does fertilisation take place in humans?
+hints:
+- level: 1
+  en: The egg travels down a tube.
+- level: 2
+  en: Fertilisation happens before the embryo reaches the uterus.
+- level: 3
+  en: It is not the organ where gametes are made.
+prediction_prompt:
+  en: Before you work it out, what do you think the answer will be, and why?
+status: draft
+provenance:
+  original: true
+  author: model-draft
+type: mcq
+options:
+- id: a
+  en: In the oviduct
+- id: b
+  en: In the testes
+- id: c
+  en: In the placenta
+- id: d
+  en: In the ovary
+answer:
+  sympy: a
+  accept: []
+misconception_rules:
+- id: MC.A.2A237E46F5FA
+  when_answer_equals:
+  - b
+- id: MC.A.FAAA8588E442
+  when_answer_equals:
+  - c
+- id: MC.A.FB1800A6E3E2
+  when_answer_equals:
+  - d
+solution_steps:
+- en: In humans the egg and sperm join in the oviduct.
+- en: The embryo then moves to the uterus and settles there.
+- en: The correct option is a.
+tier: C
