@@ -90,7 +90,7 @@ def build_report(content_root: Path) -> Report:
     for smap in all_maps(content_root):
         for chapter in smap.chapters:
             for topic in chapter.topics:
-                needs = not (smap.class_ == 10 and topic.kind == "computed")
+                needs = chapter.board_path and not (smap.class_ == 10 and topic.kind == "computed")
                 row = TopicRow(smap.class_, smap.subject, chapter.key, topic.key, topic.kind, needs)
                 report.rows.append(row)
                 index[(smap.class_, smap.subject, chapter.key, topic.key)] = row
