@@ -56,6 +56,9 @@ MAX_TOKENS = 90
 MAX_DEPTH = 12
 MAX_EXPONENT = 12
 MAX_DIGITS = 80  # of a numerator or denominator: no huge numbers
+# the same limit in bits, so that a size is never read by turning a huge whole number into text
+MAX_BITS = 267
+MAX_POWER_BITS = 4096  # the size a power may grow to while it is worked out
 
 
 class CalcError(ValueError):
@@ -475,6 +478,7 @@ class _Parser:
                 value: Quantity = Quantity(frac(text))
             except Reject as exc:
                 raise CalcError("bad number") from exc
+            _bounded(value)  # a literal of hundreds of digits is not a number of a school problem
             if self.grounding is None:
                 return self.units_after(value)
             if not self.grounding.is_given(text):
@@ -706,7 +710,10 @@ def _combine(a: Fraction | float, b: Fraction | float, op: str) -> Fraction | fl
 def _bounded(q: Quantity) -> Quantity:
     value = q.value
     if isinstance(value, Fraction):
-        if len(str(abs(value.numerator))) > MAX_DIGITS or len(str(value.denominator)) > MAX_DIGITS:
+        if (
+            abs(value.numerator).bit_length() > MAX_BITS
+            or value.denominator.bit_length() > MAX_BITS
+        ):
             raise CalcError("number too large")
     elif not math.isfinite(value) or abs(value) > 1e200:
         raise CalcError("number out of range")
@@ -721,6 +728,9 @@ def _power(base: Quantity, exponent: Fraction) -> Quantity:
         if n < 0 and _is_zero(base.value):
             raise CalcError("division by zero")
         if isinstance(base.value, Fraction):
+            size = max(abs(base.value.numerator).bit_length(), base.value.denominator.bit_length())
+            if size * abs(n) > MAX_POWER_BITS:
+                raise CalcError("number too large")
             return _bounded(Quantity(base.value**n, _dim_pow(base.dim, n)))
         return _bounded(Quantity(float(base.value) ** n, _dim_pow(base.dim, n)))
     if exponent == Fraction(1, 2):
@@ -838,7 +848,14 @@ def evaluate(
     earlier step's value): never a pure number, a bracket or on its own."""
     try:
         return _bounded(_Parser(_tokens(text), slots or {}, grounding).parse())
-    except (CalcError, ZeroDivisionError, OverflowError, RecursionError) as exc:
+    except (
+        CalcError,
+        ZeroDivisionError,
+        OverflowError,
+        RecursionError,
+        ValueError,
+        MemoryError,
+    ) as exc:
         if isinstance(exc, CalcError):
             raise
         raise CalcError(type(exc).__name__) from exc
@@ -859,7 +876,7 @@ def angle_power(text: str, slots: dict[str, Quantity], angle_slots: set[str]) ->
         parser = _Parser(_tokens(text), bumped)
         parser.angle_scale = step
         other = _bounded(parser.parse()).value
-    except (CalcError, ArithmeticError, RecursionError):
+    except (CalcError, ArithmeticError, RecursionError, ValueError, MemoryError):
         return None
     for power in (1, 0, 2, -1, -2, 3, -3):
         if not _differs(_combine(base.value, step**power, "*"), other):

@@ -358,7 +358,8 @@ _FRACTION_WORD = re.compile(
 _SCALE_VALUES = {"lakh": 10**5, "crore": 10**7, "million": 10**6, "billion": 10**9,
                  "trillion": 10**12}  # fmt: skip
 _SCALE_WORD = re.compile(
-    r"(?<![\w.])(\d+(?:\.\d+)?|an?)\s+(lakh|crore|million|billion|trillion)s?\b", re.IGNORECASE
+    r"(?<![\w.])(\d{1,30}(?:\.\d{1,30})?|an?)\s+(lakh|crore|million|billion|trillion)s?\b",
+    re.IGNORECASE,
 )
 _SMALL_MULTIPLE = {"twice": "2", "double": "2", "doubled": "2", "doubles": "2", "thrice": "3",
                    "triple": "3", "tripled": "3", "triples": "3", "treble": "3",
