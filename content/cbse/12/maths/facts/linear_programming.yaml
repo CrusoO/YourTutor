@@ -1,0 +1,35 @@
+# Brownie's own fact layer for Class 12 maths, chapter "linear_programming".
+# One claim per entry, in our own words, never copied from a book. `status: draft` until the offline
+# book check has run and every flag is settled. Check with:
+#   python -m app.bookcheck claims --class 12 --subject maths
+chapter: linear_programming
+book_file: lemh206.pdf  # a pointer only; the text stays outside the repo
+status: draft
+facts:
+  - id: math12-lp-01
+    topic: basics
+    claim: "A linear programming problem is one of optimising a linear objective function subject to linear constraints."
+  - id: math12-lp-02
+    topic: basics
+    claim: "The constraints in a linear programming problem are linear inequalities."
+  - id: math12-lp-03
+    topic: basics
+    claim: "The feasible region is the set of points satisfying all the constraints."
+  - id: math12-lp-04
+    topic: basics
+    claim: "A feasible solution is a point in the feasible region, and an optimal solution is one that gives the best value of the objective function."
+  - id: math12-lp-05
+    topic: theorems
+    claim: "The optimal value of a linear objective function over a bounded feasible region occurs at a corner point."
+  - id: math12-lp-06
+    topic: theorems
+    claim: "If the feasible region is unbounded, a maximum or minimum may not exist."
+  - id: math12-lp-07
+    topic: method
+    claim: "In the corner point method, the objective function is evaluated at each corner point of the feasible region."
+  - id: math12-lp-08
+    topic: method
+    claim: "The non-negativity constraints x at least 0 and y at least 0 restrict the region to the first quadrant."
+  - id: math12-lp-09
+    topic: problems
+    claim: "The diet problem, the manufacturing problem and the transportation problem are common linear programming problems."

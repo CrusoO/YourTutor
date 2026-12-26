@@ -1,0 +1,23 @@
+# Brownie's own fact layer for Class 12 maths, chapter "applications_of_integrals".
+# One claim per entry, in our own words, never copied from a book. `status: draft` until the offline
+# book check has run and every flag is settled. Check with:
+#   python -m app.bookcheck claims --class 12 --subject maths
+chapter: applications_of_integrals
+book_file: lemh202.pdf  # a pointer only; the text stays outside the repo
+status: draft
+facts:
+  - id: math12-appint-01
+    topic: area
+    claim: "The area under the curve y equal to f(x) between x equal to a and x equal to b is the definite integral of f from a to b."
+  - id: math12-appint-02
+    topic: area
+    claim: "The area between a curve and the y-axis is found by integrating x with respect to y."
+  - id: math12-appint-03
+    topic: area
+    claim: "The area of a circle of radius a is pi a squared, and it can be found by integration."
+  - id: math12-appint-04
+    topic: area
+    claim: "The area between two curves is the integral of the difference of the upper and the lower curve."
+  - id: math12-appint-05
+    topic: area
+    claim: "The area of an ellipse with semi-axes a and b is pi a b."

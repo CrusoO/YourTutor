@@ -1,0 +1,65 @@
+# Brownie's own fact layer for Class 12 maths, chapter "matrices".
+# One claim per entry, in our own words, never copied from a book. `status: draft` until the offline
+# book check has run and every flag is settled. Check with:
+#   python -m app.bookcheck claims --class 12 --subject maths
+chapter: matrices
+book_file: lemh103.pdf  # a pointer only; the text stays outside the repo
+status: draft
+facts:
+  - id: math12-mat-01
+    topic: basics
+    claim: "A matrix is a rectangular array of numbers arranged in rows and columns."
+  - id: math12-mat-02
+    topic: basics
+    claim: "The order of a matrix is the number of rows by the number of columns."
+  - id: math12-mat-03
+    topic: basics
+    claim: "A square matrix has equal numbers of rows and columns."
+  - id: math12-mat-04
+    topic: basics
+    claim: "A diagonal matrix is a square matrix in which all entries off the main diagonal are zero."
+  - id: math12-mat-05
+    topic: basics
+    claim: "The identity matrix has ones on the main diagonal and zeros elsewhere."
+  - id: math12-mat-06
+    topic: basics
+    claim: "A zero matrix has all entries zero."
+  - id: math12-mat-07
+    topic: operations
+    claim: "Two matrices can be added only if they are of the same order, and addition is done entry by entry."
+  - id: math12-mat-08
+    topic: operations
+    claim: "A scalar multiple of a matrix is got by multiplying each entry by the scalar."
+  - id: math12-mat-09
+    topic: operations
+    claim: "The product A B is defined only if the number of columns of A equals the number of rows of B."
+  - id: math12-mat-10
+    topic: operations
+    claim: "Matrix multiplication is not commutative in general."
+  - id: math12-mat-11
+    topic: operations
+    claim: "The product of an m by n matrix and an n by p matrix is an m by p matrix."
+  - id: math12-mat-12
+    topic: operations
+    claim: "The multiplication of matrices is associative and distributes over addition."
+  - id: math12-mat-13
+    topic: transpose
+    claim: "The transpose of a matrix is obtained by interchanging its rows and columns."
+  - id: math12-mat-15
+    topic: transpose
+    claim: "A matrix is symmetric if it equals its transpose and skew-symmetric if it equals the negative of its transpose."
+  - id: math12-mat-16
+    topic: transpose
+    claim: "The diagonal entries of a skew-symmetric matrix are all zero."
+  - id: math12-mat-17
+    topic: transpose
+    claim: "Every square matrix is the sum of a symmetric matrix and a skew-symmetric matrix."
+  - id: math12-mat-18
+    topic: inverse
+    claim: "The inverse of a square matrix A is a matrix B with A B equal to B A equal to the identity."
+  - id: math12-mat-19
+    topic: inverse
+    claim: "If the inverse of a matrix exists, it is unique."
+  - id: math12-mat-20
+    topic: inverse
+    claim: "The inverse of a product A B is B inverse times A inverse."

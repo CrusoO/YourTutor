@@ -1,0 +1,44 @@
+# Brownie's own fact layer for Class 12 maths, chapter "applications_of_derivatives".
+# One claim per entry, in our own words, never copied from a book. `status: draft` until the offline
+# book check has run and every flag is settled. Check with:
+#   python -m app.bookcheck claims --class 12 --subject maths
+chapter: applications_of_derivatives
+book_file: lemh106.pdf  # a pointer only; the text stays outside the repo
+status: draft
+facts:
+  - id: math12-appder-02
+    topic: rate
+    claim: "The area of a circle grows with its radius at the rate 2 pi r."
+  - id: math12-appder-03
+    topic: monotonic
+    claim: "A function is increasing on an interval if its derivative is positive there."
+  - id: math12-appder-04
+    topic: monotonic
+    claim: "A function is decreasing on an interval if its derivative is negative there."
+  - id: math12-appder-05
+    topic: tangent
+    claim: "At a given point of a curve, dy by dx is the gradient of the tangent line."
+  - id: math12-appder-06
+    topic: tangent
+    claim: "The slope of the normal is the negative reciprocal of the slope of the tangent."
+  - id: math12-appder-07
+    topic: approx
+    claim: "The differential dy equals f dash of x times dx, and it is used to approximate small changes."
+  - id: math12-appder-08
+    topic: extrema
+    claim: "A point where the derivative is zero is called a stationary or critical point."
+  - id: math12-appder-09
+    topic: extrema
+    claim: "By the first derivative test, a point is a local maximum if the derivative changes from positive to negative."
+  - id: math12-appder-10
+    topic: extrema
+    claim: "By the second derivative test, a critical point is a local maximum if the second derivative is negative."
+  - id: math12-appder-11
+    topic: extrema
+    claim: "A critical point is a local minimum if the second derivative is positive."
+  - id: math12-appder-12
+    topic: extrema
+    claim: "The absolute maximum and minimum of a continuous function on a closed interval occur at critical points or at the end points."
+  - id: math12-appder-14
+    topic: optimisation
+    claim: "Among all rectangles of a given perimeter, the square has the greatest area."

@@ -1,0 +1,62 @@
+# Brownie's own fact layer for Class 12 maths, chapter "continuity_and_differentiability".
+# One claim per entry, in our own words, never copied from a book. `status: draft` until the offline
+# book check has run and every flag is settled. Check with:
+#   python -m app.bookcheck claims --class 12 --subject maths
+chapter: continuity_and_differentiability
+book_file: lemh105.pdf  # a pointer only; the text stays outside the repo
+status: draft
+facts:
+  - id: math12-cont-01
+    topic: continuity
+    claim: "A function f is continuous at a point c if the limit of f(x) as x approaches c equals f(c)."
+  - id: math12-cont-02
+    topic: continuity
+    claim: "A function is continuous on an interval if it is continuous at every point of it."
+  - id: math12-cont-03
+    topic: continuity
+    claim: "Polynomial, exponential and sine functions are continuous everywhere."
+  - id: math12-cont-04
+    topic: continuity
+    claim: "Sums, differences and products of continuous functions are continuous, and so is the quotient where the denominator is not zero."
+  - id: math12-cont-05
+    topic: continuity
+    claim: "The composition of two continuous functions is continuous."
+  - id: math12-cont-06
+    topic: differentiability
+    claim: "A function f is differentiable at c if the limit of (f(c plus h) minus f(c)) over h exists as h approaches 0."
+  - id: math12-cont-07
+    topic: differentiability
+    claim: "Every differentiable function is continuous, but a continuous function need not be differentiable."
+  - id: math12-cont-08
+    topic: differentiability
+    claim: "The modulus function is continuous at zero but not differentiable there."
+  - id: math12-cont-09
+    topic: rules
+    claim: "The chain rule says the derivative of f of g(x) is f dash of g(x) times g dash of x."
+  - id: math12-cont-10
+    topic: rules
+    claim: "The derivative of sin inverse x is 1 over the root of (1 minus x squared)."
+  - id: math12-cont-11
+    topic: rules
+    claim: "The derivative of tan inverse x is 1 over (1 plus x squared)."
+  - id: math12-cont-12
+    topic: rules
+    claim: "The derivative of e to the power x is e to the power x, and of log x is 1 over x."
+  - id: math12-cont-13
+    topic: rules
+    claim: "The derivative of a to the power x is a to the power x times log a."
+  - id: math12-cont-14
+    topic: rules
+    claim: "When both the base and the exponent are functions of x, as in f(x) to the power g(x), take logarithms first and then differentiate."
+  - id: math12-cont-15
+    topic: param
+    claim: "If x and y are both given in terms of a parameter t, then dy by dx equals (dy by dt) over (dx by dt)."
+  - id: math12-cont-16
+    topic: second
+    claim: "The second order derivative is the derivative of the first derivative."
+  - id: math12-cont-17
+    topic: theorems
+    claim: "Rolle's theorem says that if f is continuous on [a, b], differentiable on (a, b) and f(a) equals f(b), then there is a point where f dash is zero."
+  - id: math12-cont-18
+    topic: theorems
+    claim: "The mean value theorem says there is a point c in (a, b) with f dash of c equal to (f(b) minus f(a)) over (b minus a)."
