@@ -98,6 +98,63 @@
     "title": "AdultStartIn",
     "type": "object"
    },
+   "AnswerIn": {
+    "additionalProperties": false,
+    "description": "One question for the answer lane. `level` and `style` shape the prompt only: they are never\nstored, logged or sent anywhere else.",
+    "properties": {
+     "language": {
+      "default": "en",
+      "title": "Language",
+      "type": "string"
+     },
+     "level": {
+      "anyOf": [
+       {
+        "pattern": "^(new|shaky|getting_there|strong)$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Level"
+     },
+     "prompt": {
+      "maxLength": 500,
+      "title": "Prompt",
+      "type": "string"
+     },
+     "session_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Session Id"
+     },
+     "style": {
+      "anyOf": [
+       {
+        "pattern": "^(steps|simple|short)$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Style"
+     }
+    },
+    "required": [
+     "prompt"
+    ],
+    "title": "AnswerIn",
+    "type": "object"
+   },
    "ApproveIn": {
     "additionalProperties": false,
     "properties": {
@@ -789,42 +846,6 @@
     "title": "EmailIn",
     "type": "object"
    },
-   "EventIn": {
-    "properties": {
-     "client_event_id": {
-      "format": "uuid",
-      "title": "Client Event Id",
-      "type": "string"
-     },
-     "event_type": {
-      "title": "Event Type",
-      "type": "string"
-     },
-     "item_id": {
-      "anyOf": [
-       {
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Item Id"
-     },
-     "payload": {
-      "additionalProperties": true,
-      "default": {},
-      "title": "Payload",
-      "type": "object"
-     }
-    },
-    "required": [
-     "client_event_id",
-     "event_type"
-    ],
-    "title": "EventIn",
-    "type": "object"
-   },
    "ExplainIn": {
     "additionalProperties": false,
     "properties": {
@@ -1124,6 +1145,20 @@
     "title": "OnboardingIn",
     "type": "object"
    },
+   "OptIn": {
+    "additionalProperties": false,
+    "properties": {
+     "on": {
+      "title": "On",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "on"
+    ],
+    "title": "OptIn",
+    "type": "object"
+   },
    "PaperIn": {
     "properties": {
      "answers": {
@@ -1299,6 +1334,28 @@
      "id"
     ],
     "title": "Ref",
+    "type": "object"
+   },
+   "ReportIn": {
+    "additionalProperties": false,
+    "description": "A reason code and nothing else: no free text, no question, no answer, no id.",
+    "properties": {
+     "reason": {
+      "enum": [
+       "wrong_number",
+       "wrong_idea",
+       "confusing",
+       "off_topic",
+       "other"
+      ],
+      "title": "Reason",
+      "type": "string"
+     }
+    },
+    "required": [
+     "reason"
+    ],
+    "title": "ReportIn",
     "type": "object"
    },
    "ResultBody": {
@@ -2067,6 +2124,42 @@
     "title": "TokenIn",
     "type": "object"
    },
+   "app__auth__router__EventIn": {
+    "properties": {
+     "client_event_id": {
+      "format": "uuid",
+      "title": "Client Event Id",
+      "type": "string"
+     },
+     "event_type": {
+      "title": "Event Type",
+      "type": "string"
+     },
+     "item_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Item Id"
+     },
+     "payload": {
+      "additionalProperties": true,
+      "default": {},
+      "title": "Payload",
+      "type": "object"
+     }
+    },
+    "required": [
+     "client_event_id",
+     "event_type"
+    ],
+    "title": "EventIn",
+    "type": "object"
+   },
    "app__auth__router__TokenIn": {
     "properties": {
      "consent_id": {
@@ -2102,6 +2195,44 @@
      "participant_id"
     ],
     "title": "TokenIn",
+    "type": "object"
+   },
+   "app__improve__router__EventIn": {
+    "additionalProperties": false,
+    "description": "Structured fields only. A pattern, not free text: nothing a person typed can fit here.",
+    "properties": {
+     "correct": {
+      "title": "Correct",
+      "type": "boolean"
+     },
+     "family": {
+      "pattern": "^[a-z0-9][a-z0-9_.-]{0,39}$",
+      "title": "Family",
+      "type": "string"
+     },
+     "gap": {
+      "anyOf": [
+       {
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,59}$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Gap"
+     },
+     "helped": {
+      "title": "Helped",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "family",
+     "helped",
+     "correct"
+    ],
+    "title": "EventIn",
     "type": "object"
    }
   }
@@ -4626,6 +4757,120 @@
     ]
    }
   },
+  "/explain/answer": {
+   "post": {
+    "description": "Ask before telling: a Class 9-12 maths or science question answered as a checked AnswerSpec.\n\nReturns {kind:\"answer\", nudge, answer, steps:[{say, value}], check_question, follow_ups,\ntopic_guess}: show `nudge` first and the rest behind a \"Show the answer\" control. Every number\nin `answer` and `steps` was computed by our code. Or a gate, scope or safety result. Needs\nEXPLAIN_ENABLED and EXPLAIN_ANSWER_ENABLED and the learner's ai_processing consent (given at\nsign-up). The daily caps count only a real model call. Typed text is not stored.",
+    "operationId": "explain_answer_explain_answer_post",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AnswerIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Explain Answer Explain Answer Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Explain Answer",
+    "tags": [
+     "explain"
+    ]
+   }
+  },
+  "/explain/answer/access": {
+   "get": {
+    "description": "Whether this learner may use the answer lane: no model call, no budget, no text. The web asks\nthis before it sends a question, so a guest never posts a question to a lane that would refuse\nit. {enabled: the lane is switched on here, allowed: the learner has signed up for AI help,\nreason: \"guest\" (not signed up) or \"consent\" (signed in, agreement item missing) or null}.",
+    "operationId": "explain_answer_access_explain_answer_access_get",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Explain Answer Access Explain Answer Access Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Explain Answer Access",
+    "tags": [
+     "explain"
+    ]
+   }
+  },
   "/explain/chat": {
    "post": {
     "description": "Socratic tutor: one short reply to a student's follow-up question.\n\nThe client sends the full conversation history with each request (stateless server).\nReturns {kind:\"reply\", text, language} or a gate/safety signal. When no reply can be given,\n{kind:\"unavailable\", reason, fallback:{reason, text, offers}} carries an authored line.",
@@ -4927,6 +5172,70 @@
      }
     },
     "summary": "Explain Lesson Opening",
+    "tags": [
+     "explain"
+    ]
+   }
+  },
+  "/explain/report": {
+   "post": {
+    "description": "\"Report a mistake\" on an answer. Stores the day and the reason code only, so a report\ncannot be traced to a learner and holds none of the learner's words (ADR 0006).",
+    "operationId": "report_mistake_explain_report_post",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ReportIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": {
+          "type": "boolean"
+         },
+         "title": "Response Report Mistake Explain Report Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Report Mistake",
     "tags": [
      "explain"
     ]
@@ -5647,6 +5956,58 @@
      }
     },
     "summary": "Health"
+   }
+  },
+  "/improve/events": {
+   "post": {
+    "operationId": "post_event_improve_events_post",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/app__improve__router__EventIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Post Event",
+    "tags": [
+     "improve"
+    ]
    }
   },
   "/notebook": {
@@ -6446,7 +6807,7 @@
      "content": {
       "application/json": {
        "schema": {
-        "$ref": "#/components/schemas/EventIn"
+        "$ref": "#/components/schemas/app__auth__router__EventIn"
        }
       }
      },
@@ -7677,6 +8038,116 @@
      }
     },
     "summary": "Leave"
+   }
+  },
+  "/students/me/improve": {
+   "get": {
+    "operationId": "get_improve_students_me_improve_get",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Get Improve Students Me Improve Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Improve",
+    "tags": [
+     "improve"
+    ]
+   },
+   "put": {
+    "operationId": "put_improve_students_me_improve_put",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/OptIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Put Improve Students Me Improve Put",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Put Improve",
+    "tags": [
+     "improve"
+    ]
    }
   },
   "/students/me/lesson-records": {
