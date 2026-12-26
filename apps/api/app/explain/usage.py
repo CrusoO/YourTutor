@@ -77,6 +77,16 @@ def charge_app_only() -> bool:
     return rec is None or rec.app_charger is None or rec.app_charger()
 
 
+KNOWN_LANGUAGES = ("en", "hi")
+
+
+def row_language(language: str) -> str:
+    """The language code kept in a `llm_calls` row: one of ours, else "en". The field arrives from
+    the request, so raw text from it is never stored."""
+    code = language.strip().lower() if isinstance(language, str) else ""
+    return code if code in KNOWN_LANGUAGES else "en"
+
+
 @contextmanager
 def recording(
     db: Session,
@@ -105,7 +115,7 @@ def recording(
                     prompt_version=item.version or prompt_version,
                     model=item.model,
                     band_id=ROW_BAND,
-                    language=language,
+                    language=row_language(language),
                     outcome="llm" if clean else "fallback",
                     skip_reason=None,
                     attempts=1,

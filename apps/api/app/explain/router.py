@@ -81,7 +81,7 @@ class ExplainIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     prompt: str = Field(max_length=2000)
-    language: str = "en"
+    language: str = Field(default="en", max_length=16)
 
 
 class LessonIn(ExplainIn):
@@ -100,7 +100,7 @@ class ChatIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     prompt: str = Field(max_length=500)
-    language: str = "en"
+    language: str = Field(default="en", max_length=16)
     history: list[ChatMessage] = Field(default_factory=list, max_length=20)
     # The student's own open practice session. When given, the reply never gives away the answer
     # to the item on screen before two hints and an attempt.
@@ -349,7 +349,7 @@ class AnswerIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     prompt: str = Field(max_length=500)
-    language: str = "en"
+    language: str = Field(default="en", max_length=16)
     level: str | None = Field(default=None, pattern="^(new|shaky|getting_there|strong)$")
     style: str | None = Field(default=None, pattern="^(steps|simple|short)$")
     session_id: uuid.UUID | None = None
