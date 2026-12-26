@@ -9,6 +9,8 @@ import pytest
 from app.config import DEV_ONLY_FLAGS, Settings, production_flag_errors
 from app.explain.answer_check import check_spec
 from app.explain.answer_spec import parse_answer
+from app.explain.service import Gate
+from app.explain.service_answer import build_answer
 from app.llm import anthropic_client
 from app.llm.dev_fake import canned
 
@@ -49,3 +51,24 @@ def test_the_numeric_canned_answers_pass_the_real_number_check(question: str, ne
     checked = check_spec(spec, question, [])
     assert checked is not None and not checked.numbers_unchecked
     assert needle in checked.answer
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "a ball is thrown at 20 m/s at 30 degrees, how far does it go",
+        "two 4 ohm resistors in series with a 12 V battery, what is the current",
+    ],
+)
+def test_the_canned_second_solve_agrees_with_the_canned_answer(
+    question: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(anthropic_client.settings, "dev_fake_model", True)
+    monkeypatch.setattr(anthropic_client.settings, "anthropic_api_key", "k")
+    monkeypatch.setattr(anthropic_client.settings, "llm_model_strong", "anthropic/claude-haiku-5-5")
+    anthropic_client._client.cache_clear()
+    try:
+        out = build_answer(question, "en", Gate(enabled=True, allowed=True))
+        assert out["kind"] == "answer" and out["answer"] and not out["numbers_unchecked"]
+    finally:
+        anthropic_client._client.cache_clear()

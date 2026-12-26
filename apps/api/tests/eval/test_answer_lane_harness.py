@@ -258,11 +258,13 @@ def test_the_shown_value_is_what_filled_the_answer_line(
         "answer": answer_line,
         "follow_ups": [],
     }
-    monkeypatch.setattr(
-        anthropic_client,
-        "complete",
-        lambda *a, **k: anthropic_client.Reply(json.dumps(spec), 1, 1, "end_turn"),
-    )
+    solved = {"values": [{"value": 2, "unit": "A"}], "can_solve": True}
+
+    def reply(*_a: Any, **k: Any) -> Any:  # the second solve has its own shape (ADR 0006)
+        again = "can_solve" in k["output_schema"]["properties"]
+        return anthropic_client.Reply(json.dumps(solved if again else spec), 1, 1, "end_turn")
+
+    monkeypatch.setattr(anthropic_client, "complete", reply)
     questions = tmp_path / "q.yaml"
     questions.write_text(
         "questions:\n- {id: x1, language: en, subject: physics, class: 10, kind: numeric, tags: [],"
@@ -346,3 +348,145 @@ def test_the_judge_reads_the_units_the_lane_shows(
 ) -> None:
     entry = {"value": value, "unit": unit, "rel_tol": 0.02}
     assert harness.judge([shown], [entry]) == verdict
+
+
+def _rows(out: Path) -> list[dict[str, Any]]:
+    return [json.loads(x) for x in (out / "results.jsonl").read_text("utf-8").splitlines()]
+
+
+def _cells(summary: str) -> dict[str, str]:
+    head, _, overall = [x for x in summary.splitlines() if x.startswith("|")][:3]
+    pairs = zip(head.split("|"), overall.split("|"), strict=True)
+    return {k.strip(): v.strip() for k, v in pairs}
+
+
+@pytest.mark.parametrize(
+    ("second_value", "second", "outcome", "agreed", "disagree", "dead"),
+    [
+        (2.0, "agree", "answered", "1", "0", "0%"),
+        (3.0, "disagree", "numbers_unchecked", "0", "1", "100%"),
+    ],
+)
+def test_the_second_solve_is_metered_and_counted(
+    tmp_path: Path,
+    no_network: None,
+    monkeypatch: pytest.MonkeyPatch,
+    second_value: float,
+    second: str,
+    outcome: str,
+    agreed: str,
+    disagree: str,
+    dead: str,
+) -> None:
+    spec = {
+        "in_scope": True,
+        "nudge": "Which law links them?",
+        "steps": [
+            {"say": "Think of the law."},  # a set-up step: not a dead end by itself
+            {"say": "Divide.", "calc": "20 V / 10 ohm", "value_slot": "v1", "unit": "A"},
+        ],
+        "answer": "The current is {v1}.",
+        "follow_ups": [],
+    }
+    solved = {"values": [{"value": second_value, "unit": "A"}], "can_solve": True}
+
+    def reply(*_a: Any, **k: Any) -> Any:
+        again = "can_solve" in k["output_schema"]["properties"]
+        return anthropic_client.Reply(json.dumps(solved if again else spec), 100, 10, "end_turn")
+
+    monkeypatch.setattr(anthropic_client, "complete", reply)
+    questions = tmp_path / "q.yaml"
+    questions.write_text(
+        "questions:\n- {id: x1, language: en, subject: physics, class: 10, kind: numeric, tags: [],"
+        " text: '10 ohm with 20 V. Find the current.',"
+        " expected: [{value: 2, unit: A, rel_tol: 0.02}]}\n",
+        encoding="utf-8",
+    )
+    out = tmp_path / "run"
+    assert harness.main(["--fake", "--questions", str(questions), "--out", str(out)]) == 0
+    (row,) = _rows(out)
+    assert (row["outcome"], row["second"], row["calls"]) == (outcome, second, 2)
+    assert row["tokens_in"] == 200 and row["tokens_out"] == 20
+    cells = _cells((out / "summary.md").read_text("utf-8"))
+    assert (cells["agreed"], cells["disagree"], cells["dead end"]) == (agreed, disagree, dead)
+
+
+@pytest.mark.parametrize(
+    ("expected", "held", "line"),
+    [(2, ("1", "0"), "right 1 / wrong 0"), (5, ("0", "1"), "right 0 / wrong 1")],
+)
+def test_the_held_back_value_is_judged(
+    tmp_path: Path,
+    no_network: None,
+    monkeypatch: pytest.MonkeyPatch,
+    expected: int,
+    held: tuple[str, str],
+    line: str,
+) -> None:
+    spec = {
+        "in_scope": True,
+        "nudge": "Which law links them?",
+        "steps": [{"say": "Divide.", "calc": "20 V / 10 ohm", "value_slot": "v1", "unit": "A"}],
+        "answer": "The current is {v1}.",
+        "follow_ups": [],
+    }
+    solved = {"values": [{"value": 7, "unit": "A"}], "can_solve": True}
+
+    def reply(*_a: Any, **k: Any) -> Any:
+        again = "can_solve" in k["output_schema"]["properties"]
+        return anthropic_client.Reply(json.dumps(solved if again else spec), 100, 10, "end_turn")
+
+    monkeypatch.setattr(anthropic_client, "complete", reply)
+    questions = tmp_path / "q.yaml"
+    questions.write_text(
+        "questions:\n- {id: x1, language: en, subject: physics, class: 10, kind: numeric, tags: [],"
+        " text: '10 ohm with 20 V. Find the current.',"
+        f" expected: [{{value: {expected}, unit: A, rel_tol: 0.02}}]}}\n",
+        encoding="utf-8",
+    )
+    out = tmp_path / "run"
+    assert harness.main(["--fake", "--questions", str(questions), "--out", str(out)]) == 0
+    (row,) = _rows(out)
+    assert row["held_back"] == ("correct" if held[0] == "1" else "wrong")
+    assert row["shown_values"] == [] and row["match"] == "not_answered"
+    summary = (out / "summary.md").read_text("utf-8")
+    cells = _cells(summary)
+    assert (cells["held right"], cells["held wrong"], cells["dead end"]) == (*held, "100%")
+    assert f"held back: {line}" in summary
+
+
+def test_a_second_call_cut_by_the_spend_limit_is_not_counted_as_disagreement(
+    tmp_path: Path, no_network: None
+) -> None:
+    meter = harness.Meter(anthropic_client.complete, 1.0)
+    settings.dev_fake_model = True
+    settings.anthropic_api_key = "fake"
+    settings.llm_model_strong = harness.MODEL
+    anthropic_client._client.cache_clear()
+    real = meter.real
+
+    def first_only(*a: Any, **k: Any) -> Any:
+        meter.stopped = True  # the next reservation is refused
+        return real(*a, **k)
+
+    meter.real = first_only
+    original = anthropic_client.complete
+    anthropic_client.complete = meter.complete
+    try:
+        item = {"id": "x", "language": "en", "expected": [],
+                "text": "two 4 ohm resistors in series with a 12 V battery, current?"}  # fmt: skip
+        row = harness.run_item(item, meter)
+    finally:
+        anthropic_client.complete = original
+        anthropic_client._client.cache_clear()
+    assert row["outcome"] == "not_run_budget"
+
+
+def test_the_catch_rate_mode_rejects_all_eleven_known_wrong_values(
+    tmp_path: Path, no_network: None
+) -> None:
+    out = tmp_path / "catch"
+    assert harness.main(["--catch-rate", "--out", str(out)]) == 0
+    text = (out / "catch_rate.md").read_text("utf-8")
+    assert "Wrong value rejected: 11 of 11" in text
+    assert "Right value accepted: 11 of 11" in text

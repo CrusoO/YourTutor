@@ -1,0 +1,185 @@
+"""The second guard of the answer lane: solve twice (ADR 0006). Correctness-critical.
+
+A second model call solves the same question without seeing the first reply. This module holds its
+reply shape and the comparison in code. The number check (`answer_check`) proves the arithmetic;
+this looks for a wrong formula or set-up. It proves nothing when both runs make the same mistake.
+
+Every value cited in the answer line must match one of the second solve's values: same dimension,
+and equal to within 1% in SI units (two whole plain numbers must be equal). A reply with more values
+of a dimension than the answer line cites is a spread of guesses: no match. Anything that cannot be
+read is no match.
+"""
+
+from __future__ import annotations
+
+import json
+import math
+import re
+from collections import Counter
+from collections.abc import Sequence
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
+
+from app.explain.answer_calc import ZERO, CalcError, parse_unit_text
+from app.explain.answer_check import (
+    _BRACKETED,
+    _COUNT_LABELS,
+    _DEGREE_UNITS,
+    _MONEY_UNITS,
+    _PERCENT_UNITS,
+    _SUPERSCRIPT,
+    _spaced_unit,
+)
+
+PROMPT_FILE = Path(__file__).parent / "prompts" / "answer_check.v1.md"
+PROMPT_VERSION = "answer_check/v1"
+MAX_TOKENS = 500
+MAX_WORKING_CHARS = 800
+MAX_VALUES = 3
+REL_TOL = 0.01
+SAME_TOL = 1e-9  # one value written in two units
+ZERO_TOL = 1e-9  # only for an answer of 0: a tiny value (a charge) gets no absolute slack
+
+# The API's JSON Schema subset has no `maxItems`: the model class below holds the limit.
+SECOND_SCHEMA: dict[str, Any] = {
+    "type": "object",
+    "properties": {
+        # first, so that the model works before it commits to a value (it writes in this order)
+        "working": {"type": "string"},
+        "values": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {"value": {"type": "number"}, "unit": {"type": "string"}},
+                "required": ["value", "unit"],
+                "additionalProperties": False,
+            },
+        },
+        "can_solve": {"type": "boolean"},
+    },
+    "required": ["working", "values", "can_solve"],
+    "additionalProperties": False,
+}
+
+
+class SecondValue(BaseModel):
+    model_config = ConfigDict(extra="ignore", strict=True)
+
+    value: float = Field(allow_inf_nan=False)
+    unit: str = Field(max_length=40)
+
+
+class SecondSolve(BaseModel):
+    model_config = ConfigDict(extra="ignore", strict=True)
+
+    # Only there so the model has room to work: never compared, shown, logged or stored.
+    working: str = Field(default="", repr=False)
+    values: list[SecondValue] = Field(max_length=MAX_VALUES)
+    can_solve: bool
+
+    @field_validator("working", mode="before")
+    @classmethod
+    def _cut(cls, text: Any) -> Any:
+        """A long working is cut, not refused: the values are what counts."""
+        return text[:MAX_WORKING_CHARS] if isinstance(text, str) else text
+
+
+def parse_second(text: str) -> SecondSolve | None:
+    """The second solve in a model reply, or None when it is not valid JSON of the right shape."""
+    try:
+        return SecondSolve.model_validate(json.loads(text))
+    except (ValueError, ValidationError):
+        return None
+
+
+@dataclass(frozen=True)
+class _Read:
+    """A quantity in SI units. The kind is the dimension, or "angle" (in radians), so that an angle
+    never matches a bare number. `whole` is a plain number written as a whole one (a count)."""
+
+    value: float
+    kind: object
+    whole: bool = False
+
+
+_SHOWN = re.compile(r"^(-?\d+(?:\.\d+)?)(?:\s*×\s*10\^(-?\d+))?\s*(.*)$")
+_POWER_SIGN = re.compile(r"⁻?[⁰¹²³⁴⁵⁶⁷⁸⁹]+")
+
+
+def _read(value: float, unit: str, power_of_ten: bool = False) -> _Read | None:
+    unit = _POWER_SIGN.sub(
+        lambda m: "^" + m.group().replace("⁻", "-").translate(_SUPERSCRIPT), unit.strip()
+    )
+    unit = unit.replace("µ", "u").replace("μ", "u").replace("Ω", "ohm").replace("Ω", "ohm")
+    unit = _BRACKETED.sub(r"/\1/\2", unit.replace("·", "*"))
+    # a value written as a × 10^n is a size, not a count
+    whole = not power_of_ten and float(value).is_integer()
+    if unit in _DEGREE_UNITS:
+        return _Read(math.radians(value), "angle")
+    if unit == "rad":
+        return _Read(value, "angle")
+    if unit in _PERCENT_UNITS:
+        return _Read(value / 100, ZERO, whole)
+    if unit in _MONEY_UNITS:
+        unit = "rupees"
+    if not unit or unit.lower() in _COUNT_LABELS:
+        return _Read(value, ZERO, whole)
+    try:
+        factor, dim = parse_unit_text(_spaced_unit(unit))
+    except CalcError:
+        return None
+    return _Read(value * float(factor), dim, whole and dim == ZERO)
+
+
+def _read_shown(shown: str, percent: bool) -> _Read | None:
+    """A value as the answer line shows it ("5 × 10^-5 C"). A bare value with "%" or "percent"
+    right after its slot (`percent`) is read as a percentage."""
+    match = _SHOWN.match(shown.strip())
+    if match is None:
+        return None
+    power = match.group(2)
+    value = float(match.group(1)) * 10.0 ** int(power or 0)
+    unit = match.group(3) or ("%" if percent else "")
+    return _read(value, unit, power is not None)
+
+
+def _close(mine: _Read, other: _Read) -> bool:
+    if mine.kind != other.kind:
+        return False
+    if mine.whole and other.whole:
+        return mine.value == other.value  # 99 students are not 100
+    if mine.value == 0:
+        return abs(other.value) <= ZERO_TOL
+    return math.isclose(mine.value, other.value, rel_tol=REL_TOL, abs_tol=0.0)
+
+
+def _per_kind(reads: list[_Read]) -> Counter[object]:
+    """How many different values there are of each kind: 10 m/s and 36 km/h are one."""
+    seen: list[_Read] = []
+    for read in reads:
+        if not any(
+            read.kind == s.kind and math.isclose(read.value, s.value, rel_tol=SAME_TOL)
+            for s in seen
+        ):
+            seen.append(read)
+    return Counter(read.kind for read in seen)
+
+
+def agrees(shown: list[str], values: list[SecondValue], percent: Sequence[bool] = ()) -> bool:
+    """Does every value in the answer line match one of the second solve's values, with no spare
+    values on the second side? `percent` says, for each shown value, that "%" follows its slot."""
+    mine = [
+        _read_shown(text, index < len(percent) and percent[index])
+        for index, text in enumerate(shown)
+    ]
+    others = [_read(v.value, v.unit) for v in values]
+    cited = [read for read in mine if read is not None]
+    solved = [read for read in others if read is not None]
+    if not shown or len(cited) < len(mine) or len(solved) < len(others):
+        return False
+    if _per_kind(solved) - _per_kind(cited):  # more of a dimension than the answer line cites
+        return False
+    return all(any(_close(m, o) for o in solved) for m in cited)

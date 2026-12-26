@@ -25,6 +25,7 @@ from app.explain.chat_stream import final, stream_reply
 from app.explain.converse import ScreenContext
 from app.explain.scene_cache import SceneStore
 from app.explain.service import Gate, explain
+from app.explain.service_answer import PROMPT_VERSION as ANSWER_PROMPT_VERSION
 from app.explain.service_answer import build_answer
 from app.explain.service_chat import build_chat, can_stream, prepare_chat
 from app.explain.service_converse import build_converse
@@ -65,7 +66,12 @@ def _recorded(
     request refused for consent, an off switch, a missing key or unsafe words never is), and so
     each call leaves a tokens-only `llm_calls` row. A spent cap answers "busy"."""
     with usage.recording(
-        db, route, language, version, charger=lambda: not _over_budget(student_id)
+        db,
+        route,
+        language,
+        version,
+        charger=lambda: not _over_budget(student_id),
+        app_charger=lambda: llm_budget.charge(settings.llm_daily_cap),
     ) as rec:
         result = run()
     return dict(BUSY) if rec.spent else result
@@ -378,7 +384,7 @@ def explain_answer(body: AnswerIn, db: DbSession, actor: ActorDep) -> dict[str, 
         student_id,
         "explain.answer",
         body.language,
-        "answer/v1",
+        ANSWER_PROMPT_VERSION,
         lambda: guarded_llm_route(
             db,
             student_id,

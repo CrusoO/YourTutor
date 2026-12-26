@@ -191,6 +191,9 @@ class Settings(BaseSettings):
     # env: EXPLAIN_ANSWER_ENABLED=true. POST /explain/answer: Claude answers a Class 9-12 maths or
     # science question the device cannot (ADR 0006). Needs EXPLAIN_ENABLED too. Off by default.
     explain_answer_enabled: bool = False
+    # env: ANSWER_SECOND_SOLVE. A numeric answer is shown only when a second model call, which never
+    # sees the first reply, gets the same values (ADR 0006). Counts on the app's daily cap only.
+    answer_second_solve: bool = True
     # env: ANSWER_SCOPE_GRADES. The classes the answer lane covers (the same for every learner).
     answer_scope_grades: str = "9,10,11,12"
     # env: ANSWER_SCOPE_PRECHECK=true. Refuse a question before any model call when no chapter of

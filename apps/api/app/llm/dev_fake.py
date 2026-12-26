@@ -89,12 +89,25 @@ def canned(question: str) -> dict[str, Any]:
     return _spec()
 
 
+def canned_second(question: str) -> dict[str, Any]:
+    """The second solve of the canned numeric answers: the same values."""
+    q = question.lower()
+    values: list[dict[str, Any]] = []
+    if "ball" in q or "thrown" in q:
+        values = [{"value": 35.35, "unit": "m"}]
+    elif "resistor" in q or "ohm" in q:
+        values = [{"value": 1.5, "unit": "A"}]
+    return {"working": "", "values": values, "can_solve": bool(values)}
+
+
 class _Messages:
     def create(self, **kwargs: Any) -> Any:
         turns = kwargs.get("messages") or [{"content": ""}]
         question = str(turns[-1].get("content", ""))
-        wants_json = bool((kwargs.get("output_config") or {}).get("format"))
-        text = json.dumps(canned(question)) if wants_json else "This is a development reply."
+        shape = (kwargs.get("output_config") or {}).get("format")
+        second = "can_solve" in ((shape or {}).get("schema") or {}).get("properties", {})
+        reply = canned_second(question) if second else canned(question)
+        text = json.dumps(reply) if shape else "This is a development reply."
         return SimpleNamespace(
             stop_reason="end_turn",
             content=[SimpleNamespace(type="text", text=text)],

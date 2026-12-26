@@ -14,6 +14,7 @@ prompt.
 
 from __future__ import annotations
 
+import logging
 from pathlib import Path
 from typing import Any
 
@@ -22,9 +23,9 @@ from app.ask.guard import clean_question, screen
 from app.ask.scope import scope_of
 from app.config import key_for_model, settings
 from app.conversation.voice import Register
-from app.explain import usage
+from app.explain import answer_second, usage
 from app.explain.answer_calc import INTEGER_FUNCS, NAMED_COUNTS, PURE_NUMBERS
-from app.explain.answer_check import CheckedAnswer, check_spec
+from app.explain.answer_check import CheckedAnswer, check_spec, withhold_answer
 from app.explain.answer_guard import STRICT_RULE, WITHHOLD_RULE, ActiveItem, leaks
 from app.explain.answer_spec import ANSWER_SCHEMA, LEVELS, STYLES, AnswerSpec, parse_answer
 from app.explain.service import (
@@ -38,6 +39,8 @@ from app.llm import anthropic_client
 from app.llm.prompt import STUDENT_TAG
 from app.llm.provider import ProviderError, claude_model_name
 from app.safety import detection_from_verdict, distress_reply
+
+logger = logging.getLogger(__name__)
 
 PROMPT_FILE = Path(__file__).parent / "prompts" / "answer.v1.md"
 PROMPT_VERSION = "answer/v2"
@@ -152,6 +155,45 @@ def _call(
     )
     usage.note(model, reply.tokens_in, reply.tokens_out, reply.stop_reason)
     return reply.text, reply.stop_reason
+
+
+def _second_opinion(checked: CheckedAnswer, user: str, model: str, api_key: str) -> str:
+    """Solve the question a second time and compare in code: "agree", or why not (a reason code).
+
+    The call gets the learner's cleaned question only, never the first reply. Every way of not
+    getting a readable, matching answer is no agreement."""
+    if not usage.charge_app_only():
+        return "daily_limit"
+    system = answer_second.PROMPT_FILE.read_text(encoding="utf-8").strip()
+    try:
+        reply = anthropic_client.complete(
+            system,
+            [{"role": "user", "content": user}],
+            claude_model_name(model),
+            api_key,
+            max_tokens=answer_second.MAX_TOKENS,
+            timeout_s=REQUEST_TIMEOUT_S,
+            thinking_off=True,
+            output_schema=answer_second.SECOND_SCHEMA,
+        )
+    except ProviderError:
+        return "provider_error"
+    usage.note(
+        model,
+        reply.tokens_in,
+        reply.tokens_out,
+        reply.stop_reason,
+        answer_second.PROMPT_VERSION,
+    )
+    if reply.stop_reason in ("refusal", "max_tokens"):
+        return reply.stop_reason
+    solved = answer_second.parse_second(reply.text)
+    if solved is None:
+        return "unreadable"
+    if not solved.can_solve:
+        return "cannot_solve"
+    same = answer_second.agrees(checked.answer_values, solved.values, checked.answer_percents)
+    return "agree" if same else "disagree"
 
 
 def _shown_text(checked: CheckedAnswer) -> str:
@@ -276,5 +318,10 @@ def build_answer(
                     attempt -= 1  # the retry for a leak is not an unusable-reply retry
                     continue
                 return unavailable("checks")  # still giving the answer away: the kind line
+        if settings.answer_second_solve and checked.answer_values:
+            code = _second_opinion(checked, user, chosen, api_key)
+            if code != "agree":
+                logger.info("answer second solve: %s", code)  # a code only: no text, no value
+                checked = withhold_answer(checked, cleaned.text)  # no retry: cost stays bounded
         return _result(spec, checked, language)
     return outcome

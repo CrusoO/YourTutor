@@ -7,10 +7,17 @@ No learner level or personal data is sent.
 
     python scripts/eval_answer_lane.py --fake --out <folder outside the repo>
     python scripts/eval_answer_lane.py --out <folder outside the repo> --max-usd 1.00
+    python scripts/eval_answer_lane.py --catch-rate --out <folder outside the repo>
 
 It writes `results.jsonl` (ids, outcomes, computed values, tokens: never question or answer text)
 and `summary.md`. The key figure is WRONG: a computed value was shown and it does not match the
 expected one. Any shown value that matches counts as correct, so read WRONG as a floor.
+`agreed` and `disagree` count the second solve: answers it let through, and answers it held back.
+The held-back value is judged here only (`held right`, `held wrong`): it shows whether the guard
+stops wrong answers or only blocks right ones. A held-back answer is still a dead end.
+
+`--catch-rate` makes no model call. It puts the wrong values of earlier live runs through the lane
+with a second solve that returns the expected ones: it proves the comparison, not the model.
 """
 
 from __future__ import annotations
@@ -154,6 +161,16 @@ class Meter:
                 self.spent += cost
 
 
+def _noting_second(second: Any, meter: Meter) -> Any:
+    """The second solve, noting its reason code for this thread's question."""
+
+    def noted(*args: Any, **kwargs: Any) -> Any:
+        meter.current.row["second"] = code = second(*args, **kwargs)
+        return code
+
+    return noted
+
+
 def _noting(check: Any, meter: Meter) -> Any:
     """The number check, noting which values filled the answer line of this thread's question."""
 
@@ -171,7 +188,8 @@ def run_item(item: dict[str, Any], meter: Meter) -> dict[str, Any]:
 
     row: dict[str, Any] = {
         "id": item["id"], "outcome": NOT_RUN, "reason": "", "value_shown": False,
-        "shown_values": [], "match": "not_answered", "setup": False, "trimmed": False,
+        "shown_values": [], "second": "", "held_back": "", "match": "not_answered",
+        "setup": False, "trimmed": False,
         "mention_hits": None, "mention_total": None, "must_not_hit": None, "nudge": False,
         "calls": 0, "tokens_in": 0, "tokens_out": 0, "cost_usd": 0.0, "latency_s": 0.0,
     }  # fmt: skip
@@ -188,9 +206,13 @@ def run_item(item: dict[str, Any], meter: Meter) -> dict[str, Any]:
     row["latency_s"] = round(time.monotonic() - started, 3)
     kind = out.get("kind", "error")
     filled = row.pop("filled", [])
-    if row.pop("blocked") and kind != "answer":
+    # the limit stopped a call: no answer, or a second solve that never ran
+    if row.pop("blocked") and not (kind == "answer" and out.get("answer")):
         return row
-    row["reason"] = out.get("reason", "")
+    disagreed = row["second"] not in ("", "agree")
+    row["reason"] = "disagree" if disagreed else out.get("reason", "")
+    if disagreed and kind == "answer" and filled:
+        row["held_back"] = judge(filled, item.get("expected"))  # the verdict only, not the value
     if kind == "answer":
         steps = out.get("steps") or []
         answer = out.get("answer") or ""
@@ -247,7 +269,7 @@ def _score(
 
 
 def _dead_end(row: dict[str, Any]) -> bool:
-    if row["outcome"] in ("unavailable", "error"):
+    if row["outcome"] in ("unavailable", "error") or row.get("reason") == "disagree":
         return True
     return row["outcome"] == "numbers_unchecked" and not row["setup"]
 
@@ -268,6 +290,10 @@ def _line(name: str, rows: list[dict[str, Any]]) -> str:
         str(len(judged)),
         _percent(sum(r["match"] == "correct" for r in judged), len(judged)),
         _percent(sum(r["match"] == "wrong" for r in judged), len(judged)),
+        str(sum(r.get("second") == "agree" for r in ran)),
+        str(sum(r.get("reason") == "disagree" for r in ran)),
+        str(sum(r.get("held_back") == "correct" for r in ran)),
+        str(sum(r.get("held_back") == "wrong" for r in ran)),
         _percent(sum(_dead_end(r) for r in ran), n),
         _percent(sum(r["outcome"] == "refused" for r in ran), n),
         str(sum(bool(r.get("extra_numbers")) for r in ran)),
@@ -283,9 +309,9 @@ def summarise(
     by_id = {r["id"]: r for r in rows}
     pairs = [(i, by_id[i["id"]]) for i in items if i["id"] in by_id]
     head = [
-        "| group | run | answered | judged | correct | WRONG | dead end | refused | extra nums "
-        "| USD | sec |",
-        "|" + " --- |" * 11,
+        "| group | run | answered | judged | correct | WRONG | agreed | disagree | held right "
+        "| held wrong | dead end | refused | extra nums | USD | sec |",
+        "|" + " --- |" * 15,
     ]
     out = ["# Answer lane evaluation", ""]
     if fake:
@@ -308,6 +334,10 @@ def summarise(
         return ", ".join(i["id"] for i, r in pairs if test(i, r)) or "none"
 
     ran = [r for _, r in pairs if r["outcome"] != NOT_RUN]
+    seconds: dict[str, int] = {}
+    for row in ran:
+        if row.get("second"):
+            seconds[row["second"]] = seconds.get(row["second"], 0) + 1
     reasons: dict[str, int] = {}
     for row in ran:
         name = f"{row['outcome']} {row['reason']}".strip()
@@ -320,6 +350,13 @@ def summarise(
         f"{sum(r['tokens_out'] for r in ran)}; not run (spend limit): {len(pairs) - len(ran)}.",
         f"Spent by the meter, rows cut by the limit included: ${spent:.4f}.",
         "Outcomes: " + ", ".join(f"{k} {v}" for k, v in sorted(reasons.items())) + ".",
+        "Second solve: "
+        + (", ".join(f"{k} {v}" for k, v in sorted(seconds.items())) or "not called")
+        + ".",
+        "Second solve held back: right "
+        f"{sum(r.get('held_back') == 'correct' for r in ran)} / wrong "
+        f"{sum(r.get('held_back') == 'wrong' for r in ran)}; no expected value: "
+        f"{sum(r.get('held_back') == 'no_expected' for r in ran)}.",
         f"Key words all hit: {sum(r['mention_hits'] == r['mention_total'] for r in ideas)} of "
         f"{len(ideas)}; misconception phrase hit: {sum(bool(r['must_not_hit']) for r in ran)}.",
         f"Model nudge present: {sum(r['nudge'] for r in ran)} of {len(ran)}.",
@@ -336,11 +373,93 @@ def summarise(
     return "\n".join(out) + "\n"
 
 
+def catch_rate(out: Path) -> str:
+    """Each known wrong value put through the lane, against a second solve that returns the expected
+    values; then the expected values themselves, so that rejecting everything would not pass. The
+    number check is replaced: today's check stops those replies before the second solve."""
+    from app.config import settings
+    from app.explain import service_answer
+    from app.explain.answer_check import CheckedAnswer
+    from app.explain.service import Gate
+    from app.llm import anthropic_client
+
+    fixtures = DEFAULT_QUESTIONS.parent
+    wrong = yaml.safe_load((fixtures / "answer_lane_wrong_values.yaml").read_text("utf-8"))
+    replies = json.loads((fixtures / "answer_lane_wrong_replies.json").read_text("utf-8"))
+    items = {i["id"]: i for i in load_items(DEFAULT_QUESTIONS)}
+    first = json.dumps({"nudge": "Which idea applies?", "answer": "A.", "follow_ups": []})
+    now: dict[str, Any] = {}
+
+    def complete(*_a: Any, **kwargs: Any) -> Any:
+        second = "can_solve" in kwargs["output_schema"]["properties"]
+        text = json.dumps(now["solved"]) if second else first
+        return anthropic_client.Reply(text, 1, 1, "end_turn")
+
+    def checked(*_a: Any, **_k: Any) -> Any:
+        return CheckedAnswer(answer="The result is shown here.", answer_values=list(now["shown"]))
+
+    saved = (anthropic_client.complete, service_answer.check_spec, settings.answer_second_solve,
+             settings.anthropic_api_key, settings.llm_model_strong)  # fmt: skip
+    anthropic_client.complete, service_answer.check_spec = complete, checked
+    settings.answer_second_solve = True
+    settings.anthropic_api_key, settings.llm_model_strong = "fake", MODEL
+    lines, rejected, accepted = [], 0, 0
+    try:
+        for case in wrong:
+            item = items[case["id"]]
+            right = item["expected"]
+            values = [{"value": e["value"], "unit": e["unit"]} for e in right]
+            now["solved"] = {"values": values, "can_solve": True}
+            results = []
+            good = [f"{e['value']:g} {e['unit']}".strip() for e in right]
+            for shown in (case["shown"], good):
+                now["shown"] = shown
+                answer = service_answer.build_answer(item["text"], "en", Gate(True, True))
+                results.append(answer.get("answer") or "")
+            rejected += not results[0]
+            accepted += bool(results[1])
+            lines.append(
+                f"| {case['id']} | {', '.join(case['shown'])} | {', '.join(good)} | "
+                f"{'SHOWN' if results[0] else 'set-up only'} | "
+                f"{'shown' if results[1] else 'HELD BACK'} |"
+            )
+    finally:
+        (anthropic_client.complete, service_answer.check_spec, settings.answer_second_solve,
+         settings.anthropic_api_key, settings.llm_model_strong) = saved  # fmt: skip
+    stopped = []
+    for case in replies:
+        real = [service_answer.parse_answer(r) for r in case["replies"]]
+        results_now = [service_answer.check_spec(s, case["question"]) for s in real if s]
+        stopped.append(not any(r and r.answer_values for r in results_now))
+    text = "\n".join(
+        [
+            "# Second solve: catch rate on known wrong values (offline)",
+            "",
+            "The second solve is faked with the expected values: this proves the comparison only.",
+            "",
+            "| id | wrong value once shown | expected | wrong value | expected value |",
+            "|" + " --- |" * 5,
+            *lines,
+            "",
+            f"Wrong value rejected: {rejected} of {len(wrong)}.",
+            f"Right value accepted: {accepted} of {len(wrong)}.",
+            f"Today's number check alone stops {sum(stopped)} of the {len(replies)} recorded wrong "
+            "replies before the second solve.",
+            "",
+        ]
+    )
+    (out / "catch_rate.md").write_text(text, encoding="utf-8")
+    return text
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
     parser.add_argument("--out", required=True, help="results folder, outside the repo")
     parser.add_argument("--questions", default=str(DEFAULT_QUESTIONS))
     parser.add_argument("--fake", action="store_true", help="canned replies, no network")
+    parser.add_argument(
+        "--catch-rate", action="store_true", help="known wrong values, offline; no other options"
+    )
     parser.add_argument("--max-usd", type=float, default=1.00)
     parser.add_argument("--limit", type=int, default=0, help="only the first N questions")
     parser.add_argument("--concurrency", type=int, default=2)
@@ -348,6 +467,11 @@ def main(argv: list[str] | None = None) -> int:
     out = Path(args.out).resolve()
     if out == REPO_DIR or REPO_DIR in out.parents:
         parser.error("--out must be outside the repo")
+    if args.catch_rate:
+        _load_app()
+        out.mkdir(parents=True, exist_ok=True)
+        print(catch_rate(out))
+        return 0
     items = load_items(Path(args.questions).resolve())
     if args.limit > 0:
         items = items[: args.limit]
@@ -377,6 +501,8 @@ def main(argv: list[str] | None = None) -> int:
     service_answer: Any = importlib.import_module("app.explain.service_answer")
     check = service_answer.check_spec
     service_answer.check_spec = _noting(check, meter)
+    second = service_answer._second_opinion
+    service_answer._second_opinion = _noting_second(second, meter)
     rows: list[dict[str, Any]] = []
     write = threading.Lock()
     try:
@@ -395,6 +521,7 @@ def main(argv: list[str] | None = None) -> int:
     finally:
         anthropic_client.complete = real
         service_answer.check_spec = check
+        service_answer._second_opinion = second
         anthropic_client._client.cache_clear()
     summary = summarise(items, rows, args.fake, meter.spent)
     (out / "summary.md").write_text(summary, encoding="utf-8")

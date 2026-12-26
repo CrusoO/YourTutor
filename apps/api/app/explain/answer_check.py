@@ -122,6 +122,7 @@ class CheckedAnswer:
     topic_guess: str | None = None
     computed: dict[str, str] = field(default_factory=dict)  # slot -> shown value (for tests)
     answer_values: list[str] = field(default_factory=list)  # what filled the answer line's slots
+    answer_percents: list[bool] = field(default_factory=list)  # "%" follows that slot, one each
 
 
 # The question asks for a NUMBER written as a × 10^n. "Write the quadratic in standard form" is
@@ -955,6 +956,34 @@ def _same_scale(a: str, b: str) -> bool:
     return units[0] == units[1]
 
 
+def _setup_steps(steps: list[CheckedStep]) -> list[CheckedStep]:
+    """The steps that hold no number: the words of the set-up."""
+    return [CheckedStep(s.say) for s in steps if not s.value and not _DIGIT.search(s.say)]
+
+
+def withhold_answer(checked: CheckedAnswer, question: str) -> CheckedAnswer:
+    """The set-up only, when the second solve did not agree (ADR 0006): no answer line, no check
+    question, and no step, follow-up or topic with a computed value or with a number the question
+    did not give (number words too)."""
+    asked = {_canon(n) for n in _question_numbers(question)}
+    # "two resistors" makes 2 a number of the question: a computed 2 is still not to be repeated
+    values = [*checked.computed.values(), *(s.value for s in checked.steps)]
+    computed = {n for value in values for n in _value_numbers(value)}
+
+    def safe(text: str) -> bool:
+        numbers = {_canon(n) for n in _numbers_in(text)}
+        return numbers <= asked and not numbers & computed
+
+    return CheckedAnswer(
+        answer="",
+        steps=[s for s in _setup_steps(checked.steps) if safe(s.say)],
+        nudge=checked.nudge,
+        follow_ups=[t for t in checked.follow_ups if safe(t)],
+        numbers_unchecked=True,
+        topic_guess=checked.topic_guess if safe(checked.topic_guess or "") else None,
+    )
+
+
 def check_spec(
     spec: AnswerSpec, question: str = "", fact_numbers: set[str] | None = None
 ) -> CheckedAnswer | None:
@@ -1138,7 +1167,7 @@ def check_spec(
         # the answer needs, or held, a number we could not check: set-up only, no answer line
         return CheckedAnswer(
             answer="",
-            steps=[CheckedStep(s.say) for s in steps if not s.value and not _DIGIT.search(s.say)],
+            steps=_setup_steps(steps),
             nudge=nudge,
             check_question=None,
             follow_ups=follow_ups,
@@ -1157,4 +1186,9 @@ def check_spec(
         topic_guess=topic_guess,
         computed=dict(shown),
         answer_values=[shown[n] for n in SLOT.findall(spec.answer) if n in shown],
+        answer_percents=[
+            bool(_PERCENT.match(spec.answer, m.end()))
+            for m in SLOT.finditer(spec.answer)
+            if m.group(1) in shown
+        ],
     )
