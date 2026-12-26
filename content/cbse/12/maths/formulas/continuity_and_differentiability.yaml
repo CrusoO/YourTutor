@@ -1,0 +1,27 @@
+chapter: continuity_and_differentiability
+status: draft
+formulas:
+  - id: math12-contdiff-f01
+    topic: derivatives_of_standard_functions
+    claim: "The derivative of the inverse sine of x is 1 over the square root of (1 minus x squared)."
+    check: {kind: derivative, of: "asin(x)", wrt: x, equals: "1/sqrt(1-x**2)"}
+  - id: math12-contdiff-f02
+    topic: derivatives_of_standard_functions
+    claim: "The derivative of the inverse tangent of x is 1 over (1 plus x squared)."
+    check: {kind: derivative, of: "atan(x)", wrt: x, equals: "1/(1+x**2)"}
+  - id: math12-contdiff-f03
+    topic: derivatives_of_standard_functions
+    claim: "The derivative of a to the power x is a to the power x times the natural logarithm of a."
+    check: {kind: derivative, of: "a**x", wrt: x, equals: "a**x*log(a)", positive: [a]}
+  - id: math12-contdiff-f04
+    topic: derivatives_of_standard_functions
+    claim: "The derivative of the natural logarithm of x is 1 over x."
+    check: {kind: derivative, of: "log(x)", wrt: x, equals: "1/x", positive: [x]}
+  - id: math12-contdiff-f05
+    topic: chain_rule
+    claim: "The derivative of f of g of x is the derivative of f taken at g of x, times the derivative of g."
+    check: {kind: identity, lhs: "Derivative(sin(x**2+1),x)", rhs: "cos(x**2+1)*2*x", range: [0.1, 2.0]}
+  - id: math12-contdiff-f06
+    topic: logarithmic_differentiation
+    claim: "The derivative of x to the power x is x to the power x times (1 plus the natural logarithm of x), for positive x."
+    check: {kind: derivative, of: "x**x", wrt: x, equals: "x**x*(1+log(x))", positive: [x]}

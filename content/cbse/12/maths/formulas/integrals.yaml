@@ -1,0 +1,40 @@
+# Formula claims for Class 12 maths, checked by sympy, not by the book check. See the Class 11 files.
+chapter: integrals
+status: draft
+formulas:
+  - id: math12-integrals-f01
+    topic: standard_integrals
+    claim: "The integral of x to the power n is x to the power (n plus 1) divided by (n plus 1), plus a constant, when n is not minus 1."
+    check: {kind: integral, integrand: "x**n", antiderivative: "x**(n+1)/(n+1)", wrt: x, positive: [x]}
+  - id: math12-integrals-f02
+    topic: standard_integrals
+    claim: "The integral of 1 over x is the natural logarithm of x, plus a constant, for positive x."
+    check: {kind: integral, integrand: "1/x", antiderivative: "log(x)", wrt: x, positive: [x]}
+  - id: math12-integrals-f03
+    topic: standard_integrals
+    claim: "The integral of sine x is minus cosine x, plus a constant."
+    check: {kind: integral, integrand: "sin(x)", antiderivative: "-cos(x)", wrt: x, range: [0.1, 3.0]}
+  - id: math12-integrals-f04
+    topic: standard_integrals
+    claim: "The integral of 1 over (1 plus x squared) is the inverse tangent of x, plus a constant."
+    check: {kind: integral, integrand: "1/(1+x**2)", antiderivative: "atan(x)", wrt: x}
+  - id: math12-integrals-f05
+    topic: standard_integrals
+    claim: "The integral of 1 over the square root of (1 minus x squared) is the inverse sine of x, plus a constant."
+    check: {kind: integral, integrand: "1/sqrt(1-x**2)", antiderivative: "asin(x)", wrt: x}
+  - id: math12-integrals-f06
+    topic: standard_integrals
+    claim: "The integral of 1 over (x squared minus a squared) is 1 over 2 a times the natural logarithm of (x minus a) over (x plus a), plus a constant, for x larger than a."
+    check: {kind: integral, integrand: "1/(x**2-a**2)", antiderivative: "log((x-a)/(x+a))/(2*a)", wrt: x, positive: [a], range: [2.5, 4.0]}
+  - id: math12-integrals-f07
+    topic: standard_integrals
+    claim: "The integral of the square root of (a squared minus x squared) is x over 2 times that root plus a squared over 2 times the inverse sine of x over a, plus a constant."
+    check: {kind: integral, integrand: "sqrt(a**2-x**2)", antiderivative: "x*sqrt(a**2-x**2)/2+a**2*asin(x/a)/2", wrt: x, positive: [a], range: [0.1, 0.9]}
+  - id: math12-integrals-f08
+    topic: special_integrals
+    claim: "The integral of e to the x times (f of x plus the derivative of f) is e to the x times f of x, plus a constant."
+    check: {kind: integral, integrand: "exp(x)*(f(x)+Derivative(f(x),x))", antiderivative: "exp(x)*f(x)", wrt: x, functions: [f]}
+  - id: math12-integrals-f09
+    topic: integration_by_parts
+    claim: "The integral of u times v prime equals u v minus the integral of u prime times v, so the derivative of u v minus the integral of u prime v gives back u v prime."
+    check: {kind: identity, lhs: "Derivative(u(x)*v(x),x)-Derivative(u(x),x)*v(x)", rhs: "u(x)*Derivative(v(x),x)", functions: [u, v]}

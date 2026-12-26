@@ -1,0 +1,27 @@
+chapter: sequences_and_series
+status: draft
+formulas:
+  - id: math11-seq-f01
+    topic: arithmetic_progression
+    claim: "The sum of the first n terms of an arithmetic progression with first term a and common difference d is n over 2 times (2 a plus (n minus 1) d)."
+    check: {kind: sum, term: "a+k*d", index: k, lower: "0", upper: "n-1", equals: "n*(2*a+(n-1)*d)/2", count: n}
+  - id: math11-seq-f02
+    topic: geometric_progression
+    claim: "The sum of the first n terms of a geometric progression with first term a and common ratio r, when r is not 1, is a times (r to the power n minus 1) divided by (r minus 1)."
+    check: {kind: sum, term: "a*q**k", index: k, lower: "0", upper: "n-1", equals: "a*(q**n-1)/(q-1)", count: n}
+  - id: math11-seq-f03
+    topic: special_sums
+    claim: "The sum of the first n natural numbers is n times (n plus 1) divided by 2."
+    check: {kind: sum, term: "k", index: k, lower: "1", upper: "n", equals: "n*(n+1)/2", count: n}
+  - id: math11-seq-f04
+    topic: special_sums
+    claim: "The sum of the squares of the first n natural numbers is n times (n plus 1) times (2 n plus 1) divided by 6."
+    check: {kind: sum, term: "k**2", index: k, lower: "1", upper: "n", equals: "n*(n+1)*(2*n+1)/6", count: n}
+  - id: math11-seq-f05
+    topic: special_sums
+    claim: "The sum of the cubes of the first n natural numbers is the square of the sum of the first n natural numbers."
+    check: {kind: sum, term: "k**3", index: k, lower: "1", upper: "n", equals: "(n*(n+1)/2)**2", count: n}
+  - id: math11-seq-f06
+    topic: means
+    claim: "The arithmetic mean of two positive numbers is at least as large as their geometric mean."
+    check: {kind: identity, lhs: "(a+b)/2-sqrt(a*b)", rhs: "(sqrt(a)-sqrt(b))**2/2", positive: [a, b]}

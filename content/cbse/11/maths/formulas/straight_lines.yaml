@@ -1,0 +1,11 @@
+chapter: straight_lines
+status: draft
+formulas:
+  - id: math11-lines-f01
+    topic: distance_from_a_line
+    claim: "The shortest distance from the point (x0, y0) to the line a x plus b y plus c equal to zero has a square equal to (a x0 plus b y0 plus c) squared divided by (a squared plus b squared)."
+    check: {kind: minimum, expr: "(x0-t)**2+(y0+(a*t+c)/b)**2", wrt: t, equals: "(a*x0+b*y0+c)**2/(a**2+b**2)", positive: [a, b]}
+  - id: math11-lines-f02
+    topic: section_formula
+    claim: "The point that divides the segment from (x1, y1) to (x2, y2) internally in the ratio m to n has coordinates (m x2 plus n x1) divided by (m plus n) and the same pattern for y."
+    check: {kind: identity, lhs: "n*((m*x2+n*x1)/(m+n)-x1)", rhs: "m*(x2-(m*x2+n*x1)/(m+n))"}

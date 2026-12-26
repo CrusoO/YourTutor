@@ -4,7 +4,8 @@ Reads only our own files (no books, no model, no network). Run it with
 `python -m app.content.cites` from apps/api. Exit code 1 means an error.
 
 Files read:
-- `content/cbse/<class>/<subject>/facts/<chapter>.yaml`: our claims, each with an id.
+- `content/cbse/<class>/<subject>/facts/<chapter>.yaml` and `.../formulas/<chapter>.yaml`: our
+  claims, each with an id.
 - `content/cites/**/*.yaml`: which claim ids each item and each misconception reply cites.
 
 Errors: a fact id used twice anywhere, a malformed fact id, a cite of an unknown claim, a duplicate
@@ -49,11 +50,14 @@ def read_facts(content_root: Path, report: Report) -> dict[tuple[int, str, str],
     """All claims, keyed by (class, subject, chapter) -> {id: claim}. Checks ids on the way."""
     seen: dict[str, str] = {}
     out: dict[tuple[int, str, str], dict[str, str]] = {}
-    for path in sorted(content_root.glob("cbse/*/*/facts/*.yaml")):
+    paths = sorted(content_root.glob("cbse/*/*/facts/*.yaml")) + sorted(
+        content_root.glob("cbse/*/*/formulas/*.yaml")
+    )
+    for path in paths:
         cls, subject = int(path.parts[-4]), path.parts[-3]
         data = _load(path) or {}
-        claims: dict[str, str] = {}
-        for entry in data.get("facts") or []:
+        claims = out.setdefault((cls, subject, path.stem), {})
+        for entry in (data.get("facts") or []) + (data.get("formulas") or []):
             fid = str(entry.get("id", ""))
             where = f"{path.relative_to(content_root)}"
             report.facts += 1
@@ -72,7 +76,6 @@ def read_facts(content_root: Path, report: Report) -> dict[tuple[int, str, str],
             if not str(entry.get("topic", "")).strip():
                 report.errors.append(f"{where}: fact {fid!r} has no topic")
             claims[fid] = str(entry.get("claim", ""))
-        out[(cls, subject, path.stem)] = claims
     return out
 
 

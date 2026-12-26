@@ -1,0 +1,11 @@
+chapter: conic_sections
+status: draft
+formulas:
+  - id: math11-conic-f01
+    topic: parabola
+    claim: "A point on the parabola y squared equals 4 a x is as far from the focus (a, 0) as it is from the line x equal to minus a."
+    check: {kind: identity, lhs: "sqrt((x-a)**2+4*a*x)", rhs: "x+a", positive: [a, x]}
+  - id: math11-conic-f02
+    topic: ellipse
+    claim: "For an ellipse with semi-axes a and b, where a is the larger, the distance c from the centre to a focus satisfies c squared equals a squared minus b squared, and the sum of the distances from the end of the minor axis to the two foci is 2 a."
+    check: {kind: identity, lhs: "2*sqrt(b**2+(a**2-b**2))", rhs: "2*a", positive: [a, b]}

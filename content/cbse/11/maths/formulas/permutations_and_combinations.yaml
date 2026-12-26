@@ -1,0 +1,11 @@
+chapter: permutations_and_combinations
+status: draft
+formulas:
+  - id: math11-permcomb-f01
+    topic: permutations
+    claim: "The number of ordered arrangements of r objects chosen from n different objects is n factorial divided by (n minus r) factorial."
+    check: {kind: identity, lhs: "ff(n,r)", rhs: "factorial(n)/factorial(n-r)", integers: {n: [1, 12], r: [0, 12]}, where: "r <= n"}
+  - id: math11-permcomb-f02
+    topic: combinations
+    claim: "The number of arrangements of r objects from n equals the number of ways to choose them, nCr, times r factorial."
+    check: {kind: identity, lhs: "factorial(n)/factorial(n-r)", rhs: "binomial(n,r)*factorial(r)", integers: {n: [1, 12], r: [0, 12]}, where: "r <= n"}

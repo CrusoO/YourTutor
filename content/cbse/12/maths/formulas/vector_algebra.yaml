@@ -1,0 +1,27 @@
+chapter: vector_algebra
+status: draft
+formulas:
+  - id: math12-vector-f01
+    topic: cross_product
+    claim: "The square of the length of a cross product equals the square of the first length times the square of the second length, minus the square of the dot product."
+    check: {kind: identity, lhs: "Matrix([a1,a2,a3]).cross(Matrix([b1,b2,b3])).dot(Matrix([a1,a2,a3]).cross(Matrix([b1,b2,b3])))", rhs: "Matrix([a1,a2,a3]).dot(Matrix([a1,a2,a3]))*Matrix([b1,b2,b3]).dot(Matrix([b1,b2,b3]))-Matrix([a1,a2,a3]).dot(Matrix([b1,b2,b3]))**2"}
+  - id: math12-vector-f02
+    topic: cross_product
+    claim: "Swapping the order of a cross product reverses its sign."
+    check: {kind: identity, lhs: "Matrix([a1,a2,a3]).cross(Matrix([b1,b2,b3]))", rhs: "-Matrix([b1,b2,b3]).cross(Matrix([a1,a2,a3]))"}
+  - id: math12-vector-f03
+    topic: cross_product
+    claim: "The cross product of two vectors is at right angles to both of them, so its dot product with each is zero."
+    check: {kind: identity, lhs: "Matrix([a1,a2,a3]).cross(Matrix([b1,b2,b3])).dot(Matrix([a1,a2,a3]))", rhs: "0"}
+  - id: math12-vector-f04
+    topic: scalar_triple_product
+    claim: "The scalar triple product of three vectors equals the 3 by 3 determinant of their components."
+    check: {kind: identity, lhs: "Matrix([a1,a2,a3]).dot(Matrix([b1,b2,b3]).cross(Matrix([c1,c2,c3])))", rhs: "Matrix([[a1,a2,a3],[b1,b2,b3],[c1,c2,c3]]).det()"}
+  - id: math12-vector-f05
+    topic: scalar_triple_product
+    claim: "Shifting the three vectors one place round, a then b then c, does not change the scalar triple product."
+    check: {kind: identity, lhs: "Matrix([a1,a2,a3]).dot(Matrix([b1,b2,b3]).cross(Matrix([c1,c2,c3])))", rhs: "Matrix([b1,b2,b3]).dot(Matrix([c1,c2,c3]).cross(Matrix([a1,a2,a3])))"}
+  - id: math12-vector-f06
+    topic: vector_triple_product
+    claim: "The cross product of a with the cross product of b and c equals b times (a dot c) minus c times (a dot b)."
+    check: {kind: identity, lhs: "Matrix([a1,a2,a3]).cross(Matrix([b1,b2,b3]).cross(Matrix([c1,c2,c3])))", rhs: "Matrix([b1,b2,b3])*Matrix([a1,a2,a3]).dot(Matrix([c1,c2,c3]))-Matrix([c1,c2,c3])*Matrix([a1,a2,a3]).dot(Matrix([b1,b2,b3]))"}

@@ -1,0 +1,11 @@
+chapter: applications_of_integrals
+status: draft
+formulas:
+  - id: math12-appint-f01
+    topic: area_under_curves
+    claim: "The area of a circle of radius a is pi a squared, which is twice the area under the upper semicircle y equal to the square root of (a squared minus x squared) between minus a and a."
+    check: {kind: definite, integrand: "2*sqrt(a**2-x**2)", wrt: x, lower: "-a", upper: "a", equals: "pi*a**2", positive: [a]}
+  - id: math12-appint-f02
+    topic: area_under_curves
+    claim: "The area between the parabola y squared equal to 4 a x and its latus rectum x equal to a is 8 a squared over 3."
+    check: {kind: definite, integrand: "2*2*sqrt(a*x)", wrt: x, lower: "0", upper: "a", equals: "8*a**2/3", positive: [a, x]}
