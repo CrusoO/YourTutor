@@ -1,0 +1,44 @@
+# Brownie's own fact layer for Class 11 maths, chapter "statistics".
+# One claim per entry, in our own words, never copied from a book. `status: draft` until the offline
+# book check has run and every flag is settled. Check with:
+#   python -m app.bookcheck claims --class 11 --subject maths
+chapter: statistics
+book_file: kemh113.pdf  # a pointer only; the text stays outside the repo
+status: draft
+facts:
+  - id: math11-stat-01
+    topic: dispersion
+    claim: "A measure of dispersion tells how widely the observations in a data set are spread out."
+  - id: math11-stat-02
+    topic: dispersion
+    claim: "The range of data is the largest observation minus the smallest."
+  - id: math11-stat-03
+    topic: dispersion
+    claim: "The mean deviation about the mean is the average of the absolute deviations from the mean."
+  - id: math11-stat-04
+    topic: dispersion
+    claim: "The mean deviation about the median is the average of the absolute deviations from the median."
+  - id: math11-stat-05
+    topic: variance
+    claim: "The variance is the average of the squared deviations from the mean."
+  - id: math11-stat-06
+    topic: variance
+    claim: "The standard deviation is the positive square root of the variance."
+  - id: math11-stat-07
+    topic: variance
+    claim: "The standard deviation has the same unit as the data, while the variance has the square of that unit."
+  - id: math11-stat-08
+    topic: variance
+    claim: "Adding a constant to every observation does not change the standard deviation."
+  - id: math11-stat-09
+    topic: variance
+    claim: "Multiplying every observation by a constant k multiplies the standard deviation by the absolute value of k."
+  - id: math11-stat-10
+    topic: coefficient
+    claim: "The coefficient of variation is the standard deviation divided by the mean, times 100."
+  - id: math11-stat-11
+    topic: coefficient
+    claim: "A lower coefficient of variation means the data is more consistent."
+  - id: math11-stat-12
+    topic: grouped
+    claim: "For grouped data, the mean, variance and standard deviation are calculated using the class marks and frequencies."

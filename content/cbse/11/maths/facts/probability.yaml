@@ -1,0 +1,44 @@
+# Brownie's own fact layer for Class 11 maths, chapter "probability".
+# One claim per entry, in our own words, never copied from a book. `status: draft` until the offline
+# book check has run and every flag is settled. Check with:
+#   python -m app.bookcheck claims --class 11 --subject maths
+chapter: probability
+book_file: kemh114.pdf  # a pointer only; the text stays outside the repo
+status: draft
+facts:
+  - id: math11-prob-01
+    topic: events
+    claim: "A random experiment is one whose outcome cannot be predicted in advance, even though all possible outcomes are known."
+  - id: math11-prob-02
+    topic: events
+    claim: "The sample space is the set of all possible outcomes of a random experiment."
+  - id: math11-prob-03
+    topic: events
+    claim: "An event is a subset of the sample space."
+  - id: math11-prob-04
+    topic: events
+    claim: "A simple event has only one outcome, and a compound event has more than one."
+  - id: math11-prob-05
+    topic: events
+    claim: "Mutually exclusive events cannot happen together."
+  - id: math11-prob-06
+    topic: events
+    claim: "Exhaustive events cover the whole sample space between them."
+  - id: math11-prob-07
+    topic: axioms
+    claim: "The probability of an event E is a number between 0 and 1, and the probability of the sample space is 1."
+  - id: math11-prob-08
+    topic: axioms
+    claim: "The probability of the impossible event is 0."
+  - id: math11-prob-09
+    topic: axioms
+    claim: "For mutually exclusive events, the probability that one of them occurs is the sum of their probabilities."
+  - id: math11-prob-10
+    topic: axioms
+    claim: "The probability of the complement of E is 1 minus the probability of E."
+  - id: math11-prob-11
+    topic: axioms
+    claim: "The probability of A union B equals P(A) plus P(B) minus P of (A intersection B)."
+  - id: math11-prob-12
+    topic: equally_likely
+    claim: "When all outcomes are equally likely, the probability of an event is the number of favourable outcomes divided by the total number of outcomes."

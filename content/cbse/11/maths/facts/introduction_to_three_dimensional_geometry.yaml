@@ -1,0 +1,29 @@
+# Brownie's own fact layer for Class 11 maths, chapter "introduction_to_three_dimensional_geometry".
+# One claim per entry, in our own words, never copied from a book. `status: draft` until the offline
+# book check has run and every flag is settled. Check with:
+#   python -m app.bookcheck claims --class 11 --subject maths
+chapter: introduction_to_three_dimensional_geometry
+book_file: kemh111.pdf  # a pointer only; the text stays outside the repo
+status: draft
+facts:
+  - id: math11-3d-01
+    topic: axes
+    claim: "Three mutually perpendicular lines through a point, the origin, form the x, y and z coordinate axes in space."
+  - id: math11-3d-02
+    topic: axes
+    claim: "The three coordinate planes divide space into eight octants."
+  - id: math11-3d-03
+    topic: axes
+    claim: "A point in space is described by three coordinates (x, y, z)."
+  - id: math11-3d-04
+    topic: axes
+    claim: "A point on the x-axis has y and z both equal to zero."
+  - id: math11-3d-05
+    topic: distance
+    claim: "Two points in space are separated by the root of the sum of the squared differences in their x, y and z coordinates."
+  - id: math11-3d-08
+    topic: section
+    claim: "The midpoint of the segment joining two points in space has coordinates that are the averages of the corresponding coordinates."
+  - id: math11-3d-09
+    topic: section
+    claim: "The centroid of a triangle in space is the average of the coordinates of its three vertices."

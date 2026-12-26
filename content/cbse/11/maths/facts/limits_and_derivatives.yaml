@@ -1,0 +1,50 @@
+# Brownie's own fact layer for Class 11 maths, chapter "limits_and_derivatives".
+# One claim per entry, in our own words, never copied from a book. `status: draft` until the offline
+# book check has run and every flag is settled. Check with:
+#   python -m app.bookcheck claims --class 11 --subject maths
+chapter: limits_and_derivatives
+book_file: kemh112.pdf  # a pointer only; the text stays outside the repo
+status: draft
+facts:
+  - id: math11-calc-01
+    topic: limits
+    claim: "The limit of f(x) as x approaches a is the value that f(x) gets closer and closer to as x gets closer to a."
+  - id: math11-calc-02
+    topic: limits
+    claim: "The left hand limit and the right hand limit must be equal for the limit to exist."
+  - id: math11-calc-03
+    topic: limits
+    claim: "The limit of a sum is the sum of the limits, and the limit of a product is the product of the limits."
+  - id: math11-calc-04
+    topic: limits
+    claim: "The limit of a quotient is the quotient of the limits, provided the limit of the denominator is not zero."
+  - id: math11-calc-06
+    topic: limits
+    claim: "The limit of sin x over x as x approaches 0 is 1."
+  - id: math11-calc-07
+    topic: limits
+    claim: "The limit of (1 minus cos x) over x as x approaches 0 is 0."
+  - id: math11-calc-08
+    topic: derivative
+    claim: "The derivative of f at x is the limit of (f(x plus h) minus f(x)) divided by h as h approaches 0."
+  - id: math11-calc-09
+    topic: derivative
+    claim: "The derivative of f at a point is the slope of the tangent to its graph at that point."
+  - id: math11-calc-10
+    topic: derivative
+    claim: "The derivative of a constant is zero."
+  - id: math11-calc-11
+    topic: derivative
+    claim: "The derivative of x to the power n is n times x to the power (n minus 1)."
+  - id: math11-calc-12
+    topic: derivative
+    claim: "The derivative of a sum is the sum of the derivatives."
+  - id: math11-calc-13
+    topic: derivative
+    claim: "The product rule says the derivative of u v is u times the derivative of v plus v times the derivative of u."
+  - id: math11-calc-15
+    topic: derivative
+    claim: "The derivative of sin x is cos x, and the derivative of cos x is minus sin x."
+  - id: math11-calc-16
+    topic: derivative
+    claim: "The derivative of tan x is sec squared x."
