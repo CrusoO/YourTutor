@@ -5,9 +5,10 @@ reply shape and the comparison in code. The number check (`answer_check`) proves
 this looks for a wrong formula or set-up. It proves nothing when both runs make the same mistake.
 
 Every value cited in the answer line must match one of the second solve's values: same dimension,
-and equal to within 1% in SI units (two whole plain numbers must be equal). A reply with more values
-of a dimension than the answer line cites is a spread of guesses: no match. Anything that cannot be
-read is no match.
+and equal to within 1% in SI units (two whole plain numbers must be equal). Two or more cited
+values of one dimension must also come in the same order as the second solve's. A reply with more
+values of a dimension than the answer line cites is a spread of guesses: no match. Anything that
+cannot be read is no match.
 """
 
 from __future__ import annotations
@@ -182,4 +183,21 @@ def agrees(shown: list[str], values: list[SecondValue], percent: Sequence[bool] 
         return False
     if _per_kind(solved) - _per_kind(cited):  # more of a dimension than the answer line cites
         return False
-    return all(any(_close(m, o) for o in solved) for m in cited)
+    if not all(any(_close(m, o) for o in solved) for m in cited):
+        return False
+    return all(_same_order(cited, solved, kind) for kind in {read.kind for read in cited})
+
+
+def _same_order(cited: list[_Read], solved: list[_Read], kind: object) -> bool:
+    """Values of one dimension cited in the answer line come in the order the second solve gave
+    them (the prompt asks for the order of the question): "the larger is 8 and the smaller is 12"
+    is not "12, 8". A value cited twice may sit on one solved value."""
+    mine = [read for read in cited if read.kind == kind]
+    theirs = [read for read in solved if read.kind == kind]
+    at = 0
+    for read in mine if len(mine) > 1 else []:
+        found = next((i for i in range(at, len(theirs)) if _close(read, theirs[i])), None)
+        if found is None:
+            return False
+        at = found
+    return True

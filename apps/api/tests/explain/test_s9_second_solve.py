@@ -21,7 +21,7 @@ from app.budget import llm_budget, llm_student_budget
 from app.config import Settings, settings
 from app.db.models import LlmCallRow
 from app.explain import answer_second, service_answer
-from app.explain.answer_second import agrees, parse_second
+from app.explain.answer_second import SecondValue, agrees, parse_second
 from app.explain.service import Gate
 from app.explain.service_answer import build_answer
 from app.llm import anthropic_client
@@ -515,3 +515,24 @@ def test_every_known_wrong_value_is_rejected_against_the_right_one() -> None:
         second = parse_second(_second(*right))
         assert second is not None
         assert not agrees(case["shown"], second.values), case["id"]
+
+
+# ---- review round 2, finding 4: the order of values of one dimension ----
+
+
+def test_two_values_of_one_dimension_in_swapped_order_do_not_agree() -> None:
+    shown = ["8", "12"]  # "The larger is 8 and the smaller is 12" (wrong way round)
+    assert not agrees(shown, [SecondValue(value=12, unit=""), SecondValue(value=8, unit="")])
+    assert agrees(shown, [SecondValue(value=8, unit=""), SecondValue(value=12, unit="")])
+
+
+def test_order_is_only_asked_within_a_dimension() -> None:
+    shown = ["3 A", "12 V"]
+    assert agrees(shown, [SecondValue(value=12, unit="V"), SecondValue(value=3, unit="A")])
+    assert not agrees(
+        ["3 A", "2 A"], [SecondValue(value=2, unit="A"), SecondValue(value=3, unit="A")]
+    )
+
+
+def test_a_value_cited_twice_still_agrees() -> None:
+    assert agrees(["2 A", "2 A"], [SecondValue(value=2, unit="A")])
