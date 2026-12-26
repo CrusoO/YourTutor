@@ -1,0 +1,65 @@
+# Brownie's own fact layer for Class 12 biology, chapter "biotechnology_principles_and_processes".
+# One claim per entry, in our own words, never copied from a book. `status: draft` until the offline
+# book check has run and every flag is settled. Check with:
+#   python -m app.bookcheck claims --class 12 --subject biology
+chapter: biotechnology_principles_and_processes
+book_file: 09_lebo109.pdf  # a pointer only; the text stays outside the repo
+status: draft
+facts:
+  - id: bio12-bt-01
+    topic: basics
+    claim: "Biotechnology is the use of living organisms or their products for human welfare."
+  - id: bio12-bt-02
+    topic: basics
+    claim: "Genetic engineering is the technique of changing the genetic material of an organism."
+  - id: bio12-bt-03
+    topic: tools
+    claim: "Restriction enzymes cut DNA at specific recognition sequences."
+  - id: bio12-bt-04
+    topic: tools
+    claim: "EcoRI is a restriction enzyme that cuts DNA at the palindromic sequence GAATTC."
+  - id: bio12-bt-05
+    topic: tools
+    claim: "A palindrome in DNA is a sequence that reads the same in the 5 prime to 3 prime direction on both strands."
+  - id: bio12-bt-06
+    topic: tools
+    claim: "Restriction enzymes can leave sticky ends, which help the fragments to join to other DNA cut with the same enzyme."
+  - id: bio12-bt-07
+    topic: tools
+    claim: "DNA ligase joins DNA fragments together."
+  - id: bio12-bt-08
+    topic: tools
+    claim: "A vector is a DNA molecule used to carry foreign DNA into a host cell."
+  - id: bio12-bt-09
+    topic: tools
+    claim: "A cloning vector needs an origin of replication, a selectable marker and cloning sites."
+  - id: bio12-bt-10
+    topic: tools
+    claim: "Plasmids are circular DNA molecules in bacteria that can replicate on their own and are often used as vectors."
+  - id: bio12-bt-11
+    topic: tools
+    claim: "pBR322 is a plasmid cloning vector with genes for resistance to ampicillin and tetracycline."
+  - id: bio12-bt-12
+    topic: process
+    claim: "The main steps of recombinant DNA technology are isolating the DNA, cutting it, joining it to a vector, putting it into a host and getting the product."
+  - id: bio12-bt-13
+    topic: process
+    claim: "Gel electrophoresis separates DNA fragments by size, with smaller fragments moving farther."
+  - id: bio12-bt-14
+    topic: process
+    claim: "DNA is stained with ethidium bromide and seen under ultraviolet light."
+  - id: bio12-bt-15
+    topic: process
+    claim: "The polymerase chain reaction makes many copies of a segment of DNA in vitro."
+  - id: bio12-bt-16
+    topic: process
+    claim: "The PCR steps are denaturation, annealing of primers and extension by Taq polymerase."
+  - id: bio12-bt-17
+    topic: process
+    claim: "Taq polymerase is used in PCR because it is stable at high temperatures."
+  - id: bio12-bt-18
+    topic: bioreactor
+    claim: "A bioreactor is a vessel in which raw materials are made into products by microbes or cells."
+  - id: bio12-bt-19
+    topic: bioreactor
+    claim: "Downstream processing includes separation and purification of the product."

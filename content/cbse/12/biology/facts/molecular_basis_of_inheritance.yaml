@@ -1,0 +1,80 @@
+# Brownie's own fact layer for Class 12 biology, chapter "molecular_basis_of_inheritance".
+# One claim per entry, in our own words, never copied from a book. `status: draft` until the offline
+# book check has run and every flag is settled. Check with:
+#   python -m app.bookcheck claims --class 12 --subject biology
+chapter: molecular_basis_of_inheritance
+book_file: 05_lebo105.pdf  # a pointer only; the text stays outside the repo
+status: draft
+facts:
+  - id: bio12-mol-01
+    topic: dna
+    claim: "DNA is a polymer of nucleotides, and each nucleotide has a nitrogenous base, a deoxyribose sugar and a phosphate."
+  - id: bio12-mol-02
+    topic: dna
+    claim: "The nucleotides in DNA are joined by phosphodiester bonds."
+  - id: bio12-mol-03
+    topic: dna
+    claim: "The bases pair by hydrogen bonds, adenine with thymine by two bonds and guanine with cytosine by three."
+  - id: bio12-mol-04
+    topic: dna
+    claim: "The Watson and Crick model describes DNA as a double helix with two antiparallel strands."
+  - id: bio12-mol-05
+    topic: dna
+    claim: "The distance between two base pairs in the helix is 0.34 nanometres."
+  - id: bio12-mol-06
+    topic: dna
+    claim: "Chargaff found that in DNA the amounts of adenine and thymine are equal and of guanine and cytosine are equal."
+  - id: bio12-mol-07
+    topic: evidence
+    claim: "Griffith's experiment with Streptococcus showed a transforming principle that changed non-virulent bacteria into virulent ones."
+  - id: bio12-mol-08
+    topic: evidence
+    claim: "Avery, MacLeod and McCarty showed that DNA is the transforming principle."
+  - id: bio12-mol-09
+    topic: evidence
+    claim: "The Hershey-Chase experiment with bacteriophages proved that DNA is the genetic material."
+  - id: bio12-mol-10
+    topic: replication
+    claim: "DNA replication is semi-conservative, with each new DNA having one old and one new strand."
+  - id: bio12-mol-11
+    topic: replication
+    claim: "The Meselson-Stahl experiment with nitrogen isotopes proved that DNA replicates semi-conservatively."
+  - id: bio12-mol-12
+    topic: replication
+    claim: "DNA polymerase builds a new strand in the 5 prime to 3 prime direction."
+  - id: bio12-mol-13
+    topic: replication
+    claim: "Replication goes continuously on the leading strand and in pieces called Okazaki fragments on the lagging strand."
+  - id: bio12-mol-14
+    topic: transcription
+    claim: "Transcription is the making of an RNA copy of a DNA strand, and it is done by RNA polymerase."
+  - id: bio12-mol-15
+    topic: transcription
+    claim: "In eukaryotes the transcript is processed by splicing, capping and tailing before it leaves the nucleus."
+  - id: bio12-mol-16
+    topic: code
+    claim: "The genetic code is a triplet code, in which three bases code for one amino acid."
+  - id: bio12-mol-17
+    topic: code
+    claim: "The genetic code is degenerate, since many amino acids have more than one codon."
+  - id: bio12-mol-18
+    topic: code
+    claim: "The codon AUG codes for methionine and also acts as the start codon."
+  - id: bio12-mol-19
+    topic: code
+    claim: "UAA, UAG and UGA are stop codons and do not code for any amino acid."
+  - id: bio12-mol-20
+    topic: translation
+    claim: "Translation is the making of a protein from the mRNA sequence, on ribosomes."
+  - id: bio12-mol-21
+    topic: translation
+    claim: "The tRNA carries amino acids and has an anticodon that pairs with the codon on the mRNA."
+  - id: bio12-mol-22
+    topic: regulation
+    claim: "The lac operon in E coli is switched on when lactose is present, and lactose acts as the inducer."
+  - id: bio12-mol-23
+    topic: regulation
+    claim: "In the lac operon, a repressor protein binds to the operator and blocks transcription of the structural genes."
+  - id: bio12-mol-25
+    topic: genome
+    claim: "DNA fingerprinting uses variable number tandem repeats to identify individuals."

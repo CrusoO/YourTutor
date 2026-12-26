@@ -1,0 +1,47 @@
+# Brownie's own fact layer for Class 12 biology, chapter "organisms_and_populations".
+# One claim per entry, in our own words, never copied from a book. `status: draft` until the offline
+# book check has run and every flag is settled. Check with:
+#   python -m app.bookcheck claims --class 12 --subject biology
+chapter: organisms_and_populations
+book_file: 11_lebo111.pdf  # a pointer only; the text stays outside the repo
+status: draft
+facts:
+  - id: bio12-pop-01
+    topic: ecology
+    claim: "Ecology studies the interactions among organisms and between organisms and their environment."
+  - id: bio12-pop-02
+    topic: ecology
+    claim: "The levels of biological organisation in ecology are organisms, populations, communities and ecosystems."
+  - id: bio12-pop-06
+    topic: population
+    claim: "Individuals of one species living together in one area form a population."
+  - id: bio12-pop-07
+    topic: population
+    claim: "The population density is the number of individuals per unit area, and it changes by birth, death, immigration and emigration."
+  - id: bio12-pop-08
+    topic: population
+    claim: "Natality is the birth rate, and mortality is the death rate."
+  - id: bio12-pop-09
+    topic: population
+    claim: "The logistic growth of a population gives an S-shaped curve, and the exponential growth gives a J-shaped curve."
+  - id: bio12-pop-10
+    topic: population
+    claim: "The carrying capacity is the maximum number a habitat can support."
+  - id: bio12-pop-11
+    topic: interactions
+    claim: "In mutualism, both species benefit, as in lichens and the relationship between figs and wasps."
+  - id: bio12-pop-12
+    topic: interactions
+    claim: "In commensalism one species benefits and the other is not affected, as with an orchid on a mango tree."
+  - id: bio12-pop-13
+    topic: interactions
+    claim: "In parasitism one species benefits at the expense of the host."
+  - id: bio12-pop-14
+    topic: interactions
+    claim: "In competition both species are harmed, and Gause's competitive exclusion principle says two closely related species cannot coexist if they compete for the same resources."
+  - id: bio12-pop-15
+    topic: interactions
+    claim: "Predation controls the prey population and helps maintain species diversity."
+  - id: bio12-pop-16
+    topic: interactions
+    claim: "Amensalism is an interaction in which one species is harmed and the other is unaffected."

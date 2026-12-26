@@ -1,0 +1,47 @@
+# Brownie's own fact layer for Class 12 biology, chapter "biotechnology_and_its_applications".
+# One claim per entry, in our own words, never copied from a book. `status: draft` until the offline
+# book check has run and every flag is settled. Check with:
+#   python -m app.bookcheck claims --class 12 --subject biology
+chapter: biotechnology_and_its_applications
+book_file: 10_lebo110.pdf  # a pointer only; the text stays outside the repo
+status: draft
+facts:
+  - id: bio12-app-01
+    topic: agriculture
+    claim: "Genetically modified organisms have had their genes changed by gene technology."
+  - id: bio12-app-02
+    topic: agriculture
+    claim: "Bt cotton has a gene from Bacillus thuringiensis that makes it resistant to some insects."
+  - id: bio12-app-03
+    topic: agriculture
+    claim: "The Bt toxin is made as an inactive protein in the bacterium and becomes active in the alkaline gut of the insect."
+  - id: bio12-app-04
+    topic: agriculture
+    claim: "RNA interference is used to protect plants from nematodes by silencing a specific mRNA."
+  - id: bio12-app-05
+    topic: agriculture
+    claim: "Golden rice is rich in vitamin A because of the genes added to it."
+  - id: bio12-app-06
+    topic: medicine
+    claim: "Human insulin was made by recombinant DNA technology in E coli."
+  - id: bio12-app-07
+    topic: medicine
+    claim: "Gene therapy is the correction of a gene defect, and the first case was for adenosine deaminase deficiency."
+  - id: bio12-app-08
+    topic: medicine
+    claim: "Molecular diagnosis uses PCR and ELISA to detect pathogens early."
+  - id: bio12-app-09
+    topic: medicine
+    claim: "Transgenic animals have a foreign gene in their genome, and they are used to study diseases and produce biological products."
+  - id: bio12-app-10
+    topic: medicine
+    claim: "Alpha-1-antitrypsin made from transgenic sheep is used to treat emphysema."
+  - id: bio12-app-11
+    topic: ethics
+    claim: "The Genetic Engineering Appraisal Committee in India decides on the safety of introducing GM organisms."
+  - id: bio12-app-12
+    topic: ethics
+    claim: "Biopiracy is the use of bioresources of a nation by others without proper permission."
+  - id: bio12-app-13
+    topic: ethics
+    claim: "Patents give the right to an inventor to prevent others from using their invention without permission."
