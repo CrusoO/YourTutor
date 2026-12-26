@@ -16,6 +16,7 @@ from typing import Any
 
 from app.factory.kernel.exact import chash
 from app.factory.lanes.maths.ap import AP_FAMILIES
+from app.factory.lanes.maths.circ import CIRC_FAMILIES
 from app.factory.lanes.maths.coord import COORD_FAMILIES
 from app.factory.lanes.maths.core import Built, Family, IllPosed, distinct_wrong, hint_problems
 from app.factory.lanes.maths.lin2 import LIN2_FAMILIES
@@ -33,6 +34,7 @@ FAMILIES: dict[str, Family] = {
     **K_FAMILIES,
     **WORD_FAMILIES,
     **COORD_FAMILIES,
+    **CIRC_FAMILIES,
 }
 LANE_NAME = "maths_c10"
 

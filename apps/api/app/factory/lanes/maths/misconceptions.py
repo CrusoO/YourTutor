@@ -690,4 +690,69 @@ TEXT.update(
     }
 )
 
+TEXT.update(
+    {
+        "MC.CIRC.SECTOR_FULL_CIRCLE": (
+            "Gives the whole circle's area",
+            "You may have worked out the area of the whole circle and not taken the sector's share of it.",
+        ),
+        "MC.CIRC.SECTOR_RADIUS_NOT_SQUARED": (
+            "Does not square the radius",
+            "You may have used the radius once. An area needs the radius multiplied by itself.",
+        ),
+        "MC.CIRC.SECTOR_HALF_TURN_BASE": (
+            "Divides the angle by 180 instead of 360",
+            "You may have used 180 as the full turn. A full turn is 360 degrees.",
+        ),
+        "MC.CIRC.SECTOR_ARC_FORMULA": (
+            "Uses the arc-length rule for an area",
+            "You may have used the rule with 2 × π × radius, which gives a length, not an area.",
+        ),
+        "MC.CIRC.SECTOR_DIAMETER_USED": (
+            "Puts the diameter in place of the radius",
+            "You may have used the diameter in the area rule. It needs the radius.",
+        ),
+        "MC.CIRC.ARC_AREA_FORMULA": (
+            "Uses the sector-area rule for a length",
+            "You may have squared the radius, which gives an area, not a length.",
+        ),
+        "MC.CIRC.ARC_FULL_CIRCUMFERENCE": (
+            "Gives the whole distance round the circle",
+            "You may have stopped at the whole circumference and not taken the arc's share of it.",
+        ),
+        "MC.CIRC.ARC_RADIUS_NOT_DOUBLED": (
+            "Leaves out the 2 in 2 π r",
+            "You may have used π × radius for the circumference. It is 2 × π × radius.",
+        ),
+        "MC.CIRC.ARC_HALF_TURN_BASE": (
+            "Divides the angle by 180 instead of 360",
+            "You may have used 180 as the full turn. A full turn is 360 degrees.",
+        ),
+        "MC.CIRC.ARC_DIAMETER_USED": (
+            "Doubles the radius twice",
+            "You may have used the diameter in the rule that already has a 2 in it.",
+        ),
+        "MC.CIRC.RING_DIFFERENCE_SQUARED": (
+            "Squares the width of the ring",
+            "You may have taken the difference of the radii and squared it. Square each radius first, then subtract.",
+        ),
+        "MC.CIRC.RING_OUTER_ONLY": (
+            "Gives only the big circle's area",
+            "You may have forgotten to take away the inner circle.",
+        ),
+        "MC.CIRC.RING_SUM_OF_SQUARES": (
+            "Adds the two circle areas",
+            "You may have added the areas. The ring is what is left after taking one away.",
+        ),
+        "MC.CIRC.RING_INNER_ONLY": (
+            "Gives only the small circle's area",
+            "You may have found the inner circle's area and stopped.",
+        ),
+        "MC.CIRC.RING_EDGE_LENGTH": (
+            "Uses a length rule for an area",
+            "You may have used 2 × π × width, which is a length, not an area.",
+        ),
+    }
+)
+
 TEXT.update(PAIR_TEXT)

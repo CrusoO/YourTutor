@@ -1,0 +1,42 @@
+id: TPL.C10.CIRC.RING.DX
+short: C10.CIRC.RING.DX
+schema: factory-template/1
+lane: maths_c10
+family: circ_ring
+family_version: '1'
+skill_id: MATH.MENS.CIRCLE.RING_AREA
+box:
+  place:
+    choices:
+    - 0
+    - 1
+    - 2
+    - 3
+  r:
+    choices:
+    - 1
+    - 6
+    - 11
+    - 15
+    - 20
+  w:
+    choices:
+    - 1
+    - 4
+    - 7
+    - 11
+    - 14
+form:
+  marks: 3
+  kind: worked_problem_as_mcq
+syllabus:
+  grade: 10
+  chapter_ref: cbse.10.maths.ch12
+  skill_id: MATH.MENS.CIRCLE.RING_AREA
+  allowed_methods:
+  - ring_area
+  forbidden_content:
+  - segment_with_sine
+  - irrational_pi
+  - calculator_use
+variant: diagnostic

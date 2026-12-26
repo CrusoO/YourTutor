@@ -1,0 +1,133 @@
+id: C10.CIRC.ARC.35_90
+skill_ids:
+- MATH.MENS.CIRCLE.ARC_LENGTH
+difficulty: 0.36
+pool: practice
+role: procedure
+stem:
+  en: The tip of a clock hand 35 cm long moves through 90°. How far, in cm, does the
+    tip travel? (π = 22/7)
+hints:
+- level: 1
+  en: Start with the distance all the way round the circle, then decide how much of
+    it you need.
+- level: 2
+  en: Work out the whole distance round the circle from the radius, then multiply
+    by the angle over 360.
+- level: 3
+  en: 'Full method: the distance round the circle is 2 × π × radius. Multiply it by
+    the angle divided by 360 to get the arc. Remember this is a length, not an area.'
+prediction_prompt:
+  en: Will the arc be longer or shorter than the radius when the angle is this size?
+status: draft
+template_id: TPL.C10.CIRC.ARC
+generator_version: factory-2
+template_hash: 4c1474891f1b263a6d6787998a04d0f8083de8e399227a3fb88f682689b9f75b
+provenance:
+  original: true
+  author: app.factory
+type: mcq
+options:
+- id: a
+  en: '220'
+- id: b
+  en: '110'
+- id: c
+  en: '55'
+- id: d
+  en: 1925/2
+answer:
+  sympy: c
+  accept: []
+misconception_rules:
+- id: MC.CIRC.ARC_FULL_CIRCUMFERENCE
+  when_answer_equals:
+  - a
+- id: MC.CIRC.ARC_HALF_TURN_BASE
+  when_answer_equals:
+  - b
+- id: MC.CIRC.ARC_AREA_FORMULA
+  when_answer_equals:
+  - d
+solution_steps:
+- en: An arc is the fraction 90/360 of the whole circumference, so its length is 90/360
+    × 2π r.
+- en: The whole circumference is 2 × 22/7 × 35 = 220 cm.
+- en: 'Multiply by the fraction: 90/360 × 220 = 55. The arc is 55 cm long.'
+- en: The correct option is c.
+tier: A
+verification:
+  schema: vrec/1
+  item_hash: cac209fced36e29e75f03815330595358ffde798b74b4e703045ce791b969d7b
+  template_hash: 4c1474891f1b263a6d6787998a04d0f8083de8e399227a3fb88f682689b9f75b
+  certificate_hash: 52e0e54122191e6cfd0c71a437faec178c51e353f96ec76cc2236f0f7e370754
+  label: calculation-checked
+  tier: A
+  lane: maths_c10
+  chapter_ref: cbse.10.maths.ch12
+  methods_agreeing:
+  - kernel.algebra
+  - maths.circ_arc.closed
+  - maths.circ_arc.enumeration
+  - maths.circ_arc.sympy
+  checks:
+  - id: schema.strict
+    v: '1'
+    status: pass
+  - id: rights.gate
+    v: '1'
+    status: pass
+  - id: syllabus.scope
+    v: '1'
+    status: pass
+  - id: wellposed.predicates
+    v: '1'
+    status: pass
+  - id: units.dimension
+    v: '1'
+    status: skip
+  - id: verify.method_1
+    v: '1'
+    status: pass
+  - id: verify.methods_2n
+    v: '1'
+    status: pass
+  - id: syllabus.allowed_methods
+    v: '1'
+    status: pass
+  - id: answer.key_consistency
+    v: '1'
+    status: pass
+  - id: mcq.distractors
+    v: '1'
+    status: pass
+  - id: leak.hints
+    v: '1'
+    status: pass
+  - id: language.lint
+    v: '1'
+    status: pass
+  - id: facts.lookup
+    v: '1'
+    status: skip
+  - id: diagram.package
+    v: '1'
+    status: skip
+  - id: originality.gate
+    v: '1'
+    status: pass
+  - id: dedupe
+    v: '1'
+    status: pass
+  - id: stamp
+    v: '1'
+    status: pass
+  generated_by:
+    tool: app.factory
+    generator_version: factory-2
+    kernel_version: '1'
+    constants_hash: c1b7f8c872cdeec17ea4188c93b26fb2093931619bc686415385297491023531
+    git_sha: ea45b8f4
+  llm_involved: false
+  stamped_at: '2026-12-26T15:43:00+00:00'
+  record_hash: 4fa22434e44fb5c64689514fd80d1045edfca7be689d0077c84a0ea74d55639f
