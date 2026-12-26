@@ -1,0 +1,133 @@
+id: C10.PROB.TICKETS.EX.40_4_not_multiple.ex
+skill_ids:
+- MATH.PROB.CLASSICAL.COMPLEMENT
+difficulty: 0.49
+pool: practice
+role: explain
+stem:
+  en: Tickets numbered 1 to 40 are placed in a box and mixed well. One ticket is drawn
+    at random. What is the probability that the number is not a multiple of 4? A classmate
+    says the answer is 1/4. Work it out yourself and choose the correct answer.
+hints:
+- level: 1
+  en: Decide first how many tickets there are, and which numbers count as success.
+- level: 2
+  en: Count the tickets that match the event, then divide by the total number of tickets,
+    and write the fraction in lowest terms.
+- level: 3
+  en: 'Full method: probability = favourable outcomes ÷ total outcomes. For a not-event,
+    probability = 1 − probability of the event.'
+prediction_prompt:
+  en: Is the event likely to be rarer or commoner than its opposite?
+status: draft
+template_id: TPL.C10.PROB.TICKETS.EX
+generator_version: factory-2
+template_hash: 7212a5246d9b8f946dca2af3c415e1731444073afaa377a32a5e937948b55cc6
+provenance:
+  original: true
+  author: app.factory
+type: mcq
+options:
+- id: a
+  en: '30'
+- id: b
+  en: '3'
+- id: c
+  en: 1/4
+- id: d
+  en: 3/4
+answer:
+  sympy: d
+  accept: []
+misconception_rules:
+- id: MC.PROB.COUNT_NOT_DIVIDED
+  when_answer_equals:
+  - a
+- id: MC.PROB.ODDS_FOR_PROBABILITY
+  when_answer_equals:
+  - b
+- id: MC.PROB.COMPLEMENT_GIVEN
+  when_answer_equals:
+  - c
+solution_steps:
+- en: There are 40 tickets, so there are 40 equally likely outcomes.
+- en: The tickets that match the event (not a multiple of 4) number 30. It is easier
+    to count its opposite, 10, and take that away from 40.
+- en: Probability = 30/40 = 3/4.
+- en: The correct option is d.
+tier: A
+verification:
+  schema: vrec/1
+  item_hash: 55b0264de9df79e90402d10a174af32b0ec2af0c360dbfc0684d6c8c485f31f3
+  template_hash: 7212a5246d9b8f946dca2af3c415e1731444073afaa377a32a5e937948b55cc6
+  certificate_hash: 18341a58f34b61a4cc49565db7c9a2932c6992f0bd83d4d8a9dd32468b54dda9
+  label: calculation-checked
+  tier: A
+  lane: maths_c10
+  chapter_ref: cbse.10.maths.ch15
+  methods_agreeing:
+  - kernel.algebra
+  - maths.prob_tickets.closed
+  - maths.prob_tickets.enumeration
+  - maths.prob_tickets.sympy
+  checks:
+  - id: schema.strict
+    v: '1'
+    status: pass
+  - id: rights.gate
+    v: '1'
+    status: pass
+  - id: syllabus.scope
+    v: '1'
+    status: pass
+  - id: wellposed.predicates
+    v: '1'
+    status: pass
+  - id: units.dimension
+    v: '1'
+    status: skip
+  - id: verify.method_1
+    v: '1'
+    status: pass
+  - id: verify.methods_2n
+    v: '1'
+    status: pass
+  - id: syllabus.allowed_methods
+    v: '1'
+    status: pass
+  - id: answer.key_consistency
+    v: '1'
+    status: pass
+  - id: mcq.distractors
+    v: '1'
+    status: pass
+  - id: leak.hints
+    v: '1'
+    status: pass
+  - id: language.lint
+    v: '1'
+    status: pass
+  - id: facts.lookup
+    v: '1'
+    status: skip
+  - id: diagram.package
+    v: '1'
+    status: skip
+  - id: originality.gate
+    v: '1'
+    status: pass
+  - id: dedupe
+    v: '1'
+    status: pass
+  - id: stamp
+    v: '1'
+    status: pass
+  generated_by:
+    tool: app.factory
+    generator_version: factory-2
+    kernel_version: '1'
+    constants_hash: c1b7f8c872cdeec17ea4188c93b26fb2093931619bc686415385297491023531
+    git_sha: dd2b86d1
+  llm_involved: false
+  stamped_at: '2026-12-26T16:59:44+00:00'
+  record_hash: d4fc42682ed2af22ebbc1d63a43e993bcd1fe2a06db3d178f716b4024a0055b6

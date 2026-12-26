@@ -1,0 +1,42 @@
+id: TPL.C10.PROB.BAG.EX
+short: C10.PROB.BAG.EX
+schema: factory-template/1
+lane: maths_c10
+family: prob_bag
+family_version: '1'
+skill_id: MATH.PROB.CLASSICAL.EQUALLY_LIKELY
+box:
+  ev:
+    choices:
+    - 0
+    - 3
+  n0:
+    choices:
+    - 1
+    - 6
+  n1:
+    choices:
+    - 1
+    - 6
+  n2:
+    choices:
+    - 1
+    - 6
+  n3:
+    choices:
+    - 1
+    - 6
+form:
+  marks: 2
+  kind: short_answer_as_mcq
+syllabus:
+  grade: 10
+  chapter_ref: cbse.10.maths.ch15
+  skill_id: MATH.PROB.CLASSICAL.EQUALLY_LIKELY
+  allowed_methods:
+  - classical_probability
+  forbidden_content:
+  - conditional_probability
+  - permutations
+  - bayes_rule
+variant: explain

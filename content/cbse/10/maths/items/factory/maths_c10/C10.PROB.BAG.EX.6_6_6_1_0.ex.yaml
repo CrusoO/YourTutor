@@ -1,0 +1,133 @@
+id: C10.PROB.BAG.EX.6_6_6_1_0.ex
+skill_ids:
+- MATH.PROB.CLASSICAL.EQUALLY_LIKELY
+difficulty: 0.31
+pool: practice
+role: explain
+stem:
+  en: A bag contains 6 red, 6 blue, 6 green, 1 white marbles, all of the same size.
+    A marble is drawn without looking. Find the probability that it is red. A classmate
+    says the answer is 6/13. Work it out yourself and choose the correct answer.
+hints:
+- level: 1
+  en: Which marbles count as success for this event?
+- level: 2
+  en: Count the marbles that match the event, then divide by the total number of marbles.
+    Write the fraction in lowest terms.
+- level: 3
+  en: 'Full method: probability = number of favourable outcomes ÷ total number of
+    outcomes. A probability is always between 0 and 1.'
+prediction_prompt:
+  en: Is the event more likely than not, and so is the probability above or below
+    one half?
+status: draft
+template_id: TPL.C10.PROB.BAG.EX
+generator_version: factory-2
+template_hash: 9f94734fa54c8d1774e06f8726cbd672db48de88c4e94921a1688352678fe249
+provenance:
+  original: true
+  author: app.factory
+type: mcq
+options:
+- id: a
+  en: 13/19
+- id: b
+  en: 6/19
+- id: c
+  en: 1/4
+- id: d
+  en: 6/13
+answer:
+  sympy: b
+  accept: []
+misconception_rules:
+- id: MC.PROB.COMPLEMENT_GIVEN
+  when_answer_equals:
+  - a
+- id: MC.PROB.COLOURS_EQUALLY_LIKELY
+  when_answer_equals:
+  - c
+- id: MC.PROB.ODDS_FOR_PROBABILITY
+  when_answer_equals:
+  - d
+solution_steps:
+- en: There are 19 marbles in the bag, so there are 19 equally likely outcomes.
+- en: The outcomes that match the event (red) number 6.
+- en: Probability = favourable outcomes ÷ all outcomes = 6/19 = 6/19.
+- en: The correct option is b.
+tier: A
+verification:
+  schema: vrec/1
+  item_hash: 425c2e55e8ae5d103815b8f3abf96d4a00b3721b88a897a51d3f7890d83777a0
+  template_hash: 9f94734fa54c8d1774e06f8726cbd672db48de88c4e94921a1688352678fe249
+  certificate_hash: b5242e16401540e6020ea6109dbccaa0d30bca657b23330fdf70bcc69bc0df8c
+  label: calculation-checked
+  tier: A
+  lane: maths_c10
+  chapter_ref: cbse.10.maths.ch15
+  methods_agreeing:
+  - kernel.algebra
+  - maths.prob_bag.closed
+  - maths.prob_bag.enumeration
+  - maths.prob_bag.sympy
+  checks:
+  - id: schema.strict
+    v: '1'
+    status: pass
+  - id: rights.gate
+    v: '1'
+    status: pass
+  - id: syllabus.scope
+    v: '1'
+    status: pass
+  - id: wellposed.predicates
+    v: '1'
+    status: pass
+  - id: units.dimension
+    v: '1'
+    status: skip
+  - id: verify.method_1
+    v: '1'
+    status: pass
+  - id: verify.methods_2n
+    v: '1'
+    status: pass
+  - id: syllabus.allowed_methods
+    v: '1'
+    status: pass
+  - id: answer.key_consistency
+    v: '1'
+    status: pass
+  - id: mcq.distractors
+    v: '1'
+    status: pass
+  - id: leak.hints
+    v: '1'
+    status: pass
+  - id: language.lint
+    v: '1'
+    status: pass
+  - id: facts.lookup
+    v: '1'
+    status: skip
+  - id: diagram.package
+    v: '1'
+    status: skip
+  - id: originality.gate
+    v: '1'
+    status: pass
+  - id: dedupe
+    v: '1'
+    status: pass
+  - id: stamp
+    v: '1'
+    status: pass
+  generated_by:
+    tool: app.factory
+    generator_version: factory-2
+    kernel_version: '1'
+    constants_hash: c1b7f8c872cdeec17ea4188c93b26fb2093931619bc686415385297491023531
+    git_sha: dd2b86d1
+  llm_involved: false
+  stamped_at: '2026-12-26T17:00:03+00:00'
+  record_hash: 9efae9cc3959247557ec3be7cfc409beb22a79485c24d577e855084968cc5d83

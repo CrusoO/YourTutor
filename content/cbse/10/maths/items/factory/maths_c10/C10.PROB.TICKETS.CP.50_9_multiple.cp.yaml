@@ -1,0 +1,132 @@
+id: C10.PROB.TICKETS.CP.50_9_multiple.cp
+skill_ids:
+- MATH.PROB.CLASSICAL.COMPLEMENT
+difficulty: 0.49
+pool: checkpoint
+role: procedure
+stem:
+  en: A box has 50 tickets numbered from 1 to 50. One ticket is picked without looking.
+    Find the probability that it shows a multiple of 9.
+hints:
+- level: 1
+  en: Sometimes it is quicker to count the tickets that do NOT fit and then take them
+    away from the total.
+- level: 2
+  en: Count the tickets that match the event, then divide by the total number of tickets,
+    and write the fraction in lowest terms.
+- level: 3
+  en: 'Full method: probability = favourable outcomes ÷ total outcomes. For a not-event,
+    probability = 1 − probability of the event.'
+prediction_prompt:
+  en: Is the event likely to be rarer or commoner than its opposite?
+status: draft
+template_id: TPL.C10.PROB.TICKETS.CP
+generator_version: factory-2
+template_hash: e8a36f40c28a941ace91ba9b1231e25e5261f9dfa3528fff376cb7de80b1b4ec
+provenance:
+  original: true
+  author: app.factory
+type: mcq
+options:
+- id: a
+  en: 9/10
+- id: b
+  en: 1/10
+- id: c
+  en: '5'
+- id: d
+  en: 1/9
+answer:
+  sympy: b
+  accept: []
+misconception_rules:
+- id: MC.PROB.COMPLEMENT_GIVEN
+  when_answer_equals:
+  - a
+- id: MC.PROB.COUNT_NOT_DIVIDED
+  when_answer_equals:
+  - c
+- id: MC.PROB.ODDS_FOR_PROBABILITY
+  when_answer_equals:
+  - d
+solution_steps:
+- en: There are 50 tickets, so there are 50 equally likely outcomes.
+- en: The tickets that match the event (a multiple of 9) number 5.
+- en: Probability = 5/50 = 1/10.
+- en: The correct option is b.
+tier: A
+verification:
+  schema: vrec/1
+  item_hash: 2827f0b8a1534e83be1f09c982467684249aa26d69313fdf0836cd9abe767ff4
+  template_hash: e8a36f40c28a941ace91ba9b1231e25e5261f9dfa3528fff376cb7de80b1b4ec
+  certificate_hash: 768e551a1f0be4301093829339d8086c3e79c23425cfb2f5f9056c1a5ae82661
+  label: calculation-checked
+  tier: A
+  lane: maths_c10
+  chapter_ref: cbse.10.maths.ch15
+  methods_agreeing:
+  - kernel.algebra
+  - maths.prob_tickets.closed
+  - maths.prob_tickets.enumeration
+  - maths.prob_tickets.sympy
+  checks:
+  - id: schema.strict
+    v: '1'
+    status: pass
+  - id: rights.gate
+    v: '1'
+    status: pass
+  - id: syllabus.scope
+    v: '1'
+    status: pass
+  - id: wellposed.predicates
+    v: '1'
+    status: pass
+  - id: units.dimension
+    v: '1'
+    status: skip
+  - id: verify.method_1
+    v: '1'
+    status: pass
+  - id: verify.methods_2n
+    v: '1'
+    status: pass
+  - id: syllabus.allowed_methods
+    v: '1'
+    status: pass
+  - id: answer.key_consistency
+    v: '1'
+    status: pass
+  - id: mcq.distractors
+    v: '1'
+    status: pass
+  - id: leak.hints
+    v: '1'
+    status: pass
+  - id: language.lint
+    v: '1'
+    status: pass
+  - id: facts.lookup
+    v: '1'
+    status: skip
+  - id: diagram.package
+    v: '1'
+    status: skip
+  - id: originality.gate
+    v: '1'
+    status: pass
+  - id: dedupe
+    v: '1'
+    status: pass
+  - id: stamp
+    v: '1'
+    status: pass
+  generated_by:
+    tool: app.factory
+    generator_version: factory-2
+    kernel_version: '1'
+    constants_hash: c1b7f8c872cdeec17ea4188c93b26fb2093931619bc686415385297491023531
+    git_sha: dd2b86d1
+  llm_involved: false
+  stamped_at: '2026-12-26T17:00:46+00:00'
+  record_hash: 00c5a851f34085e1636c06427036efbf6cce5e393c2cb470066065520105e559

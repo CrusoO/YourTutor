@@ -885,4 +885,45 @@ TEXT.update(
     }
 )
 
+TEXT.update(
+    {
+        "MC.PROB.ODDS_FOR_PROBABILITY": (
+            "Gives favourable to unfavourable instead of favourable to all",
+            "You may have divided by the outcomes that do not fit the event. Divide by ALL the outcomes.",
+        ),
+        "MC.PROB.COMPLEMENT_GIVEN": (
+            "Gives the probability of the opposite event",
+            "You may have found the chance that the event does NOT happen. Check what is asked.",
+        ),
+        "MC.PROB.ONE_COLOUR_ONLY": (
+            "Counts only the first colour",
+            "You may have counted only one of the colours in the event.",
+        ),
+        "MC.PROB.COLOURS_EQUALLY_LIKELY": (
+            "Treats the colours as equally likely",
+            "You may have counted colours. The marbles, not the colours, are equally likely.",
+        ),
+        "MC.PROB.COUNT_NOT_DIVIDED": (
+            "Gives the count and forgets to divide",
+            "You may have stopped at the number of favourable outcomes. A probability is a fraction of all outcomes.",
+        ),
+        "MC.PROB.DICE_SUMS_AS_OUTCOMES": (
+            "Treats the sums as equally likely outcomes",
+            "You may have counted the possible sums. Some sums can happen in more ways than others.",
+        ),
+        "MC.PROB.DICE_UNORDERED_PAIRS": (
+            "Counts pairs without order",
+            "You may have counted 1 and 2 as the same outcome as 2 and 1. They are different outcomes.",
+        ),
+        "MC.PROB.TICKET_ONE_TOO_MANY": (
+            "Counts one ticket too many",
+            "You may have counted one ticket too many. Check the ends of the list.",
+        ),
+        "MC.PROB.TICKET_ONE_TOO_FEW": (
+            "Counts one ticket too few",
+            "You may have missed one ticket. Check the ends of the list.",
+        ),
+    }
+)
+
 TEXT.update(PAIR_TEXT)

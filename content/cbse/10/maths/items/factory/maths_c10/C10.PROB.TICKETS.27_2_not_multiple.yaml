@@ -1,0 +1,132 @@
+id: C10.PROB.TICKETS.27_2_not_multiple
+skill_ids:
+- MATH.PROB.CLASSICAL.COMPLEMENT
+difficulty: 0.49
+pool: practice
+role: procedure
+stem:
+  en: Tickets numbered 1 to 27 are placed in a box and mixed well. One ticket is drawn
+    at random. What is the probability that the number is not a multiple of 2?
+hints:
+- level: 1
+  en: List the numbers that fit the event before you count them.
+- level: 2
+  en: Count the tickets that match the event, then divide by the total number of tickets,
+    and write the fraction in lowest terms.
+- level: 3
+  en: 'Full method: probability = favourable outcomes ÷ total outcomes. For a not-event,
+    probability = 1 − probability of the event.'
+prediction_prompt:
+  en: Is the event likely to be rarer or commoner than its opposite?
+status: draft
+template_id: TPL.C10.PROB.TICKETS
+generator_version: factory-2
+template_hash: f812ba713b019e13cb9c077a3dbc2e504e58b9b04ad2016b64d5424631106c86
+provenance:
+  original: true
+  author: app.factory
+type: mcq
+options:
+- id: a
+  en: 14/13
+- id: b
+  en: 13/27
+- id: c
+  en: 14/27
+- id: d
+  en: '14'
+answer:
+  sympy: c
+  accept: []
+misconception_rules:
+- id: MC.PROB.ODDS_FOR_PROBABILITY
+  when_answer_equals:
+  - a
+- id: MC.PROB.COMPLEMENT_GIVEN
+  when_answer_equals:
+  - b
+- id: MC.PROB.COUNT_NOT_DIVIDED
+  when_answer_equals:
+  - d
+solution_steps:
+- en: There are 27 tickets, so there are 27 equally likely outcomes.
+- en: The tickets that match the event (not a multiple of 2) number 14. It is easier
+    to count its opposite, 13, and take that away from 27.
+- en: Probability = 14/27 = 14/27.
+- en: The correct option is c.
+tier: A
+verification:
+  schema: vrec/1
+  item_hash: 3deb6a9d35321dd656a299211e21fa9c1a4a2577995b2157c1c39e6cb9c76386
+  template_hash: f812ba713b019e13cb9c077a3dbc2e504e58b9b04ad2016b64d5424631106c86
+  certificate_hash: 30c5e13bac21f8856d97da4203059311bf0bbcf1c642a7700fed73ed59c82785
+  label: calculation-checked
+  tier: A
+  lane: maths_c10
+  chapter_ref: cbse.10.maths.ch15
+  methods_agreeing:
+  - kernel.algebra
+  - maths.prob_tickets.closed
+  - maths.prob_tickets.enumeration
+  - maths.prob_tickets.sympy
+  checks:
+  - id: schema.strict
+    v: '1'
+    status: pass
+  - id: rights.gate
+    v: '1'
+    status: pass
+  - id: syllabus.scope
+    v: '1'
+    status: pass
+  - id: wellposed.predicates
+    v: '1'
+    status: pass
+  - id: units.dimension
+    v: '1'
+    status: skip
+  - id: verify.method_1
+    v: '1'
+    status: pass
+  - id: verify.methods_2n
+    v: '1'
+    status: pass
+  - id: syllabus.allowed_methods
+    v: '1'
+    status: pass
+  - id: answer.key_consistency
+    v: '1'
+    status: pass
+  - id: mcq.distractors
+    v: '1'
+    status: pass
+  - id: leak.hints
+    v: '1'
+    status: pass
+  - id: language.lint
+    v: '1'
+    status: pass
+  - id: facts.lookup
+    v: '1'
+    status: skip
+  - id: diagram.package
+    v: '1'
+    status: skip
+  - id: originality.gate
+    v: '1'
+    status: pass
+  - id: dedupe
+    v: '1'
+    status: pass
+  - id: stamp
+    v: '1'
+    status: pass
+  generated_by:
+    tool: app.factory
+    generator_version: factory-2
+    kernel_version: '1'
+    constants_hash: c1b7f8c872cdeec17ea4188c93b26fb2093931619bc686415385297491023531
+    git_sha: dd2b86d1
+  llm_involved: false
+  stamped_at: '2026-12-26T16:58:24+00:00'
+  record_hash: 3fac4158a096aad7c9f771492201b22d70d2145ce02418c7b0ff2857f925f927

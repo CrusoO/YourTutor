@@ -1,0 +1,131 @@
+id: C10.PROB.TICKETS.23_3_multiple
+skill_ids:
+- MATH.PROB.CLASSICAL.COMPLEMENT
+difficulty: 0.49
+pool: practice
+role: procedure
+stem:
+  en: A box has 23 tickets numbered from 1 to 23. One ticket is picked without looking.
+    Find the probability that it shows a multiple of 3.
+hints:
+- level: 1
+  en: List the numbers that fit the event before you count them.
+- level: 2
+  en: Count the tickets that match the event, then divide by the total number of tickets,
+    and write the fraction in lowest terms.
+- level: 3
+  en: 'Full method: probability = favourable outcomes ÷ total outcomes. For a not-event,
+    probability = 1 − probability of the event.'
+prediction_prompt:
+  en: Is the event likely to be rarer or commoner than its opposite?
+status: draft
+template_id: TPL.C10.PROB.TICKETS
+generator_version: factory-2
+template_hash: f812ba713b019e13cb9c077a3dbc2e504e58b9b04ad2016b64d5424631106c86
+provenance:
+  original: true
+  author: app.factory
+type: mcq
+options:
+- id: a
+  en: 7/16
+- id: b
+  en: 7/23
+- id: c
+  en: 16/23
+- id: d
+  en: '7'
+answer:
+  sympy: b
+  accept: []
+misconception_rules:
+- id: MC.PROB.ODDS_FOR_PROBABILITY
+  when_answer_equals:
+  - a
+- id: MC.PROB.COMPLEMENT_GIVEN
+  when_answer_equals:
+  - c
+- id: MC.PROB.COUNT_NOT_DIVIDED
+  when_answer_equals:
+  - d
+solution_steps:
+- en: There are 23 tickets, so there are 23 equally likely outcomes.
+- en: The tickets that match the event (a multiple of 3) number 7.
+- en: Probability = 7/23 = 7/23.
+- en: The correct option is b.
+tier: A
+verification:
+  schema: vrec/1
+  item_hash: 768e1e37a9c6029a0d1950f1ae2f5fa510eaa0070b1178dc014adc0ffe190723
+  template_hash: f812ba713b019e13cb9c077a3dbc2e504e58b9b04ad2016b64d5424631106c86
+  certificate_hash: 1c345d11a61ad4dec5af6d48ccc999295864822fd436f14065d67fdc5c9889cf
+  label: calculation-checked
+  tier: A
+  lane: maths_c10
+  chapter_ref: cbse.10.maths.ch15
+  methods_agreeing:
+  - kernel.algebra
+  - maths.prob_tickets.closed
+  - maths.prob_tickets.enumeration
+  - maths.prob_tickets.sympy
+  checks:
+  - id: schema.strict
+    v: '1'
+    status: pass
+  - id: rights.gate
+    v: '1'
+    status: pass
+  - id: syllabus.scope
+    v: '1'
+    status: pass
+  - id: wellposed.predicates
+    v: '1'
+    status: pass
+  - id: units.dimension
+    v: '1'
+    status: skip
+  - id: verify.method_1
+    v: '1'
+    status: pass
+  - id: verify.methods_2n
+    v: '1'
+    status: pass
+  - id: syllabus.allowed_methods
+    v: '1'
+    status: pass
+  - id: answer.key_consistency
+    v: '1'
+    status: pass
+  - id: mcq.distractors
+    v: '1'
+    status: pass
+  - id: leak.hints
+    v: '1'
+    status: pass
+  - id: language.lint
+    v: '1'
+    status: pass
+  - id: facts.lookup
+    v: '1'
+    status: skip
+  - id: diagram.package
+    v: '1'
+    status: skip
+  - id: originality.gate
+    v: '1'
+    status: pass
+  - id: dedupe
+    v: '1'
+    status: pass
+  - id: stamp
+    v: '1'
+    status: pass
+  generated_by:
+    tool: app.factory
+    generator_version: factory-2
+    kernel_version: '1'
+    constants_hash: c1b7f8c872cdeec17ea4188c93b26fb2093931619bc686415385297491023531
+    git_sha: dd2b86d1
+  llm_involved: false
+  stamped_at: '2026-12-26T16:58:24+00:00'
+  record_hash: d75d36f40af57dcc1fd0819d4bc179079768052dc412bfa65b88f3ca1a32197b
