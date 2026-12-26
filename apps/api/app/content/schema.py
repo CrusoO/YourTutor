@@ -55,7 +55,12 @@ class VerificationRecord(BaseModel):
     item_hash: str
     template_hash: str | None = None
     certificate_hash: str
-    label: Literal["calculation-checked", "fact-checked-against-sources", "diagram-spec-checked"]
+    label: Literal[
+        "calculation-checked",
+        "fact-checked-against-sources",
+        "diagram-spec-checked",
+        "machine-checked-facts",
+    ]
     tier: Literal["A", "B"]
     lane: str | None = None
     chapter_ref: str | None = None

@@ -23,6 +23,7 @@ FACTORY_LABEL_TEXT = {
     "calculation-checked": "Answer checked by calculation: two independent methods agree.",
     "fact-checked-against-sources": "Facts checked against two independent sources.",
     "diagram-spec-checked": "Diagram labels checked against the figure specification.",
+    "machine-checked-facts": "Facts checked by code against our own fact records.",
 }
 FOOTER_DISCLAIMER = (
     "Brownie is independent and is not affiliated with, endorsed by or approved by any exam board "

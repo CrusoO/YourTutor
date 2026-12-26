@@ -20,9 +20,17 @@ VREC_SCHEMA = "vrec/1"
 CALCULATION_CHECKED = "calculation-checked"
 FACT_CHECKED = "fact-checked-against-sources"
 DIAGRAM_CHECKED = "diagram-spec-checked"
-HONEST_LABELS = (CALCULATION_CHECKED, FACT_CHECKED, DIAGRAM_CHECKED)
+# Facts a machine checked against our own fact layer or the closed calculator, with no person in the
+# loop. Tier A: served under SERVE_TIER_A_UNREVIEWED. Tier B still needs a person (ADR 0006).
+MACHINE_CHECKED = "machine-checked-facts"
+HONEST_LABELS = (CALCULATION_CHECKED, FACT_CHECKED, DIAGRAM_CHECKED, MACHINE_CHECKED)
 FORBIDDEN_LABELS = ("human-reviewed", "teacher-approved")  # only people can grant these
-LABEL_TIER = {CALCULATION_CHECKED: "A", DIAGRAM_CHECKED: "A", FACT_CHECKED: "B"}
+LABEL_TIER = {
+    CALCULATION_CHECKED: "A",
+    DIAGRAM_CHECKED: "A",
+    MACHINE_CHECKED: "A",
+    FACT_CHECKED: "B",
+}
 
 
 # Fields the schema defaults. A record with a default left out and the same record with it spelled
