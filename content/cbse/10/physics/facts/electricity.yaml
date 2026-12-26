@@ -1,0 +1,125 @@
+# Brownie's own fact layer for Class 10 physics, chapter "electricity".
+# One claim per entry, in our own words, never copied from a book. `status: draft` until the offline
+# book check has run and every flag is settled. Check with:
+#   python -m app.bookcheck claims --class 10 --subject physics
+chapter: electricity
+book_file: 11_jesc111.pdf  # a pointer only; the text stays outside the repo
+status: draft
+facts:
+  - id: phy10-elec-01
+    topic: current_and_potential_difference
+    claim: "Electric current is the rate at which electric charge flows past a point in a circuit."
+  - id: phy10-elec-02
+    topic: current_and_potential_difference
+    claim: "Current equals charge divided by time, and its unit is the ampere, which is one coulomb per second."
+  - id: phy10-elec-03
+    topic: current_and_potential_difference
+    claim: "One coulomb of charge is the charge of nearly 6 × 10^18 electrons."
+  - id: phy10-elec-04
+    topic: current_and_potential_difference
+    claim: "By convention the direction of current is taken as the direction a positive charge would move, from the positive terminal to the negative terminal, which is opposite to the electrons' motion."
+  - id: phy10-elec-05
+    topic: current_and_potential_difference
+    claim: "An ammeter measures current and is connected in series with the part of the circuit being measured."
+  - id: phy10-elec-06
+    topic: current_and_potential_difference
+    claim: "Potential difference between two points is the work done to move one coulomb of charge from one point to the other."
+  - id: phy10-elec-07
+    topic: current_and_potential_difference
+    claim: "The unit of potential difference is the volt, which is one joule per coulomb."
+  - id: phy10-elec-08
+    topic: current_and_potential_difference
+    claim: "A voltmeter measures potential difference and is connected in parallel across the part being measured."
+  - id: phy10-elec-09
+    topic: current_and_potential_difference
+    claim: "A cell or battery keeps a potential difference across a conductor so that charge keeps moving."
+  - id: phy10-elec-10
+    topic: ohms_law
+    claim: "Ohm's law says that, at a constant temperature, the current through a conductor is directly proportional to the potential difference across it."
+  - id: phy10-elec-11
+    topic: ohms_law
+    claim: "In symbols, V equals I times R, where R is a constant for the conductor called its resistance."
+  - id: phy10-elec-12
+    topic: ohms_law
+    claim: "A graph of potential difference against current for an ohmic conductor is a straight line through the origin."
+  - id: phy10-elec-13
+    topic: ohms_law
+    claim: "Resistance is the property of a conductor that opposes the flow of current through it, and it is measured in ohms."
+  - id: phy10-elec-14
+    topic: ohms_law
+    claim: "One ohm is the resistance of a conductor that carries one ampere when one volt is applied across it."
+  - id: phy10-elec-15
+    topic: ohms_law
+    claim: "A rheostat is a variable resistor used to change the current in a circuit without changing the cell."
+  - id: phy10-elec-16
+    topic: factors_affecting_resistance
+    claim: "At a fixed temperature the resistance of a wire is directly proportional to its length."
+  - id: phy10-elec-17
+    topic: factors_affecting_resistance
+    claim: "At a fixed temperature the resistance of a wire is inversely proportional to its area of cross-section."
+  - id: phy10-elec-18
+    topic: factors_affecting_resistance
+    claim: "Resistance depends on the material through a property called resistivity, so R equals resistivity times length divided by area."
+  - id: phy10-elec-19
+    topic: factors_affecting_resistance
+    claim: "The SI unit of resistivity is the ohm metre."
+  - id: phy10-elec-20
+    topic: factors_affecting_resistance
+    claim: "Metals and alloys have low resistivity and are good conductors, and insulators such as rubber and glass have very high resistivity."
+  - id: phy10-elec-21
+    topic: factors_affecting_resistance
+    claim: "Alloys have higher resistivity than the pure metals they are made from and do not oxidise easily when hot, so heating elements are made of alloys."
+  - id: phy10-elec-22
+    topic: factors_affecting_resistance
+    claim: "The resistance of a metal conductor increases when its temperature rises."
+  - id: phy10-elec-23
+    topic: series_and_parallel
+    claim: "When resistors are joined in series the same current flows through each of them."
+  - id: phy10-elec-24
+    topic: series_and_parallel
+    claim: "The total resistance of resistors in series is the sum of their individual resistances."
+  - id: phy10-elec-25
+    topic: series_and_parallel
+    claim: "In a series circuit the potential differences across the resistors add up to the potential difference of the supply."
+  - id: phy10-elec-26
+    topic: series_and_parallel
+    claim: "When resistors are joined in parallel, each one has the same potential difference across it."
+  - id: phy10-elec-27
+    topic: series_and_parallel
+    claim: "In a parallel circuit the total current is the sum of the currents through the branches."
+  - id: phy10-elec-28
+    topic: series_and_parallel
+    claim: "With resistors in parallel, you add the reciprocals of the separate resistances to get the reciprocal of the combined resistance."
+  - id: phy10-elec-29
+    topic: series_and_parallel
+    claim: "The total resistance of a parallel combination is smaller than the smallest single resistance in it."
+  - id: phy10-elec-30
+    topic: series_and_parallel
+    claim: "Household appliances are connected in parallel so that each gets the full supply voltage and can be switched on and off on its own."
+  - id: phy10-elec-31
+    topic: heating_effect_current
+    claim: "When current flows through a resistor, electrical energy is changed into heat, which is called the heating effect of current."
+  - id: phy10-elec-32
+    topic: heating_effect_current
+    claim: "Joule's law of heating says that the heat produced equals the square of the current times the resistance times the time, H equals I squared R t."
+  - id: phy10-elec-33
+    topic: heating_effect_current
+    claim: "A fuse protects a circuit by melting and breaking it when the current becomes too large."
+  - id: phy10-elec-34
+    topic: heating_effect_current
+    claim: "The filament of an electric bulb is made of tungsten because it has a very high melting point."
+  - id: phy10-elec-35
+    topic: electrical_power_energy
+    claim: "Electric power is the rate at which electrical energy is used, and it equals voltage times current."
+  - id: phy10-elec-36
+    topic: electrical_power_energy
+    claim: "Power can also be written as I squared R or as V squared divided by R."
+  - id: phy10-elec-37
+    topic: electrical_power_energy
+    claim: "The SI unit of power is the watt, which is one joule per second."
+  - id: phy10-elec-38
+    topic: electrical_power_energy
+    claim: "The commercial unit of electrical energy is the kilowatt-hour, which equals 3.6 million joules."
+  - id: phy10-elec-39
+    topic: electrical_power_energy
+    claim: "Electrical energy used equals power times time, so a 1000 watt appliance running for one hour uses one kilowatt-hour."

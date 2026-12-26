@@ -1,0 +1,116 @@
+# Brownie's own fact layer for Class 10 physics, chapter "magnetic_effects_of_electric_current".
+# One claim per entry, in our own words, never copied from a book. `status: draft` until the offline
+# book check has run and every flag is settled. Check with:
+#   python -m app.bookcheck claims --class 10 --subject physics
+chapter: magnetic_effects_of_electric_current
+book_file: 12_jesc112.pdf  # a pointer only; the text stays outside the repo
+status: draft
+facts:
+  - id: phy10-mag-01
+    topic: magnetic_field_lines
+    claim: "A magnet is surrounded by a magnetic field, the region in which its force can be felt."
+  - id: phy10-mag-02
+    topic: magnetic_field_lines
+    claim: "Outside a bar magnet the field lines run from the north pole to the south pole, and inside the magnet they run from south to north."
+  - id: phy10-mag-03
+    topic: magnetic_field_lines
+    claim: "Magnetic field lines are closed curves, and they never cross each other."
+  - id: phy10-mag-04
+    topic: magnetic_field_lines
+    claim: "Where the field lines are closer together the magnetic field is stronger."
+  - id: phy10-mag-05
+    topic: magnetic_field_lines
+    claim: "A compass needle is a tiny magnet that lines up with the magnetic field at its position."
+  - id: phy10-mag-06
+    topic: magnetic_field_lines
+    claim: "Hans Christian Oersted discovered that a current-carrying wire deflects a nearby compass needle, which showed that electricity produces magnetism."
+  - id: phy10-mag-07
+    topic: magnetic_field_lines
+    claim: "The magnetic field lines around a long straight wire carrying current are concentric circles centred on the wire."
+  - id: phy10-mag-08
+    topic: magnetic_field_lines
+    claim: "The direction of the field around a straight current-carrying wire is given by the right-hand thumb rule: with the thumb along the current, the curled fingers show the field direction."
+  - id: phy10-mag-09
+    topic: magnetic_field_lines
+    claim: "The field near a wire gets stronger when the current increases and weaker as the distance from the wire increases."
+  - id: phy10-mag-10
+    topic: magnetic_field_lines
+    claim: "Wind a long insulated wire into many closely packed circular loops along a cylinder and you have a solenoid."
+  - id: phy10-mag-11
+    topic: magnetic_field_lines
+    claim: "The magnetic field pattern of a current-carrying solenoid is like that of a bar magnet, with a north and a south end."
+  - id: phy10-mag-12
+    topic: magnetic_field_lines
+    claim: "Inside a solenoid the field is strong and uniform, with parallel straight lines."
+  - id: phy10-mag-13
+    topic: magnetic_field_lines
+    claim: "A soft iron core placed inside a solenoid makes it a stronger magnet, called an electromagnet."
+  - id: phy10-mag-14
+    topic: force_on_current_carrying_conductor
+    claim: "A conductor carrying current in a magnetic field feels a force."
+  - id: phy10-mag-15
+    topic: force_on_current_carrying_conductor
+    claim: "The force is greatest when the current is at right angles to the magnetic field."
+  - id: phy10-mag-16
+    topic: force_on_current_carrying_conductor
+    claim: "Reversing the direction of the current reverses the direction of the force."
+  - id: phy10-mag-17
+    topic: force_on_current_carrying_conductor
+    claim: "Fleming's left-hand rule: with the thumb, forefinger and middle finger of the left hand at right angles, the forefinger shows the field, the middle finger the current and the thumb the force."
+  - id: phy10-mag-18
+    topic: force_on_current_carrying_conductor
+    claim: "The direction of the force on a conductor is at right angles to both the direction of the current and the direction of the field."
+  - id: phy10-mag-19
+    topic: electric_motor
+    claim: "An electric motor changes electrical energy into mechanical energy."
+  - id: phy10-mag-20
+    topic: electric_motor
+    claim: "A motor works because a coil carrying current in a magnetic field feels forces on its two sides that turn it."
+  - id: phy10-mag-22
+    topic: electric_motor
+    claim: "The speed and strength of a motor can be increased by using a stronger magnet, more turns of wire or a larger current."
+  - id: phy10-mag-23
+    topic: electromagnetic_induction
+    claim: "Electromagnetic induction is the production of an electric current in a circuit by a changing magnetic field."
+  - id: phy10-mag-24
+    topic: electromagnetic_induction
+    claim: "Michael Faraday discovered that moving a magnet in and out of a coil induces a current in the coil."
+  - id: phy10-mag-25
+    topic: electromagnetic_induction
+    claim: "The induced current is larger when the magnet moves faster, when the coil has more turns or when the magnet is stronger."
+  - id: phy10-mag-26
+    topic: electromagnetic_induction
+    claim: "No current is induced if the magnet and the coil are not moving relative to each other."
+  - id: phy10-mag-27
+    topic: electromagnetic_induction
+    claim: "Fleming's right-hand rule gives the direction of induced current: forefinger for the field, thumb for the motion, middle finger for the current."
+  - id: phy10-mag-28
+    topic: electromagnetic_induction
+    claim: "An electric generator changes mechanical energy into electrical energy by rotating a coil in a magnetic field."
+  - id: phy10-mag-29
+    topic: electromagnetic_induction
+    claim: "A generator with slip rings gives alternating current, which reverses its direction at regular intervals."
+  - id: phy10-mag-30
+    topic: electromagnetic_induction
+    claim: "The AC supply in India has a frequency of 50 hertz, which means the current reverses direction twice in every cycle."
+  - id: phy10-mag-31
+    topic: electromagnetic_induction
+    claim: "A direct current always flows in the same direction, as from a cell or battery."
+  - id: phy10-mag-32
+    topic: domestic_electric_circuits
+    claim: "Homes in India receive AC electric power at 220 V and a frequency of 50 Hz."
+  - id: phy10-mag-33
+    topic: domestic_electric_circuits
+    claim: "The live wire carries the supply potential, the neutral wire is at about zero potential, and the earth wire is a safety connection to the ground."
+  - id: phy10-mag-34
+    topic: domestic_electric_circuits
+    claim: "The earth wire connects the metal body of an appliance to the ground so that leaking current flows away and does not shock the user."
+  - id: phy10-mag-35
+    topic: domestic_electric_circuits
+    claim: "A short circuit happens when the live and neutral wires touch, which makes the current very large."
+  - id: phy10-mag-36
+    topic: domestic_electric_circuits
+    claim: "Overloading happens when too many appliances draw current from one socket and the wires carry more than they safely can."
+  - id: phy10-mag-37
+    topic: domestic_electric_circuits
+    claim: "Fuses and circuit breakers protect household circuits by cutting off the current when it is too high."
