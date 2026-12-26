@@ -1,0 +1,47 @@
+# Brownie's own fact layer for Class 11 biology, chapter "cell_cycle_and_cell_division".
+# One claim per entry, in our own words, never copied from a book. `status: draft` until the offline
+# book check has run and every flag is settled. Check with:
+#   python -m app.bookcheck claims --class 11 --subject biology
+chapter: cell_cycle_and_cell_division
+book_file: 10_kebo110.pdf  # a pointer only; the text stays outside the repo
+status: draft
+facts:
+  - id: bio11-div-01
+    topic: cycle
+    claim: "The cell cycle has interphase and the M phase, and interphase has the G1, S and G2 phases."
+  - id: bio11-div-02
+    topic: cycle
+    claim: "DNA is replicated during the S phase of interphase."
+  - id: bio11-div-03
+    topic: cycle
+    claim: "Cells that do not divide further leave the cycle and enter the G0 stage."
+  - id: bio11-div-04
+    topic: mitosis
+    claim: "Mitosis divides one cell into two identical daughter cells with the same number of chromosomes."
+  - id: bio11-div-05
+    topic: mitosis
+    claim: "The stages of mitosis are prophase, metaphase, anaphase and telophase."
+  - id: bio11-div-06
+    topic: mitosis
+    claim: "Chromosomes line up at the equator of the cell in metaphase."
+  - id: bio11-div-07
+    topic: mitosis
+    claim: "In anaphase the sister chromatids separate and move to opposite poles."
+  - id: bio11-div-08
+    topic: mitosis
+    claim: "Cytokinesis is the division of the cytoplasm that follows mitosis."
+  - id: bio11-div-09
+    topic: meiosis
+    claim: "Meiosis produces four haploid cells from one diploid cell, and it takes place in two divisions."
+  - id: bio11-div-10
+    topic: meiosis
+    claim: "Meiosis happens in cells that form gametes or spores."
+  - id: bio11-div-11
+    topic: meiosis
+    claim: "In prophase I of meiosis, homologous chromosomes pair up and exchange parts in crossing over."
+  - id: bio11-div-12
+    topic: meiosis
+    claim: "Crossing over increases genetic variation."
+  - id: bio11-div-13
+    topic: meiosis
+    claim: "In meiosis I the homologous chromosomes separate, and in meiosis II the sister chromatids separate."
