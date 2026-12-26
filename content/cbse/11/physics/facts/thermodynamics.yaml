@@ -1,0 +1,65 @@
+# Brownie's own fact layer for Class 11 physics, chapter "thermodynamics".
+# One claim per entry, in our own words, never copied from a book. `status: draft` until the offline
+# book check has run and every flag is settled. Check with:
+#   python -m app.bookcheck claims --class 11 --subject physics
+chapter: thermodynamics
+book_file: 04_keph204.pdf  # a pointer only; the text stays outside the repo
+status: draft
+facts:
+  - id: phy11-thermo-01
+    topic: zeroth_law
+    claim: "The zeroth law says that two systems each in thermal equilibrium with a third are in thermal equilibrium with each other."
+  - id: phy11-thermo-02
+    topic: zeroth_law
+    claim: "The zeroth law is the basis of the idea of temperature."
+  - id: phy11-thermo-03
+    topic: first_law
+    claim: "The first law of thermodynamics says the heat given to a system equals the change in its internal energy plus the work done by it."
+  - id: phy11-thermo-04
+    topic: first_law
+    claim: "Internal energy is the total kinetic and potential energy of the molecules of a system, and it is a state function."
+  - id: phy11-thermo-05
+    topic: first_law
+    claim: "Heat and work are not state functions, because they depend on the path taken."
+  - id: phy11-thermo-06
+    topic: processes
+    claim: "In an isothermal process the temperature stays constant, and for an ideal gas the internal energy does not change."
+  - id: phy11-thermo-07
+    topic: processes
+    claim: "In an adiabatic process no heat enters or leaves the system."
+  - id: phy11-thermo-08
+    topic: processes
+    claim: "In an isochoric process the volume is constant, so no work is done."
+  - id: phy11-thermo-09
+    topic: processes
+    claim: "In an isobaric process the pressure is constant, and the work done is P times the change in volume."
+  - id: phy11-thermo-10
+    topic: processes
+    claim: "For an adiabatic process in an ideal gas, P V to the power gamma is constant."
+  - id: phy11-thermo-11
+    topic: specific_heats
+    claim: "For an ideal gas, Cp minus Cv equals R."
+  - id: phy11-thermo-12
+    topic: specific_heats
+    claim: "The ratio gamma is Cp divided by Cv and it is greater than 1."
+  - id: phy11-thermo-13
+    topic: second_law
+    claim: "The Kelvin-Planck statement says it is impossible to build an engine that takes heat from one reservoir and converts all of it into work."
+  - id: phy11-thermo-14
+    topic: second_law
+    claim: "The Clausius statement says heat cannot by itself flow from a colder body to a hotter body."
+  - id: phy11-thermo-15
+    topic: second_law
+    claim: "A heat engine takes heat from a hot reservoir, does some work and rejects the rest to a cold reservoir."
+  - id: phy11-thermo-16
+    topic: second_law
+    claim: "The efficiency of a heat engine is the work done divided by the heat absorbed."
+  - id: phy11-thermo-17
+    topic: carnot
+    claim: "The Carnot engine, working between two temperatures, is the most efficient engine possible between those temperatures."
+  - id: phy11-thermo-18
+    topic: carnot
+    claim: "The efficiency of a Carnot engine is one minus the ratio of the cold temperature to the hot temperature, in kelvin."
+  - id: phy11-thermo-19
+    topic: reversibility
+    claim: "A reversible process can be retraced exactly in the opposite direction with no change to the surroundings, and real processes are irreversible."

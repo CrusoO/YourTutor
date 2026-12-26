@@ -1,0 +1,71 @@
+# Brownie's own fact layer for Class 11 physics, chapter "systems_of_particles_and_rotational_motion".
+# One claim per entry, in our own words, never copied from a book. `status: draft` until the offline
+# book check has run and every flag is settled. Check with:
+#   python -m app.bookcheck claims --class 11 --subject physics
+chapter: systems_of_particles_and_rotational_motion
+book_file: 06_keph106.pdf  # a pointer only; the text stays outside the repo
+status: draft
+facts:
+  - id: phy11-rot-01
+    topic: centre_of_mass
+    claim: "The centre of mass of a system is the point where the entire mass can be thought of as concentrated for the purpose of translational motion."
+  - id: phy11-rot-02
+    topic: centre_of_mass
+    claim: "For two particles, the centre of mass lies on the line joining them and closer to the heavier one."
+  - id: phy11-rot-03
+    topic: centre_of_mass
+    claim: "The centre of mass of a uniform rod is at its midpoint."
+  - id: phy11-rot-04
+    topic: centre_of_mass
+    claim: "The centre of mass of a system moves as if all external forces acted on a single particle of the total mass placed there."
+  - id: phy11-rot-05
+    topic: torque
+    claim: "The torque of a force about a point is the position vector crossed with the force, and its magnitude is r F sin theta."
+  - id: phy11-rot-06
+    topic: torque
+    claim: "A torque produces rotational motion, as a force produces linear motion."
+  - id: phy11-rot-07
+    topic: torque
+    claim: "A body is in rotational equilibrium when the net torque on it is zero."
+  - id: phy11-rot-08
+    topic: torque
+    claim: "A body is in mechanical equilibrium when both the net force and the net torque on it are zero."
+  - id: phy11-rot-09
+    topic: angular_momentum
+    claim: "The angular momentum of a particle about a point is r crossed with p."
+  - id: phy11-rot-10
+    topic: angular_momentum
+    claim: "The rate of change of angular momentum equals the net torque."
+  - id: phy11-rot-11
+    topic: angular_momentum
+    claim: "When the net external torque is zero, angular momentum is conserved."
+  - id: phy11-rot-12
+    topic: angular_momentum
+    claim: "A skater spins faster on pulling in her arms because her moment of inertia decreases and angular momentum stays constant."
+  - id: phy11-rot-13
+    topic: moment_of_inertia
+    claim: "The moment of inertia of a body about an axis is the sum of m r squared over all its particles."
+  - id: phy11-rot-14
+    topic: moment_of_inertia
+    claim: "Moment of inertia plays the role in rotation that mass plays in linear motion."
+  - id: phy11-rot-15
+    topic: moment_of_inertia
+    claim: "The kinetic energy of a rotating body is one half I omega squared."
+  - id: phy11-rot-16
+    topic: moment_of_inertia
+    claim: "The theorem of parallel axes says the moment of inertia about any axis equals that about a parallel axis through the centre of mass plus M d squared."
+  - id: phy11-rot-17
+    topic: moment_of_inertia
+    claim: "The theorem of perpendicular axes applies to a flat plate and says Iz equals Ix plus Iy."
+  - id: phy11-rot-18
+    topic: moment_of_inertia
+    claim: "The moment of inertia of a ring of mass M and radius R about its central axis is M R squared."
+  - id: phy11-rot-19
+    topic: moment_of_inertia
+    claim: "The moment of inertia of a solid disc of mass M and radius R about its central axis is one half M R squared."
+  - id: phy11-rot-20
+    topic: rolling
+    claim: "In rolling without slipping, the speed of the centre of mass equals the radius times the angular velocity."
+  - id: phy11-rot-21
+    topic: rolling
+    claim: "The total kinetic energy of a rolling body is the sum of its translational and rotational kinetic energies."

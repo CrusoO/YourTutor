@@ -1,0 +1,59 @@
+# Brownie's own fact layer for Class 11 physics, chapter "motion_in_a_straight_line".
+# One claim per entry, in our own words, never copied from a book. `status: draft` until the offline
+# book check has run and every flag is settled. Check with:
+#   python -m app.bookcheck claims --class 11 --subject physics
+chapter: motion_in_a_straight_line
+book_file: 02_keph102.pdf  # a pointer only; the text stays outside the repo
+status: draft
+facts:
+  - id: phy11-line-01
+    topic: kinematics
+    claim: "Kinematics describes motion without asking what causes it."
+  - id: phy11-line-02
+    topic: kinematics
+    claim: "Position of an object along a line is described by choosing an origin and a positive direction."
+  - id: phy11-line-03
+    topic: kinematics
+    claim: "Path length is the total distance travelled, and displacement is the change in position with its sign."
+  - id: phy11-line-04
+    topic: kinematics
+    claim: "Average velocity is displacement divided by the time interval, and average speed is path length divided by time."
+  - id: phy11-line-05
+    topic: kinematics
+    claim: "The magnitude of average velocity can be less than the average speed, but it is never greater."
+  - id: phy11-line-06
+    topic: kinematics
+    claim: "Instantaneous velocity is the velocity at a particular instant and equals the slope of the position-time graph at that point."
+  - id: phy11-line-07
+    topic: kinematics
+    claim: "Acceleration measures how quickly velocity changes, and it is read from the gradient of a velocity-time graph at an instant."
+  - id: phy11-line-08
+    topic: kinematics
+    claim: "If velocity and acceleration have the same sign the object speeds up, and if they have opposite signs it slows down."
+  - id: phy11-line-09
+    topic: kinematic_equations
+    claim: "For constant acceleration, v equals v0 plus a t."
+  - id: phy11-line-10
+    topic: kinematic_equations
+    claim: "For constant acceleration, x equals x0 plus v0 t plus one half a t squared."
+  - id: phy11-line-11
+    topic: kinematic_equations
+    claim: "For constant acceleration, v squared equals v0 squared plus 2 a times the displacement."
+  - id: phy11-line-12
+    topic: kinematic_equations
+    claim: "For constant acceleration, the displacement equals the average velocity times time, where the average velocity is (v + v0) over 2."
+  - id: phy11-line-13
+    topic: kinematic_equations
+    claim: "The area under a velocity-time graph equals the displacement."
+  - id: phy11-line-14
+    topic: free_fall
+    claim: "In free fall, objects close to the Earth fall with a constant acceleration g of about 9.8 metres per second squared, if air resistance is ignored."
+  - id: phy11-line-15
+    topic: free_fall
+    claim: "An object thrown straight up has zero velocity at the top and returns to its starting point with the same speed it left with."
+  - id: phy11-line-16
+    topic: relative_velocity
+    claim: "The velocity of A relative to B is the velocity of A minus the velocity of B."
+  - id: phy11-line-17
+    topic: relative_velocity
+    claim: "For two objects moving in the same direction, the relative speed is the difference of their speeds."

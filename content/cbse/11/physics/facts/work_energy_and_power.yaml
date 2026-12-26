@@ -1,0 +1,71 @@
+# Brownie's own fact layer for Class 11 physics, chapter "work_energy_and_power".
+# One claim per entry, in our own words, never copied from a book. `status: draft` until the offline
+# book check has run and every flag is settled. Check with:
+#   python -m app.bookcheck claims --class 11 --subject physics
+chapter: work_energy_and_power
+book_file: 05_keph105.pdf  # a pointer only; the text stays outside the repo
+status: draft
+facts:
+  - id: phy11-work-01
+    topic: work
+    claim: "Work done by a constant force is the product of the force, the displacement and the cosine of the angle between them."
+  - id: phy11-work-02
+    topic: work
+    claim: "Work is a scalar, and it can be positive, negative or zero."
+  - id: phy11-work-03
+    topic: work
+    claim: "The work done by a force perpendicular to the displacement is zero."
+  - id: phy11-work-04
+    topic: work
+    claim: "The area under a force-displacement graph gives the work done by a variable force."
+  - id: phy11-work-05
+    topic: kinetic_energy
+    claim: "The kinetic energy of a body is one half m v squared."
+  - id: phy11-work-06
+    topic: kinetic_energy
+    claim: "The work-energy theorem says the net work done on a body equals the change in its kinetic energy."
+  - id: phy11-work-07
+    topic: potential_energy
+    claim: "Potential energy is stored energy that depends on the position or configuration of a body."
+  - id: phy11-work-08
+    topic: potential_energy
+    claim: "The gravitational potential energy of a mass m at height h is m g h."
+  - id: phy11-work-09
+    topic: potential_energy
+    claim: "The potential energy stored in a spring stretched by x is one half k x squared."
+  - id: phy11-work-10
+    topic: conservative_forces
+    claim: "A force is conservative if the work it does between two points does not depend on the path taken."
+  - id: phy11-work-11
+    topic: conservative_forces
+    claim: "Gravity and the spring force are conservative, and friction is not."
+  - id: phy11-work-12
+    topic: conservative_forces
+    claim: "For a conservative force, the work done over a closed path is zero."
+  - id: phy11-work-13
+    topic: conservation
+    claim: "The sum of kinetic and potential energy of a body stays constant when only conservative forces act on it."
+  - id: phy11-work-14
+    topic: conservation
+    claim: "The total energy of an isolated system is conserved, though it can change its form."
+  - id: phy11-work-15
+    topic: power
+    claim: "Power is the rate at which work is done, and its SI unit is the watt."
+  - id: phy11-work-16
+    topic: power
+    claim: "The power delivered by a force equals the force dotted with the velocity."
+  - id: phy11-work-17
+    topic: collisions
+    claim: "In every collision the total momentum is conserved."
+  - id: phy11-work-18
+    topic: collisions
+    claim: "In an elastic collision the kinetic energy is also conserved."
+  - id: phy11-work-19
+    topic: collisions
+    claim: "In an inelastic collision some kinetic energy is changed into other forms, and the colliding bodies may stick together."
+  - id: phy11-work-20
+    topic: collisions
+    claim: "In a perfectly inelastic collision the colliding bodies move together after the impact."
+  - id: phy11-work-21
+    topic: collisions
+    claim: "When two bodies of equal mass collide elastically head on, they exchange their velocities."

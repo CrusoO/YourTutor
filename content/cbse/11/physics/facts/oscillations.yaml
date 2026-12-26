@@ -1,0 +1,62 @@
+# Brownie's own fact layer for Class 11 physics, chapter "oscillations".
+# One claim per entry, in our own words, never copied from a book. `status: draft` until the offline
+# book check has run and every flag is settled. Check with:
+#   python -m app.bookcheck claims --class 11 --subject physics
+chapter: oscillations
+book_file: 06_keph206.pdf  # a pointer only; the text stays outside the repo
+status: draft
+facts:
+  - id: phy11-osc-01
+    topic: periodic_motion
+    claim: "A periodic motion repeats itself after a fixed interval of time called the period."
+  - id: phy11-osc-02
+    topic: periodic_motion
+    claim: "The frequency of a periodic motion is the number of oscillations per second and equals one divided by the period."
+  - id: phy11-osc-03
+    topic: periodic_motion
+    claim: "The unit of frequency is the hertz."
+  - id: phy11-osc-04
+    topic: shm
+    claim: "In simple harmonic motion the restoring force is proportional to the displacement and directed towards the mean position."
+  - id: phy11-osc-05
+    topic: shm
+    claim: "Simple harmonic motion can be written as x equal to A cos of (omega t plus phi)."
+  - id: phy11-osc-06
+    topic: shm
+    claim: "In SHM, the amplitude A is the maximum displacement, omega is the angular frequency and phi is the phase constant."
+  - id: phy11-osc-07
+    topic: shm
+    claim: "The angular frequency is omega equal to 2 pi divided by the period."
+  - id: phy11-osc-08
+    topic: shm
+    claim: "The velocity in SHM is greatest at the mean position and zero at the extremes."
+  - id: phy11-osc-09
+    topic: shm
+    claim: "The acceleration in SHM is greatest at the extremes and zero at the mean position."
+  - id: phy11-osc-10
+    topic: shm
+    claim: "Uniform circular motion projected onto a diameter is simple harmonic."
+  - id: phy11-osc-11
+    topic: energy
+    claim: "In SHM the total energy is constant and equals one half k A squared."
+  - id: phy11-osc-12
+    topic: energy
+    claim: "The kinetic energy is greatest at the mean position and the potential energy is greatest at the extremes."
+  - id: phy11-osc-13
+    topic: spring
+    claim: "A block of mass m on a spring with force constant k oscillates with time period 2 pi root (m over k)."
+  - id: phy11-osc-14
+    topic: pendulum
+    claim: "The period of a simple pendulum of length L is 2 pi times the square root of L divided by g, for small angles."
+  - id: phy11-osc-15
+    topic: pendulum
+    claim: "The period of a simple pendulum does not depend on the mass of the bob."
+  - id: phy11-osc-16
+    topic: damped
+    claim: "In damped oscillations the amplitude falls with time because of resistive forces."
+  - id: phy11-osc-17
+    topic: forced
+    claim: "Forced oscillations occur when an external periodic force drives a system."
+  - id: phy11-osc-18
+    topic: forced
+    claim: "Resonance occurs when the driving frequency matches the natural frequency of the system, and the amplitude becomes large."

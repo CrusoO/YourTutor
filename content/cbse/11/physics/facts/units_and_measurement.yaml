@@ -1,0 +1,68 @@
+# Brownie's own fact layer for Class 11 physics, chapter "units_and_measurement".
+# One claim per entry, in our own words, never copied from a book. `status: draft` until the offline
+# book check has run and every flag is settled. Check with:
+#   python -m app.bookcheck claims --class 11 --subject physics
+chapter: units_and_measurement
+book_file: 01_keph101.pdf  # a pointer only; the text stays outside the repo
+status: draft
+facts:
+  - id: phy11-units-01
+    topic: si_units
+    claim: "Measuring a quantity means comparing it with a standard called a unit."
+  - id: phy11-units-02
+    topic: si_units
+    claim: "The SI system has seven base quantities: length, mass, time, electric current, temperature, amount of substance and luminous intensity."
+  - id: phy11-units-03
+    topic: si_units
+    claim: "Seven base units underlie the SI system: kilogram for mass, metre for length, second for time, ampere for current, kelvin for temperature, mole for amount and candela for luminous intensity."
+  - id: phy11-units-04
+    topic: si_units
+    claim: "Derived units are built from the base units, such as the newton, which is kilogram metre per second squared."
+  - id: phy11-units-05
+    topic: si_units
+    claim: "Plane angle is measured in radians and solid angle in steradians."
+  - id: phy11-units-06
+    topic: accuracy
+    claim: "Accuracy tells how close a measured value is to the true value, while precision tells how close repeated measurements are to each other."
+  - id: phy11-units-07
+    topic: accuracy
+    claim: "Systematic errors always push the readings the same way, whereas random errors scatter them irregularly about the true value."
+  - id: phy11-units-08
+    topic: accuracy
+    claim: "Absolute error is the magnitude of the difference between the measured value and the true value."
+  - id: phy11-units-09
+    topic: accuracy
+    claim: "Relative error is the absolute error divided by the true value."
+  - id: phy11-units-10
+    topic: accuracy
+    claim: "The percentage error is the relative error multiplied by 100."
+  - id: phy11-units-11
+    topic: significant_figures
+    claim: "Significant figures are the digits in a measured value that are known reliably plus one uncertain digit."
+  - id: phy11-units-12
+    topic: significant_figures
+    claim: "Zeros between non-zero digits are significant, and zeros at the start of a decimal number are not."
+  - id: phy11-units-13
+    topic: significant_figures
+    claim: "In a product or quotient, the result has as many significant figures as the measurement with the fewest."
+  - id: phy11-units-14
+    topic: significant_figures
+    claim: "In a sum or difference, the result has as many decimal places as the measurement with the fewest."
+  - id: phy11-units-15
+    topic: dimensions
+    claim: "The dimensions of a physical quantity show how it depends on the base quantities, such as mass M, length L and time T."
+  - id: phy11-units-16
+    topic: dimensions
+    claim: "The dimensional formula of velocity is L T to the power minus 1, and of force is M L T to the power minus 2."
+  - id: phy11-units-17
+    topic: dimensions
+    claim: "Only quantities with the same dimensions can be added or subtracted."
+  - id: phy11-units-18
+    topic: dimensions
+    claim: "Both sides of a correct physical equation must have the same dimensions, and this is the principle of homogeneity."
+  - id: phy11-units-19
+    topic: dimensions
+    claim: "Dimensional analysis can check an equation and derive relations, but it cannot find numerical constants."
+  - id: phy11-units-20
+    topic: dimensions
+    claim: "Dimensional analysis cannot be used for quantities that depend on a sum of terms, or for trigonometric and exponential functions of dimensional arguments."

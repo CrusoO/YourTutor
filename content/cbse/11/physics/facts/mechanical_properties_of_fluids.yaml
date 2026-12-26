@@ -1,0 +1,68 @@
+# Brownie's own fact layer for Class 11 physics, chapter "mechanical_properties_of_fluids".
+# One claim per entry, in our own words, never copied from a book. `status: draft` until the offline
+# book check has run and every flag is settled. Check with:
+#   python -m app.bookcheck claims --class 11 --subject physics
+chapter: mechanical_properties_of_fluids
+book_file: 02_keph202.pdf  # a pointer only; the text stays outside the repo
+status: draft
+facts:
+  - id: phy11-fluid-01
+    topic: pressure
+    claim: "Pressure is the normal force per unit area, and its SI unit is the pascal."
+  - id: phy11-fluid-02
+    topic: pressure
+    claim: "The pressure at depth h in a fluid of density rho is P0 plus rho g h."
+  - id: phy11-fluid-03
+    topic: pressure
+    claim: "Pascal's law says a pressure change applied to an enclosed fluid is passed on undiminished to every part of the fluid."
+  - id: phy11-fluid-04
+    topic: pressure
+    claim: "A hydraulic lift works because of Pascal's law, and a small force on a small piston gives a large force on a large piston."
+  - id: phy11-fluid-05
+    topic: pressure
+    claim: "Atmospheric pressure at sea level is about 1.013 times 10 to the power 5 pascal, and it is measured with a barometer."
+  - id: phy11-fluid-06
+    topic: flow
+    claim: "In streamline flow, the velocity of the fluid at each point does not change with time."
+  - id: phy11-fluid-07
+    topic: flow
+    claim: "The equation of continuity says that for an incompressible fluid, area times speed is constant along a tube."
+  - id: phy11-fluid-08
+    topic: flow
+    claim: "Bernoulli's principle says that where the speed of a fluid is higher, its pressure is lower."
+  - id: phy11-fluid-09
+    topic: flow
+    claim: "Bernoulli's equation expresses the conservation of energy: pressure plus one half rho v squared plus rho g h is constant."
+  - id: phy11-fluid-10
+    topic: flow
+    claim: "Lift on an aeroplane wing and the working of an atomiser are applications of Bernoulli's principle."
+  - id: phy11-fluid-11
+    topic: viscosity
+    claim: "Viscosity is the internal friction of a fluid that resists the relative motion of its layers."
+  - id: phy11-fluid-12
+    topic: viscosity
+    claim: "Stokes' law gives the drag force on a small sphere in a fluid as 6 pi eta a v."
+  - id: phy11-fluid-13
+    topic: viscosity
+    claim: "A falling sphere reaches a terminal speed when the viscous drag plus buoyancy balances its weight."
+  - id: phy11-fluid-14
+    topic: viscosity
+    claim: "Turbulent flow sets in when the Reynolds number exceeds a critical value."
+  - id: phy11-fluid-15
+    topic: surface_tension
+    claim: "Surface tension is the force per unit length acting on the surface of a liquid, and it makes the surface behave like a stretched membrane."
+  - id: phy11-fluid-16
+    topic: surface_tension
+    claim: "Surface tension is caused by the imbalance of attractive forces on molecules at the surface of a liquid."
+  - id: phy11-fluid-17
+    topic: surface_tension
+    claim: "The excess pressure inside a liquid drop is 2 S divided by r, and inside a soap bubble it is 4 S divided by r."
+  - id: phy11-fluid-18
+    topic: surface_tension
+    claim: "The angle of contact is the angle between the liquid surface and the solid surface at the line of contact."
+  - id: phy11-fluid-19
+    topic: surface_tension
+    claim: "Capillary rise in a tube of radius r is h equal to 2 S cos theta divided by r rho g."
+  - id: phy11-fluid-20
+    topic: surface_tension
+    claim: "Detergents lower the surface tension of water and help it to wet fabrics."

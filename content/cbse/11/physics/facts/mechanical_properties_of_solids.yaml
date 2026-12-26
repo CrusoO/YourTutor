@@ -1,0 +1,50 @@
+# Brownie's own fact layer for Class 11 physics, chapter "mechanical_properties_of_solids".
+# One claim per entry, in our own words, never copied from a book. `status: draft` until the offline
+# book check has run and every flag is settled. Check with:
+#   python -m app.bookcheck claims --class 11 --subject physics
+chapter: mechanical_properties_of_solids
+book_file: 01_keph201.pdf  # a pointer only; the text stays outside the repo
+status: draft
+facts:
+  - id: phy11-solids-01
+    topic: elasticity
+    claim: "Elasticity is the ability of a body to regain its original shape and size after the deforming force is removed."
+  - id: phy11-solids-02
+    topic: elasticity
+    claim: "Stress is the force per unit area that tries to restore the shape, while strain is how much the dimension changes in proportion to the original."
+  - id: phy11-solids-03
+    topic: elasticity
+    claim: "The SI unit of stress is the pascal, and strain has no unit."
+  - id: phy11-solids-04
+    topic: elasticity
+    claim: "Hooke's law says that within the elastic limit, stress is proportional to strain."
+  - id: phy11-solids-05
+    topic: elasticity
+    claim: "The constant ratio of stress to strain is called the modulus of elasticity."
+  - id: phy11-solids-06
+    topic: elasticity
+    claim: "Young's modulus is the ratio of longitudinal stress to longitudinal strain."
+  - id: phy11-solids-07
+    topic: elasticity
+    claim: "Shear modulus is the ratio of shearing stress to shearing strain."
+  - id: phy11-solids-08
+    topic: elasticity
+    claim: "Bulk modulus is the ratio of hydraulic pressure to the fractional change in volume."
+  - id: phy11-solids-09
+    topic: stress_strain_curve
+    claim: "Beyond the elastic limit, a material shows permanent deformation, and the yield point marks the start of this plastic behaviour."
+  - id: phy11-solids-10
+    topic: stress_strain_curve
+    claim: "The fracture point is where the material breaks."
+  - id: phy11-solids-11
+    topic: stress_strain_curve
+    claim: "Materials that stretch a lot before breaking are called ductile, and those that break soon after the elastic limit are called brittle."
+  - id: phy11-solids-12
+    topic: stress_strain_curve
+    claim: "Elastomers such as rubber can be stretched to large strains but do not obey Hooke's law."
+  - id: phy11-solids-13
+    topic: energy
+    claim: "The elastic potential energy stored in a stretched wire is one half times stress times strain times its volume."
+  - id: phy11-solids-14
+    topic: applications
+    claim: "A beam of a given load is made deeper than it is broad to reduce its bending, and this is why girders have an I shape."

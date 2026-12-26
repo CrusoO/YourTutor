@@ -1,0 +1,59 @@
+# Brownie's own fact layer for Class 11 physics, chapter "gravitation".
+# One claim per entry, in our own words, never copied from a book. `status: draft` until the offline
+# book check has run and every flag is settled. Check with:
+#   python -m app.bookcheck claims --class 11 --subject physics
+chapter: gravitation
+book_file: 07_keph107.pdf  # a pointer only; the text stays outside the repo
+status: draft
+facts:
+  - id: phy11-grav-01
+    topic: kepler
+    claim: "Kepler's first law says the orbit of a planet is an ellipse with the Sun at one focus."
+  - id: phy11-grav-02
+    topic: kepler
+    claim: "Kepler's second law says the line from the Sun to a planet sweeps out equal areas in equal times."
+  - id: phy11-grav-03
+    topic: kepler
+    claim: "Kepler's third law says the square of the time period of a planet is proportional to the cube of the semi-major axis of its orbit."
+  - id: phy11-grav-04
+    topic: kepler
+    claim: "The second law follows from conservation of angular momentum."
+  - id: phy11-grav-05
+    topic: universal_law
+    claim: "Newton's law of gravitation says two bodies attract each other with a force proportional to the product of their masses and inversely proportional to the square of the distance between them."
+  - id: phy11-grav-06
+    topic: universal_law
+    claim: "The force of gravity is F equals G m1 m2 divided by r squared, where G is the universal gravitational constant."
+  - id: phy11-grav-07
+    topic: universal_law
+    claim: "The gravitational constant G was first measured by Cavendish."
+  - id: phy11-grav-08
+    topic: universal_law
+    claim: "The gravitational force is always attractive and acts along the line joining the two bodies."
+  - id: phy11-grav-09
+    topic: acceleration_g
+    claim: "The acceleration due to gravity at the surface of the Earth is g equal to G M divided by R squared."
+  - id: phy11-grav-10
+    topic: acceleration_g
+    claim: "The value of g decreases with height above the Earth's surface and with depth below it."
+  - id: phy11-grav-12
+    topic: potential_energy
+    claim: "The gravitational potential energy of two masses a distance r apart is minus G m1 m2 divided by r."
+  - id: phy11-grav-13
+    topic: potential_energy
+    claim: "The escape speed from the surface of the Earth is the square root of 2 g R, which is about 11.2 kilometres per second."
+  - id: phy11-grav-14
+    topic: potential_energy
+    claim: "The escape speed does not depend on the mass of the escaping body."
+  - id: phy11-grav-15
+    topic: satellites
+    claim: "The orbital speed of a satellite close to the Earth is the square root of g R."
+  - id: phy11-grav-16
+    topic: satellites
+    claim: "The period of a satellite in orbit increases as its orbit gets larger."
+  - id: phy11-grav-18
+    topic: satellites
+    claim: "Objects in a freely orbiting satellite appear weightless because they are in free fall."
+  - id: phy11-grav-19
+    topic: satellites
+    claim: "The total energy of a satellite in a circular orbit is negative, which means it is bound to the Earth."

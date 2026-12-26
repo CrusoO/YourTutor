@@ -1,0 +1,65 @@
+# Brownie's own fact layer for Class 11 physics, chapter "motion_in_a_plane".
+# One claim per entry, in our own words, never copied from a book. `status: draft` until the offline
+# book check has run and every flag is settled. Check with:
+#   python -m app.bookcheck claims --class 11 --subject physics
+chapter: motion_in_a_plane
+book_file: 03_keph103.pdf  # a pointer only; the text stays outside the repo
+status: draft
+facts:
+  - id: phy11-plane-01
+    topic: vectors
+    claim: "A scalar has only magnitude and a vector has both magnitude and direction."
+  - id: phy11-plane-02
+    topic: vectors
+    claim: "Vectors add by the triangle law or the parallelogram law, and not by simply adding their magnitudes."
+  - id: phy11-plane-03
+    topic: vectors
+    claim: "Subtracting a vector is the same as adding its negative."
+  - id: phy11-plane-04
+    topic: vectors
+    claim: "A vector can be resolved into components along perpendicular axes, with Ax equal to A cos theta and Ay equal to A sin theta."
+  - id: phy11-plane-05
+    topic: vectors
+    claim: "The magnitude of a vector is the square root of the sum of the squares of its components."
+  - id: phy11-plane-06
+    topic: vectors
+    claim: "A unit vector has magnitude one and shows only direction."
+  - id: phy11-plane-07
+    topic: vectors
+    claim: "Multiplying a vector by a positive number changes its magnitude and keeps its direction."
+  - id: phy11-plane-08
+    topic: motion_in_plane
+    claim: "Position, velocity and acceleration of motion in a plane are described by vectors."
+  - id: phy11-plane-09
+    topic: motion_in_plane
+    claim: "For constant acceleration in a plane, the motion along the x direction and along the y direction can be treated independently."
+  - id: phy11-plane-10
+    topic: projectile
+    claim: "A projectile is an object thrown into the air that moves under gravity alone after launch."
+  - id: phy11-plane-11
+    topic: projectile
+    claim: "The horizontal velocity of a projectile stays constant, and its vertical velocity changes by g each second."
+  - id: phy11-plane-12
+    topic: projectile
+    claim: "A projectile traces out a parabolic path."
+  - id: phy11-plane-13
+    topic: projectile
+    claim: "The time of flight of a projectile is 2 u sin theta divided by g."
+  - id: phy11-plane-14
+    topic: projectile
+    claim: "The maximum height of a projectile is u squared sin squared theta divided by 2 g."
+  - id: phy11-plane-15
+    topic: projectile
+    claim: "The horizontal range of a projectile is u squared sin 2 theta divided by g."
+  - id: phy11-plane-16
+    topic: projectile
+    claim: "For a given speed, the range is greatest when the angle of projection is 45 degrees."
+  - id: phy11-plane-17
+    topic: circular_motion
+    claim: "In uniform circular motion, an object moves in a circle at constant speed."
+  - id: phy11-plane-18
+    topic: circular_motion
+    claim: "The acceleration in uniform circular motion points towards the centre and equals v squared divided by r."
+  - id: phy11-plane-19
+    topic: circular_motion
+    claim: "Angular velocity omega equals 2 pi divided by the period, and the speed v equals omega times r."
