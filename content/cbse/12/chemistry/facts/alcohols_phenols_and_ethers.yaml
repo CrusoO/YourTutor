@@ -1,0 +1,62 @@
+# Brownie's own fact layer for Class 12 chemistry, chapter "alcohols_phenols_and_ethers".
+# One claim per entry, in our own words, never copied from a book. `status: draft` until the offline
+# book check has run and every flag is settled. Check with:
+#   python -m app.bookcheck claims --class 12 --subject chemistry
+chapter: alcohols_phenols_and_ethers
+book_file: 02_lech202.pdf  # a pointer only; the text stays outside the repo
+status: draft
+facts:
+  - id: chem12-alc-01
+    topic: classification
+    claim: "Alcohols contain the OH group on a saturated carbon, and phenols have it on a benzene ring."
+  - id: chem12-alc-02
+    topic: classification
+    claim: "The number of other carbons attached to the carbon bearing the OH group decides whether an alcohol is primary, secondary or tertiary."
+  - id: chem12-alc-03
+    topic: classification
+    claim: "In ethers, an oxygen atom is bonded to two alkyl or aryl groups."
+  - id: chem12-alc-04
+    topic: prep
+    claim: "Alcohols can be prepared by the hydration of alkenes and by the reduction of aldehydes and ketones."
+  - id: chem12-alc-05
+    topic: prep
+    claim: "A Grignard reagent reacts with aldehydes and ketones to give alcohols."
+  - id: chem12-alc-06
+    topic: prep
+    claim: "Phenol is manufactured from cumene."
+  - id: chem12-alc-07
+    topic: prep
+    claim: "Ethanol is made industrially by the hydration of ethene and by the fermentation of sugar."
+  - id: chem12-alc-08
+    topic: physical
+    claim: "Alcohols have high boiling points because of hydrogen bonding."
+  - id: chem12-alc-09
+    topic: physical
+    claim: "The solubility of alcohols in water decreases as the size of the alkyl group increases."
+  - id: chem12-alc-10
+    topic: reactions
+    claim: "Alcohols react with sodium to give hydrogen and an alkoxide."
+  - id: chem12-alc-11
+    topic: reactions
+    claim: "Dehydration of alcohols with concentrated sulphuric acid gives alkenes or ethers depending on the temperature."
+  - id: chem12-alc-12
+    topic: reactions
+    claim: "Primary alcohols oxidise to aldehydes and then to carboxylic acids, and secondary alcohols oxidise to ketones."
+  - id: chem12-alc-13
+    topic: reactions
+    claim: "The Lucas test distinguishes primary, secondary and tertiary alcohols by how quickly turbidity appears."
+  - id: chem12-alc-14
+    topic: phenol
+    claim: "Phenols are more acidic than alcohols because the phenoxide ion is stabilised by resonance."
+  - id: chem12-alc-15
+    topic: phenol
+    claim: "Phenol undergoes electrophilic substitution, such as nitration and bromination, at the ortho and para positions."
+  - id: chem12-alc-16
+    topic: phenol
+    claim: "Phenol with bromine water gives a white precipitate of 2,4,6-tribromophenol."
+  - id: chem12-alc-17
+    topic: ethers
+    claim: "Ethers are prepared by the Williamson synthesis from an alkoxide and an alkyl halide."
+  - id: chem12-alc-18
+    topic: ethers
+    claim: "Ethers are relatively unreactive and are cleaved by hydrogen halides."

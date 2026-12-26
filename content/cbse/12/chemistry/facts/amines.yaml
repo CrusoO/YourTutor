@@ -1,0 +1,56 @@
+# Brownie's own fact layer for Class 12 chemistry, chapter "amines".
+# One claim per entry, in our own words, never copied from a book. `status: draft` until the offline
+# book check has run and every flag is settled. Check with:
+#   python -m app.bookcheck claims --class 12 --subject chemistry
+chapter: amines
+book_file: 04_lech204.pdf  # a pointer only; the text stays outside the repo
+status: draft
+facts:
+  - id: chem12-amine-01
+    topic: structure
+    claim: "Amines are derivatives of ammonia in which one or more hydrogens are replaced by alkyl or aryl groups."
+  - id: chem12-amine-02
+    topic: structure
+    claim: "Counting how many alkyl or aryl groups sit on the nitrogen tells whether an amine is primary, secondary or tertiary."
+  - id: chem12-amine-03
+    topic: prep
+    claim: "Amines can be made by reduction of nitro compounds and nitriles."
+  - id: chem12-amine-04
+    topic: prep
+    claim: "Treating an alkyl halide with ammonia yields a mix of primary, secondary and tertiary amines, along with a quaternary salt."
+  - id: chem12-amine-05
+    topic: prep
+    claim: "Gabriel phthalimide synthesis gives pure primary aliphatic amines."
+  - id: chem12-amine-06
+    topic: prep
+    claim: "The Hofmann bromamide reaction converts an amide into a primary amine with one carbon less."
+  - id: chem12-amine-07
+    topic: physical
+    claim: "Primary and secondary amines form hydrogen bonds and have higher boiling points than tertiary amines of the same mass."
+  - id: chem12-amine-08
+    topic: basic
+    claim: "Amines are basic because the nitrogen has a lone pair of electrons that it can donate."
+  - id: chem12-amine-09
+    topic: basic
+    claim: "Aliphatic amines are stronger bases than ammonia, and aromatic amines are weaker bases because the lone pair is delocalised into the ring."
+  - id: chem12-amine-10
+    topic: reactions
+    claim: "Amines react with acid chlorides to form amides, which is acylation."
+  - id: chem12-amine-11
+    topic: reactions
+    claim: "Hinsberg's reagent, benzene sulphonyl chloride, is used to separate primary, secondary and tertiary amines."
+  - id: chem12-amine-12
+    topic: reactions
+    claim: "Carbylamine reaction gives a bad-smelling isocyanide with primary amines and is used as a test for them."
+  - id: chem12-amine-13
+    topic: reactions
+    claim: "Add bromine water to aniline and a white solid, 2,4,6-tribromoaniline, separates out at once."
+  - id: chem12-amine-14
+    topic: diazonium
+    claim: "Aromatic primary amines form diazonium salts with nitrous acid at low temperature."
+  - id: chem12-amine-15
+    topic: diazonium
+    claim: "Diazonium salts are useful for making many aromatic compounds, such as halides, cyanides and phenols."
+  - id: chem12-amine-16
+    topic: diazonium
+    claim: "Coupling of a diazonium salt with phenol or aniline gives azo dyes."

@@ -1,0 +1,62 @@
+# Brownie's own fact layer for Class 12 chemistry, chapter "chemical_kinetics".
+# One claim per entry, in our own words, never copied from a book. `status: draft` until the offline
+# book check has run and every flag is settled. Check with:
+#   python -m app.bookcheck claims --class 12 --subject chemistry
+chapter: chemical_kinetics
+book_file: 03_lech103.pdf  # a pointer only; the text stays outside the repo
+status: draft
+facts:
+  - id: chem12-kin-01
+    topic: rate
+    claim: "How fast the concentration of a reactant falls, or of a product rises, in unit time is the rate of the reaction."
+  - id: chem12-kin-02
+    topic: rate
+    claim: "The average rate is measured over a time interval and the instantaneous rate at a particular moment."
+  - id: chem12-kin-03
+    topic: rate
+    claim: "The rate law expresses the rate as the product of the concentrations of reactants raised to powers called orders."
+  - id: chem12-kin-04
+    topic: rate
+    claim: "The order of a reaction is found from experiment and is not necessarily equal to the stoichiometric coefficient."
+  - id: chem12-kin-05
+    topic: rate
+    claim: "The rate constant has different units for reactions of different orders."
+  - id: chem12-kin-06
+    topic: order
+    claim: "The molecularity of a reaction is the number of molecules colliding in an elementary step, and it is always a whole number."
+  - id: chem12-kin-07
+    topic: order
+    claim: "A zero order reaction has a rate that does not depend on the concentration of the reactant."
+  - id: chem12-kin-08
+    topic: order
+    claim: "A first order reaction has a rate proportional to the concentration of one reactant."
+  - id: chem12-kin-09
+    topic: order
+    claim: "For a first order reaction the half life is 0.693 divided by the rate constant and does not depend on the initial concentration."
+  - id: chem12-kin-10
+    topic: order
+    claim: "A plot of ln of the concentration against time is a straight line for a first order reaction."
+  - id: chem12-kin-11
+    topic: order
+    claim: "Radioactive decay and the decomposition of dinitrogen pentoxide are examples of first order reactions."
+  - id: chem12-kin-12
+    topic: factors
+    claim: "The rate of a reaction depends on concentration, temperature and the presence of a catalyst."
+  - id: chem12-kin-13
+    topic: collision
+    claim: "Collision theory says that reaction happens when molecules collide with enough energy and with the right orientation."
+  - id: chem12-kin-14
+    topic: collision
+    claim: "The activation energy is the minimum extra energy that colliding molecules need to react."
+  - id: chem12-kin-15
+    topic: collision
+    claim: "The Arrhenius equation, k equal to A e to the power minus Ea over R T, links the rate constant to the temperature."
+  - id: chem12-kin-16
+    topic: collision
+    claim: "Raising the temperature by 10 degrees roughly doubles the rate of many reactions."
+  - id: chem12-kin-17
+    topic: catalyst
+    claim: "A catalyst speeds up a reaction by giving it a path with a lower activation energy, and it is not used up."
+  - id: chem12-kin-18
+    topic: catalyst
+    claim: "Neither the equilibrium constant nor the enthalpy change of a reaction is altered by adding a catalyst."

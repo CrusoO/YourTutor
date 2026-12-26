@@ -1,0 +1,80 @@
+# Brownie's own fact layer for Class 12 chemistry, chapter "electrochemistry".
+# One claim per entry, in our own words, never copied from a book. `status: draft` until the offline
+# book check has run and every flag is settled. Check with:
+#   python -m app.bookcheck claims --class 12 --subject chemistry
+chapter: electrochemistry
+book_file: 02_lech102.pdf  # a pointer only; the text stays outside the repo
+status: draft
+facts:
+  - id: chem12-elec-01
+    topic: cell
+    claim: "An electrochemical cell changes chemical energy into electrical energy through a redox reaction."
+  - id: chem12-elec-02
+    topic: cell
+    claim: "In the Daniell cell, zinc is oxidised at the anode and copper ions are reduced at the cathode."
+  - id: chem12-elec-03
+    topic: cell
+    claim: "A salt bridge connects the two half cells and keeps them electrically neutral."
+  - id: chem12-elec-04
+    topic: cell
+    claim: "Oxidation takes place at the anode and reduction takes place at the cathode."
+  - id: chem12-elec-05
+    topic: cell
+    claim: "Electrons flow in the external circuit from the anode to the cathode."
+  - id: chem12-elec-06
+    topic: potential
+    claim: "The electrode potential is the tendency of an electrode to lose or gain electrons."
+  - id: chem12-elec-07
+    topic: potential
+    claim: "The standard hydrogen electrode has a potential of zero by convention."
+  - id: chem12-elec-08
+    topic: potential
+    claim: "The emf of a cell is the cathode potential minus the anode potential."
+  - id: chem12-elec-09
+    topic: potential
+    claim: "A positive standard cell emf means the cell reaction is spontaneous."
+  - id: chem12-elec-10
+    topic: potential
+    claim: "The electrochemical series arranges elements in order of their standard electrode potentials."
+  - id: chem12-elec-11
+    topic: nernst
+    claim: "The Nernst equation gives the electrode potential at concentrations different from standard."
+  - id: chem12-elec-12
+    topic: nernst
+    claim: "The Gibbs energy change of a cell reaction is minus n F E."
+  - id: chem12-elec-13
+    topic: nernst
+    claim: "At equilibrium the cell potential is zero."
+  - id: chem12-elec-14
+    topic: conductance
+    claim: "Conductance is the reciprocal of resistance, and its unit is the siemens."
+  - id: chem12-elec-15
+    topic: conductance
+    claim: "Conductivity is the conductance of a cube of solution with unit length."
+  - id: chem12-elec-16
+    topic: conductance
+    claim: "The molar conductivity of an electrolyte increases when the solution is diluted."
+  - id: chem12-elec-17
+    topic: conductance
+    claim: "Kohlrausch's law says the limiting molar conductivity of an electrolyte is the sum of the contributions of its ions."
+  - id: chem12-elec-18
+    topic: electrolysis
+    claim: "In electrolysis, electrical energy drives a non-spontaneous chemical reaction."
+  - id: chem12-elec-19
+    topic: electrolysis
+    claim: "Faraday's first law says the amount of a substance deposited is proportional to the quantity of charge passed."
+  - id: chem12-elec-20
+    topic: electrolysis
+    claim: "Faraday's second law says the amounts of different substances deposited by the same charge are proportional to their equivalent weights."
+  - id: chem12-elec-21
+    topic: electrolysis
+    claim: "One faraday is the charge of one mole of electrons, about 96500 coulombs."
+  - id: chem12-elec-22
+    topic: batteries
+    claim: "A primary battery cannot be recharged, as with a dry cell, while a secondary battery, such as a lead storage battery, can be recharged."
+  - id: chem12-elec-23
+    topic: batteries
+    claim: "A fuel cell converts the energy of a fuel such as hydrogen directly into electricity."
+  - id: chem12-elec-24
+    topic: corrosion
+    claim: "Rusting of iron is an electrochemical process, and it can be prevented by painting, galvanising or using sacrificial anodes."

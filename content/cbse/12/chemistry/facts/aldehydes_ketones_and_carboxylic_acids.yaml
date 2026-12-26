@@ -1,0 +1,68 @@
+# Brownie's own fact layer for Class 12 chemistry, chapter "aldehydes_ketones_and_carboxylic_acids".
+# One claim per entry, in our own words, never copied from a book. `status: draft` until the offline
+# book check has run and every flag is settled. Check with:
+#   python -m app.bookcheck claims --class 12 --subject chemistry
+chapter: aldehydes_ketones_and_carboxylic_acids
+book_file: 03_lech203.pdf  # a pointer only; the text stays outside the repo
+status: draft
+facts:
+  - id: chem12-carb-01
+    topic: structure
+    claim: "Aldehydes and ketones contain the carbonyl group, and in aldehydes it is joined to at least one hydrogen."
+  - id: chem12-carb-02
+    topic: structure
+    claim: "Carboxylic acids have the carboxyl group, COOH."
+  - id: chem12-carb-03
+    topic: prep
+    claim: "Aldehydes can be made by oxidation of primary alcohols, and ketones by oxidation of secondary alcohols."
+  - id: chem12-carb-04
+    topic: prep
+    claim: "The Rosenmund reduction converts acyl chlorides to aldehydes."
+  - id: chem12-carb-05
+    topic: prep
+    claim: "Friedel-Crafts acylation of benzene gives aromatic ketones."
+  - id: chem12-carb-06
+    topic: physical
+    claim: "Aldehydes and ketones have lower boiling points than alcohols of similar mass because they cannot form hydrogen bonds with themselves."
+  - id: chem12-carb-07
+    topic: reactions
+    claim: "The carbonyl carbon is electrophilic, so aldehydes and ketones undergo nucleophilic addition."
+  - id: chem12-carb-08
+    topic: reactions
+    claim: "Aldehydes are more reactive than ketones towards nucleophilic addition."
+  - id: chem12-carb-09
+    topic: reactions
+    claim: "Tollens' reagent is reduced by aldehydes to give a silver mirror, and ketones do not give this test."
+  - id: chem12-carb-10
+    topic: reactions
+    claim: "Fehling's solution is reduced by aliphatic aldehydes to give a red precipitate."
+  - id: chem12-carb-11
+    topic: reactions
+    claim: "The aldol condensation occurs in aldehydes and ketones with an alpha hydrogen in the presence of a dilute base."
+  - id: chem12-carb-12
+    topic: reactions
+    claim: "The Cannizzaro reaction occurs in aldehydes with no alpha hydrogen when treated with concentrated alkali."
+  - id: chem12-carb-13
+    topic: reactions
+    claim: "The iodoform test is given by methyl ketones and by ethanol."
+  - id: chem12-carb-14
+    topic: acids
+    claim: "Carboxylic acids have higher boiling points than alcohols, because they form hydrogen-bonded dimers."
+  - id: chem12-carb-15
+    topic: acids
+    claim: "Carboxylic acids are more acidic than phenols and alcohols because the carboxylate ion is stabilised by resonance."
+  - id: chem12-carb-16
+    topic: acids
+    claim: "Electron withdrawing groups increase the acidity of a carboxylic acid."
+  - id: chem12-carb-17
+    topic: acids
+    claim: "Carboxylic acids react with alcohols in the presence of acid to form esters."
+  - id: chem12-carb-18
+    topic: acids
+    claim: "Lithium aluminium hydride turns a carboxylic acid into a primary alcohol."
+  - id: chem12-carb-19
+    topic: acids
+    claim: "The Hell-Volhard-Zelinsky reaction replaces an alpha hydrogen of a carboxylic acid with halogen."
+  - id: chem12-carb-20
+    topic: uses
+    claim: "Methanal, as formalin, is used to preserve biological specimens."
