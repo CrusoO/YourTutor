@@ -1,0 +1,46 @@
+id: TPL.C10.COORD.DISTANCE.EX
+short: C10.COORD.DISTANCE.EX
+schema: factory-template/1
+lane: maths_c10
+family: coord_dist
+family_version: '1'
+skill_id: MATH.GEO.COORD.DISTANCE
+box:
+  swap:
+    choices:
+    - 0
+    - 1
+  sx:
+    choices:
+    - -1
+    - 1
+  sy:
+    choices:
+    - -1
+    - 1
+  tri:
+    choices:
+    - 0
+    - 5
+  x1:
+    choices:
+    - -6
+    - 6
+  y1:
+    choices:
+    - -6
+    - 6
+form:
+  marks: 2
+  kind: short_answer_as_mcq
+syllabus:
+  grade: 10
+  chapter_ref: cbse.10.maths.ch07
+  skill_id: MATH.GEO.COORD.DISTANCE
+  allowed_methods:
+  - distance_formula
+  forbidden_content:
+  - conic_sections
+  - vectors
+  - three_dimensions
+variant: explain

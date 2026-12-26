@@ -1,0 +1,134 @@
+id: C10.COORD.DISTANCE.3_1_1_m1_5_5
+skill_ids:
+- MATH.GEO.COORD.DISTANCE
+difficulty: 0.29
+pool: practice
+role: procedure
+stem:
+  en: What is the distance from P(5, 5) to Q(20, -3)?
+hints:
+- level: 1
+  en: Think of the segment as the longest side of the right triangle formed by the
+    two gaps.
+- level: 2
+  en: Square each gap, add the two squares, and then take the square root of the total.
+    Do not forget the last step.
+- level: 3
+  en: 'Full method: find the horizontal gap and the vertical gap, square both, add
+    them, and take the square root. The sign of a gap does not matter once it is squared.'
+prediction_prompt:
+  en: Which is longer, the horizontal gap or the vertical gap, and is the answer bigger
+    than both?
+status: draft
+template_id: TPL.C10.COORD.DISTANCE
+generator_version: factory-2
+template_hash: b58be311cbee442c316b0ce5c847769565e8d82adba42f3ad06c830aa260d4ac
+provenance:
+  original: true
+  author: app.factory
+type: mcq
+options:
+- id: a
+  en: '23'
+- id: b
+  en: '17'
+- id: c
+  en: '15'
+- id: d
+  en: '289'
+answer:
+  sympy: b
+  accept: []
+misconception_rules:
+- id: MC.COORD.DIST_ADD_LEGS
+  when_answer_equals:
+  - a
+- id: MC.COORD.DIST_ONE_DIFFERENCE
+  when_answer_equals:
+  - c
+- id: MC.COORD.DIST_NO_ROOT
+  when_answer_equals:
+  - d
+solution_steps:
+- en: The distance formula comes from the right triangle whose legs are the horizontal
+    and vertical gaps.
+- en: The horizontal gap is |20 - (5)| = 8 and the vertical gap is |-3 - (5)| = 15.
+- en: 'Add the squares of the gaps: 15² + 8² = 289. The distance is the square root,
+    17.'
+- en: The correct option is b.
+tier: A
+verification:
+  schema: vrec/1
+  item_hash: c766756e4ae364523f4e8d092550f9a3927edf0fba1e2c0211d546b2dff5a710
+  template_hash: b58be311cbee442c316b0ce5c847769565e8d82adba42f3ad06c830aa260d4ac
+  certificate_hash: 364e85a00a6f414bfc0f43babd4fca8fdf95f5b8c02321c02d46dcacee73769c
+  label: calculation-checked
+  tier: A
+  lane: maths_c10
+  chapter_ref: cbse.10.maths.ch07
+  methods_agreeing:
+  - kernel.algebra
+  - maths.coord_dist.closed
+  - maths.coord_dist.enumeration
+  - maths.coord_dist.sympy
+  checks:
+  - id: schema.strict
+    v: '1'
+    status: pass
+  - id: rights.gate
+    v: '1'
+    status: pass
+  - id: syllabus.scope
+    v: '1'
+    status: pass
+  - id: wellposed.predicates
+    v: '1'
+    status: pass
+  - id: units.dimension
+    v: '1'
+    status: skip
+  - id: verify.method_1
+    v: '1'
+    status: pass
+  - id: verify.methods_2n
+    v: '1'
+    status: pass
+  - id: syllabus.allowed_methods
+    v: '1'
+    status: pass
+  - id: answer.key_consistency
+    v: '1'
+    status: pass
+  - id: mcq.distractors
+    v: '1'
+    status: pass
+  - id: leak.hints
+    v: '1'
+    status: pass
+  - id: language.lint
+    v: '1'
+    status: pass
+  - id: facts.lookup
+    v: '1'
+    status: skip
+  - id: diagram.package
+    v: '1'
+    status: skip
+  - id: originality.gate
+    v: '1'
+    status: pass
+  - id: dedupe
+    v: '1'
+    status: pass
+  - id: stamp
+    v: '1'
+    status: pass
+  generated_by:
+    tool: app.factory
+    generator_version: factory-2
+    kernel_version: '1'
+    constants_hash: c1b7f8c872cdeec17ea4188c93b26fb2093931619bc686415385297491023531
+    git_sha: eb77f9bc
+  llm_involved: false
+  stamped_at: '2026-12-26T15:23:47+00:00'
+  record_hash: 8ae7eaa4f551b6668b076c01e191c86812b398a5d2a072ac9d10be82c6f55630

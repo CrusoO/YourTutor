@@ -633,4 +633,61 @@ TEXT: dict[str, tuple[str, str]] = {
     ),
 }
 
+TEXT.update(
+    {
+        "MC.COORD.DIST_NO_ROOT": (
+            "Stops before taking the square root",
+            "You may have added the squares of the two gaps and stopped. The distance is the square root of that total.",
+        ),
+        "MC.COORD.DIST_ADD_LEGS": (
+            "Adds the two gaps instead of using the right-triangle rule",
+            "You may have added the horizontal and vertical gaps. The straight distance is shorter than that.",
+        ),
+        "MC.COORD.DIST_ONE_DIFFERENCE": (
+            "Uses only one gap",
+            "You may have used the larger of the two gaps and ignored the other direction.",
+        ),
+        "MC.COORD.DIST_SUM_OF_COORDS": (
+            "Adds the coordinates instead of subtracting",
+            "You may have added the two x values and the two y values. The gaps come from subtracting.",
+        ),
+        "MC.COORD.SEC_RATIO_SWAPPED": (
+            "Puts the ratio parts the wrong way round",
+            "You may have multiplied each end by its own part of the ratio. Each end goes with the other part.",
+        ),
+        "MC.COORD.SEC_MIDPOINT": (
+            "Uses the midpoint instead of the ratio",
+            "You may have taken the middle of the segment. The ratio puts the point somewhere else.",
+        ),
+        "MC.COORD.SEC_NOT_DIVIDED": (
+            "Forgets to divide by the total of the ratio",
+            "You may have worked out the top of the section formula and stopped before dividing by the number of parts.",
+        ),
+        "MC.COORD.SEC_OTHER_COORDINATE": (
+            "Gives the other coordinate",
+            "You may have worked out the other coordinate of the point. Check which one is asked.",
+        ),
+        "MC.COORD.SEC_ONE_PART": (
+            "Moves only one part along the segment",
+            "You may have moved one equal part from the start. The ratio says how many parts to move.",
+        ),
+        "MC.COORD.AREA_NO_HALF": (
+            "Forgets the half",
+            "You may have worked out the formula's total and not halved it.",
+        ),
+        "MC.COORD.AREA_SIGN_KEPT": (
+            "Keeps a negative sign on an area",
+            "You may have left the minus sign on. An area is never negative, so take the absolute value.",
+        ),
+        "MC.COORD.AREA_ONE_TERM_DROPPED": (
+            "Leaves out one of the three terms",
+            "You may have added only two of the three terms in the area formula.",
+        ),
+        "MC.COORD.AREA_COORDS_MIXED": (
+            "Mixes up the order of the differences",
+            "You may have subtracted the y values in the wrong order in one of the terms.",
+        ),
+    }
+)
+
 TEXT.update(PAIR_TEXT)

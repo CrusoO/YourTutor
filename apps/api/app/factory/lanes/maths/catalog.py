@@ -13,7 +13,13 @@ from typing import Any
 
 from app.factory.kernel.certify import box_axes
 from app.factory.kernel.exact import chash
-from app.factory.lanes.maths import catalog_ap, catalog_lin2, catalog_quad, catalog_trig
+from app.factory.lanes.maths import (
+    catalog_ap,
+    catalog_coord,
+    catalog_lin2,
+    catalog_quad,
+    catalog_trig,
+)
 from app.factory.lanes.maths.core import IllPosed, distinct_wrong
 
 # The lane's chapter refs (kept: they sit inside every template hash and certificate) name chapters
@@ -30,6 +36,7 @@ CHAPTERS: dict[str, dict[str, str]] = {
                            "title": "Pair of Linear Equations in Two Variables"},
     "cbse.10.maths.ch04": {"key": "quadratic_equations", "title": "Quadratic Equations"},
     "cbse.10.maths.ch05": {"key": "arithmetic_progressions", "title": "Arithmetic Progressions"},
+    "cbse.10.maths.ch07": {"key": "coordinate_geometry", "title": "Coordinate Geometry"},
     "cbse.10.maths.ch09": {"key": "introduction_to_trigonometry",
                            "title": "Introduction to Trigonometry"},
     "cbse.10.maths.ch10": {"key": "trigonometric_identities", "title": "Trigonometric Identities"},
@@ -126,6 +133,7 @@ def all_templates() -> list[dict[str, Any]]:
         *catalog_ap.TEMPLATES,
         *catalog_trig.TEMPLATES,
         *catalog_lin2.TEMPLATES,
+        *catalog_coord.TEMPLATES,
     ]
     for t in out:  # the template records the generator version it was written for
         t["family_version"] = FAMILIES[t["family"]].version
@@ -167,6 +175,8 @@ def skill_records() -> list[dict[str, Any]]:
         out.append(record(sid, title, band, prereq))
     for suffix, title, band, prereq, _ in catalog_lin2.SKILLS:
         out.append(record(catalog_lin2.P + suffix, title, band, prereq))
+    for suffix, title, band, prereq, _ in catalog_coord.SKILLS:
+        out.append(record(catalog_coord.P + suffix, title, band, prereq))
     stubs = [record(sid, title, band, prereq) for sid, title, band, prereq in PREREQUISITES]
     return [*out, *stubs]
 
