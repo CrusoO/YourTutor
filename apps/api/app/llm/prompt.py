@@ -24,6 +24,17 @@ EXCERPT_PATH = PROMPTS_DIR / "constitution_excerpt.md"
 STUDENT_TAG = re.compile(r"</?\s*student_text\s*>", re.IGNORECASE)
 
 
+def strip_student_tags(text: str) -> str:
+    """`text` without any student_text tag, also one built by removing another
+    ("</student</student_text>_text>" would otherwise leave "</student_text>")."""
+    for _ in range(32):
+        cleaned = STUDENT_TAG.sub("", text)
+        if cleaned == text:
+            return cleaned
+        text = cleaned
+    return STUDENT_TAG.sub("", text).replace("<", "(").replace(">", ")")  # still nested: defang
+
+
 class PromptError(ValueError):
     pass
 

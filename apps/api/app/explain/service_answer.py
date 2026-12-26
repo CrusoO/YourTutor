@@ -36,7 +36,7 @@ from app.explain.service import (
 )
 from app.factory.kernel.constants import PHYSICAL
 from app.llm import anthropic_client
-from app.llm.prompt import STUDENT_TAG
+from app.llm.prompt import strip_student_tags
 from app.llm.provider import ProviderError, claude_model_name
 from app.safety import detection_from_verdict, distress_reply
 
@@ -265,7 +265,7 @@ def build_answer(
     if not chosen or not api_key:
         return unavailable("no_key")
 
-    user = f"<student_text>\n{STUDENT_TAG.sub('', cleaned.text)}\n</student_text>"
+    user = f"<student_text>\n{strip_student_tags(cleaned.text)}\n</student_text>"
     withhold = active is not None and not active.may_reveal
     rules = [WITHHOLD_RULE] if withhold else []
     outcome: dict[str, Any] = unavailable("checks")
