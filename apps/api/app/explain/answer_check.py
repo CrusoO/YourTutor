@@ -850,6 +850,33 @@ def _value_numbers(value: str | None) -> set[str]:
     return {_canon(n) for n in _numbers_in(value or "")}
 
 
+# Words, signs and digits around a slot that change the number it shows ("-{v1}", "twice {v1}",
+# "{v1} squared", "20{v1}", "{v1} million"). The second solve compares the value only, so such a
+# sentence says something our code did not work out: it is dropped.
+_BEFORE_SLOT = re.compile(
+    r"(?:(?<![\w)\]}])[-\u2212+\u00b1~]|[\d.^\u221a\u221b}]|\d[eE]|"
+    r"\b(?:minus|negative|twice|thrice|double|doubled|triple|tripled|treble|quadruple|reciprocal|"
+    r"inverse|opposite|negation|half|times|multiple|multiples|sqrt)\s*(?:(?:of|the|an?)\s+)?|"
+    r"\b(?:quarter|third|fifth|tenth|square|cube|root|fraction|percent|part|square\s+root|"
+    r"cube\s+root|absolute\s+value)\s+of\s+(?:(?:the|an?)\s+)?|%\s*of\s+(?:the\s+)?)$",
+    re.IGNORECASE,
+)
+_AFTER_SLOT = re.compile(
+    r"(?:[A-Za-z\d^\u00b2\u00b3\u221a!]|\.\d|\s*(?:squared|cubed|lakhs?|crores?|millions?|"
+    r"billions?|trillions?|thousands?|hundreds?|dozens?|k\b)|\s+times\s+(?:\d|\.\d|\{))",
+    re.IGNORECASE,
+)
+
+
+def _slot_misread(sentence: str) -> bool:
+    """Does something beside a slot in `sentence` (units already trimmed) change what it shows?"""
+    for slot in SLOT.finditer(sentence):
+        before = sentence[: slot.start()]
+        if _BEFORE_SLOT.search(before) or _AFTER_SLOT.match(sentence, slot.end()):
+            return True
+    return False
+
+
 def _clean_text(
     text: str,
     shown: dict[str, str],
@@ -876,7 +903,7 @@ def _clean_text(
         ok = allowed
         if own_values:
             ok = allowed.union(*(_value_numbers(shown.get(n)) for n in SLOT.findall(sentence)))
-        stray = trimmed is None or not numbers <= ok
+        stray = trimmed is None or not numbers <= ok or _slot_misread(said)
         if missing or stray:
             missing_any = missing_any or missing
             stray_any = stray_any or stray
