@@ -22,11 +22,13 @@ from app.factory.lanes.maths.core import Built, Family, IllPosed, distinct_wrong
 from app.factory.lanes.maths.lin2 import LIN2_FAMILIES
 from app.factory.lanes.maths.lin2_k import K_FAMILIES
 from app.factory.lanes.maths.lin2_word import WORD_FAMILIES
+from app.factory.lanes.maths.poly import POLY_FAMILIES
 from app.factory.lanes.maths.prob import PROB_FAMILIES
 from app.factory.lanes.maths.quad import QUAD_FAMILIES
 from app.factory.lanes.maths.realn import REAL_FAMILIES
 from app.factory.lanes.maths.stats import STAT_FAMILIES
 from app.factory.lanes.maths.surf import SURF_FAMILIES
+from app.factory.lanes.maths.tri import TRI_FAMILIES
 from app.factory.lanes.maths.trig import TRIG_FAMILIES
 from app.factory.registry import ItemContext, register_lane
 
@@ -43,6 +45,8 @@ FAMILIES: dict[str, Family] = {
     **STAT_FAMILIES,
     **PROB_FAMILIES,
     **REAL_FAMILIES,
+    **POLY_FAMILIES,
+    **TRI_FAMILIES,
 }
 LANE_NAME = "maths_c10"
 

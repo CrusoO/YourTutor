@@ -1,0 +1,42 @@
+id: TPL.C10.POLY.ZEROS.DX
+short: C10.POLY.ZEROS.DX
+schema: factory-template/1
+lane: maths_c10
+family: poly_zeros
+family_version: '1'
+skill_id: MATH.ALG.POLY.ZEROS_COEFFICIENTS
+box:
+  a:
+    choices:
+    - 1
+    - 2
+    - 3
+  al:
+    choices:
+    - -6
+    - -2
+    - 2
+    - 6
+  ask:
+    choices:
+    - sum
+    - product
+  be:
+    choices:
+    - -6
+    - -2
+    - 2
+    - 6
+form:
+  marks: 2
+  kind: short_answer_as_mcq
+syllabus:
+  grade: 10
+  chapter_ref: cbse.10.maths.ch02
+  skill_id: MATH.ALG.POLY.ZEROS_COEFFICIENTS
+  allowed_methods:
+  - zeros_coefficients_relation
+  forbidden_content:
+  - cubic_zeros_relations
+  - calculator_use
+variant: diagnostic

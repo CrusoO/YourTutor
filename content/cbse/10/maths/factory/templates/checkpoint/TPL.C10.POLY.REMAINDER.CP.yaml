@@ -1,0 +1,41 @@
+id: TPL.C10.POLY.REMAINDER.CP
+short: C10.POLY.REMAINDER.CP
+schema: factory-template/1
+lane: maths_c10
+family: poly_remainder
+family_version: '1'
+skill_id: MATH.ALG.POLY.REMAINDER
+box:
+  k:
+    choices:
+    - -4
+    - 0
+    - 4
+  r:
+    choices:
+    - -7
+    - 0
+    - 7
+  u:
+    choices:
+    - -3
+    - 0
+    - 3
+  v:
+    choices:
+    - -4
+    - 0
+    - 4
+form:
+  marks: 3
+  kind: worked_problem_as_mcq
+syllabus:
+  grade: 10
+  chapter_ref: cbse.10.maths.ch02
+  skill_id: MATH.ALG.POLY.REMAINDER
+  allowed_methods:
+  - remainder_by_substitution
+  forbidden_content:
+  - cubic_zeros_relations
+  - calculator_use
+variant: checkpoint

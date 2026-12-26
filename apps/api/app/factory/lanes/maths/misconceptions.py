@@ -1035,4 +1035,105 @@ TEXT.update(
     }
 )
 
+TEXT.update(
+    {
+        "MC.POLY.SLIP_UP": (
+            "Is out by one, too high",
+            "You may have made a small slip in the arithmetic. Check each step again.",
+        ),
+        "MC.POLY.SLIP_DOWN": (
+            "Is out by one, too low",
+            "You may have made a small slip in the arithmetic. Check each step again.",
+        ),
+        "MC.POLY.ZEROS_SUM_PRODUCT_SWAPPED": (
+            "Gives the product when the sum is asked, or the other way round",
+            "You may have mixed up which of the two results is wanted.",
+        ),
+        "MC.POLY.ZEROS_SIGN_FLIPPED": (
+            "Gets the sign wrong",
+            "You may have lost the minus sign. The sum of the zeros is minus the middle coefficient over the leading one.",
+        ),
+        "MC.POLY.ZEROS_NOT_DIVIDED_BY_LEADING": (
+            "Forgets to divide by the leading coefficient",
+            "You may have used the coefficients without dividing by the number in front of x².",
+        ),
+        "MC.POLY.ZEROS_COEFFICIENT_GIVEN": (
+            "Gives a coefficient",
+            "You may have read a coefficient straight from the polynomial instead of using the rule.",
+        ),
+        "MC.POLY.ZEROS_OTHER_COEFFICIENT_GIVEN": (
+            "Gives the wrong coefficient",
+            "You may have read a coefficient from the polynomial and not divided it by the leading one.",
+        ),
+        "MC.POLY.REMAINDER_WRONG_SIGN_OF_ROOT": (
+            "Puts in the wrong value of x",
+            "You may have used the opposite sign for the value that makes the divisor zero.",
+        ),
+        "MC.POLY.REMAINDER_CONSTANT_TERM": (
+            "Gives the constant term",
+            "You may have taken the constant term as the remainder. It is the value at x = 0 only.",
+        ),
+        "MC.POLY.REMAINDER_QUOTIENT_CONSTANT": (
+            "Gives the constant term of the quotient",
+            "You may have given part of the quotient instead of the remainder.",
+        ),
+        "MC.POLY.REMAINDER_ADDS_ROOT": (
+            "Adds the divisor's number to the remainder",
+            "You may have mixed the remainder with the number in the divisor.",
+        ),
+        "MC.POLY.REMAINDER_LEADING_COEFFICIENT": (
+            "Gives a coefficient",
+            "You may have read a coefficient from the polynomial instead of substituting.",
+        ),
+        "MC.TRI.PYTH_NO_ROOT": (
+            "Stops before taking the square root",
+            "You may have found the square of the side and stopped.",
+        ),
+        "MC.TRI.PYTH_SUM_OF_SIDES": (
+            "Adds the two sides",
+            "You may have added the two sides. The longest side is shorter than their sum.",
+        ),
+        "MC.TRI.PYTH_DIFFERENCE": (
+            "Subtracts the two sides",
+            "You may have subtracted the two sides instead of using the squares.",
+        ),
+        "MC.TRI.PYTH_LONGER_LEG": (
+            "Gives the longer of the two sides",
+            "You may have given one of the sides from the question.",
+        ),
+        "MC.TRI.PYTH_ADDS_INSTEAD": (
+            "Adds the squares when one side is missing",
+            "You may have added the squares. When a short side is missing, subtract.",
+        ),
+        "MC.TRI.PYTH_SIDES_SUBTRACTED": (
+            "Subtracts the sides without squaring",
+            "You may have subtracted the lengths. Square them first.",
+        ),
+        "MC.TRI.PYTH_HYPOTENUSE_GIVEN": (
+            "Gives the longest side from the question",
+            "You may have repeated the longest side.",
+        ),
+        "MC.TRI.AREA_RATIO_NOT_SQUARED": (
+            "Uses the side ratio for the areas",
+            "You may have used the ratio of the sides without squaring it.",
+        ),
+        "MC.TRI.AREA_RATIO_INVERTED": (
+            "Turns the ratio upside down",
+            "You may have scaled the area the wrong way.",
+        ),
+        "MC.TRI.AREA_ADDS_DIFFERENCE": (
+            "Adds instead of scaling",
+            "You may have added a difference instead of multiplying by the area ratio.",
+        ),
+        "MC.TRI.AREA_SAME_AS_FIRST": (
+            "Gives the first area",
+            "You may have repeated the area from the question.",
+        ),
+        "MC.TRI.AREA_SIDE_FACTOR_ONLY": (
+            "Scales by one side factor only",
+            "You may have multiplied by the side number but not by the square.",
+        ),
+    }
+)
+
 TEXT.update(PAIR_TEXT)

@@ -1,0 +1,133 @@
+id: C10.TRI.PYTHAGORAS.6_1_leg
+skill_ids:
+- MATH.GEO.TRI.PYTHAGORAS
+difficulty: 0.49
+pool: practice
+role: procedure
+stem:
+  en: In a right-angled triangle the hypotenuse is 37 cm and one other side is 35
+    cm. Find the third side.
+hints:
+- level: 1
+  en: There is one rule that links the three sides of any right-angled triangle.
+- level: 2
+  en: Square the sides you know. Add them if you are looking for the longest side,
+    and subtract them if you are looking for one of the shorter sides. Then take the
+    square root.
+- level: 3
+  en: 'Full method: hypotenuse² = side1² + side2². Rearrange for the side you want,
+    work out the number, then take its square root.'
+prediction_prompt:
+  en: Is the side you are finding longer or shorter than the sides you were given?
+status: draft
+template_id: TPL.C10.TRI.PYTHAGORAS
+generator_version: factory-2
+template_hash: 3a8414f3b81d394fe415788f513d885f1d2429e8dddff59ccc955f1bc645803f
+provenance:
+  original: true
+  author: app.factory
+type: mcq
+options:
+- id: a
+  en: '12'
+- id: b
+  en: '144'
+- id: c
+  en: '50'
+- id: d
+  en: '2'
+answer:
+  sympy: a
+  accept: []
+misconception_rules:
+- id: MC.TRI.PYTH_NO_ROOT
+  when_answer_equals:
+  - b
+- id: MC.TRI.PYTH_ADDS_INSTEAD
+  when_answer_equals:
+  - c
+- id: MC.TRI.PYTH_SIDES_SUBTRACTED
+  when_answer_equals:
+  - d
+solution_steps:
+- en: In a right-angled triangle, hypotenuse² = (one side)² + (other side)², so the
+    missing side² = hypotenuse² − known side².
+- en: 37² − 35² = 1369 − 1225 = 144.
+- en: The missing side is the square root of 144, which is 12.
+- en: The correct option is a.
+tier: A
+verification:
+  schema: vrec/1
+  item_hash: 1d13a0bc9bfb938a406feae9a84839be492e0b784908b9c5ee00fadaf5fd6ce4
+  template_hash: 3a8414f3b81d394fe415788f513d885f1d2429e8dddff59ccc955f1bc645803f
+  certificate_hash: 019411936461d6c49513c96d34bc4ceac161e3abf0f7bda40341da2fa32c0a3f
+  label: calculation-checked
+  tier: A
+  lane: maths_c10
+  chapter_ref: cbse.10.maths.ch06
+  methods_agreeing:
+  - kernel.algebra
+  - maths.tri_pyth.closed
+  - maths.tri_pyth.enumeration
+  - maths.tri_pyth.sympy
+  checks:
+  - id: schema.strict
+    v: '1'
+    status: pass
+  - id: rights.gate
+    v: '1'
+    status: pass
+  - id: syllabus.scope
+    v: '1'
+    status: pass
+  - id: wellposed.predicates
+    v: '1'
+    status: pass
+  - id: units.dimension
+    v: '1'
+    status: skip
+  - id: verify.method_1
+    v: '1'
+    status: pass
+  - id: verify.methods_2n
+    v: '1'
+    status: pass
+  - id: syllabus.allowed_methods
+    v: '1'
+    status: pass
+  - id: answer.key_consistency
+    v: '1'
+    status: pass
+  - id: mcq.distractors
+    v: '1'
+    status: pass
+  - id: leak.hints
+    v: '1'
+    status: pass
+  - id: language.lint
+    v: '1'
+    status: pass
+  - id: facts.lookup
+    v: '1'
+    status: skip
+  - id: diagram.package
+    v: '1'
+    status: skip
+  - id: originality.gate
+    v: '1'
+    status: pass
+  - id: dedupe
+    v: '1'
+    status: pass
+  - id: stamp
+    v: '1'
+    status: pass
+  generated_by:
+    tool: app.factory
+    generator_version: factory-2
+    kernel_version: '1'
+    constants_hash: c1b7f8c872cdeec17ea4188c93b26fb2093931619bc686415385297491023531
+    git_sha: 73d2806b
+  llm_involved: false
+  stamped_at: '2026-12-26T19:02:19+00:00'
+  record_hash: 452ac180e660bf1794d09915e7b6ff7b10024dd74bcecb85e85501b06aa6bd5f

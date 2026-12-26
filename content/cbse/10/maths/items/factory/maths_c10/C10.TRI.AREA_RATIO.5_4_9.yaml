@@ -1,0 +1,133 @@
+id: C10.TRI.AREA_RATIO.5_4_9
+skill_ids:
+- MATH.GEO.TRI.AREA_RATIO
+difficulty: 0.49
+pool: practice
+role: procedure
+stem:
+  en: 'Triangles ABC and PQR are similar. The sides AB and PQ are in the ratio 5 :
+    4. The area of triangle ABC is 225 cm². Find the area of triangle PQR.'
+hints:
+- level: 1
+  en: Remember how lengths and areas scale when the shape is enlarged.
+- level: 2
+  en: Square the side ratio first. That gives the scale factor for areas, which you
+    apply to the area you know.
+- level: 3
+  en: 'Full method: first area ÷ second area = (first side ÷ second side)². Put in
+    the known values and solve for the unknown one.'
+prediction_prompt:
+  en: Is the second triangle bigger or smaller than the first, and by how much more
+    than the side ratio suggests?
+status: draft
+template_id: TPL.C10.TRI.AREA_RATIO
+generator_version: factory-2
+template_hash: caef65e4df6e762d2676b1ae04a57fa9d42adc4f1f64b76c18fc51ff4d8af26e
+provenance:
+  original: true
+  author: app.factory
+type: mcq
+options:
+- id: a
+  en: '225'
+- id: b
+  en: '180'
+- id: c
+  en: '216'
+- id: d
+  en: '144'
+answer:
+  sympy: d
+  accept: []
+misconception_rules:
+- id: MC.TRI.AREA_SAME_AS_FIRST
+  when_answer_equals:
+  - a
+- id: MC.TRI.AREA_RATIO_NOT_SQUARED
+  when_answer_equals:
+  - b
+- id: MC.TRI.AREA_ADDS_DIFFERENCE
+  when_answer_equals:
+  - c
+solution_steps:
+- en: For similar triangles, the ratio of the areas is the SQUARE of the ratio of
+    corresponding sides.
+- en: 'Area ratio = 5² : 4² = 25 : 16. So area of PQR = 225 × 16 ÷ 25.'
+- en: 225 ÷ 25 = 9, and 9 × 16 = 144. The area is 144 cm².
+- en: The correct option is d.
+tier: A
+verification:
+  schema: vrec/1
+  item_hash: a99b6ce9be7afe6c202685a322a517cdfaa5140c85d32a11f8ac98c306e76a21
+  template_hash: caef65e4df6e762d2676b1ae04a57fa9d42adc4f1f64b76c18fc51ff4d8af26e
+  certificate_hash: 55e1c3c6b342e8cb727ed01ea1bb23e222883c933b5514a583aae4521c6e6a01
+  label: calculation-checked
+  tier: A
+  lane: maths_c10
+  chapter_ref: cbse.10.maths.ch06
+  methods_agreeing:
+  - kernel.algebra
+  - maths.tri_area.closed
+  - maths.tri_area.enumeration
+  - maths.tri_area.sympy
+  checks:
+  - id: schema.strict
+    v: '1'
+    status: pass
+  - id: rights.gate
+    v: '1'
+    status: pass
+  - id: syllabus.scope
+    v: '1'
+    status: pass
+  - id: wellposed.predicates
+    v: '1'
+    status: pass
+  - id: units.dimension
+    v: '1'
+    status: skip
+  - id: verify.method_1
+    v: '1'
+    status: pass
+  - id: verify.methods_2n
+    v: '1'
+    status: pass
+  - id: syllabus.allowed_methods
+    v: '1'
+    status: pass
+  - id: answer.key_consistency
+    v: '1'
+    status: pass
+  - id: mcq.distractors
+    v: '1'
+    status: pass
+  - id: leak.hints
+    v: '1'
+    status: pass
+  - id: language.lint
+    v: '1'
+    status: pass
+  - id: facts.lookup
+    v: '1'
+    status: skip
+  - id: diagram.package
+    v: '1'
+    status: skip
+  - id: originality.gate
+    v: '1'
+    status: pass
+  - id: dedupe
+    v: '1'
+    status: pass
+  - id: stamp
+    v: '1'
+    status: pass
+  generated_by:
+    tool: app.factory
+    generator_version: factory-2
+    kernel_version: '1'
+    constants_hash: c1b7f8c872cdeec17ea4188c93b26fb2093931619bc686415385297491023531
+    git_sha: 73d2806b
+  llm_involved: false
+  stamped_at: '2026-12-26T19:02:33+00:00'
+  record_hash: 217a1b47d8c8b0f54e94aabaf45aefcfeb01b5d1003015359771ec8d0b8bdaa0
