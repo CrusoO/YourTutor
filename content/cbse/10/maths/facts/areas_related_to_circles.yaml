@@ -1,0 +1,38 @@
+# Brownie's own fact layer for Class 10 maths, chapter "areas_related_to_circles".
+# One claim per entry, in our own words, never copied from a book. `status: draft` until the offline
+# book check has run and every flag is settled. Check with:
+#   python -m app.bookcheck claims --class 10 --subject maths
+chapter: areas_related_to_circles
+book_file: jemh111.pdf  # a pointer only; the text stays outside the repo
+status: draft
+facts:
+  - id: math10-area-01
+    topic: sector_and_segment_area
+    claim: "The circumference of a circle of radius r is 2 pi r."
+  - id: math10-area-02
+    topic: sector_and_segment_area
+    claim: "The area of a circle of radius r is pi r squared."
+  - id: math10-area-03
+    topic: sector_and_segment_area
+    claim: "A sector is the part of a circle between two radii and the arc joining their ends."
+  - id: math10-area-04
+    topic: sector_and_segment_area
+    claim: "The length of an arc of a sector with angle theta degrees is theta over 360 times 2 pi r."
+  - id: math10-area-05
+    topic: sector_and_segment_area
+    claim: "The area of a sector with angle theta degrees is theta over 360 times pi r squared."
+  - id: math10-area-06
+    topic: sector_and_segment_area
+    claim: "A segment is the part of a circle cut off by a chord."
+  - id: math10-area-07
+    topic: sector_and_segment_area
+    claim: "The area of a segment equals the area of the sector minus the area of the triangle formed by the two radii and the chord."
+  - id: math10-area-08
+    topic: sector_and_segment_area
+    claim: "The minor sector and minor segment are the smaller parts, and the major sector and major segment are the larger parts."
+  - id: math10-area-09
+    topic: sector_and_segment_area
+    claim: "The angle at the centre for a minute hand in 1 minute is 6 degrees, and in 60 minutes it is 360 degrees."
+  - id: math10-area-11
+    topic: combined_area_figures
+    claim: "The area of a shaded region is often the area of a larger figure minus the areas of parts cut out of it."

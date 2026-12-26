@@ -1,0 +1,44 @@
+# Brownie's own fact layer for Class 10 maths, chapter "coordinate_geometry".
+# One claim per entry, in our own words, never copied from a book. `status: draft` until the offline
+# book check has run and every flag is settled. Check with:
+#   python -m app.bookcheck claims --class 10 --subject maths
+chapter: coordinate_geometry
+book_file: jemh107.pdf  # a pointer only; the text stays outside the repo
+status: draft
+facts:
+  - id: math10-coord-01
+    topic: distance_formula
+    claim: "The distance between points (x1, y1) and (x2, y2) is the square root of (x2 minus x1) squared plus (y2 minus y1) squared."
+  - id: math10-coord-02
+    topic: distance_formula
+    claim: "The distance of the point (x, y) from the origin is the square root of x squared plus y squared."
+  - id: math10-coord-03
+    topic: distance_formula
+    claim: "The distance between (1, 2) and (4, 6) is 5."
+  - id: math10-coord-04
+    topic: distance_formula
+    claim: "Three points are collinear if the sum of two of the distances between them equals the third."
+  - id: math10-coord-05
+    topic: distance_formula
+    claim: "A quadrilateral is a parallelogram if its diagonals have the same midpoint, and a rectangle if it is a parallelogram with equal diagonals."
+  - id: math10-coord-06
+    topic: section_formula
+    claim: "The section formula for a point dividing the segment from (x1, y1) to (x2, y2) internally in the ratio m to n gives x as (m x2 + n x1) over (m + n) and y as (m y2 + n y1) over (m + n)."
+  - id: math10-coord-07
+    topic: section_formula
+    claim: "The midpoint of the segment joining (x1, y1) and (x2, y2) is ((x1 + x2) over 2, (y1 + y2) over 2)."
+  - id: math10-coord-08
+    topic: section_formula
+    claim: "The midpoint of the segment joining (2, 4) and (6, 8) is (4, 6)."
+  - id: math10-coord-09
+    topic: section_formula
+    claim: "The points that divide a line segment into three equal parts are found with the section formula using ratios 1 to 2 and 2 to 1."
+  - id: math10-coord-10
+    topic: area_of_triangle_coordinates
+    claim: "The area of a triangle with vertices (x1, y1), (x2, y2) and (x3, y3) is half of the absolute value of x1(y2 minus y3) + x2(y3 minus y1) + x3(y1 minus y2)."
+  - id: math10-coord-11
+    topic: area_of_triangle_coordinates
+    claim: "Three points are collinear if the area of the triangle formed by them is zero."
+  - id: math10-coord-12
+    topic: area_of_triangle_coordinates
+    claim: "The area of the triangle with vertices (0, 0), (4, 0) and (0, 3) is 6 square units."

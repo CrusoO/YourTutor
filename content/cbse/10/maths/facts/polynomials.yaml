@@ -1,0 +1,59 @@
+# Brownie's own fact layer for Class 10 maths, chapter "polynomials".
+# One claim per entry, in our own words, never copied from a book. `status: draft` until the offline
+# book check has run and every flag is settled. Check with:
+#   python -m app.bookcheck claims --class 10 --subject maths
+chapter: polynomials
+book_file: jemh102.pdf  # a pointer only; the text stays outside the repo
+status: draft
+facts:
+  - id: math10-poly-01
+    topic: zeros_of_quadratic
+    claim: "A polynomial in one variable is an expression with whole-number powers of the variable, and the highest power is its degree."
+  - id: math10-poly-02
+    topic: zeros_of_quadratic
+    claim: "A polynomial of degree 1 is called linear, of degree 2 quadratic and of degree 3 cubic."
+  - id: math10-poly-03
+    topic: zeros_of_quadratic
+    claim: "A zero of a polynomial p(x) is a number k for which p(k) equals zero."
+  - id: math10-poly-04
+    topic: zeros_of_quadratic
+    claim: "No quadratic polynomial has more than two zeros, and no cubic has more than three."
+  - id: math10-poly-05
+    topic: graph_of_polynomial
+    claim: "The graph of a linear polynomial is a straight line, and its zero is the x-coordinate where it cuts the x-axis."
+  - id: math10-poly-06
+    topic: graph_of_polynomial
+    claim: "The graph of a quadratic polynomial is a parabola."
+  - id: math10-poly-07
+    topic: graph_of_polynomial
+    claim: "A parabola opens upwards if the coefficient of x squared is positive and downwards if it is negative."
+  - id: math10-poly-08
+    topic: graph_of_polynomial
+    claim: "The number of times the graph of a polynomial cuts the x-axis equals the number of its real zeros."
+  - id: math10-poly-09
+    topic: graph_of_polynomial
+    claim: "A parabola can cut the x-axis at two points, touch it at one point, or not meet it at all."
+  - id: math10-poly-10
+    topic: graph_of_polynomial
+    claim: "A cubic polynomial graph can cut the x-axis at one, two or three points."
+  - id: math10-poly-11
+    topic: zeros_of_quadratic
+    claim: "For a quadratic polynomial ax squared + bx + c with zeros alpha and beta, the sum of the zeros is minus b over a."
+  - id: math10-poly-12
+    topic: zeros_of_quadratic
+    claim: "For a quadratic polynomial ax squared + bx + c with zeros alpha and beta, the product of the zeros is c over a."
+  - id: math10-poly-13
+    topic: zeros_of_quadratic
+    claim: "A quadratic polynomial with sum of zeros S and product of zeros P can be written as x squared minus Sx plus P, up to a constant multiple."
+  - id: math10-poly-14
+    topic: zeros_of_quadratic
+    claim: "The polynomial x squared minus 3x plus 2 has zeros 1 and 2."
+  - id: math10-poly-15
+    topic: division_algorithm
+    claim: "For polynomials, the division algorithm says that p(x) equals g(x) times q(x) plus r(x), where the degree of r(x) is less than the degree of g(x), or r(x) is zero."
+  - id: math10-poly-16
+    topic: division_algorithm
+    claim: "If r(x) is zero in the division algorithm, then g(x) is a factor of p(x)."
+  - id: math10-poly-17
+    topic: division_algorithm
+    claim: "The division algorithm can be used to find the other zeros of a polynomial once one of its zeros is known."

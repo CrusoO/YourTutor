@@ -1,0 +1,53 @@
+# Brownie's own fact layer for Class 10 maths, chapter "pair_of_linear_equations".
+# One claim per entry, in our own words, never copied from a book. `status: draft` until the offline
+# book check has run and every flag is settled. Check with:
+#   python -m app.bookcheck claims --class 10 --subject maths
+chapter: pair_of_linear_equations
+book_file: jemh103.pdf  # a pointer only; the text stays outside the repo
+status: draft
+facts:
+  - id: math10-lin-01
+    topic: graphical_method
+    claim: "Two linear equations in the same two unknowns x and y, each of the form ax + by + c = 0, make up a pair of linear equations."
+  - id: math10-lin-02
+    topic: graphical_method
+    claim: "The graph of a linear equation in two variables is a straight line."
+  - id: math10-lin-03
+    topic: graphical_method
+    claim: "If two lines cross at one point, the pair of equations has exactly one solution and is called consistent."
+  - id: math10-lin-04
+    topic: graphical_method
+    claim: "If two lines coincide, the pair has infinitely many solutions and is consistent, also called dependent."
+  - id: math10-lin-05
+    topic: graphical_method
+    claim: "If two lines are parallel, the pair has no solution and is called inconsistent."
+  - id: math10-lin-06
+    topic: graphical_method
+    claim: "For a1 x + b1 y + c1 = 0 and a2 x + b2 y + c2 = 0, a unique solution exists when a1 over a2 is not equal to b1 over b2."
+  - id: math10-lin-07
+    topic: graphical_method
+    claim: "The pair has infinitely many solutions when a1 over a2 equals b1 over b2 equals c1 over c2."
+  - id: math10-lin-08
+    topic: graphical_method
+    claim: "The pair has no solution when a1 over a2 equals b1 over b2 but is not equal to c1 over c2."
+  - id: math10-lin-09
+    topic: substitution_elimination
+    claim: "In the substitution method, you find one variable from one equation in terms of the other and put it into the second equation."
+  - id: math10-lin-10
+    topic: substitution_elimination
+    claim: "In the elimination method, you make the coefficients of one variable the same in both equations and add or subtract to remove that variable."
+  - id: math10-lin-11
+    topic: substitution_elimination
+    claim: "The pair x + y = 14 and x minus y = 4 has the solution x = 9 and y = 5."
+  - id: math10-lin-12
+    topic: cross_multiplication
+    claim: "The cross-multiplication method gives x over (b1 c2 minus b2 c1) equals y over (c1 a2 minus c2 a1) equals 1 over (a1 b2 minus a2 b1)."
+  - id: math10-lin-13
+    topic: cross_multiplication
+    claim: "A pair of equations has a unique solution exactly when a1 b2 minus a2 b1 is not zero, and then cross-multiplication can be used."
+  - id: math10-lin-14
+    topic: word_problems_linear
+    claim: "To solve a word problem with two unknowns, represent the unknowns by variables, form two equations from the conditions and then solve them."
+  - id: math10-lin-15
+    topic: word_problems_linear
+    claim: "Equations that are not linear can sometimes be reduced to linear equations by substituting new variables for reciprocals."

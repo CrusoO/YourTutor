@@ -1,0 +1,53 @@
+# Brownie's own fact layer for Class 10 maths, chapter "arithmetic_progressions".
+# One claim per entry, in our own words, never copied from a book. `status: draft` until the offline
+# book check has run and every flag is settled. Check with:
+#   python -m app.bookcheck claims --class 10 --subject maths
+chapter: arithmetic_progressions
+book_file: jemh105.pdf  # a pointer only; the text stays outside the repo
+status: draft
+facts:
+  - id: math10-ap-01
+    topic: ap_basics
+    claim: "If you keep adding the same fixed number to get from one term of a list to the next, the list is an arithmetic progression."
+  - id: math10-ap-02
+    topic: ap_basics
+    claim: "The fixed number added each time is called the common difference, and it can be positive, negative or zero."
+  - id: math10-ap-03
+    topic: ap_basics
+    claim: "The common difference of an AP is found by subtracting any term from the term that follows it."
+  - id: math10-ap-04
+    topic: ap_basics
+    claim: "The list 2, 5, 8, 11 is an AP with common difference 3."
+  - id: math10-ap-05
+    topic: ap_basics
+    claim: "An AP with a positive common difference increases, and one with a negative common difference decreases."
+  - id: math10-ap-06
+    topic: nth_term_ap
+    claim: "For an AP that starts at a and goes up by d each step, the term in position n is a + (n minus 1) d."
+  - id: math10-ap-07
+    topic: nth_term_ap
+    claim: "Taking a = 2 and d = 5, the tenth term of the AP 2, 7, 12 and so on works out as 47."
+  - id: math10-ap-08
+    topic: nth_term_ap
+    claim: "To find how many terms an AP has, put the last term equal to a + (n minus 1) d and solve for n."
+  - id: math10-ap-09
+    topic: nth_term_ap
+    claim: "The nth term from the end of a finite AP can be found by reversing it, which changes the common difference to its negative."
+  - id: math10-ap-10
+    topic: nth_term_ap
+    claim: "Three numbers are in AP when the middle number is the average of the other two."
+  - id: math10-ap-11
+    topic: sum_of_ap
+    claim: "Adding up the first n terms of an AP gives n over 2 times (2a + (n minus 1) d)."
+  - id: math10-ap-12
+    topic: sum_of_ap
+    claim: "If the last term l is known, the sum of n terms is n over 2 times (a + l)."
+  - id: math10-ap-13
+    topic: sum_of_ap
+    claim: "The sum of the first 100 positive integers is 5050."
+  - id: math10-ap-14
+    topic: sum_of_ap
+    claim: "The sum of the first n positive integers is n times (n + 1) divided by 2."
+  - id: math10-ap-15
+    topic: sum_of_ap
+    claim: "The nth term can also be found as the difference of two sums, Sn minus S(n minus 1)."
