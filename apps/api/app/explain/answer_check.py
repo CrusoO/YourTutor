@@ -123,6 +123,9 @@ class CheckedAnswer:
     computed: dict[str, str] = field(default_factory=dict)  # slot -> shown value (for tests)
     answer_values: list[str] = field(default_factory=list)  # what filled the answer line's slots
     answer_percents: list[bool] = field(default_factory=list)  # "%" follows that slot, one each
+    # every number our code worked out, also from a step that was dropped or a slot later
+    # overwritten: none of them may show anywhere once the answer is held back
+    held_numbers: set[str] = field(default_factory=set)
 
 
 # The question asks for a NUMBER written as a × 10^n. "Write the quadratic in standard form" is
@@ -925,12 +928,17 @@ def _key_words(text: str, question: str) -> set[str]:
 
 
 def _clean_nudge(
-    text: str, shown: dict[str, str], allowed: set[str], answer: str, question: str
+    text: str,
+    shown: dict[str, str],
+    allowed: set[str],
+    answer: str,
+    question: str,
+    held: set[str] | None = None,
 ) -> str:
     """The nudge asks; it must not tell. Slots are never filled here, and a sentence is removed when
     it holds a slot, a number nobody computed, a computed value, or two or more of the answer's key
     words."""
-    computed = {_canon(n) for value in shown.values() for n in _numbers_in(value)}
+    computed = {_canon(n) for value in shown.values() for n in _numbers_in(value)} | (held or set())
     answer_words = _key_words(SLOT.sub(" ", answer), question)
     kept: list[str] = []
     for sentence in _sentences(text):
@@ -1066,7 +1074,7 @@ def withhold_answer(checked: CheckedAnswer, question: str) -> CheckedAnswer:
     asked = {_canon(n) for n in _question_numbers(question)}
     # "two resistors" makes 2 a number of the question: a computed 2 is still not to be repeated
     values = [*checked.computed.values(), *(s.value for s in checked.steps)]
-    computed = {n for value in values for n in _value_numbers(value)}
+    computed = {n for value in values for n in _value_numbers(value)} | checked.held_numbers
 
     def safe(text: str) -> bool:
         numbers = {_canon(n) for n in _numbers_in(text)}
@@ -1080,6 +1088,13 @@ def withhold_answer(checked: CheckedAnswer, question: str) -> CheckedAnswer:
         numbers_unchecked=True,
         topic_guess=checked.topic_guess if safe(checked.topic_guess or "") else None,
     )
+
+
+def _held_numbers(result: Quantity) -> set[str]:
+    try:
+        return {_canon(n) for n in _numbers_in(format_value(result.value))}
+    except (ArithmeticError, ValueError):
+        return set()
 
 
 def check_spec(
@@ -1120,6 +1135,7 @@ def check_spec(
     valued: set[int] = set()  # steps whose calc gave a value
     failed_numbers = False
     steps_stray = False
+    held: set[str] = set()  # the value of every calc that ran, kept or not
     for index, (step, written_calc) in enumerate(zip(spec.steps, calcs, strict=True)):
         value: str | None = None
         setup: str | None = None
@@ -1149,6 +1165,7 @@ def check_spec(
                     raise CalcError("log is base 10, and the question is not about logs")
                 local = replace(grounding, is_given=given)
                 result = evaluate(calc, slots, local)
+                held |= _held_numbers(result)
                 # a later calc reads this value and the answer line does not: it is working
                 working = step.value_slot not in final_slots and any(
                     step.value_slot in SLOT_NAME.findall(c) for c in calcs[index + 1 :]
@@ -1254,7 +1271,7 @@ def check_spec(
     used = [slots[name] for name in SLOT.findall(spec.answer) if name in slots]
     if answer_contradicts_table(question, used):
         answer_missing = True  # the sum may be right but it is not the quantity our table gives
-    nudge = _clean_nudge(spec.nudge, shown, allowed, answer, question)
+    nudge = _clean_nudge(spec.nudge, shown, allowed, answer, question, held)
     question_line, _, _ = _clean_text(spec.check_question or "", shown, allowed, free, percents)
     follow_ups = [
         t for t in (_clean_text(f, shown, allowed, free, percents)[0] for f in spec.follow_ups) if t
@@ -1263,14 +1280,23 @@ def check_spec(
     topic_guess = topic[0] if topic[0] and not topic[1] and not topic[2] else None
     if answer_missing or answer_stray or (failed_numbers and not answer):
         # the answer needs, or held, a number we could not check: set-up only, no answer line
+        # a value held back must show nowhere: the other lines go through the same filter
+        # as in `withhold_answer`, with every value worked out so far
+        hidden = held | {_canon(n) for value in shown.values() for n in _numbers_in(value)}
+
+        def safe(text: str) -> bool:
+            numbers = {_canon(n) for n in _numbers_in(text)}
+            return numbers <= allowed and not numbers & hidden
+
         return CheckedAnswer(
             answer="",
             steps=_setup_steps(steps),
-            nudge=nudge,
+            nudge=nudge if safe(nudge) else "",
             check_question=None,
-            follow_ups=follow_ups,
+            follow_ups=[t for t in follow_ups if safe(t)],
             numbers_unchecked=True,
-            topic_guess=topic_guess,
+            topic_guess=topic_guess if safe(topic_guess or "") else None,
+            held_numbers=hidden,
         )
     if not answer:
         return None
@@ -1283,6 +1309,7 @@ def check_spec(
         numbers_unchecked=steps_stray,  # a working sentence was removed: say the page is trimmed
         topic_guess=topic_guess,
         computed=dict(shown),
+        held_numbers=held,
         answer_values=[shown[n] for n in SLOT.findall(spec.answer) if n in shown],
         answer_percents=[
             bool(_PERCENT.match(spec.answer, m.end()))
