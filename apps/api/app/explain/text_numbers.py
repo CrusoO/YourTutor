@@ -22,7 +22,7 @@ import re
 from collections.abc import Iterable
 from typing import Any
 
-from app.explain.answer_check import _canon, _numbers_in, _sentences
+from app.explain.answer_check import _PROSE_CLASS, _canon, _numbers_in, _sentences
 
 _LIST_MARK = re.compile(r"^(\s*(?:[-*•]\s+|\d{1,2}[.)]\s+))")
 
@@ -34,8 +34,10 @@ def numbers_of(*texts: str) -> set[str]:
 
 
 def stray_numbers(text: str, allowed: set[str]) -> list[str]:
-    """The numbers in `text` that are not in `allowed`."""
-    return [n for n in _numbers_in(text, small_words=False) if _canon(n) not in allowed]
+    """The numbers in `text` that are not in `allowed`. A class or grade ("Class 10 learners") is
+    not a claim (`_PROSE_CLASS`: never when a unit or a number word follows)."""
+    plain = _PROSE_CLASS.sub(" ", text)
+    return [n for n in _numbers_in(plain, small_words=False) if _canon(n) not in allowed]
 
 
 def has_stray(text: str, allowed: set[str]) -> bool:

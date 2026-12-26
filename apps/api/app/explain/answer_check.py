@@ -37,6 +37,8 @@ from app.explain.answer_calc import (
     literals,
     parse_unit_text,
     pure_mixes,
+    slots_used,
+    unit_factor,
 )
 from app.explain.answer_formulas import (
     answer_contradicts_table,
@@ -46,6 +48,7 @@ from app.explain.answer_spec import SLOT, AnswerSpec
 from app.explain.number_words import words_to_digits
 from app.factory.kernel.constants import atomic_mass, constant
 from app.factory.kernel.exact import Reject
+from app.factory.kernel.units import ZERO, Dim, dmul
 
 SIG_FIGS = 3
 _DIGIT = re.compile(r"\d")
@@ -90,6 +93,46 @@ class CheckedAnswer:
     numbers_unchecked: bool = False
     topic_guess: str | None = None
     computed: dict[str, str] = field(default_factory=dict)  # slot -> shown value (for tests)
+
+
+# The question asks for a NUMBER written as a × 10^n. "Write the quadratic in standard form" is
+# about an expression, so "standard form" counts only next to a number. "Scientific notation" and
+# "give your answer in ..." are always about numbers.
+_STANDARD_ALWAYS = re.compile(
+    r"\bscientific\s+(?:form|notation)\b|\banswer\s+in\s+standard\s+(?:form|notation)\b",
+    re.IGNORECASE,
+)
+_STANDARD_OF_NUMBER = re.compile(
+    r"\bstandard\s+(?:form|notation)\s+(?:of\s+|:\s*)[-−]?\d"  # "standard form of 3400"
+    r"|(?<![\w^.])\d[\d,.]*(?:\s*[x×*]\s*10\s*\^\s*[-−]?\d+)?(?:\s+[A-Za-z/]+(?:\^\d)?)?,?"
+    r"\s+(?:in|into|to)\s+standard\s+(?:form|notation)\b",  # "3400 m in standard form"
+    re.IGNORECASE,
+)
+# An equation or an expression in a letter: then a digit before "in standard form" is part of it.
+_EXPRESSION = re.compile(r"=|\b\d*[xy](?:\^|\b(?!\s*10\b))|\b\d+i\b")
+
+
+def _wants_standard_form(question: str) -> bool:
+    if _STANDARD_ALWAYS.search(question):
+        return True
+    return bool(_STANDARD_OF_NUMBER.search(question)) and not _EXPRESSION.search(question)
+
+
+def format_standard(value: Fraction | float) -> str:
+    """`3.4 × 10^3`. All the digits of an exact value of up to 12 digits are kept (the learner is
+    rewriting a number, not rounding it); otherwise 3 significant figures. 1 to 10 stays plain."""
+    if isinstance(value, Fraction):
+        dec = Decimal(value.numerator) / Decimal(value.denominator)
+        exact = Fraction(dec) == value and len(dec.normalize().as_tuple().digits) <= 12
+    else:
+        dec, exact = Decimal(repr(float(value))), False
+    if dec == 0:
+        return "0"
+    if not exact:
+        dec = dec.quantize(Decimal(1).scaleb(dec.adjusted() - (SIG_FIGS - 1)), ROUND_HALF_UP)
+    exponent = dec.adjusted()
+    mantissa = f"{dec.scaleb(-exponent).normalize():f}"
+    return mantissa if exponent == 0 else f"{mantissa} × 10^{exponent}"
 
 
 def format_value(value: Fraction | float) -> str:
@@ -141,6 +184,12 @@ def _pretty(text: str) -> str:
     return re.sub(r"\^(-?[23]|-1)(?![\d.])", lambda m: _SUPER[m.group(1)], text)
 
 
+# Turns per second or minute, and the factor that makes them radians.
+_TURNS = re.compile(r"(?<![A-Za-z_])(?:rpm|[kMmunp]?Hz)(?![A-Za-z_])")
+# the 2 of 2 * pi is bare: in "pi * 2 Hz" it is the frequency
+_TWO_PI = re.compile(r"(?<![\w.])2\s*\*\s*pi\b|\bpi\s*\*\s*2(?![\w.])(?!\s*[A-Za-z])")
+
+
 def _const_text(name: str) -> tuple[str, str] | None:
     """(the symbol, `value unit`) for a named constant of our table, or None."""
     try:
@@ -180,7 +229,7 @@ def _readback(calc: str, shown: dict[str, str], value: str) -> str:
     return _pretty(out)
 
 
-def _show(q: Quantity, unit: str) -> str | None:
+def _show(q: Quantity, unit: str, standard: bool = False) -> str | None:
     """`3 A` for the quantity in the declared unit, or None when the unit does not fit."""
     try:
         factor, dim = parse_unit_text(unit) if unit else (Fraction(1), q.dim)
@@ -191,7 +240,7 @@ def _show(q: Quantity, unit: str) -> str | None:
     value = q.value / factor if isinstance(q.value, Fraction) else q.value / float(factor)
     if isinstance(value, float) and not math.isfinite(value):
         return None
-    text = format_value(value)
+    text = format_standard(value) if standard else format_value(value)
     return f"{text} {unit}".strip()
 
 
@@ -235,11 +284,49 @@ def _canon(number: str) -> str:
 
 
 # A class or grade the learner mentions is not a number of the problem ("class 11", "Class 12th",
-# "grade 9", Hindi "कक्षा 11"). One list, here.
+# "grade 9", Hindi "कक्षा 11"). Only 1 to 12, and never before a count of people ("in a class 12
+# students sat a test"). One pattern, here; the prose scan (text_numbers) uses it too.
+_UNIT_WORDS = (
+    r"(?:[munpkM]?(?:V|A|W|J|N|C|F|H|T|g|m|s|L|Hz|Pa|eV|ohm)|cm|km|dm|mm|h|min|day|mol|mmol|K|"
+    r"rpm|rad|deg|atm|bar|cal|kcal|kWh)(?![A-Za-z])"
+    r"|(?i:(?:milli|micro|nano|pico|kilo|mega|centi)?(?:volt|amp|ampere|ohm|watt|joule|newton|"
+    r"pascal|coulomb|metre|meter|litre|liter|gram|hertz|second|mole)s?|tonnes?|tons?|kgs?|"
+    r"minutes?|hours?|days?|weeks?|months?|years?|degrees?|percent|per\s+cent|times|"
+    r"hundred|thousand|lakhs?|crores?|millions?|billions?|half|dozens?)\b"
+    r"|[%°Ω×*^/]|x\s*10"
+)
 _CLASS_MENTION = re.compile(
-    r"\b(?:class|grade|std|standard)\s*[\d]{1,2}(?:st|nd|rd|th)?\b|(?:कक्षा|क्लास)\s*[\d०-९]{1,2}",
+    r"\b(?:class|grade|std\.?|standard)\s*(?:1[0-2]|[1-9])(?:st|nd|rd|th)?\b(?![.,]\d)"
+    r"(?!\s+(?:students|pupils|children|boys|girls|kids|people|persons|candidates)\b)"
+    rf"(?![\s-]*(?:{_UNIT_WORDS}))"  # "a standard 12 V battery" is a 12 V battery
+    r"|(?:कक्षा|क्लास)\s*(?:1[0-2]|[1-9]|१[०-२]|[१-९])(?![\d०-९])(?!\s*(?:छात्र|विद्यार्थी|बच्च))",
     re.IGNORECASE,
 )
+# Model prose is held to more than the question: only "class N" / "grade N" (and Hindi), and never
+# when a unit or a number word follows ("class 9 volts") or "a"/"an" leads ("a class 2 laser").
+_PROSE_CLASS = re.compile(
+    r"(?<!\ba )(?<!\ban )(?<!\bA )(?<!\bAn )"
+    r"\b(?i:class|grade)\s+(?:1[0-2]|[1-9])(?:st|nd|rd|th)?\b(?![.,]\d)"
+    r"(?!\s+(?i:students|pupils|children|boys|girls|kids|people|persons|candidates)\b)"
+    rf"(?![\s-]*(?:{_UNIT_WORDS}))"
+    r"|(?:कक्षा|क्लास)\s*(?:1[0-2]|[1-9]|१[०-२]|[१-९])(?![\d०-९])(?!\s*(?:छात्र|विद्यार्थी|बच्च))"
+    rf"(?![\s-]*(?:{_UNIT_WORDS}))"
+)
+# Units a question can name without a number: "a mole", "per kWh". One of them may then appear in a
+# calc (`N_A * 1 mol`), and "one mole" may be said in the answer.
+_NAMED_ONES = (
+    ("mol", re.compile(r"\bmoles?\b|\bmol\b|मोल", re.IGNORECASE)),
+    ("kWh", re.compile(r"\bkwh\b", re.IGNORECASE)),
+)
+# never the tail of a longer number: "4.1 moles" and "-1 moles" are not "one mole"
+_ONE_MOLE = re.compile(r"(?<![\d.,^\-−])\b(?:one|1)\s+moles?\b", re.IGNORECASE)
+# A number with its unit (`3 x 10^-6 C`, `3 uC`, `3e-6 C`).
+_QUANTITY = re.compile(
+    r"(?<![\w.^\-−])(\d+(?:\.\d+)?|\.\d+)"
+    r"(?:\s*[x×*]\s*10\s*\^\s*\(?\s*(-?\d+)\s*\)?|[eE]([+-]?\d+))?"
+    r"\s*([A-Za-z]+)(?!\w)(?!\s*\^)(?!\s+[A-Za-z]+\^)"
+)
+_NEXT_FACTOR = re.compile(r"\s*[/*]\s*([A-Za-z]+)(?!\w)")
 _SCI = re.compile(r"^(-?(?:\d+\.?\d*|\.\d+))(?:×10\^?(-?\d+)|[eE]([+-]?\d+))?$")
 _SCI_GROUP = re.compile(
     r"(?<![\w.])(\d+\.?\d*|\.\d+)\s*[*x×]\s*10\s*\^\s*(\(\s*-?\d+\s*\)|-?\d+)(?![\d.])"
@@ -283,6 +370,155 @@ def _plain_sci(calc: str, is_given: Callable[[str], bool]) -> str:
     return _SCI_GROUP.sub(fix, calc)
 
 
+def _is_unit(name: str) -> bool:
+    try:
+        unit_factor(name)
+    except CalcError:
+        return False
+    return True
+
+
+def _quantities(text: str) -> list[tuple[re.Match[str], str, tuple[Fraction, object]]]:
+    """Each number written with one plain unit: (where, the number, (SI value, dimension)). A
+    compound unit (`m/s`) is left alone."""
+    found = []
+    for match in _QUANTITY.finditer(text):
+        number, power, exponent, unit = match.groups()
+        after = _NEXT_FACTOR.match(text, match.end())
+        if not _is_unit(unit) or (after and _is_unit(after.group(1))):
+            continue
+        power = power or exponent
+        literal = f"{number}e{power}" if power else number
+        value = _exact(literal)
+        if value is None:
+            continue
+        scale, dim = unit_factor(unit)
+        found.append((match, literal, (value * scale, dim)))
+    return found
+
+
+# The units a question writes next to its numbers, in words or signs.
+_WORD_UNITS = {
+    "metre": "m", "meter": "m", "second": "s", "sec": "s", "secs": "s", "minute": "min",
+    "mins": "min", "hour": "h", "hr": "h", "hrs": "h", "days": "day", "gram": "g", "gm": "g",
+    "kgs": "kg", "kilo": "kg", "litre": "L", "liter": "L", "l": "L", "ml": "mL", "volt": "V",
+    "amp": "A", "ampere": "A", "watt": "W", "joule": "J", "newton": "N", "pascal": "Pa",
+    "coulomb": "C", "mole": "mol", "hertz": "Hz", "kelvin": "K", "tesla": "T", "farad": "F",
+    "henry": "H", "ohm": "ohm", "electronvolt": "eV", "calorie": "cal", "kilocalorie": "kcal",
+    "degree": "deg",
+    "radian": "rad", "M": "mol/L", "molar": "mol/L", "kmph": "km/h", "kph": "km/h", "mps": "m/s",
+    "celsius": "K",
+}  # fmt: skip
+_PREFIX_WORDS = {"milli": "m", "micro": "u", "nano": "n", "pico": "p", "kilo": "k", "mega": "M",
+                 "centi": "c"}  # fmt: skip
+_WRITTEN_NUMBER = re.compile(
+    r"(?<![\w.^])(\d+(?:\.\d+)?|\.\d+)(?:\s*[x×*]\s*10\s*\^\s*\(?\s*([-−]?\d+)\s*\)?"
+    r"|[eE]([+-]?\d+))?"
+)
+# the power may be written "m^2", "m2" (a sign of one to three letters) or "squared"
+_UNIT_TERM = re.compile(
+    r"(?:(square|sq|cubic|cu)\s+)?([A-Za-z]+)(?:\^(-?\d)|([23])(?!\.?\d)| (squared|cubed))?"
+)
+_UNIT_JOIN = re.compile(r"\s*([/*])\s*|\s+(per)\s+|\s+(?=[A-Za-z]+(?:\^-\d|\s*/|\^\d))")
+
+
+_PER_MOL_K = re.compile(r"\s+(?=(?:K|mol)(?![A-Za-z]))")
+_BRACKETED = re.compile(r"/\s*\(\s*([A-Za-z]+)[\s*]+([A-Za-z]+)\s*\)")  # "J/(kg K)"
+
+
+def _unit_word(word: str) -> str | None:
+    """The calculator's name for a unit written as a sign or a word ("volts", "kilometres")."""
+    for name in (word, word.lower(), word.lower().removesuffix("s")):
+        if name in _WORD_UNITS:
+            return _WORD_UNITS[name]
+        if name == word and _is_unit(word):
+            return word
+        for prefix, sign in _PREFIX_WORDS.items():
+            rest = _WORD_UNITS.get(name.removeprefix(prefix))
+            if name.startswith(prefix) and rest and _is_unit(sign + rest):
+                return sign + rest
+    return word.lower() if _is_unit(word.lower()) and len(word) > 1 else None
+
+
+def _term(match: re.Match[str]) -> tuple[Fraction, Dim] | None:
+    shape, word, power, digit, after = match.groups()
+    name = _unit_word(word)
+    if name is None:
+        return None
+    exponent = int(power or digit or 1)
+    if shape or after:
+        exponent = 2 if (shape or after) in ("square", "sq", "squared") else 3
+    try:
+        factor, dim = parse_unit_text(name)
+    except CalcError:
+        return None
+    return factor**exponent, dmul(ZERO, dim, exponent)
+
+
+def _unit_at(text: str, pos: int) -> set[tuple[Fraction, Dim]]:
+    """The unit written at `pos` ("km/h", "m s^-2", "kilometres per hour"); empty for none."""
+    first = _UNIT_TERM.match(text, pos)
+    value = _term(first) if first else None
+    if first is None or value is None:
+        return set()
+    factor, dim = value
+    found: set[tuple[Fraction, Dim]] = set()
+    pos = first.end()
+    divided = False
+    while join := _UNIT_JOIN.match(text, pos) or (divided and _PER_MOL_K.match(text, pos)):
+        match = _UNIT_TERM.match(text, join.end())
+        term = _term(match) if match else None
+        if match is None or term is None:
+            break
+        below = join.re is _PER_MOL_K  # "J/kg K": the K divides too
+        if not below and join.group(2) and match.group(2).lower() in ("day", "week", "month"):
+            found.add((factor, dim))  # "3 h per day": hours, on a schedule
+        sign = -1 if below or join.group(1) == "/" or join.group(2) else 1
+        divided = sign == -1
+        factor *= term[0] ** sign
+        dim = dmul(dim, term[1], sign)
+        pos = match.end()
+    return found | {(factor, dim)}
+
+
+def _written_units(question: str) -> dict[str, frozenset[tuple[Fraction, Dim]]]:
+    """For each number the question wrote, the units written next to it. A number with nothing
+    recognised next to it has an empty set: it is a count and carries no unit. A question that
+    writes no unit at all ("hypotenuse of 3 and 4") restricts nothing: empty."""
+    text = _CLASS_MENTION.sub(" ", question)
+    text = re.sub(r"[⁻]?[⁰¹²³⁴⁵⁶⁷⁸⁹]+", lambda m: "^" + m.group().translate(_SUPERSCRIPT), text)
+    text = text.replace("⁻", "-").replace("µ", "u").replace("μ", "u")
+    text = text.replace("Ω", "ohm").replace("Ω", "ohm").replace("·", "*")
+    text = re.sub(r"°\s*C\b|\bdegrees?\s+(?:celsius|C)\b", " K", text)
+    text = _BRACKETED.sub(r"/\1/\2", text)
+    text = text.replace("°", " deg")
+    text = re.sub(r"(?<=\d),(?=\d{3}\b)", "", text)
+    text = words_to_digits(_ONE_UNIT.sub("uno", text))
+    written: dict[str, set[tuple[Fraction, Dim]]] = {}
+    for match in _WRITTEN_NUMBER.finditer(text):
+        number, power, exponent = match.groups()
+        power = (power or exponent or "").replace("−", "-")
+        units = written.setdefault(_key(f"{number}e{power}" if power else number), set())
+        units |= _unit_at(text, re.compile(r"[\s-]*").match(text, match.end()).end())  # type: ignore[union-attr]
+    if not any(written.values()):
+        return {}
+    return {key: frozenset(units) for key, units in written.items()}
+
+
+def _as_asked(calc: str, question: str, is_given: Callable[[str], bool]) -> str:
+    """`3 uC` to `3e-6 C` when the question gave exactly that quantity with another prefix, so the
+    calc may use it. Only an exactly equal value of the same dimension is rewritten."""
+    asked: dict[tuple[Fraction, object], str] = {}
+    for match, literal, quantity in _quantities(question.replace("µ", "u").replace("μ", "u")):
+        asked.setdefault(quantity, f"{literal} {match.group(4)}")
+    out, last = [], 0
+    for match, literal, quantity in _quantities(calc):
+        if quantity in asked and not is_given(literal):
+            out += [calc[last : match.start()], asked[quantity]]
+            last = match.end()
+    return "".join(out) + calc[last:]
+
+
 def _sentences(text: str) -> list[str]:
     return [s for s in _SENTENCE.split(text.strip()) if s]
 
@@ -302,16 +538,20 @@ def _fill(text: str, shown: dict[str, str]) -> tuple[str, bool]:
     return SLOT.sub(put, text), missing
 
 
-def _clean_text(text: str, shown: dict[str, str], allowed: set[str]) -> tuple[str, bool, bool]:
+def _clean_text(
+    text: str, shown: dict[str, str], allowed: set[str], free: re.Pattern[str] | None = None
+) -> tuple[str, bool, bool]:
     """The sentences of `text` whose slots all have values and whose numbers are all accounted
     for, with the slots filled. Returns (text, a sentence needed a value we do not have, a sentence
-    held a number nobody computed). Both kinds of sentence are removed."""
+    held a number nobody computed). Both kinds of sentence are removed. `free` is a phrase whose
+    number is not a claim ("one mole", when the question is about a mole)."""
     kept: list[str] = []
     missing_any = False
     stray_any = False
     for sentence in _sentences(text):
         filled, missing = _fill(sentence, shown)
-        stray = any(_canon(n) not in allowed for n in _numbers_in_unfilled(sentence, shown))
+        scanned = free.sub(" ", sentence) if free else sentence
+        stray = any(_canon(n) not in allowed for n in _numbers_in_unfilled(scanned, shown))
         if missing or stray:
             missing_any = missing_any or missing
             stray_any = stray_any or stray
@@ -372,8 +612,15 @@ def check_spec(
 
     slots: dict[str, Quantity] = {}
     grounded_slots: set[str] = set()
-    grounding = Grounding(is_given, _key)
-    question_has_numbers = bool(_question_numbers(question))
+    unit_ones = frozenset(name for name, pattern in _NAMED_ONES if pattern.search(question))
+    written = _written_units(question)
+    grounding = Grounding(is_given, _key, unit_ones=unit_ones, written=written)
+    free = _ONE_MOLE if "mol" in unit_ones else None
+    # "one" may be used or ignored: a question whose only number is 1 rests on a constant too
+    question_has_numbers = any(_exact(n) != 1 for n in _question_numbers(question))
+    standard_form = _wants_standard_form(question)
+    final_slots = set(SLOT.findall(spec.answer))
+    turn_slots: set[str] = set()  # values counted in turns (rpm, Hz), not yet in radians
     shown: dict[str, str] = {}
     steps: list[CheckedStep] = []
     failed_numbers = False
@@ -387,7 +634,7 @@ def check_spec(
                 # Every number in a calc is the learner's, a fact card's, a pure number from one
                 # list, or a constant written by name (g_earth, N_A). A number the model wrote
                 # from memory is not a computed value (ADR 0006).
-                calc = _plain_sci(step.calc, is_given)
+                calc = _as_asked(_plain_sci(step.calc, is_given), question, is_given)
                 lits = literals(calc)
                 if any(not is_given(n) and n not in PURE_NUMBERS for n in lits):
                     raise CalcError("a number that is not from the question")
@@ -396,6 +643,11 @@ def check_spec(
                 # Units enter only through a given number, a named constant or an earlier step;
                 # a pure number is a bare multiplier, divisor or exponent (ADR 0006).
                 result = evaluate(calc, slots, grounding)
+                revolutions = not _TWO_PI.search(calc) and (
+                    bool(_TURNS.search(calc)) or bool(turn_slots & set(slots_used(calc)))
+                )
+                if revolutions and re.search(r"rad|deg", step.unit or ""):
+                    raise CalcError("revolutions are not radians without 2 * pi")
                 # The answer must move when a number the question gave moves (`20 s / 20 s` does
                 # not). A question with no numbers rests on a named constant or a fact-card number.
                 grounded = depends_on_given(
@@ -407,7 +659,8 @@ def check_spec(
                 )
                 if not grounded:
                     raise CalcError("the step uses nothing the question gave")
-                text = _show(result, step.unit or "")
+                standard = standard_form and step.value_slot in final_slots
+                text = _show(result, step.unit or "", standard)
                 if text is not None and step_confuses_layout(question, result):
                     text = None  # the right sum for the wrong circuit
             except CalcError:
@@ -421,19 +674,23 @@ def check_spec(
                 slots[step.value_slot] = result
                 if grounded:
                     grounded_slots.add(step.value_slot)
+                if revolutions:
+                    turn_slots.add(step.value_slot)
                 shown[step.value_slot] = text
-        say, missing, stray = _clean_text(step.say, shown, allowed)
+        say, missing, stray = _clean_text(step.say, shown, allowed, free)
         failed_numbers = failed_numbers or missing or stray
         steps_stray = steps_stray or stray
         if say:
             steps.append(CheckedStep(say, value, setup))
-    answer, answer_missing, answer_stray = _clean_text(spec.answer, shown, allowed)
+    answer, answer_missing, answer_stray = _clean_text(spec.answer, shown, allowed, free)
     used = [slots[name] for name in SLOT.findall(spec.answer) if name in slots]
     if answer_contradicts_table(question, used):
         answer_missing = True  # the sum may be right but it is not the quantity our table gives
     nudge = _clean_nudge(spec.nudge, shown, allowed, answer, question)
-    question_line, _, _ = _clean_text(spec.check_question or "", shown, allowed)
-    follow_ups = [t for t in (_clean_text(f, shown, allowed)[0] for f in spec.follow_ups) if t]
+    question_line, _, _ = _clean_text(spec.check_question or "", shown, allowed, free)
+    follow_ups = [
+        t for t in (_clean_text(f, shown, allowed, free)[0] for f in spec.follow_ups) if t
+    ]
     topic = _clean_text(spec.topic_guess or "", {}, allowed)
     topic_guess = topic[0] if topic[0] and not topic[1] and not topic[2] else None
     if answer_missing or answer_stray or (failed_numbers and not answer):

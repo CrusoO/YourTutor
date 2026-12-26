@@ -22,7 +22,7 @@ from __future__ import annotations
 import math
 import re
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from fractions import Fraction
 
 from app.factory.kernel.constants import atomic_mass, constant
@@ -57,14 +57,28 @@ class Quantity:
 class Grounding:
     """What a calc may take its numbers and units from (ADR 0006, round 5). `is_given` says whether
     a written number is the learner's or a fact card's; `canon` is the key for one number.
+    `unit_ones` are units the question names by themselves ("a mole", "per kWh"): one of them may be
+    written without a number from the question.
+    `written` maps the key of a number the question wrote to the units written next to it, as
+    (SI factor, dimension): such a number may carry one of those units and no other, and a bare
+    count carries none. A number with no entry (a fact card's) is not restricted.
     `factors` (a number's key, or a slot name, to a multiplier) is only for the sensitivity test."""
 
     is_given: Callable[[str], bool]
     canon: Callable[[str], str]
     factors: dict[str, Fraction] | None = None
+    unit_ones: frozenset[str] = frozenset()
+    written: dict[str, frozenset[tuple[Fraction, Dim]]] | None = None
 
 
-_PREFIXED = {"k": "1000", "M": "1000000", "m": "1/1000", "u": "1/1000000", "n": "1/1000000000"}
+_PREFIXED = {
+    "k": "1000",
+    "M": "1000000",
+    "m": "1/1000",
+    "u": "1/1000000",
+    "n": "1/1000000000",
+    "p": "1/1000000000000",
+}
 # Units the kernel table lacks, written with the kernel's own units (name -> (factor, expression)).
 _EXTRA_BASE = {
     "V": ("1", "W/A"),
@@ -74,12 +88,23 @@ _EXTRA_BASE = {
     "H": ("1", "J/A^2"),
     "T": ("1", "N/A/m"),
     "Wb": ("1", "N*m/A"),
-    "eV": ("1602176634/1000000000000000000000000000", "J"),
+    "eV": ("1602176634/10000000000000000000000000000", "J"),  # 1.602176634e-19 J
     "atm": ("101325", "Pa"),
     "bar": ("100000", "Pa"),
     "rad": ("1", "1"),
+    # The kernel's own litre has the dimension of length^4 (its table is pinned, so it is not edited
+    # here): a litre is a volume, and these two rows take its place in this calculator.
+    "L": ("1/1000", "m*m*m"),
+    "mL": ("1/1000000", "m*m*m"),
+    "kWh": ("3600000", "J"),
+    "cal": ("4184/1000", "J"),  # the thermochemical calorie
+    "kcal": ("4184", "J"),
+    "dm": ("1/10", "m"),
+    "day": ("86400", "s"),
+    # revolutions per minute, counted like Hz; an angular speed needs 2 * pi (see answer_check)
+    "rpm": ("1/60", "1/s"),
 }
-_EXTRA_PREFIX_OK = ("V", "ohm", "Hz", "F", "H", "T", "Wb")
+_EXTRA_PREFIX_OK = ("V", "ohm", "Hz", "F", "H", "T", "Wb", "eV")
 _BASE_PREFIX_OK = ("A", "N", "Pa", "J", "W", "C", "g", "m", "s", "L")
 
 
@@ -93,8 +118,8 @@ def _extra_units() -> dict[str, tuple[Fraction, Dim]]:
         for prefix, scale in _PREFIXED.items():
             table[prefix + name] = (factor * Fraction(scale), dim)
     for name in _BASE_PREFIX_OK:
-        factor, dim = parse_unit(name)
-        for prefix in ("k", "M", "u"):
+        factor, dim = table[name] if name in table else parse_unit(name)
+        for prefix in _PREFIXED:
             full = prefix + name
             if full in _EXTRA_BASE or _kernel_has(full):
                 continue
@@ -235,6 +260,22 @@ class _Parser:
             value = self.units_after(value)
         return value
 
+    def given_unit_group(self, text: str, value: Quantity) -> Quantity:
+        """The number `text` with the unit group written after it, when the question wrote that
+        unit next to that number. An angle (deg, rad) has no dimension and is always allowed."""
+        assert self.grounding is not None
+        group = self.unit_group(Quantity(Fraction(1)))
+        written = self.grounding.written
+        allowed = written.get(self.grounding.canon(text)) if written is not None else None
+        if allowed is not None and (group.value, group.dim) != (1, ZERO):
+            angle = group.dim == ZERO and group.value == math.pi / 180
+            named_one = text == "1" and any(
+                (group.value, group.dim) == unit_factor(name) for name in self.grounding.unit_ones
+            )
+            if not (angle or named_one or (group.value, group.dim) in allowed):
+                raise CalcError("the question did not write that unit next to this number")
+        return Quantity(_combine(value.value, group.value, "*"), dmul(value.dim, group.dim))
+
     def peek(self) -> str:
         return self.tokens[self.pos][0] if self.pos < len(self.tokens) else "end"
 
@@ -336,6 +377,9 @@ class _Parser:
             if self.grounding is None:
                 return self.units_after(value)
             if not self.grounding.is_given(text):
+                if text == "1" and self.peek() == "id":
+                    if self.tokens[self.pos][1] in self.grounding.unit_ones:
+                        return self.units_after_one(value)  # "a mole", "per kWh"
                 if self.peek() == "id" and self.tokens[self.pos][1] in _ANGLE_UNITS:
                     return self.units_after_one(value)  # an angle has no dimension
                 if self.unit_ahead():
@@ -344,7 +388,7 @@ class _Parser:
             factor = (self.grounding.factors or {}).get(self.grounding.canon(text))
             if factor is not None:
                 value = Quantity(value.value * factor)
-            return self.unit_group(value)
+            return self.given_unit_group(text, value)
         if kind == "(":
             self.take()
             inner = self.expr()
@@ -390,6 +434,8 @@ class _Parser:
                 self.take()
                 return _function(word, inner)
             if self.grounding is not None:
+                if word in self.grounding.unit_ones:
+                    return self.units_after_one(Quantity(Fraction(1)))
                 raise CalcError("a unit must follow a number the question gave")
             return self.units_after(Quantity(Fraction(1)))
         raise CalcError("expected a number, a unit or (")
@@ -570,21 +616,66 @@ def depends_on_given(
     grounding: Grounding,
     include_constants: bool = False,
 ) -> bool:
-    """Does the result move when a number the question gave (or an earlier grounded step) moves?
-    Each distinct value is raised by 10% in all of its places at once; `20 s / 20 s` never moves."""
+    """Does every value in the calc do some work, and does the result rest on the question?
+
+    Each distinct given value (and fact-card number), named constant and earlier step's value is
+    raised by 10% in all of its places at once. One that changes nothing is padding
+    (`x * N_A / N_A`, `20 s / 20 s`), and the answer is no. A given 0 is exempt (a zero cannot be
+    raised by a share), and so is a 1 written without a unit; a 1 with a unit is a quantity. At
+    least one of the values that moves the result must be the question's (or a grounded step's);
+    a question with no numbers may rest on a constant instead (`include_constants`)."""
     base = evaluate(text, slots, grounding).value
-    keys = {grounding.canon(t) for t in literals(text) if grounding.is_given(t)}
-    keys |= {name for name in slots_used(text) if name in grounded_slots}
+    given = {grounding.canon(t) for t in _value_literals(text) if grounding.is_given(t)}
+    used_slots = set(slots_used(text))
+    constants = {tok for kind, tok in _tokens(text) if kind == "const"}
+    anchors = given | (used_slots & grounded_slots)
     if include_constants:  # a question with no numbers: a named constant is what it rests on
-        keys |= {tok for kind, tok in _tokens(text) if kind == "const"}
-    for key in keys:
+        anchors |= constants
+    neutral = given & {"0"}
+    if "1" in given and not _has_unit_after(text, "1", grounding.canon):
+        neutral.add("1")
+    neutral |= {name for name in used_slots if name in slots and _is_zero(slots[name].value)}
+    moved: set[str] = set()
+    for key in given | used_slots | constants:
         factors = {**(grounding.factors or {}), key: Fraction(11, 10)}
-        bumped = Grounding(grounding.is_given, grounding.canon, factors)
+        bumped = replace(grounding, factors=factors)
         try:
             other = evaluate(text, slots, bumped).value
         except CalcError:
-            return True
-        scale = max(abs(float(base)), abs(float(other)), 1e-300)
-        if abs(float(base) - float(other)) > 1e-9 * scale:
-            return True
-    return False
+            moved.add(key)
+            continue
+        if _differs(base, other):
+            moved.add(key)
+        elif key not in neutral:
+            return False
+    return bool(moved & anchors)
+
+
+def _value_literals(text: str) -> list[str]:
+    """The numbers of a calc that are values: the power of a unit (the 3 of "cm^3") is not one."""
+    tokens = _tokens(text)
+    out: list[str] = []
+    for index, (kind, tok) in enumerate(tokens):
+        if kind != "num":
+            continue
+        back = index - 2 if index and tokens[index - 1][0] == "-" else index - 1
+        if back >= 1 and tokens[back][0] == "^" and _is_unit_token(tokens[back - 1]):
+            continue
+        out.append(tok)
+    return out
+
+
+def _has_unit_after(text: str, key: str, canon: Callable[[str], str]) -> bool:
+    """Is the number with this key written with a unit anywhere in the calc?"""
+    tokens = _tokens(text)
+    return any(
+        kind == "num" and canon(tok) == key and _is_unit_token(after)
+        for (kind, tok), after in zip(tokens, tokens[1:], strict=False)
+    )
+
+
+def _differs(a: Fraction | float, b: Fraction | float) -> bool:
+    if isinstance(a, Fraction) and isinstance(b, Fraction):
+        return a != b
+    scale = max(abs(float(a)), abs(float(b)), 1e-300)
+    return abs(float(a) - float(b)) > 1e-9 * scale
