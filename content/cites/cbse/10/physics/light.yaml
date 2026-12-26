@@ -1,0 +1,80 @@
+# Which of our own fact claims each lesson line and item rests on: Class 10 physics, "Light: reflection and refraction".
+# Checked by:  cd apps/api && PYTHONPATH=. python -m app.content.cites
+# A claim id must exist in content/cbse/10/physics/facts/<chapter>.yaml. Every item of the chapter and every
+# optics misconception reply (the JV.* lines in the source file below) must cite at least one claim.
+class: 10
+subject: physics
+chapter: reflection_and_refraction_of_light
+status: draft
+misconception_source: apps/web/lib/jarvis/copy.optics.en.ts
+cites:
+  # --- optics misconception replies (what Brownie says when a learner picks a wrong image or ray)
+  - ref: misconception:JV.OPT.NO_IMAGE_EXPECTED
+    claims: [phy10-light-concave-converge, phy10-light-convex-lens]
+  - ref: misconception:JV.OPT.IMAGE_AT_FOCUS
+    claims: [phy10-light-concave-at-f, phy10-light-convex-at-f]
+  - ref: misconception:JV.OPT.SIGN_FLIPPED
+    claims: [phy10-light-sign-focal, phy10-light-lens-focal-sign]
+  - ref: misconception:JV.OPT.NOT_INVERTED
+    claims: [phy10-light-mirror-formula, phy10-light-lens-formula]
+  - ref: misconception:JV.MIRROR.IMAGE_BEHIND
+    claims: [phy10-light-concave-converge, phy10-light-concave-beyond-c]
+  - ref: misconception:JV.MIRROR.IMAGE_NEAR_POLE
+    claims: [phy10-light-concave-beyond-c, phy10-light-concave-inside-f]
+  - ref: misconception:JV.MIRROR.IMAGE_BETWEEN_F_C
+    claims: [phy10-light-concave-beyond-c, phy10-light-concave-between-c-f]
+  - ref: misconception:JV.MIRROR.IMAGE_BEYOND_C
+    claims: [phy10-light-concave-beyond-c, phy10-light-concave-between-c-f]
+  - ref: misconception:JV.MIRROR.REAL_FOR_CLOSE_OBJECT
+    claims: [phy10-light-concave-inside-f]
+  - ref: misconception:JV.MIRROR.CONVEX_REAL_IMAGE
+    claims: [phy10-light-convex-image]
+  - ref: misconception:JV.MIRROR.CONVEX_IMAGE_BEYOND_F
+    claims: [phy10-light-convex-image]
+  - ref: misconception:JV.LENS.IMAGE_SAME_SIDE
+    claims: [phy10-light-convex-beyond-2f, phy10-light-convex-inside-f]
+  - ref: misconception:JV.LENS.IMAGE_NEAR_LENS
+    claims: [phy10-light-convex-between-f-2f, phy10-light-convex-beyond-2f]
+  - ref: misconception:JV.LENS.IMAGE_BETWEEN_F_2F
+    claims: [phy10-light-convex-beyond-2f]
+  - ref: misconception:JV.LENS.IMAGE_BEYOND_2F
+    claims: [phy10-light-convex-between-f-2f]
+  - ref: misconception:JV.LENS.REAL_FOR_CLOSE_OBJECT
+    claims: [phy10-light-convex-inside-f]
+  - ref: misconception:JV.LENS.DIVERGING_REAL_IMAGE
+    claims: [phy10-light-concave-lens-image]
+  - ref: misconception:JV.LENS.DIVERGING_IMAGE_BEYOND_F
+    claims: [phy10-light-concave-lens-image]
+  - ref: misconception:JV.RAY.RETRACES
+    claims: [phy10-light-ray-centre, phy10-light-ray-focus]
+  - ref: misconception:JV.RAY.NO_BEND
+    claims: [phy10-light-lens-ray-axis, phy10-light-focus-concave]
+  - ref: misconception:JV.RAY.BENDS_AWAY
+    claims: [phy10-light-convex-lens, phy10-light-lens-ray-axis]
+  - ref: misconception:JV.RAY.DIVERGING_CONVERGES
+    claims: [phy10-light-focus-convex, phy10-light-convex-lens]
+  # --- practice items
+  - ref: item:A.10.physics.reflection_and_refraction_of_light.spherical_mirror_images.01
+    claims: [phy10-light-concave-beyond-c]
+  - ref: item:A.10.physics.reflection_and_refraction_of_light.spherical_mirror_images.02
+    claims: [phy10-light-convex-image]
+  - ref: item:A.10.physics.reflection_and_refraction_of_light.spherical_mirror_images.03
+    claims: [phy10-light-concave-inside-f]
+  - ref: item:A.10.physics.reflection_and_refraction_of_light.spherical_mirror_images.04
+    claims: [phy10-light-focus-concave]
+  - ref: item:A.10.physics.reflection_and_refraction_of_light.spherical_mirror_images.05
+    claims: [phy10-light-concave-at-f]
+  - ref: item:A.10.physics.reflection_and_refraction_of_light.spherical_mirror_images.06
+    claims: [phy10-light-concave-at-c]
+  - ref: item:A.10.physics.reflection_and_refraction_of_light.lens_image_formation.01
+    claims: [phy10-light-convex-inside-f]
+  - ref: item:A.10.physics.reflection_and_refraction_of_light.lens_image_formation.02
+    claims: [phy10-light-concave-lens-image]
+  - ref: item:A.10.physics.reflection_and_refraction_of_light.lens_image_formation.03
+    claims: [phy10-light-convex-beyond-2f]
+  - ref: item:A.10.physics.reflection_and_refraction_of_light.lens_image_formation.04
+    claims: [phy10-light-lens-ray-centre]
+  - ref: item:A.10.physics.reflection_and_refraction_of_light.lens_image_formation.05
+    claims: [phy10-light-convex-at-2f]
+  - ref: item:A.10.physics.reflection_and_refraction_of_light.lens_image_formation.06
+    claims: [phy10-light-lens-ray-axis]
