@@ -937,7 +937,9 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
       return tell(say(result.reason === "signup" ? "ui.answer.signup" : "ui.answer.agreement"));
     }
     if (result.reason === "limit") return tell(result.message ?? say("ui.answer.limit"));
-    tell(result.message ?? say(result.reason === "scope" ? "ui.answer.scope" : "ui.ask.error"));
+    // a distress or paused reply says "call one of the helplines below": the lines the server sent are shown with it, at once, like the on-device safety reply
+    const lines = result.helplines?.length ? { helplines: result.helplines, instant: true } : {};
+    tell(result.message ?? say(result.reason === "scope" ? "ui.answer.scope" : "ui.ask.error"), lines);
   }
 
   /** "Show the answer": the checked answer, then the steps, then one question to try. Voice speaks the answer only. */

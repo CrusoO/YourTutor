@@ -82,6 +82,19 @@ describe("answerBrownie", () => {
     expect(await answerBrownie("q")).toEqual({ ok: false, reason: "said", message: "You are not alone." });
   });
 
+  it("carries the helplines of a distress reply, and of a paused one, with the server's own words", async () => {
+    const line = { id: "mh1", kind: "mental_health", name: "Test Line", number: "00000", hours: "24x7", verified: true };
+    mockFetch({ answer: () => json({ kind: "distress", message: "Please call one of the helplines below.", helplines: [line, { id: 3 }, "x"] }) });
+    expect(await answerBrownie("q")).toEqual({ ok: false, reason: "said", message: "Please call one of the helplines below.", helplines: [line] });
+    mockFetch({ answer: () => json({ kind: "distress", risk: "paused", message: "Chat is paused. Call a helpline below.", helplines: [line] }) });
+    expect(await answerBrownie("q")).toEqual({ ok: false, reason: "said", message: "Chat is paused. Call a helpline below.", helplines: [line] });
+  });
+
+  it("a refusal carries no helplines", async () => {
+    mockFetch({ answer: () => json({ kind: "refused", message: "I cannot help with that." }) });
+    expect(await answerBrownie("q")).toEqual({ ok: false, reason: "said", message: "I cannot help with that." });
+  });
+
   it("remembers a yes for this page and does not check access again", async () => {
     mockFetch({ answer: () => json({ kind: "answer", nudge: "n", answer: "a", steps: [], follow_ups: [] }) });
     await answerBrownie("one");

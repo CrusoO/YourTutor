@@ -113,6 +113,26 @@ describe("the answer lane: ask before telling", () => {
     expect(answer).not.toHaveBeenCalled();
   });
 
+  it("a distress reply from the server shows the helplines it sends, not only the words that point to them", async () => {
+    const line = { id: "mh1", kind: "mental_health", name: "Test Line", number: "00000", hours: "24x7", verified: true };
+    const message = "You are not alone. Please call one of the helplines below.";
+    const user = userEvent.setup();
+    render(<JarvisApp deps={fakeDeps({ route: () => concept, answer: fakeAnswer({ ok: false, reason: "said", message, helplines: [line] }) })} />);
+    await type(user, "why is the sky blue");
+    const lines = await screen.findByTestId("helplines");
+    expect(lines).toHaveTextContent("Test Line");
+    expect(lines).toHaveTextContent("00000");
+    expect(screen.getByTestId("jv-thread")).toHaveTextContent(message);
+  });
+
+  it("a refusal with no helplines shows none", async () => {
+    const user = userEvent.setup();
+    render(<JarvisApp deps={fakeDeps({ route: () => concept, answer: fakeAnswer({ ok: false, reason: "said", message: "I cannot help with that." }) })} />);
+    await type(user, "why is the sky blue");
+    await waitFor(() => expect(screen.getByTestId("jv-thread")).toHaveTextContent("I cannot help with that."));
+    expect(screen.queryByTestId("helplines")).toBeNull();
+  });
+
   it("a problem a device family can solve never calls the answer lane", async () => {
     const answer = fakeAnswer();
     const user = userEvent.setup();

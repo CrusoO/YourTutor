@@ -1,3 +1,5 @@
+import type { Helpline } from "@/lib/api";
+
 /**
  * What the answer lane returns (ADR 0006). Teaching style is "ask before telling": `nudge` is shown first, and `answer`, `steps` and
  * `checkQuestion` only when the learner taps "Show the answer". Every number in `answer` and `steps` was computed by the server's own
@@ -24,7 +26,13 @@ export interface AnswerData {
 
 export type AnswerResult =
   | { ok: true; data: AnswerData }
-  | { ok: false; reason: "disabled" | "signup" | "agreement" | "limit" | "scope" | "said" | "error"; message?: string };
+  | {
+      ok: false;
+      reason: "disabled" | "signup" | "agreement" | "limit" | "scope" | "said" | "error";
+      message?: string;
+      /** The support lines the server sent with a distress or paused reply ("call one of the helplines below"): shown with the message. */
+      helplines?: Helpline[];
+    };
 
 export type AnswerLevel = "new" | "shaky" | "getting_there" | "strong";
 export type AnswerStyle = "steps" | "simple" | "short";

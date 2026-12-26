@@ -1,4 +1,4 @@
-import { authFetch } from "@/lib/api";
+import { authFetch, type Helpline } from "@/lib/api";
 import { jarvisModelEnabled } from "@/lib/flags";
 import { currentLocale } from "@/lib/locale";
 import { cleanQuestion } from "./ask";
@@ -27,6 +27,12 @@ export function answerAvailable(): boolean {
   return jarvisModelEnabled();
 }
 
+/** The helplines a distress or paused reply carries; anything that is not a complete entry is left out. */
+function helplinesOf(value: unknown): Helpline[] {
+  if (!Array.isArray(value)) return [];
+  return value.filter((h): h is Helpline => !!h && typeof h === "object" && typeof (h as Helpline).id === "string" && typeof (h as Helpline).name === "string" && typeof (h as Helpline).number === "string");
+}
+
 function fromBody(body: unknown): AnswerResult {
   const b = (body ?? {}) as Record<string, unknown>;
   const fallbackText = (b.fallback as { text?: unknown } | undefined)?.text;
@@ -47,7 +53,10 @@ function fromBody(body: unknown): AnswerResult {
     };
   }
   if (b.kind === "out_of_scope" && typeof b.message === "string") return { ok: false, reason: "scope", message: b.message };
-  if ((b.kind === "distress" || b.kind === "refused") && typeof b.message === "string") return { ok: false, reason: "said", message: b.message };
+  if ((b.kind === "distress" || b.kind === "refused") && typeof b.message === "string") {
+    const helplines = helplinesOf(b.helplines); // the numbers the server's own words point to: never made up here
+    return { ok: false, reason: "said", message: b.message, ...(helplines.length ? { helplines } : {}) };
+  }
   if (b.kind === "unavailable") {
     if (b.reason === "off") return { ok: false, reason: "disabled" };
     if (b.reason === "consent") return { ok: false, reason: "agreement" };
