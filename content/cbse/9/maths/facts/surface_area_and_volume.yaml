@@ -1,0 +1,50 @@
+# Brownie's own fact layer for Class 9 maths, chapter "surface_area_and_volume".
+# One claim per entry, in our own words, never copied from a book. `status: draft` until the offline
+# book check has run and every flag is settled. Check with:
+#   python -m app.bookcheck claims --class 9 --subject maths
+chapter: surface_area_and_volume
+book_file: iemh206.pdf  # a pointer only; the text stays outside the repo
+status: draft
+facts:
+  - id: math9-sav-01
+    topic: cuboids
+    claim: "The surface area of a cuboid of length l, breadth b and height h is 2(lb + bh + hl)."
+  - id: math9-sav-02
+    topic: cuboids
+    claim: "The volume of a cuboid is length times breadth times height."
+  - id: math9-sav-03
+    topic: cuboids
+    claim: "The surface area of a cube of side a is 6 a squared and its volume is a cubed."
+  - id: math9-sav-04
+    topic: cuboids
+    claim: "The lateral surface area of a cuboid is 2h(l + b)."
+  - id: math9-sav-05
+    topic: cylinder
+    claim: "The curved face of a cylinder of radius r and height h has an area of 2 pi r h."
+  - id: math9-sav-06
+    topic: cylinder
+    claim: "The total surface area of a cylinder is 2 pi r (r + h)."
+  - id: math9-sav-07
+    topic: cylinder
+    claim: "The volume of a cylinder is pi r squared h."
+  - id: math9-sav-08
+    topic: cones
+    claim: "The curved surface area of a cone of radius r and slant height l is pi r l."
+  - id: math9-sav-09
+    topic: cones
+    claim: "The slant height, radius and height of a cone are linked by l squared = r squared + h squared."
+  - id: math9-sav-10
+    topic: cones
+    claim: "The volume of a cone is one third pi r squared h."
+  - id: math9-sav-11
+    topic: pyramids
+    claim: "The volume of a pyramid is one third of the area of its base times its height."
+  - id: math9-sav-12
+    topic: spheres
+    claim: "Four pi r squared is the surface area of a sphere with radius r."
+  - id: math9-sav-13
+    topic: spheres
+    claim: "The volume of a sphere of radius r is four thirds pi r cubed."
+  - id: math9-sav-14
+    topic: spheres
+    claim: "The curved surface area of a hemisphere is 2 pi r squared and its volume is two thirds pi r cubed."

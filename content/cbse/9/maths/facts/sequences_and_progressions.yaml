@@ -1,0 +1,47 @@
+# Brownie's own fact layer for Class 9 maths, chapter "sequences_and_progressions".
+# One claim per entry, in our own words, never copied from a book. `status: draft` until the offline
+# book check has run and every flag is settled. Check with:
+#   python -m app.bookcheck claims --class 9 --subject maths
+chapter: sequences_and_progressions
+book_file: iemh108.pdf  # a pointer only; the text stays outside the repo
+status: draft
+facts:
+  - id: math9-seq-01
+    topic: sequences
+    claim: "A sequence is a list of numbers arranged in a definite order."
+  - id: math9-seq-02
+    topic: sequences
+    claim: "Each number in a sequence is called a term."
+  - id: math9-seq-03
+    topic: explicit
+    claim: "An explicit rule gives the nth term of a sequence directly in terms of n."
+  - id: math9-seq-04
+    topic: explicit
+    claim: "The square numbers 1, 4, 9, 16 follow the explicit rule that the nth term is n squared."
+  - id: math9-seq-05
+    topic: recursive
+    claim: "A recursive rule gives each term in terms of the term or terms before it, along with the first term."
+  - id: math9-seq-06
+    topic: recursive
+    claim: "The Fibonacci sequence starts with 1 and 1, and each later term is the sum of the two terms before it."
+  - id: math9-seq-07
+    topic: arithmetic
+    claim: "When the gap between each term and the next is always the same number, the sequence is an arithmetic progression."
+  - id: math9-seq-08
+    topic: arithmetic
+    claim: "The nth term of an AP with first term a and common difference d is a + (n minus 1) d."
+  - id: math9-seq-09
+    topic: arithmetic
+    claim: "In an AP, each term is the average of the term before it and the term after it."
+  - id: math9-seq-10
+    topic: sum_natural
+    claim: "Adding the natural numbers from 1 up to n gives n times (n + 1) divided by 2."
+  - id: math9-seq-11
+    topic: sum_natural
+    claim: "The sum of the first n terms of an AP is n over 2 times (2a + (n minus 1) d)."
+  - id: math9-seq-12
+    topic: geometric
+    claim: "In a geometric progression you reach each term by multiplying the one before by the same fixed number, the common ratio."
+  - id: math9-seq-13
+    topic: geometric
+    claim: "The nth term of a GP with first term a and common ratio r is a times r to the power (n minus 1)."

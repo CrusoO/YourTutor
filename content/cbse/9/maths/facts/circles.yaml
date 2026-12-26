@@ -1,0 +1,74 @@
+# Brownie's own fact layer for Class 9 maths, chapter "circles".
+# One claim per entry, in our own words, never copied from a book. `status: draft` until the offline
+# book check has run and every flag is settled. Check with:
+#   python -m app.bookcheck claims --class 9 --subject maths
+chapter: circles
+book_file: iemh105.pdf  # a pointer only; the text stays outside the repo
+status: draft
+facts:
+  - id: math9-circle-01
+    topic: definitions
+    claim: "Take a fixed point, the centre, and mark every point of the plane at one fixed distance from it, and the marks form a circle."
+  - id: math9-circle-02
+    topic: definitions
+    claim: "The radius runs from the centre out to the circle, while a diameter is a chord passing through the centre and measuring two radii."
+  - id: math9-circle-03
+    topic: definitions
+    claim: "A chord is a line segment joining two points on the circle, and the diameter is the longest chord."
+  - id: math9-circle-04
+    topic: definitions
+    claim: "An arc is a part of the circle, and a chord divides a circle into two arcs."
+  - id: math9-circle-05
+    topic: definitions
+    claim: "A circle is symmetric about every line through its centre."
+  - id: math9-circle-06
+    topic: symmetries
+    claim: "A circle can be turned about its centre through any angle and it will look the same."
+  - id: math9-circle-07
+    topic: how_many
+    claim: "Exactly one circle can be drawn through three points that are not on one line."
+  - id: math9-circle-08
+    topic: how_many
+    claim: "No circle can be drawn through three points that lie on one line."
+  - id: math9-circle-09
+    topic: how_many
+    claim: "Two given points lie on endlessly many circles, whose centres all sit along the perpendicular bisector of the segment between the points."
+  - id: math9-circle-10
+    topic: chords_angles
+    claim: "Chords of the same length make the same angle at the centre."
+  - id: math9-circle-11
+    topic: chords_angles
+    claim: "A pair of chords that make the same angle at the centre must be equal in length."
+  - id: math9-circle-12
+    topic: chords_midpoints
+    claim: "A line dropped from the centre at right angles to a chord cuts that chord into two equal halves."
+  - id: math9-circle-13
+    topic: chords_midpoints
+    claim: "The segment from the centre to the middle of a chord is at right angles to that chord."
+  - id: math9-circle-14
+    topic: chords_distance
+    claim: "Equal chords of a circle are at equal distances from the centre."
+  - id: math9-circle-15
+    topic: chords_distance
+    claim: "Chords that are at equal distances from the centre of a circle are equal in length."
+  - id: math9-circle-16
+    topic: chords_distance
+    claim: "The longer a chord is, the closer it is to the centre."
+  - id: math9-circle-17
+    topic: arcs_angles
+    claim: "Whatever arc you take, the angle it makes at the centre is twice as big as the angle it makes anywhere on the rest of the circle."
+  - id: math9-circle-18
+    topic: arcs_angles
+    claim: "Any two angles standing on one chord and lying in the same segment of the circle are equal."
+  - id: math9-circle-19
+    topic: arcs_angles
+    claim: "The angle in a semicircle is a right angle."
+  - id: math9-circle-20
+    topic: concyclic
+    claim: "Four points are concyclic if they all lie on one circle."
+  - id: math9-circle-21
+    topic: concyclic
+    claim: "The opposite angles of a cyclic quadrilateral add up to 180 degrees."
+  - id: math9-circle-22
+    topic: concyclic
+    claim: "Should two opposite angles of a four-sided figure sum to 180 degrees, its four corners are concyclic and the figure is a cyclic quadrilateral."

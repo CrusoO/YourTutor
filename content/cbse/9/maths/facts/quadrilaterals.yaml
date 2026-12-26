@@ -1,0 +1,44 @@
+# Brownie's own fact layer for Class 9 maths, chapter "quadrilaterals".
+# One claim per entry, in our own words, never copied from a book. `status: draft` until the offline
+# book check has run and every flag is settled. Check with:
+#   python -m app.bookcheck claims --class 9 --subject maths
+chapter: quadrilaterals
+book_file: iemh204.pdf  # a pointer only; the text stays outside the repo
+status: draft
+facts:
+  - id: math9-quad-01
+    topic: what_is_quad
+    claim: "A quadrilateral is a closed figure with four sides, and it has four angles and two diagonals."
+  - id: math9-quad-02
+    topic: what_is_quad
+    claim: "The sum of the angles of any quadrilateral is 360 degrees."
+  - id: math9-quad-03
+    topic: parallelograms
+    claim: "A parallelogram is a quadrilateral in which both pairs of opposite sides are parallel."
+  - id: math9-quad-04
+    topic: parallelograms
+    claim: "In a parallelogram, opposite sides are equal and opposite angles are equal."
+  - id: math9-quad-05
+    topic: parallelograms
+    claim: "Each diagonal of a parallelogram cuts the other diagonal into two equal parts."
+  - id: math9-quad-06
+    topic: parallelograms
+    claim: "A quadrilateral in which a pair of opposite sides is both equal and parallel is a parallelogram."
+  - id: math9-quad-07
+    topic: parallelograms
+    claim: "A rectangle is a parallelogram with all angles right angles, and its diagonals are equal."
+  - id: math9-quad-08
+    topic: parallelograms
+    claim: "A rhombus is a parallelogram with all sides equal, and its diagonals are perpendicular bisectors of each other."
+  - id: math9-quad-09
+    topic: parallelograms
+    claim: "A square is both a rectangle and a rhombus."
+  - id: math9-quad-10
+    topic: applications
+    claim: "In triangle ABC with D and E as the midpoints of AB and AC, the segment DE is parallel to BC and DE is half of BC."
+  - id: math9-quad-11
+    topic: tiling
+    claim: "Any quadrilateral can be used to tile a plane without gaps or overlaps."
+  - id: math9-quad-12
+    topic: tiling
+    claim: "The four angles of a quadrilateral meet at a point when copies are put together, which is why they tile and why they add up to 360 degrees."

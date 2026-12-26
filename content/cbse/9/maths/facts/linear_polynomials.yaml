@@ -1,0 +1,41 @@
+# Brownie's own fact layer for Class 9 maths, chapter "linear_polynomials".
+# One claim per entry, in our own words, never copied from a book. `status: draft` until the offline
+# book check has run and every flag is settled. Check with:
+#   python -m app.bookcheck claims --class 9 --subject maths
+chapter: linear_polynomials
+book_file: iemh102.pdf  # a pointer only; the text stays outside the repo
+status: draft
+facts:
+  - id: math9-linpoly-01
+    topic: linear_polynomials
+    claim: "A linear polynomial in one variable x has the form ax + b, where a is not zero."
+  - id: math9-linpoly-02
+    topic: linear_polynomials
+    claim: "The zero of a linear polynomial ax + b is minus b over a."
+  - id: math9-linpoly-03
+    topic: linear_polynomials
+    claim: "The value of a polynomial at a number is found by putting that number in place of the variable."
+  - id: math9-linpoly-05
+    topic: linear_patterns
+    claim: "The constant amount of change per step is the rate of change, and it is the coefficient of the variable in the linear polynomial."
+  - id: math9-linpoly-06
+    topic: linear_growth
+    claim: "Linear growth happens when a quantity increases by the same fixed amount in each step."
+  - id: math9-linpoly-07
+    topic: linear_growth
+    claim: "Linear decay happens when a quantity decreases by the same fixed amount in each step."
+  - id: math9-linpoly-08
+    topic: linear_growth
+    claim: "A taxi fare made of a fixed charge plus a charge per kilometre is a linear relationship."
+  - id: math9-linpoly-09
+    topic: linear_relations
+    claim: "The graph of a linear relationship is a straight line."
+  - id: math9-linpoly-10
+    topic: linear_relations
+    claim: "In the graph of y = mx + c, the number m tells how steep the line is and c is the value of y where the line crosses the y-axis."
+  - id: math9-linpoly-13
+    topic: visualising
+    claim: "Two points are enough to draw the graph of a linear relationship."
+  - id: math9-linpoly-14
+    topic: visualising
+    claim: "The point where the graph of a linear polynomial crosses the x-axis shows its zero."

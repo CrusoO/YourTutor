@@ -1,0 +1,47 @@
+# Brownie's own fact layer for Class 9 maths, chapter "coordinates".
+# One claim per entry, in our own words, never copied from a book. `status: draft` until the offline
+# book check has run and every flag is settled. Check with:
+#   python -m app.bookcheck claims --class 9 --subject maths
+chapter: coordinates
+book_file: iemh101.pdf  # a pointer only; the text stays outside the repo
+status: draft
+facts:
+  - id: math9-coord-01
+    topic: plane_coordinates
+    claim: "The 2-d Cartesian plane is formed by two perpendicular number lines, the x-axis and the y-axis, which meet at the origin."
+  - id: math9-coord-02
+    topic: plane_coordinates
+    claim: "We name a point by an ordered pair (x, y), giving its horizontal distance first and its vertical distance second."
+  - id: math9-coord-03
+    topic: plane_coordinates
+    claim: "The point (3, 5) is different from the point (5, 3), because the order of the two numbers matters."
+  - id: math9-coord-04
+    topic: plane_coordinates
+    claim: "The two axes cross at the origin, whose coordinates are both zero."
+  - id: math9-coord-05
+    topic: plane_coordinates
+    claim: "The axes divide the plane into four quadrants."
+  - id: math9-coord-06
+    topic: plane_coordinates
+    claim: "In the first quadrant both coordinates are positive, and in the third quadrant both are negative."
+  - id: math9-coord-07
+    topic: plane_coordinates
+    claim: "In the second quadrant x is negative and y is positive, and in the fourth quadrant x is positive and y is negative."
+  - id: math9-coord-08
+    topic: plane_coordinates
+    claim: "A point on the x-axis has y equal to 0, and a point on the y-axis has x equal to 0."
+  - id: math9-coord-09
+    topic: plane_coordinates
+    claim: "Reflecting a point in the x-axis changes the sign of its y-coordinate, and reflecting it in the y-axis changes the sign of its x-coordinate."
+  - id: math9-coord-10
+    topic: distance_2d
+    claim: "The distance between two points on a horizontal line is the difference of their x-coordinates, taken as a positive number."
+  - id: math9-coord-11
+    topic: distance_2d
+    claim: "For two points in the 2-D plane the distance formula says d squared equals (x1 minus x2) squared plus (y1 minus y2) squared."
+  - id: math9-coord-12
+    topic: distance_2d
+    claim: "The distance between (0, 0) and (3, 4) is 5."
+  - id: math9-coord-13
+    topic: distance_2d
+    claim: "The midpoint of the segment joining (x1, y1) and (x2, y2) has coordinates ((x1 + x2) over 2, (y1 + y2) over 2)."
