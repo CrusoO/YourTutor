@@ -581,3 +581,40 @@ def test_prose_routes_read_indian_grouping() -> None:
     assert stray_numbers("So 120000 rupees, or 1,20,000, goes in.", allowed) == []
     assert stray_numbers("So 20,000 goes in.", allowed) == ["20,000"]
     assert stray_numbers("So 1,20,000 goes in.", numbers_of("I have 20,000")) == ["1,20,000"]
+
+
+# ---- live run 3: a factor of 10 is a hand conversion too (bi001) -------------------------------
+
+CELL_Q = "A cell is 0.02 mm wide and its drawing is 4 cm wide. What is the magnification?"
+
+
+def test_dividing_a_length_by_ten_to_change_unit_is_blocked() -> None:
+    # live reply: 0.02 mm / 10 shown in cm, then 4 cm / v1 showed 20000 (right: 2000)
+    blocked(
+        CELL_Q,
+        [step("0.02 mm / 10", "v1", "cm"), step("4 cm / {v1}", "v2", "")],
+        answer="The magnification is {v2}.",
+    )
+
+
+def test_the_magnification_without_a_hand_factor_is_shown() -> None:
+    out = run(CELL_Q, [step("4 cm / 0.02 mm", "v1", "")], answer="The magnification is {v1}.")
+    assert out.answer == "The magnification is 2000."
+
+
+@pytest.mark.parametrize(
+    ("question", "calc", "unit", "value"),
+    [
+        ("A force of 10 N moves a box 3 m. Find the work done.", "10 N * 3 m", "J", "30 J"),
+        (
+            "A ball falls for 2 s. How far does it fall? Take g = 10 m/s^2.",
+            "0.5 * 10 m/s^2 * (2 s)^2",
+            "m",
+            "20 m",
+        ),
+    ],
+)
+def test_a_ten_the_question_gave_still_counts(
+    question: str, calc: str, unit: str, value: str
+) -> None:
+    assert shown(question, calc, unit) == value

@@ -42,7 +42,7 @@ The first run of the 300-question set showed a computed but wrong value in 19% o
 - **Slots and calcs.** `value_slot` is limited to v1 to v9 in the schema; `{v1}` as a slot name or inside a calc is read as `v1`.
 - **Degrees.** `deg`, `degrees` and `°` are display units, for angle results only (a result that grows with its `deg` and `rad` values). An angle is never shown as a bare number, a calc that adds an angle to a bare number fails, and a pure number may carry `deg` or `rad` only inside sin, cos or tan, or when it is 90, 180 or 360.
 - **Words after a slot.** A repeat of the value's own unit is removed ("{v1} cm"). A different unit removes the sentence, and so do "per", "each", "every" or "/" unless they repeat the value's own denominator. "%" stays only on a value whose calc multiplied by 100.
-- **No conversion by hand.** A step whose result has a unit fails when its calc multiplies or divides by 60, 24, 1000, 3600, 86400 or 1000000 (or 100, unless the question is about percent) that the question did not write.
+- **No conversion by hand.** A step whose result has a unit fails when its calc multiplies or divides by 10, 60, 24, 1000, 3600, 86400 or 1000000 (10 since the third live run: `0.02 mm / 10` shown in cm; or 100, unless the question is about percent) that the question did not write.
 - **Still open.** A step's `say` can name an intermediate value as if it were the result ("so the mean is 90"). A chain that works back to an earlier value (`v1 / 5`, then `v1 * 5`) is not seen as a repeat. A conversion written another way (`10^3`) is limit (1) above. A two-part answer with both parts in one unit, the second built on the first, is not shown.
 
 ## After the second live run (26 Dec 2026): what was opened, and what guards it

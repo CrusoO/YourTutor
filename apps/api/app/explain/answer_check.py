@@ -923,7 +923,7 @@ def _carries_result(
 
 
 # Factors that convert one unit into another. The calculator converts units itself.
-_CONVERSIONS = frozenset({60, 24, 1000, 3600, 86400, 1_000_000})
+_CONVERSIONS = frozenset({10, 60, 24, 1000, 3600, 86400, 1_000_000})  # 10: mm to cm (bi001)
 _SAYS_PERCENT = re.compile(r"%|percent|per\s*cent|प्रतिशत", re.IGNORECASE)
 
 
