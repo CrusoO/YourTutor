@@ -755,4 +755,69 @@ TEXT.update(
     }
 )
 
+TEXT.update(
+    {
+        "MC.SURF.COMBO_CONE_ONLY": (
+            "Gives only the cone's volume",
+            "You may have found the cone's volume and left out the hemisphere.",
+        ),
+        "MC.SURF.COMBO_HEMISPHERE_ONLY": (
+            "Gives only the hemisphere's volume",
+            "You may have found the hemisphere's volume and left out the cone.",
+        ),
+        "MC.SURF.COMBO_CYLINDER_FOR_CONE": (
+            "Uses the cylinder rule for the cone",
+            "You may have left out the one third that a cone needs.",
+        ),
+        "MC.SURF.COMBO_FULL_SPHERE": (
+            "Uses the whole ball instead of half",
+            "You may have used the volume of a full ball. The toy has only half of one.",
+        ),
+        "MC.SURF.COMBO_HEMISPHERE_WRONG_FRACTION": (
+            "Takes one third of the ball instead of two thirds",
+            "You may have used the wrong fraction for the half ball.",
+        ),
+        "MC.SURF.RECAST_CYLINDER_FOR_CONE": (
+            "Uses the cylinder rule for the cones",
+            "You may have left out the one third in the cone's volume.",
+        ),
+        "MC.SURF.RECAST_NO_SQUARE": (
+            "Does not square the radii",
+            "You may have used the radius once. Each volume needs the radius multiplied by itself.",
+        ),
+        "MC.SURF.RECAST_INVERTED": (
+            "Divides the small volume by the big one",
+            "You may have divided the wrong way round. The big solid goes on top.",
+        ),
+        "MC.SURF.RECAST_BASE_AREAS_ONLY": (
+            "Compares only the base areas",
+            "You may have ignored the heights and the one third.",
+        ),
+        "MC.SURF.RECAST_HEIGHT_RATIO": (
+            "Compares only the heights",
+            "You may have divided the heights and ignored the radii.",
+        ),
+        "MC.SURF.FRUSTUM_CYLINDER": (
+            "Treats the frustum as a cylinder",
+            "You may have used the bigger radius all the way up, which fills a cylinder.",
+        ),
+        "MC.SURF.FRUSTUM_NO_THIRD": (
+            "Forgets the one third",
+            "You may have worked out the bracket and the height but left out the one third.",
+        ),
+        "MC.SURF.FRUSTUM_SQUARE_OF_SUM": (
+            "Squares the sum of the radii",
+            "You may have used the sum of the radii squared in place of the three-term bracket.",
+        ),
+        "MC.SURF.FRUSTUM_NO_MIDDLE_TERM": (
+            "Leaves out the product of the two radii",
+            "You may have used only the two squares and dropped the middle term.",
+        ),
+        "MC.SURF.FRUSTUM_AVERAGE_RADIUS": (
+            "Uses the average radius in a cylinder",
+            "You may have treated the frustum as a cylinder with the middle radius.",
+        ),
+    }
+)
+
 TEXT.update(PAIR_TEXT)

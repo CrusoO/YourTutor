@@ -1,0 +1,132 @@
+id: C10.CIRC.ARC.42_150
+skill_ids:
+- MATH.MENS.CIRCLE.ARC_LENGTH
+difficulty: 0.36
+pool: practice
+role: procedure
+stem:
+  en: What is the length, in cm, of the arc that makes an angle of 150° at the centre
+    of a circle of radius 42 cm? Take π = 22/7.
+hints:
+- level: 1
+  en: The angle tells you what fraction of the full turn the arc takes up.
+- level: 2
+  en: Work out the whole distance round the circle from the radius, then multiply
+    by the angle over 360.
+- level: 3
+  en: 'Full method: the distance round the circle is 2 × π × radius. Multiply it by
+    the angle divided by 360 to get the arc. Remember this is a length, not an area.'
+prediction_prompt:
+  en: Will the arc be longer or shorter than the radius when the angle is this size?
+status: draft
+template_id: TPL.C10.CIRC.ARC
+generator_version: factory-2
+template_hash: 4c1474891f1b263a6d6787998a04d0f8083de8e399227a3fb88f682689b9f75b
+provenance:
+  original: true
+  author: app.factory
+type: mcq
+options:
+- id: a
+  en: '264'
+- id: b
+  en: '55'
+- id: c
+  en: '110'
+- id: d
+  en: '2310'
+answer:
+  sympy: c
+  accept: []
+misconception_rules:
+- id: MC.CIRC.ARC_FULL_CIRCUMFERENCE
+  when_answer_equals:
+  - a
+- id: MC.CIRC.ARC_RADIUS_NOT_DOUBLED
+  when_answer_equals:
+  - b
+- id: MC.CIRC.ARC_AREA_FORMULA
+  when_answer_equals:
+  - d
+solution_steps:
+- en: An arc is the fraction 150/360 of the whole circumference, so its length is
+    150/360 × 2π r.
+- en: The whole circumference is 2 × 22/7 × 42 = 264 cm.
+- en: 'Multiply by the fraction: 150/360 × 264 = 110. The arc is 110 cm long.'
+- en: The correct option is c.
+tier: A
+verification:
+  schema: vrec/1
+  item_hash: 3e4a42859f09d8d81089a28b36564da55fa240bd4f914526bbbc1f5160de2b07
+  template_hash: 4c1474891f1b263a6d6787998a04d0f8083de8e399227a3fb88f682689b9f75b
+  certificate_hash: cc8bd63a382f8dcbbfe4eef022cc4c6388a7bf28d7c5848226c836536a2a17b4
+  label: calculation-checked
+  tier: A
+  lane: maths_c10
+  chapter_ref: cbse.10.maths.ch12
+  methods_agreeing:
+  - kernel.algebra
+  - maths.circ_arc.closed
+  - maths.circ_arc.enumeration
+  - maths.circ_arc.sympy
+  checks:
+  - id: schema.strict
+    v: '1'
+    status: pass
+  - id: rights.gate
+    v: '1'
+    status: pass
+  - id: syllabus.scope
+    v: '1'
+    status: pass
+  - id: wellposed.predicates
+    v: '1'
+    status: pass
+  - id: units.dimension
+    v: '1'
+    status: skip
+  - id: verify.method_1
+    v: '1'
+    status: pass
+  - id: verify.methods_2n
+    v: '1'
+    status: pass
+  - id: syllabus.allowed_methods
+    v: '1'
+    status: pass
+  - id: answer.key_consistency
+    v: '1'
+    status: pass
+  - id: mcq.distractors
+    v: '1'
+    status: pass
+  - id: leak.hints
+    v: '1'
+    status: pass
+  - id: language.lint
+    v: '1'
+    status: pass
+  - id: facts.lookup
+    v: '1'
+    status: skip
+  - id: diagram.package
+    v: '1'
+    status: skip
+  - id: originality.gate
+    v: '1'
+    status: pass
+  - id: dedupe
+    v: '1'
+    status: pass
+  - id: stamp
+    v: '1'
+    status: pass
+  generated_by:
+    tool: app.factory
+    generator_version: factory-2
+    kernel_version: '1'
+    constants_hash: c1b7f8c872cdeec17ea4188c93b26fb2093931619bc686415385297491023531
+    git_sha: 099ccad5
+  llm_involved: false
+  stamped_at: '2026-12-26T16:18:39+00:00'
+  record_hash: fcc17b66b830d31aa9ca1e3f2ad6cba2841cc9715509465f627da67280cdf530

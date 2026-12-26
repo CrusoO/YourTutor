@@ -54,8 +54,12 @@ def _need_whole(v: Fraction) -> None:
 
 
 def _whole_first(wrong: list[tuple[str, Fraction]]) -> list[tuple[str, Fraction]]:
-    """Options that are whole numbers come first, so no wrong option is given away by its form."""
-    return sorted(wrong, key=lambda t: t[1].denominator != 1)
+    """Whole-number options first, and refuse the item unless three distinct ones exist, so the
+    keyed whole number is never the only option that looks like one."""
+    ordered = sorted(wrong, key=lambda t: t[1].denominator != 1)
+    if len({v for _, v in ordered if v.denominator == 1}) < 3:
+        raise IllPosed("fewer_than_three_whole_number_wrong_options")
+    return ordered
 
 
 def _sym(v: Any) -> Fraction:
@@ -275,6 +279,8 @@ class Ring(Family):
                         "Picture the ring as the big circle with the small circle cut out of the middle.",
                         "Find the two circle areas separately first, and then think about what to do with them.",
                         "The shaded region is what is left over when the inner circle is removed.",
+                        "Which two circles are involved, and what happens to the smaller one?",
+                        "Think of cutting the inner circle out of the outer one.",
                     ],
                     p,
                 ),

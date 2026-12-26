@@ -6,7 +6,7 @@ from __future__ import annotations
 from typing import Any
 
 from app.factory.lanes.maths.catalog_ap import tpl as _tpl
-from app.factory.lanes.maths.catalog_quad import _c, _r
+from app.factory.lanes.maths.catalog_quad import _c
 
 CHAPTER = "cbse.10.maths.ch12"
 P = "MATH.MENS.CIRCLE."
@@ -48,7 +48,7 @@ TEMPLATES: list[dict[str, Any]] = [
         "C10.CIRC.RING",
         "circ_ring",
         P + "RING_AREA",
-        {"r": _r(1, 20), "w": _r(1, 14), "place": _c(0, 1, 2, 3)},
+        {"r": _c(7, 14, 21, 28, 35, 42), "w": _c(7, 14, 21, 28, 35), "place": _c(0, 1, 2, 3)},
         3,
         "worked_problem_as_mcq",
         ["ring_area"],

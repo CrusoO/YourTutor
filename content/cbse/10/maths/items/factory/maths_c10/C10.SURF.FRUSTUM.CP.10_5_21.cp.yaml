@@ -1,0 +1,134 @@
+id: C10.SURF.FRUSTUM.CP.10_5_21.cp
+skill_ids:
+- MATH.MENS.SOLIDS.FRUSTUM_VOLUME
+difficulty: 0.74
+pool: checkpoint
+role: procedure
+stem:
+  en: A bucket is shaped like the frustum of a cone. Its top radius is 10 cm, its
+    bottom radius is 5 cm and its height is 21 cm. Find its capacity in cm³. (Use
+    π = 22/7.)
+hints:
+- level: 1
+  en: Which formula joins both radii and the height of the frustum?
+- level: 2
+  en: Work out R squared, R times r and r squared and add the three. Then multiply
+    by π, by the height, and by one third.
+- level: 3
+  en: 'Full method: volume = 1/3 × π × height × (R² + R × r + r²). Do not drop the
+    middle term, and remember the one third.'
+prediction_prompt:
+  en: Is the frustum's volume more or less than the cylinder with the bigger radius
+    and the same height?
+status: draft
+template_id: TPL.C10.SURF.FRUSTUM.CP
+generator_version: factory-2
+template_hash: 854f045fb808f491d1ed8d6b693f2f3680b0ba364430dc25c70543cbfa3b55a0
+provenance:
+  original: true
+  author: app.factory
+type: mcq
+options:
+- id: a
+  en: '4950'
+- id: b
+  en: '3850'
+- id: c
+  en: '11550'
+- id: d
+  en: '6600'
+answer:
+  sympy: b
+  accept: []
+misconception_rules:
+- id: MC.SURF.FRUSTUM_SQUARE_OF_SUM
+  when_answer_equals:
+  - a
+- id: MC.SURF.FRUSTUM_NO_THIRD
+  when_answer_equals:
+  - c
+- id: MC.SURF.FRUSTUM_CYLINDER
+  when_answer_equals:
+  - d
+solution_steps:
+- en: The volume of a frustum is 1/3 × π × height × (R² + R·r + r²), where R and r
+    are the two radii.
+- en: 'Substitute: R² + R·r + r² = 100 + 50 + 25 = 175.'
+- en: Then 1/3 × 22/7 × 21 × 175 = 3850. The capacity is 3850 cm³.
+- en: The correct option is b.
+tier: A
+verification:
+  schema: vrec/1
+  item_hash: bd3bc8f5d9014dd35c25aeeffb74d660a72bde66228122929025bd0238f0e92d
+  template_hash: 854f045fb808f491d1ed8d6b693f2f3680b0ba364430dc25c70543cbfa3b55a0
+  certificate_hash: 49a69c007574e1743a5b094e573c274e2e63309c9c2ebb55d320587296d3618b
+  label: calculation-checked
+  tier: A
+  lane: maths_c10
+  chapter_ref: cbse.10.maths.ch13
+  methods_agreeing:
+  - kernel.algebra
+  - maths.surf_frustum.closed
+  - maths.surf_frustum.enumeration
+  - maths.surf_frustum.sympy
+  checks:
+  - id: schema.strict
+    v: '1'
+    status: pass
+  - id: rights.gate
+    v: '1'
+    status: pass
+  - id: syllabus.scope
+    v: '1'
+    status: pass
+  - id: wellposed.predicates
+    v: '1'
+    status: pass
+  - id: units.dimension
+    v: '1'
+    status: skip
+  - id: verify.method_1
+    v: '1'
+    status: pass
+  - id: verify.methods_2n
+    v: '1'
+    status: pass
+  - id: syllabus.allowed_methods
+    v: '1'
+    status: pass
+  - id: answer.key_consistency
+    v: '1'
+    status: pass
+  - id: mcq.distractors
+    v: '1'
+    status: pass
+  - id: leak.hints
+    v: '1'
+    status: pass
+  - id: language.lint
+    v: '1'
+    status: pass
+  - id: facts.lookup
+    v: '1'
+    status: skip
+  - id: diagram.package
+    v: '1'
+    status: skip
+  - id: originality.gate
+    v: '1'
+    status: pass
+  - id: dedupe
+    v: '1'
+    status: pass
+  - id: stamp
+    v: '1'
+    status: pass
+  generated_by:
+    tool: app.factory
+    generator_version: factory-2
+    kernel_version: '1'
+    constants_hash: c1b7f8c872cdeec17ea4188c93b26fb2093931619bc686415385297491023531
+    git_sha: 099ccad5
+  llm_involved: false
+  stamped_at: '2026-12-26T16:25:10+00:00'
+  record_hash: b22fdebaa05d5cfc8e32a049f02b6a5c6480d525bbb922ba754d244c9b9227e3

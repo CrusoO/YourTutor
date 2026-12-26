@@ -1,0 +1,134 @@
+id: C10.SURF.RECAST.CP.9_7_3_1.cp
+skill_ids:
+- MATH.MENS.SOLIDS.RECAST_SOLIDS
+difficulty: 0.67
+pool: checkpoint
+role: procedure
+stem:
+  en: How many cones, each with base radius 3 cm and height 1 cm, can be made by melting
+    a metal cylinder of radius 9 cm and height 7 cm? No metal is wasted.
+hints:
+- level: 1
+  en: Think about how many times one cone fits inside the cylinder's volume.
+- level: 2
+  en: Write the volume of the cylinder and the volume of one cone. Divide the first
+    by the second, and let π cancel.
+- level: 3
+  en: 'Full method: cylinder volume is π × radius² × height. One cone is 1/3 of π
+    × radius² × height. Divide the cylinder volume by the cone volume to get the number
+    of cones.'
+prediction_prompt:
+  en: Is one cone's volume bigger or smaller than the cylinder's, and roughly how
+    many times over?
+status: draft
+template_id: TPL.C10.SURF.RECAST.CP
+generator_version: factory-2
+template_hash: 902b15a362d19309fba7e3954b1f345a3eb3b487170a46e176af064a35a50bcd
+provenance:
+  original: true
+  author: app.factory
+type: mcq
+options:
+- id: a
+  en: '189'
+- id: b
+  en: '63'
+- id: c
+  en: '7'
+- id: d
+  en: '9'
+answer:
+  sympy: a
+  accept: []
+misconception_rules:
+- id: MC.SURF.RECAST_CYLINDER_FOR_CONE
+  when_answer_equals:
+  - b
+- id: MC.SURF.RECAST_HEIGHT_RATIO
+  when_answer_equals:
+  - c
+- id: MC.SURF.RECAST_BASE_AREAS_ONLY
+  when_answer_equals:
+  - d
+solution_steps:
+- en: No metal is lost, so the volume of the cylinder equals the total volume of all
+    the cones.
+- en: 'Cylinder: π × 9² × 7. One cone: 1/3 × π × 3² × 1. The π cancels when you divide.'
+- en: Number of cones = (567) ÷ (1/3 × 9) = 189.
+- en: The correct option is a.
+tier: A
+verification:
+  schema: vrec/1
+  item_hash: 66353861dadee2d04366a6250fc07af8cbfbbdfcba25ac7b0d4d31bce29d5c7c
+  template_hash: 902b15a362d19309fba7e3954b1f345a3eb3b487170a46e176af064a35a50bcd
+  certificate_hash: 8a0a1d4f30580162c55ed72fb4900406020f3b77c23487a334f211716bc63028
+  label: calculation-checked
+  tier: A
+  lane: maths_c10
+  chapter_ref: cbse.10.maths.ch13
+  methods_agreeing:
+  - kernel.algebra
+  - maths.surf_recast.closed
+  - maths.surf_recast.enumeration
+  - maths.surf_recast.sympy
+  checks:
+  - id: schema.strict
+    v: '1'
+    status: pass
+  - id: rights.gate
+    v: '1'
+    status: pass
+  - id: syllabus.scope
+    v: '1'
+    status: pass
+  - id: wellposed.predicates
+    v: '1'
+    status: pass
+  - id: units.dimension
+    v: '1'
+    status: skip
+  - id: verify.method_1
+    v: '1'
+    status: pass
+  - id: verify.methods_2n
+    v: '1'
+    status: pass
+  - id: syllabus.allowed_methods
+    v: '1'
+    status: pass
+  - id: answer.key_consistency
+    v: '1'
+    status: pass
+  - id: mcq.distractors
+    v: '1'
+    status: pass
+  - id: leak.hints
+    v: '1'
+    status: pass
+  - id: language.lint
+    v: '1'
+    status: pass
+  - id: facts.lookup
+    v: '1'
+    status: skip
+  - id: diagram.package
+    v: '1'
+    status: skip
+  - id: originality.gate
+    v: '1'
+    status: pass
+  - id: dedupe
+    v: '1'
+    status: pass
+  - id: stamp
+    v: '1'
+    status: pass
+  generated_by:
+    tool: app.factory
+    generator_version: factory-2
+    kernel_version: '1'
+    constants_hash: c1b7f8c872cdeec17ea4188c93b26fb2093931619bc686415385297491023531
+    git_sha: 099ccad5
+  llm_involved: false
+  stamped_at: '2026-12-26T16:25:30+00:00'
+  record_hash: d21446a880d5ea879819d72967eef80ef30a3b987f4fc9d0bd61d3710ba49385

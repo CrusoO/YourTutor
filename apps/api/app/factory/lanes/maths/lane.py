@@ -23,6 +23,7 @@ from app.factory.lanes.maths.lin2 import LIN2_FAMILIES
 from app.factory.lanes.maths.lin2_k import K_FAMILIES
 from app.factory.lanes.maths.lin2_word import WORD_FAMILIES
 from app.factory.lanes.maths.quad import QUAD_FAMILIES
+from app.factory.lanes.maths.surf import SURF_FAMILIES
 from app.factory.lanes.maths.trig import TRIG_FAMILIES
 from app.factory.registry import ItemContext, register_lane
 
@@ -35,6 +36,7 @@ FAMILIES: dict[str, Family] = {
     **WORD_FAMILIES,
     **COORD_FAMILIES,
     **CIRC_FAMILIES,
+    **SURF_FAMILIES,
 }
 LANE_NAME = "maths_c10"
 
