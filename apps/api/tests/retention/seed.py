@@ -424,7 +424,7 @@ def seed_learner(
                 id=uuid.uuid4(),
                 user_id=account.user_id,
                 role="guardian",
-                version="agreement-v1",
+                version="agreement-v2",
                 items=["confirm_guardian", "tutoring", "ai_processing"],
                 granted_at=now,
             )

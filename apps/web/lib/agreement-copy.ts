@@ -22,6 +22,10 @@ export type Role = "guardian" | "adult" | "teacher" | "child" | "reviewer";
 
 export type ItemCopy = { label: string; detail: string };
 
+/** Signing up is the consent to AI help (ADR 0006): this is the one place that says who the AI provider is and what may be sent. */
+const AI_DETAIL =
+  "Needed to use Brownie. Parts of a lesson turn are processed by an AI model provider: Anthropic (Claude). Typed questions may be sent to the AI after emails, phone numbers and links are removed.";
+
 const SHARE_DETAIL =
   "Counts and progress only. If you tick this, a class joined with a teacher's code starts sharing at once, without asking again. If you leave it empty, you are asked for each class.";
 
@@ -37,7 +41,7 @@ export const items: Record<Role, Record<string, ItemCopy>> = {
     },
     ai_processing: {
       label: "Brownie may use AI to explain things to my child.",
-      detail: `Needed to use Brownie. Parts of a lesson turn are processed by an AI model provider. Provider: ${PLACEHOLDER}.`,
+      detail: AI_DETAIL,
     },
     teacher_share: {
       label: "My child's teacher may see my child's progress in a class my child joins.",
@@ -87,7 +91,7 @@ export const items: Record<Role, Record<string, ItemCopy>> = {
     },
     ai_processing: {
       label: "Brownie may use AI to explain things to me.",
-      detail: `Needed to use Brownie. Parts of a lesson turn are processed by an AI model provider. Provider: ${PLACEHOLDER}.`,
+      detail: AI_DETAIL,
     },
     teacher_share: {
       label: "A teacher may see my progress in a class I join.",

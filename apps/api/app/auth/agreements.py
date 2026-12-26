@@ -28,7 +28,8 @@ from app.auth.security import now_utc
 from app.config import settings
 from app.db.models import AgreementRow, StudentRow
 
-VERSION = "agreement-v1"  # bump when the items or their meaning change: everyone is asked again
+VERSION = "agreement-v2"  # bump when the items or their meaning change: everyone is asked again
+# v2 (ADR 0006): the AI item names Anthropic (Claude) and says typed questions may go to the AI.
 # The reviewer terms have their own version, so editing them (bump this) asks every reviewer to
 # accept again without asking anyone else. The wording is in apps/web/lib/agreement-copy.ts
 # (`reviewerTerms`); keep the two in step.
