@@ -20,9 +20,9 @@ from app.registries.grade_bands import band_for_grade
 from app.registries.paths import config_dir
 
 DEFAULT_REGISTER = "default"
-FALLBACK_REASONS = ("unavailable", "ai_off", "no_consent")
+FALLBACK_REASONS = ("unavailable", "ai_off", "no_consent", "daily_limit")
 # Where unavailable() reasons from the explain service land. Anything unlisted is "unavailable".
-_REASON_TO_FALLBACK = {"off": "ai_off", "consent": "no_consent"}
+_REASON_TO_FALLBACK = {"off": "ai_off", "consent": "no_consent", "daily_limit": "daily_limit"}
 # Without a grade there is no band: use a middle limit rather than the longest or shortest.
 UNKNOWN_GRADE_MAX_WORDS = 60
 SENTENCE_END = re.compile(r"(?<=[.!?।])\s+")

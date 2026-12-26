@@ -180,6 +180,7 @@ class Settings(BaseSettings):
     jurisdiction_profile: str = "default_strict"  # env: JURISDICTION_PROFILE
     dev_tools: bool = False  # env: DEV_TOOLS (needs ALLOW_DRAFT_CONTENT too)
     next_public_dev_tools: bool = False  # env: NEXT_PUBLIC_DEV_TOOLS (web flag; checked here too)
+    dev_fake_model: bool = False  # env: DEV_FAKE_MODEL; local walks only; production refuses it
     app_env: str = "development"  # env: APP_ENV; "production" blocks authoring tools
     public_web_url: str = "http://localhost:3000/guardian"  # env: PUBLIC_WEB_URL (report links)
     rate_limit_enabled: bool = True  # env: RATE_LIMIT_ENABLED (config/limits.yaml)
@@ -187,6 +188,16 @@ class Settings(BaseSettings):
     ask_guests_enabled: bool = False  # env: ASK_GUESTS_ENABLED; guests never get Ask by default
     explain_enabled: bool = False  # env: EXPLAIN_ENABLED; off until turned on
     explain_guests_enabled: bool = False  # env: EXPLAIN_GUESTS_ENABLED; guests hold no AI consent
+    # env: EXPLAIN_ANSWER_ENABLED=true. POST /explain/answer: Claude answers a Class 9-12 maths or
+    # science question the device cannot (ADR 0006). Needs EXPLAIN_ENABLED too. Off by default.
+    explain_answer_enabled: bool = False
+    # env: ANSWER_SCOPE_GRADES. The classes the answer lane covers (the same for every learner).
+    answer_scope_grades: str = "9,10,11,12"
+    # env: ANSWER_SCOPE_PRECHECK=true. Refuse a question before any model call when no chapter of
+    # those classes shares a word with it. Off by default: that word table is noisy (it matches
+    # "why is the sky blue" in one class only and misses "why do we sweat"), so by default the
+    # model's own `in_scope` flag decides, at the price of one counted call for an off-topic one.
+    answer_scope_precheck: bool = False
     explain_scene_enabled: bool = (
         False  # env: EXPLAIN_SCENE_ENABLED; model-drawn scenes need this and EXPLAIN_ENABLED
     )
@@ -194,8 +205,6 @@ class Settings(BaseSettings):
     # cache only). Every read re-checks the scene; an entry failing today's limits is dropped.
     explain_scene_cache_days: int = 90
     explain_signing_key: str = ""  # env: EXPLAIN_SIGNING_KEY; signs video sources (random if empty)
-    llm_story_model: str = ""  # env: LLM_STORY_MODEL; tried first for animated stories
-    llm_story_api_key: str = ""  # env: LLM_STORY_API_KEY; the key for that model
     voice_enabled: bool = False  # env: VOICE_ENABLED; the web mic is off until voice input exists
     story_voice: str = "kokoro"  # env: STORY_VOICE; kokoro (default, af_heart) or piper
     # --- Dynamic explainer stories (code-built, no live model) -----------------------------------
@@ -249,6 +258,7 @@ DEV_ONLY_FLAGS = (
     "research_module",
     "dev_tools",
     "next_public_dev_tools",
+    "dev_fake_model",  # a canned stand-in for Claude: never in production
     "adult_learners_assumed",  # until there is an age gate, production must not assume adults
 )
 
@@ -332,12 +342,15 @@ def production_config_errors(
     for env_name, model in (
         ("LLM_MODEL_FAST", current.llm_model_fast),
         ("LLM_MODEL_STRONG", current.llm_model_strong),
-        ("LLM_STORY_MODEL", current.llm_story_model),
     ):
         if model.strip() and not model.strip().startswith(ANTHROPIC_PREFIX):
             errors.append(f"{env_name} (Claude is the only provider: name it anthropic/<model>)")
     if learner_safety and llm_route_enabled(current) and current.llm_daily_cap <= 0:
         errors.append("LLM_DAILY_CAP (0 turns the daily model limit off while an AI route is on)")
+    if learner_safety and llm_route_enabled(current) and current.llm_daily_cap_per_student <= 0:
+        errors.append(
+            "LLM_DAILY_CAP_PER_STUDENT (0 sets no per-learner limit while an AI route is on)"
+        )
     if current.learner_profile_enabled and not current.profile_enc_keys.strip():
         errors.append(
             "PROFILE_ENC_KEYS (empty while LEARNER_PROFILE_ENABLED: nothing can be sealed)"

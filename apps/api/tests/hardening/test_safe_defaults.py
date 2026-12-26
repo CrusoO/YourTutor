@@ -36,6 +36,7 @@ def test_risky_features_are_off_without_configuration(bare: Settings) -> None:
     assert bare.research_module is False
     assert bare.allow_draft_content is False and bare.dev_tools is False
     assert bare.otel_enabled is False
+    assert bare.explain_enabled is False and bare.explain_answer_enabled is False
     assert bare.anthropic_api_key == "" and bare.smtp_host == ""
 
 

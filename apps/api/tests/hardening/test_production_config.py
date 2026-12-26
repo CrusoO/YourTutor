@@ -19,6 +19,7 @@ GOOD = {
     "ask_enabled": True,
     "anthropic_api_key": "set",
     "llm_daily_cap": 500,
+    "llm_daily_cap_per_student": 20,
     "cors_extra_origins": "https://app.example.org",
 }
 

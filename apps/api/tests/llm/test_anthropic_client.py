@@ -54,7 +54,7 @@ def test_the_reply_joins_text_blocks_skips_the_rest_and_counts_tokens(
         SimpleNamespace(type="text", text="this."),
     )
     _install(monkeypatch, _Create(_message("end_turn", *blocks)))
-    assert _complete() == anthropic_client.Reply("Try this.", 5, 7)
+    assert _complete() == anthropic_client.Reply("Try this.", 5, 7, "end_turn")
 
 
 def test_a_refusal_is_an_empty_reply(monkeypatch: pytest.MonkeyPatch) -> None:

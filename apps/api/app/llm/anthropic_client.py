@@ -22,6 +22,7 @@ from collections.abc import Generator, Sequence
 from dataclasses import dataclass
 from typing import Any
 
+from app.config import settings
 from app.llm.provider import ProviderError
 
 # One retry after a failure, as the hand-written calls did (two attempts in all).
@@ -33,11 +34,17 @@ class Reply:
     text: str
     tokens_in: int = 0
     tokens_out: int = 0
+    # How the reply ended: "end_turn", "max_tokens" (cut off: never show it), "refusal", ...
+    stop_reason: str = ""
 
 
 @functools.lru_cache(maxsize=4)
 def _client(api_key: str, timeout_s: float) -> Any:
     """A reusable SDK client (it keeps its connections open between calls)."""
+    if settings.dev_fake_model:  # a local-only switch; production refuses to start with it on
+        from app.llm.dev_fake import fake_client
+
+        return fake_client()
     try:
         import anthropic
     except ImportError as exc:  # the SDK is in requirements.txt; this is a broken install
@@ -51,6 +58,8 @@ def _request(
     model: str,
     max_tokens: int,
     thinking_off: bool,
+    effort: str | None = None,
+    output_schema: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     request: dict[str, Any] = {
         "model": model,
@@ -60,6 +69,13 @@ def _request(
     }
     if thinking_off:
         request["thinking"] = {"type": "disabled"}
+    output_config: dict[str, Any] = {}
+    if effort:
+        output_config["effort"] = effort
+    if output_schema is not None:
+        output_config["format"] = {"type": "json_schema", "schema": output_schema}
+    if output_config:
+        request["output_config"] = output_config
     return request
 
 
@@ -72,10 +88,15 @@ def complete(
     max_tokens: int,
     timeout_s: float,
     thinking_off: bool = False,
+    effort: str | None = None,
+    output_schema: dict[str, Any] | None = None,
 ) -> Reply:
-    """One call: the reply's text (text blocks only) and the tokens used. `model` has no provider
-    prefix ("claude-haiku-5-5"). A refusal is an empty reply."""
-    request = _request(system, turns, model, max_tokens, thinking_off)
+    """One call: the reply's text (text blocks only), the tokens used and the stop reason. `model`
+    has no provider prefix ("claude-haiku-5-5"). A refusal is an empty reply. A reply that stopped
+    at `max_tokens` is returned as it is with that stop reason: the caller must not show it as a
+    finished answer. `effort` and `output_schema` go in `output_config` (the schema makes the
+    reply follow a JSON shape)."""
+    request = _request(system, turns, model, max_tokens, thinking_off, effort, output_schema)
     try:
         message = _client(api_key, timeout_s).messages.create(**request)
     except ProviderError:
@@ -85,10 +106,11 @@ def complete(
     usage = getattr(message, "usage", None)
     tokens_in = int(getattr(usage, "input_tokens", 0) or 0)
     tokens_out = int(getattr(usage, "output_tokens", 0) or 0)
-    if message.stop_reason == "refusal":
-        return Reply("", tokens_in, tokens_out)
+    stop = str(message.stop_reason or "")
+    if stop == "refusal":
+        return Reply("", tokens_in, tokens_out, stop)
     text = "".join(str(block.text) for block in message.content if block.type == "text")
-    return Reply(text, tokens_in, tokens_out)
+    return Reply(text, tokens_in, tokens_out, stop)
 
 
 def stream_text(
@@ -105,7 +127,7 @@ def stream_text(
     There is no retry once text may have been shown. The caller closes the generator to stop
     reading, which closes the connection.
     """
-    request = _request(system, turns, model, max_tokens, False)
+    request = _request(system, turns, model, max_tokens, True)
     try:
         with _client(api_key, timeout_s).messages.stream(**request) as stream:
             yield from stream.text_stream
@@ -114,5 +136,5 @@ def stream_text(
         raise
     except Exception as exc:  # noqa: BLE001  GeneratorExit is not an Exception: closing is clean
         raise ProviderError(type(exc).__name__) from exc
-    if final.stop_reason == "refusal":
-        raise ProviderError("refusal")
+    if final.stop_reason in ("refusal", "max_tokens"):
+        raise ProviderError(str(final.stop_reason))

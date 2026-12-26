@@ -93,11 +93,26 @@ def budget_reset() -> Any:
 def test_the_model_endpoints_say_busy_once_the_daily_budget_is_spent(
     client: TestClient, world: World, monkeypatch: pytest.MonkeyPatch, budget_reset: Any
 ) -> None:
+    """Only a real model call is counted (ADR 0006), so this uses a fake Claude client."""
+    from types import SimpleNamespace
+
+    from app.llm import anthropic_client
+
+    reply = SimpleNamespace(
+        stop_reason="end_turn",
+        content=[SimpleNamespace(type="text", text="What do you notice first?")],
+        usage=SimpleNamespace(input_tokens=1, output_tokens=1),
+    )
+    fake = SimpleNamespace(messages=SimpleNamespace(create=lambda **_k: reply))
+    monkeypatch.setattr(anthropic_client, "_client", lambda *_a: fake)
+    monkeypatch.setattr(settings, "anthropic_api_key", "k")
+    monkeypatch.setattr(settings, "llm_model_strong", "anthropic/claude-haiku-5-5")
+    monkeypatch.setattr(settings, "explain_enabled", True)
     monkeypatch.setattr(settings, "llm_daily_cap", 1)
     head = auth_header(world.student_token)
-    first = client.post("/explain/lesson/opening", json={"prompt": "tides"}, headers=head)
+    first = client.post("/explain/chat", json={"prompt": "tides"}, headers=head)
     second = client.post("/explain/lesson/opening", json={"prompt": "tides"}, headers=head)
-    assert first.json().get("reason") != "daily_limit"
+    assert first.json()["kind"] == "reply"
     assert second.json() == {"kind": "unavailable", "reason": "daily_limit"}
     for path in ("/explain", "/explain/lesson", "/explain/story"):
         assert client.post(path, json={"prompt": "tides"}, headers=head).json()["reason"] == (

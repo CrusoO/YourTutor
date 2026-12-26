@@ -35,6 +35,12 @@ languages:
           - "A grown-up needs to say yes before I can answer questions. You can still practise!"
         default:
           - "I can answer questions once a parent or guardian turns that on. Until then, practice and lessons still work."
+      # The day's question limit is used up (for this learner, or for everyone). No pressure words.
+      daily_limit:
+        primary:
+          - "That was a lot of good questions today! Let's try a practice question now."
+        default:
+          - "You have asked a lot today, so I need to rest my answers for now. Let's try one with numbers I can check here, or a practice question."
     # The buttons shown under a fallback line. The client maps an id to something it already does.
     offers:
       ask_again: "Ask it another way"
@@ -43,3 +49,4 @@ languages:
       unavailable: [ask_again, practice]
       ai_off: [practice]
       no_consent: [practice]
+      daily_limit: [practice]

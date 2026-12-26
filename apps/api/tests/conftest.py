@@ -31,7 +31,7 @@ settings.pin_hash_iterations = 1_000
 settings.research_module = True
 
 # every setting that holds a key for a paid model provider
-PROVIDER_KEY_SETTINGS = ("anthropic_api_key", "llm_story_api_key", "sarvam_api_key")
+PROVIDER_KEY_SETTINGS = ("anthropic_api_key", "sarvam_api_key")
 
 
 @pytest.fixture(autouse=True)
