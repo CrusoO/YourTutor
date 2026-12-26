@@ -46,9 +46,7 @@ def canned(question: str) -> dict[str, Any]:
             nudge="What decides how far a ball flies: its speed and what else?",
             answer="The ball lands about {v1} away.",
             steps=[
-                {
-                    "say": "Range is the speed squared times the sine of twice the angle, divided by g."
-                },
+                {"say": "Range depends on the launch speed, the launch angle and g."},
                 {
                     "say": "Putting the numbers in gives {v1}.",
                     "calc": "(20 m/s)^2 * sin(2 * 30 deg) / g_earth",

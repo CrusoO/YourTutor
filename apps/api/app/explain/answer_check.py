@@ -85,7 +85,7 @@ _GROUPED_NUMBER = re.compile(rf"(?<![\d.]){_GROUPED}")
 # ("-12" is not 12) and the vulgar fractions. Not counted: an exponent of a unit (m^2), and the
 # digits of a chemical formula or a variable name (masked first, see `_MASK`).
 _NUMBER = re.compile(
-    r"(?<![\d^_])(?<!\*\*)"
+    r"(?<![\d^_])(?<!\*\*)(?<!\^-)(?<!\^−)"
     r"(?:(?<![\w)\]])[-−])?"
     rf"(?:(?:{_GROUPED}|\d+)(?:\.\d+)?|\.\d+|[½¼¾⅐-⅞↉])"
     r"(?:\s*(?:×|x|\*)\s*10\s*\^?\s*[-−]?\d+|[eE][-+−]?\d+)?"
@@ -336,15 +336,86 @@ def _ungrouped(text: str) -> str:
     return _GROUPED_NUMBER.sub(lambda m: m.group().replace(",", ""), text)
 
 
+_SUPER_RUN = re.compile(r"(⁻?)([⁰¹²³⁴⁵⁶⁷⁸⁹]+)")
+# A power: the letters just before the sign tell a unit (m^2, s^-2: not a number) from a variable
+# or a plain base (x^12, 2^12, 10^48: the exponent is a number to account for).
+_POWER = re.compile(r"([A-Za-z]*)\s*(?:\^|\*\*)\s*\(?\s*([-−]?\d+)")
+_FRACTION_PARTS = {
+    "half": "0.5", "halves": "0.5", "quarter": "0.25", "fourth": "0.25", "third": "0.333333",
+    "fifth": "0.2", "sixth": "0.166667", "seventh": "0.142857", "eighth": "0.125",
+    "ninth": "0.111111", "tenth": "0.1",
+}  # fmt: skip
+_FRACTION_WORD = re.compile(
+    r"\b(?:an?|one|two|three|four|five|six|seven|eight|nine|ten)\s+"
+    r"(half|halves|(?:quarter|fourth|third|fifth|sixth|seventh|eighth|ninth|tenth)s?)\b"
+    r"|\b(?:is|are|be|equals?|was|exactly|about|only|just|roughly)\s+(half)\b"
+    r"(?!\s+(?:of|the|an?|as|way|past|term|life))",
+    re.IGNORECASE,
+)
+_SCALE_VALUES = {"lakh": 10**5, "crore": 10**7, "million": 10**6, "billion": 10**9,
+                 "trillion": 10**12}  # fmt: skip
+_SCALE_WORD = re.compile(
+    r"(?<![\w.])(\d+(?:\.\d+)?|an?)\s+(lakh|crore|million|billion|trillion)s?\b", re.IGNORECASE
+)
+_SMALL_MULTIPLE = {"twice": "2", "double": "2", "doubled": "2", "doubles": "2", "thrice": "3",
+                   "triple": "3", "tripled": "3", "triples": "3", "treble": "3",
+                   "quadruple": "4", "quadrupled": "4"}  # fmt: skip
+_SMALL_MULTIPLE_WORD = re.compile(r"\b(" + "|".join(_SMALL_MULTIPLE) + r")\b", re.IGNORECASE)
+
+
+def _plain_digits(text: str) -> str:
+    """Subscript, circled, roman and other numeric signs written as ordinary digits ("₄₈", "④⑧",
+    "Ⅳ"). Vulgar fractions and the digits `\\d` already reads (Devanagari too) are left alone."""
+    out = []
+    for ch in text:
+        if ch.isascii() or ch.isdecimal() or ch in _VULGAR:
+            out.append(ch)
+            continue
+        number = unicodedata.numeric(ch, None)
+        out.append(str(int(number)) if number is not None and number == int(number) else ch)
+    return "".join(out)
+
+
+_VULGAR = frozenset("½¼¾⅐⅑⅒⅓⅔⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞↉")
+
+
+def _word_numbers(text: str, small_words: bool) -> list[str]:
+    """Numbers spelled as a fraction or scale word: "a half", "a quarter", "a lakh", "ten million",
+    "twice". The multiples (twice, double, triple) count only where small number words do."""
+    found = [
+        _FRACTION_PARTS[
+            (m.group(1) or m.group(2)).lower().removesuffix("s").replace("halve", "half")
+        ]
+        for m in _FRACTION_WORD.finditer(text)
+    ]
+    for m in _SCALE_WORD.finditer(words_to_digits(_ONE_UNIT.sub("uno", text))):
+        lead = 1 if m.group(1).lower() in ("a", "an") else Decimal(m.group(1))
+        found.append(str(int(lead * _SCALE_VALUES[m.group(2).lower()])))
+    if small_words:
+        found += [_SMALL_MULTIPLE[m.group(1).lower()] for m in _SMALL_MULTIPLE_WORD.finditer(text)]
+    return found
+
+
 def _numbers_in(text: str, small_words: bool = True) -> list[str]:
     """The numbers written in `text`: digits (Devanagari too), vulgar fractions, and spelled-out
-    English numbers from zero up ("two", "forty-eight"; "one" only before a unit).
+    English numbers from zero up ("two", "forty-eight"; "one" only before a unit). Also exponents
+    (x^12, 10^48; not a unit's m^2), fraction and scale words ("a half", "a lakh") and odd digit
+    forms (subscripts, circled digits, roman numerals).
 
     `small_words=False` leaves out the spelled words below eleven (prose routes, text_numbers).
 
     TODO: Hindi and Nepali number words (needs a reviewed word list from a native speaker)."""
-    plain = _MASK.sub(" ", text.translate(_SUPERSCRIPT))
-    found = [m.group().strip() for m in _NUMBER.finditer(plain)]
+    text = _SUPER_RUN.sub(
+        lambda m: "^" + m.group(1).replace("⁻", "-") + m.group(2).translate(_SUPERSCRIPT), text
+    )
+    text = _plain_digits(text)
+    plain = _MASK.sub(" ", text)
+    matches = list(_NUMBER.finditer(plain))
+    found = [m.group().strip() for m in matches]
+    for power in _POWER.finditer(plain):
+        inside = any(m.start() <= power.start(2) < m.end() for m in matches)
+        if not inside and not (power.group(1) and _is_unit(power.group(1))):
+            found.append(power.group(2))
     spelled = words_to_digits(_ONE_UNIT.sub("uno", plain))
     if spelled != plain:
         for m in _NUMBER.finditer(spelled):
@@ -354,7 +425,7 @@ def _numbers_in(text: str, small_words: bool = True) -> list[str]:
             if not small_words and number.lstrip("-").isdigit() and abs(int(number)) <= 10:
                 continue
             found.append(number)
-    return found
+    return found + _word_numbers(plain, small_words)
 
 
 def _canon(number: str) -> str:
