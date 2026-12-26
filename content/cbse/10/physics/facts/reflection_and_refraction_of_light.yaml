@@ -10,10 +10,10 @@ facts:
   # --- reflection and plane mirrors
   - id: phy10-light-reflect-angles
     topic: reflection_laws_and_mirrors
-    claim: "When light bounces off a smooth surface, the angle of incidence is equal to the angle of reflection."
+    claim: "Reflection obeys a first rule: the angle the incoming ray makes with the normal is the same as the angle the outgoing ray makes with it."
   - id: phy10-light-reflect-plane
     topic: reflection_laws_and_mirrors
-    claim: "The incident ray, the reflected ray and the normal at the point of incidence all lie in the same plane."
+    claim: "Reflection obeys a second rule: the incoming ray, the outgoing ray and the normal at the point of contact are all in one flat plane."
   - id: phy10-light-normal-angles
     topic: reflection_laws_and_mirrors
     claim: "Angles of incidence and reflection are measured from the normal, which is the line at right angles to the surface at the point where the ray lands, and not from the surface itself."
@@ -22,7 +22,7 @@ facts:
     claim: "A plane mirror forms an image that is virtual, upright and the same size as the object."
   - id: phy10-light-plane-distance
     topic: reflection_laws_and_mirrors
-    claim: "The image in a plane mirror appears as far behind the mirror as the object is in front of it."
+    claim: "Behind a plane mirror the image appears at the same distance from the mirror as the object has in front of it."
   - id: phy10-light-plane-lateral
     topic: reflection_laws_and_mirrors
     claim: "A plane mirror image is laterally inverted: the left side of the object appears as the right side of the image."
@@ -47,29 +47,29 @@ facts:
     claim: "The principal axis of a spherical mirror is the straight line through its pole and its centre of curvature."
   - id: phy10-light-focus-concave
     topic: spherical_mirror_images
-    claim: "Rays that travel parallel to the principal axis meet at the principal focus of a concave mirror after reflection."
+    claim: "A beam of rays running parallel to the axis converges to one point, the principal focus, once a concave mirror reflects it."
   - id: phy10-light-focus-convex
     topic: spherical_mirror_images
     claim: "After reflection from a convex mirror, rays that were parallel to the principal axis appear to come from a point behind the mirror, which is its principal focus."
   - id: phy10-light-focal-radius
     topic: spherical_mirror_images
-    claim: "The focal length of a spherical mirror is half its radius of curvature."
+    claim: "For a spherical mirror, f = R/2: the focal length is exactly half of the radius of curvature."
   - id: phy10-light-ray-focus
     topic: spherical_mirror_images
     claim: "In a ray diagram, a ray that travels towards the principal focus of a concave mirror is reflected parallel to the principal axis."
   - id: phy10-light-ray-centre
     topic: spherical_mirror_images
-    claim: "A ray passing through the centre of curvature of a spherical mirror strikes it along the normal and is reflected straight back along its own path."
+    claim: "Any ray that is heading towards the centre of curvature meets the mirror square on, so it bounces straight back the way it came."
   - id: phy10-light-ray-pole
     topic: spherical_mirror_images
     claim: "A ray that strikes the pole of a spherical mirror is reflected at the same angle on the other side of the principal axis."
   # --- concave mirror images
   - id: phy10-light-concave-beyond-c
     topic: spherical_mirror_images
-    claim: "When an object is placed beyond the centre of curvature of a concave mirror, the image is real, inverted, smaller than the object and lies between the focus and the centre of curvature."
+    claim: "If an object is farther from a concave mirror than its centre of curvature, its image is real, upside down and shrunk, and sits somewhere between the focus and the centre of curvature."
   - id: phy10-light-concave-at-c
     topic: spherical_mirror_images
-    claim: "When an object is at the centre of curvature of a concave mirror, the image is real, inverted, the same size as the object and formed at the centre of curvature."
+    claim: "With the object sitting on the concave mirror's centre of curvature, the picture appears at that very place: the same size as the object, flipped over, and able to land on a screen."
   - id: phy10-light-concave-between-c-f
     topic: spherical_mirror_images
     claim: "When an object is between the centre of curvature and the focus of a concave mirror, the image is real, inverted, larger than the object and formed beyond the centre of curvature."
@@ -91,7 +91,7 @@ facts:
   # --- sign convention and mirror formula
   - id: phy10-light-sign-origin
     topic: mirror_formula
-    claim: "In the new Cartesian sign convention, distances are measured from the pole of the mirror, and the object is always placed to the left of the mirror."
+    claim: "In the new Cartesian sign convention every distance is measured from the pole, and the object is drawn on the left of the mirror."
   - id: phy10-light-sign-direction
     topic: mirror_formula
     claim: "Distances measured in the direction of the incident light are positive and distances measured against it are negative."
@@ -119,13 +119,13 @@ facts:
     claim: "Light bends at the boundary between two media because its speed is different in each medium."
   - id: phy10-light-refraction-denser
     topic: refraction_laws
-    claim: "A ray going from air into glass slows down and bends towards the normal; a ray going from glass into air speeds up and bends away from the normal."
+    claim: "Entering glass from air, light slows and its path tilts towards the normal; leaving glass for air, it speeds up and tilts away from the normal."
   - id: phy10-light-snell
     topic: refraction_laws
     claim: "Snell's law says that for light going from one given medium into another, the ratio of the sine of the angle of incidence to the sine of the angle of refraction is a constant."
   - id: phy10-light-snell-plane
     topic: refraction_laws
-    claim: "The incident ray, the refracted ray and the normal at the point of incidence all lie in the same plane."
+    claim: "Refraction keeps the incoming ray, the bent ray and the normal at the point of contact together in a single plane."
   - id: phy10-light-refractive-index
     topic: refraction_laws
     claim: "The refractive index of a medium is the speed of light in vacuum divided by the speed of light in that medium."
@@ -150,7 +150,7 @@ facts:
     claim: "A ray of light parallel to the principal axis passes through the principal focus of a convex lens after refraction."
   - id: phy10-light-lens-ray-centre
     topic: lens_image_formation
-    claim: "A ray passing through the optical centre of a lens goes straight through without bending."
+    claim: "A ray aimed at the optical centre of a lens carries on in a straight line with no change of direction."
   - id: phy10-light-convex-beyond-2f
     topic: lens_image_formation
     claim: "When an object is beyond twice the focal length of a convex lens, the image is real, inverted, smaller than the object and lies between one and two focal lengths on the other side."
@@ -165,10 +165,10 @@ facts:
     claim: "When an object is at the focus of a convex lens, the refracted rays are parallel and the image forms at infinity."
   - id: phy10-light-convex-inside-f
     topic: lens_image_formation
-    claim: "When an object is closer to a convex lens than its focus, the image is virtual, upright, enlarged and on the same side of the lens as the object, as in a magnifying glass."
+    claim: "Hold an object nearer to a convex lens than its focus and you see a bigger, upright, virtual image on the object's side, which is how a magnifying glass works."
   - id: phy10-light-concave-lens-image
     topic: lens_image_formation
-    claim: "A concave lens always forms an image that is virtual, upright and smaller than the object, on the same side of the lens as the object."
+    claim: "Whatever the object distance, a concave lens gives a small, upright, virtual image that sits on the object's own side of the lens."
   # --- lens formula and power
   - id: phy10-light-lens-formula
     topic: lens_formula_power
