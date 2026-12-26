@@ -14,7 +14,6 @@ import { copy } from "@/lib/jarvis/copy";
 export default function ChatTop({
   topic,
   tags,
-  unchecked,
   status,
   track,
   way,
@@ -23,7 +22,6 @@ export default function ChatTop({
 }: {
   topic?: string;
   tags: string[];
-  unchecked: boolean;
   status: string;
   track?: ReactNode;
   way?: ReactNode;
@@ -54,17 +52,10 @@ export default function ChatTop({
         ) : null}
       </div>
       <div className="jv-top-side">
-        {unchecked ? (
-          <span className="jv-status warn" data-testid="jv-unchecked">
-            <i aria-hidden="true" />
-            {copy({ key: "ui.badge.unchecked" })}
-          </span>
-        ) : (
-          <span className="jv-status" role="status" data-testid="jv-status">
-            <i aria-hidden="true" />
-            {status}
-          </span>
-        )}
+        <span className="jv-status" role="status" data-testid="jv-status">
+          <i aria-hidden="true" />
+          {status}
+        </span>
         {way}
         {menu}
       </div>

@@ -949,3 +949,17 @@ class ImproveEventRow(Base):
     helped: Mapped[bool] = mapped_column(Boolean)
     correct: Mapped[bool] = mapped_column(Boolean)
     gap: Mapped[str | None] = mapped_column(String(60), nullable=True)
+
+
+class AnswerReportRow(Base):
+    """One "Report a mistake" tap on an answer: the day and a reason code, nothing else.
+
+    No learner, session or device id, no question text and no answer text. A report cannot be
+    traced to a person, so withdrawing later has nothing to delete (same stance as ImproveEventRow).
+    """
+
+    __tablename__ = "answer_reports"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    day: Mapped[date] = mapped_column(Date, index=True)
+    reason: Mapped[str] = mapped_column(String(24))
