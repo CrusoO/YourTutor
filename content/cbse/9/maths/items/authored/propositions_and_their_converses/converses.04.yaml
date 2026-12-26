@@ -1,0 +1,49 @@
+id: A.9.maths.propositions_and_their_converses.converses.04
+skill_ids:
+- SK.A.9.maths.converses
+difficulty: 0.6
+pool: practice
+role: apply
+stem:
+  en: Both the statement if P then Q and its converse are true. How can we say this in one sentence?
+hints:
+- level: 1
+  en: The two directions must both hold.
+- level: 2
+  en: The phrase uses the word only.
+- level: 3
+  en: It joins if with only if.
+prediction_prompt:
+  en: Before you work it out, what do you think the answer will be, and why?
+status: draft
+provenance:
+  original: true
+  author: model-draft
+type: mcq
+options:
+- id: a
+  en: P and not Q
+- id: b
+  en: If not P then not Q only
+- id: c
+  en: P if and only if Q
+- id: d
+  en: P or Q
+answer:
+  sympy: c
+  accept: []
+misconception_rules:
+- id: MC.A.15B3BFF8DA57
+  when_answer_equals:
+  - d
+- id: MC.A.C156EEA5BFC8
+  when_answer_equals:
+  - a
+- id: MC.A.1E1DDC0505A0
+  when_answer_equals:
+  - b
+solution_steps:
+- en: When a statement and its converse are both true, P and Q always go together.
+- en: We write this as P if and only if Q.
+- en: The correct option is c.
+tier: C

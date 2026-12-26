@@ -1,0 +1,383 @@
+class: 9
+subject: maths
+chapter: the_world_of_algorithms
+drafted_by: claude-sonnet-5.5 (unchecked draft)
+items:
+- topic: what_is_an_algorithm
+  type: mcq
+  difficulty: easy
+  role: recall
+  stem: What is an algorithm?
+  correct: A step-by-step procedure that solves a problem and ends after a finite number of steps
+  unit: ''
+  wrong:
+  - text: A single formula with an answer
+    mistake: thinks an algorithm is one formula
+  - text: A list of answers to a problem
+    mistake: mixes up procedures with answers
+  - text: A procedure that may never stop
+    mistake: ignores that an algorithm must end
+  explanation: An algorithm is a clear set of steps that solves a problem. It must finish after a finite number of steps.
+  hints:
+  - Think of a recipe with clear steps.
+  - It must end.
+  - It describes how to solve, not just the answer.
+  diagram: null
+  confidence: high
+- topic: what_is_an_algorithm
+  type: mcq
+  difficulty: easy
+  role: apply
+  stem: Which of these is an algorithm?
+  correct: Adding two numbers column by column and carrying when needed
+  unit: ''
+  wrong:
+  - text: The number 247
+    mistake: is just a number, not a procedure
+  - text: The word addition
+    mistake: is a name, not a procedure
+  - text: The sum of 3 and 4 is 7
+    mistake: is one fact, not a procedure
+  explanation: Column addition is a fixed set of steps that works for any two numbers and ends. A single number or a single fact is not a procedure.
+  hints:
+  - Look for a series of steps.
+  - It should work for many inputs.
+  - It must end after the last column.
+  diagram: null
+  confidence: high
+- topic: what_is_an_algorithm
+  type: mcq
+  difficulty: medium
+  role: explain
+  stem: Why is a set of instructions that loops forever not an algorithm?
+  correct: An algorithm must end after a finite number of steps
+  unit: ''
+  wrong:
+  - text: Because instructions must have numbers in them
+    mistake: adds a rule an algorithm does not have
+  - text: Because loops are not allowed in any procedure
+    mistake: thinks all repeating steps are banned
+  - text: Because it uses too many steps
+    mistake: thinks the number of steps decides it
+  explanation: An algorithm solves a problem and finishes. Repeating steps is fine, but only if the repetition eventually ends.
+  hints:
+  - Recall what must happen at the end.
+  - A procedure with no end gives no answer.
+  - Repeating is allowed only if it stops.
+  diagram: null
+  confidence: high
+- topic: what_is_an_algorithm
+  type: mcq
+  difficulty: medium
+  role: apply
+  stem: To add 478 and 356 by the column method, what do you do first?
+  correct: Add the digits in the ones place, 8 and 6, and carry if the sum is 10 or more
+  unit: ''
+  wrong:
+  - text: Add the hundreds digits 4 and 3 first
+    mistake: starts from the wrong column
+  - text: Add all six digits together
+    mistake: ignores place value
+  - text: Multiply 478 by 356
+    mistake: uses the wrong operation
+  explanation: The column method starts at the ones column, because carries move leftward. The sum 8 + 6 makes 14, so write 4 and carry 1.
+  hints:
+  - Start from the column where carries begin.
+  - Carries move toward the left.
+  - Work with the smallest place value first.
+  diagram: null
+  confidence: high
+- topic: what_is_an_algorithm
+  type: mcq
+  difficulty: hard
+  role: transfer
+  stem: Two recipes both make a correct sum of any two numbers. One needs 20 steps and one needs 200. What can we say?
+  correct: Both are algorithms for the same problem, and the shorter one is more efficient
+  unit: ''
+  wrong:
+  - text: Only the longer one is an algorithm
+    mistake: thinks longer means more correct
+  - text: Neither is an algorithm because they differ
+    mistake: thinks one problem has a single algorithm
+  - text: They must be the same algorithm
+    mistake: thinks the same output means the same procedure
+  explanation: A problem can have several algorithms. Each is correct if it solves the problem and ends, and the one with fewer steps is more efficient.
+  hints:
+  - Both give right answers.
+  - Ask what differs between them.
+  - Efficiency compares the number of steps.
+  diagram: null
+  confidence: high
+- topic: what_is_an_algorithm
+  type: mcq
+  difficulty: hard
+  role: transfer
+  stem: A set of steps works for the numbers 2 and 3 but gives a wrong result for 7 and 9. Is it a good algorithm for addition?
+  correct: No, an algorithm must solve the problem for every allowed input
+  unit: ''
+  wrong:
+  - text: Yes, because it worked for 2 and 3
+    mistake: trusts a few tests
+  - text: Yes, because it ends
+    mistake: thinks ending is enough
+  - text: No, because it uses numbers
+    mistake: thinks numbers in a procedure are a problem
+  explanation: An algorithm must give the right result for all inputs of the problem. One failing input shows the steps are not a correct algorithm.
+  hints:
+  - Think about which inputs the problem covers.
+  - One wrong output is enough to reject it.
+  - This is like a counterexample.
+  diagram: null
+  confidence: high
+- topic: euclid_gcd
+  type: mcq
+  difficulty: easy
+  role: recall
+  stem: What is the greatest common divisor of two numbers?
+  correct: The largest number that divides both of them
+  unit: ''
+  wrong:
+  - text: The smallest number that divides both
+    mistake: mixes it up with a smallest value
+  - text: The sum of the two numbers
+    mistake: adds the numbers instead of finding a divisor
+  - text: The product of the two numbers
+    mistake: multiplies the numbers instead of finding a divisor
+  explanation: The greatest common divisor, or GCD, is the largest number that divides both numbers exactly.
+  hints:
+  - It divides both numbers.
+  - It is the largest such number.
+  - It is not a sum or product.
+  diagram: null
+  confidence: high
+- topic: euclid_gcd
+  type: mcq
+  difficulty: easy
+  role: apply
+  stem: What is the GCD of 12 and 18?
+  correct: '6'
+  unit: ''
+  wrong:
+  - text: '3'
+    mistake: is a shared divisor but only a middle one
+  - text: '36'
+    mistake: is the least common multiple, not the GCD
+  - text: '2'
+    mistake: stops at the smallest shared divisor above 1
+  explanation: The divisors of 12 are 1, 2, 3, 4, 6 and 12. The divisors of 18 are 1, 2, 3, 6, 9 and 18. The greatest one in both lists is the GCD.
+  hints:
+  - List the divisors of each number.
+  - Find the divisors in both lists.
+  - Pick the largest of the shared ones.
+  diagram: null
+  confidence: high
+- topic: euclid_gcd
+  type: mcq
+  difficulty: medium
+  role: apply
+  stem: In Euclid's algorithm for 48 and 18, what is the first remainder when 48 is divided by 18?
+  correct: '12'
+  unit: ''
+  wrong:
+  - text: '2'
+    mistake: gives the quotient instead of the remainder
+  - text: '3'
+    mistake: gives a wrong quotient
+  - text: '30'
+    mistake: subtracts once instead of finding the remainder
+  explanation: 48 divided by 18 gives quotient 2 and remainder 12, since 2 times 18 is 36. The next step uses 18 and 12.
+  hints:
+  - Divide the larger number by the smaller.
+  - Ask how much is left after taking whole 18s out of 48.
+  - 2 times 18 is 36.
+  diagram: null
+  confidence: high
+- topic: euclid_gcd
+  type: mcq
+  difficulty: medium
+  role: apply
+  stem: Use Euclid's algorithm to find the GCD of 48 and 18.
+  correct: '6'
+  unit: ''
+  wrong:
+  - text: '12'
+    mistake: stops at the first remainder
+  - text: '18'
+    mistake: takes the smaller number as the answer
+  - text: '2'
+    mistake: gives the quotient instead of the GCD
+  explanation: Divide 48 by 18 for remainder 12, then 18 by 12 for remainder 6, then 12 by 6 for remainder 0. The last non-zero remainder is the GCD.
+  hints:
+  - Keep dividing until the remainder is zero.
+  - Replace the larger number by the smaller, and the smaller by the remainder.
+  - The GCD is the last non-zero remainder.
+  diagram: null
+  confidence: high
+- topic: euclid_gcd
+  type: mcq
+  difficulty: hard
+  role: transfer
+  stem: When does Euclid's algorithm stop?
+  correct: When the remainder becomes zero
+  unit: ''
+  wrong:
+  - text: When the quotient becomes 1
+    mistake: uses a wrong stopping rule
+  - text: When the two numbers are equal at the start
+    mistake: only handles a special case
+  - text: After exactly two steps
+    mistake: gives a fixed number of steps
+  explanation: Each step replaces the numbers with the smaller number and the remainder, and the remainder keeps getting smaller. So it must reach zero after finitely many steps.
+  hints:
+  - Ask what gets smaller at each step.
+  - A remainder cannot go below zero.
+  - The process ends when nothing is left over.
+  diagram: null
+  confidence: high
+- topic: euclid_gcd
+  type: mcq
+  difficulty: hard
+  role: transfer
+  stem: Which is the GCD of 35 and 14, found by Euclid's algorithm?
+  correct: '7'
+  unit: ''
+  wrong:
+  - text: '1'
+    mistake: gives only the divisor every pair shares
+  - text: '5'
+    mistake: is a divisor of 35 only
+  - text: '14'
+    mistake: is a divisor of 14 only
+  explanation: 35 divided by 14 leaves remainder 7. Then 14 divided by 7 leaves remainder 0, so the last non-zero remainder is the GCD.
+  hints:
+  - Find 35 divided by 14, and keep the remainder.
+  - Divide the smaller number by that remainder.
+  - Stop at the remainder zero.
+  diagram: null
+  confidence: high
+- topic: data_structures
+  type: mcq
+  difficulty: easy
+  role: recall
+  stem: What is a data structure?
+  correct: A way of organising data so that an algorithm can use it efficiently
+  unit: ''
+  wrong:
+  - text: A diagram of a building
+    mistake: uses the everyday meaning of structure
+  - text: A formula for the answer
+    mistake: mixes up data with a formula
+  - text: A set of steps to add numbers
+    mistake: mixes it up with an algorithm
+  explanation: A data structure is a way to organise data so that an algorithm can work with it quickly and neatly.
+  hints:
+  - It is about how data is arranged.
+  - It is not itself a set of steps.
+  - Algorithms use it.
+  diagram: null
+  confidence: high
+- topic: data_structures
+  type: mcq
+  difficulty: easy
+  role: recall
+  stem: In which structure can items be added or removed only at one end?
+  correct: A stack
+  unit: ''
+  wrong:
+  - text: A list
+    mistake: allows changes anywhere in the order
+  - text: A table of values
+    mistake: is not limited to one end
+  - text: A number line
+    mistake: is not a way to store items
+  explanation: A stack allows items to be added or removed only from one end. The item added last is the first to come out.
+  hints:
+  - Think of a pile of plates.
+  - Only the top one is reachable.
+  - One end is used for both adding and removing.
+  diagram: null
+  confidence: high
+- topic: data_structures
+  type: mcq
+  difficulty: medium
+  role: apply
+  stem: Items A, B and C are placed on a stack in that order. Which item is removed first?
+  correct: C
+  unit: ''
+  wrong:
+  - text: A
+    mistake: thinks the first placed comes out first
+  - text: B
+    mistake: thinks the middle one comes out first
+  - text: All three at once
+    mistake: thinks a stack empties together
+  explanation: A stack removes from the same end where items were added. The last item placed, C, is the first to be removed.
+  hints:
+  - Items come off the end where they went on.
+  - Which item was placed most recently?
+  - The most recent one comes out first.
+  diagram: null
+  confidence: high
+- topic: data_structures
+  type: mcq
+  difficulty: medium
+  role: explain
+  stem: What does a list keep that a simple heap of items does not?
+  correct: The items in a definite order
+  unit: ''
+  wrong:
+  - text: The items in size order always
+    mistake: thinks lists are always sorted
+  - text: Only the largest item
+    mistake: thinks lists keep one item
+  - text: The items without any positions
+    mistake: ignores order
+  explanation: A list stores items in a definite order, so each item has a position. A heap of items has no such order.
+  hints:
+  - Think about positions.
+  - First, second and third are positions.
+  - A list keeps them in the order stored.
+  diagram: null
+  confidence: high
+- topic: data_structures
+  type: mcq
+  difficulty: hard
+  role: transfer
+  stem: To check whether a sentence has matching brackets, we read the brackets in order and put each opening bracket aside, removing it when its closing bracket comes. Which structure suits this?
+  correct: A stack
+  unit: ''
+  wrong:
+  - text: A single number
+    mistake: cannot hold many brackets
+  - text: A table sorted by size
+    mistake: does not follow order of arrival
+  - text: A set with no order
+    mistake: loses which bracket was opened last
+  explanation: The last opening bracket must be matched first, and a stack gives back the most recently added item first.
+  hints:
+  - Ask which opening bracket must be matched first.
+  - The latest one opened is closed first.
+  - Choose the structure that returns the latest item first.
+  diagram: null
+  confidence: high
+- topic: data_structures
+  type: mcq
+  difficulty: hard
+  role: transfer
+  stem: A line of people at a counter is served in the order they arrived. Which behaviour does this show, compared with a stack?
+  correct: The earliest item leaves first, unlike a stack where the latest leaves first
+  unit: ''
+  wrong:
+  - text: It is a stack because only one person is served at a time
+    mistake: mixes up one at a time with last in first out
+  - text: It is the same as a stack
+    mistake: ignores the order of removal
+  - text: People leave from the middle
+    mistake: describes neither structure
+  explanation: A queue serves the earliest arrival first. A stack serves the latest arrival first, so the two differ in which end removal happens.
+  hints:
+  - Ask who leaves first.
+  - In a stack the latest item leaves first.
+  - Compare the order of arrival with the order of leaving.
+  diagram: null
+  confidence: high

@@ -1,0 +1,49 @@
+id: A.9.maths.sequences_and_progressions.sequence_rules.06
+skill_ids:
+- SK.A.9.maths.sequence_rules
+difficulty: 0.9
+pool: practice
+role: transfer
+stem:
+  en: Anil says a rule that needs the previous term to find the next term is an explicit rule. Why is he wrong?
+hints:
+- level: 1
+  en: Ask what you must know before finding the 50th term.
+- level: 2
+  en: One kind of rule needs earlier terms, the other does not.
+- level: 3
+  en: Decide which kind lets you jump straight to any term.
+prediction_prompt:
+  en: Before you work it out, what do you think the answer will be, and why?
+status: draft
+provenance:
+  original: true
+  author: model-draft
+type: mcq
+options:
+- id: a
+  en: That is a recursive rule, while an explicit rule gives the nth term from n alone
+- id: b
+  en: A rule with the previous term is not a rule at all
+- id: c
+  en: He is right, since both kinds use the previous term
+- id: d
+  en: An explicit rule always needs two earlier terms
+answer:
+  sympy: a
+  accept: []
+misconception_rules:
+- id: MC.A.3248BF8A2409
+  when_answer_equals:
+  - d
+- id: MC.A.A5C5B5B6C176
+  when_answer_equals:
+  - b
+- id: MC.A.98F7D16109D1
+  when_answer_equals:
+  - c
+solution_steps:
+- en: A rule that builds on earlier terms is recursive.
+- en: An explicit rule lets you find any term, such as the 50th, without computing the ones before it.
+- en: The correct option is a.
+tier: C

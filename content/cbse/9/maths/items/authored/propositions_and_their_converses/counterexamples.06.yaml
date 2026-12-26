@@ -1,0 +1,49 @@
+id: A.9.maths.propositions_and_their_converses.counterexamples.06
+skill_ids:
+- SK.A.9.maths.counterexamples
+difficulty: 0.9
+pool: practice
+role: transfer
+stem:
+  en: 'Which single example disproves: if a number is a multiple of 5 then it ends in 5?'
+hints:
+- level: 1
+  en: The number must be a multiple of 5.
+- level: 2
+  en: Its last digit must not be 5.
+- level: 3
+  en: Think of the multiples of 5 that end in another digit.
+prediction_prompt:
+  en: Before you work it out, what do you think the answer will be, and why?
+status: draft
+provenance:
+  original: true
+  author: model-draft
+type: mcq
+options:
+- id: a
+  en: '25'
+- id: b
+  en: '10'
+- id: c
+  en: '15'
+- id: d
+  en: '12'
+answer:
+  sympy: b
+  accept: []
+misconception_rules:
+- id: MC.A.DE93C26BC581
+  when_answer_equals:
+  - c
+- id: MC.A.CB9ECD8B9F09
+  when_answer_equals:
+  - a
+- id: MC.A.C47189FCEE5F
+  when_answer_equals:
+  - d
+solution_steps:
+- en: A counterexample is a multiple of 5 that does not end in 5.
+- en: The number 10 is a multiple of 5 and ends in 0.
+- en: The correct option is b.
+tier: C

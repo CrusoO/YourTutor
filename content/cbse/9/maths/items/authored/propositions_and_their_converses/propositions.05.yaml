@@ -1,0 +1,49 @@
+id: A.9.maths.propositions_and_their_converses.propositions.05
+skill_ids:
+- SK.A.9.maths.propositions
+difficulty: 0.9
+pool: practice
+role: explain
+stem:
+  en: Why is the sentence x + 2 = 5, with x not specified, not a proposition on its own?
+hints:
+- level: 1
+  en: Ask whether the sentence has one fixed truth value.
+- level: 2
+  en: Try putting x equal to 3, then to 4.
+- level: 3
+  en: The result changes with x.
+prediction_prompt:
+  en: Before you work it out, what do you think the answer will be, and why?
+status: draft
+provenance:
+  original: true
+  author: model-draft
+type: mcq
+options:
+- id: a
+  en: Because it uses a letter instead of a number
+- id: b
+  en: Because 5 is an odd number
+- id: c
+  en: Because it has an equals sign
+- id: d
+  en: Its truth depends on what x is, so it is neither true nor false as it stands
+answer:
+  sympy: d
+  accept: []
+misconception_rules:
+- id: MC.A.2E43A650655E
+  when_answer_equals:
+  - c
+- id: MC.A.9F9E047AC104
+  when_answer_equals:
+  - a
+- id: MC.A.2FBAA8DAEEB1
+  when_answer_equals:
+  - b
+solution_steps:
+- en: A proposition must be exactly one of true or false.
+- en: Until x is given a value, the sentence can be true or false, so it is not a proposition.
+- en: The correct option is d.
+tier: C

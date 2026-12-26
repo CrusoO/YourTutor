@@ -1,0 +1,49 @@
+id: A.9.maths.propositions_and_their_converses.converses.05
+skill_ids:
+- SK.A.9.maths.converses
+difficulty: 0.9
+pool: practice
+role: transfer
+stem:
+  en: Which statement is true together with its converse?
+hints:
+- level: 1
+  en: Test both directions for each option.
+- level: 2
+  en: Look for a case that breaks one direction.
+- level: 3
+  en: Check a rectangle and the number 6 as test cases.
+prediction_prompt:
+  en: Before you work it out, what do you think the answer will be, and why?
+status: draft
+provenance:
+  original: true
+  author: model-draft
+type: mcq
+options:
+- id: a
+  en: A number is divisible by 3 if and only if it is odd
+- id: b
+  en: A shape is a square if and only if it has four sides
+- id: c
+  en: A number is even if and only if it leaves remainder 0 on division by 2
+- id: d
+  en: A number is divisible by 4 if and only if it is even
+answer:
+  sympy: c
+  accept: []
+misconception_rules:
+- id: MC.A.208B04FD97D0
+  when_answer_equals:
+  - d
+- id: MC.A.F478DD7DF3D1
+  when_answer_equals:
+  - b
+- id: MC.A.48040A339D63
+  when_answer_equals:
+  - a
+solution_steps:
+- en: Even numbers are exactly those that leave remainder 0 on division by 2, so both directions hold.
+- en: The other statements each fail in one direction.
+- en: The correct option is c.
+tier: C

@@ -1,0 +1,48 @@
+id: A.9.maths.the_world_of_algorithms.data_structures.01
+skill_ids:
+- SK.A.9.maths.data_structures
+difficulty: 0.2
+pool: practice
+role: recall
+stem:
+  en: What is a data structure?
+hints:
+- level: 1
+  en: It is about how data is arranged.
+- level: 2
+  en: It is not itself a set of steps.
+- level: 3
+  en: Algorithms use it.
+prediction_prompt:
+  en: Before you work it out, what do you think the answer will be, and why?
+status: draft
+provenance:
+  original: true
+  author: model-draft
+type: mcq
+options:
+- id: a
+  en: A way of organising data so that an algorithm can use it efficiently
+- id: b
+  en: A set of steps to add numbers
+- id: c
+  en: A formula for the answer
+- id: d
+  en: A diagram of a building
+answer:
+  sympy: a
+  accept: []
+misconception_rules:
+- id: MC.A.B23C9CFFB20D
+  when_answer_equals:
+  - d
+- id: MC.A.2D6B4AD6161D
+  when_answer_equals:
+  - c
+- id: MC.A.CC9DD47F297E
+  when_answer_equals:
+  - b
+solution_steps:
+- en: A data structure is a way to organise data so that an algorithm can work with it quickly and neatly.
+- en: The correct option is a.
+tier: C

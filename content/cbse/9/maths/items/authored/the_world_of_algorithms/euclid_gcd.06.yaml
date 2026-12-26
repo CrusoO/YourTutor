@@ -1,0 +1,49 @@
+id: A.9.maths.the_world_of_algorithms.euclid_gcd.06
+skill_ids:
+- SK.A.9.maths.euclid_gcd
+difficulty: 0.9
+pool: practice
+role: transfer
+stem:
+  en: Which is the GCD of 35 and 14, found by Euclid's algorithm?
+hints:
+- level: 1
+  en: Find 35 divided by 14, and keep the remainder.
+- level: 2
+  en: Divide the smaller number by that remainder.
+- level: 3
+  en: Stop at the remainder zero.
+prediction_prompt:
+  en: Before you work it out, what do you think the answer will be, and why?
+status: draft
+provenance:
+  original: true
+  author: model-draft
+type: mcq
+options:
+- id: a
+  en: '14'
+- id: b
+  en: '1'
+- id: c
+  en: '5'
+- id: d
+  en: '7'
+answer:
+  sympy: d
+  accept: []
+misconception_rules:
+- id: MC.A.B4B1247F6678
+  when_answer_equals:
+  - b
+- id: MC.A.248E81FA0B86
+  when_answer_equals:
+  - c
+- id: MC.A.2B5182EA8AE6
+  when_answer_equals:
+  - a
+solution_steps:
+- en: 35 divided by 14 leaves remainder 7.
+- en: Then 14 divided by 7 leaves remainder 0, so the last non-zero remainder is the GCD.
+- en: The correct option is d.
+tier: C

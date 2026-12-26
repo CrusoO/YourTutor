@@ -1,0 +1,49 @@
+id: A.9.maths.the_world_of_algorithms.what_is_an_algorithm.04
+skill_ids:
+- SK.A.9.maths.what_is_an_algorithm
+difficulty: 0.6
+pool: practice
+role: apply
+stem:
+  en: To add 478 and 356 by the column method, what do you do first?
+hints:
+- level: 1
+  en: Start from the column where carries begin.
+- level: 2
+  en: Carries move toward the left.
+- level: 3
+  en: Work with the smallest place value first.
+prediction_prompt:
+  en: Before you work it out, what do you think the answer will be, and why?
+status: draft
+provenance:
+  original: true
+  author: model-draft
+type: mcq
+options:
+- id: a
+  en: Add all six digits together
+- id: b
+  en: Add the hundreds digits 4 and 3 first
+- id: c
+  en: Add the digits in the ones place, 8 and 6, and carry if the sum is 10 or more
+- id: d
+  en: Multiply 478 by 356
+answer:
+  sympy: c
+  accept: []
+misconception_rules:
+- id: MC.A.E4DE93EBFB7F
+  when_answer_equals:
+  - b
+- id: MC.A.127C301620E3
+  when_answer_equals:
+  - a
+- id: MC.A.D502D7C23E43
+  when_answer_equals:
+  - d
+solution_steps:
+- en: The column method starts at the ones column, because carries move leftward.
+- en: The sum 8 + 6 makes 14, so write 4 and carry 1.
+- en: The correct option is c.
+tier: C

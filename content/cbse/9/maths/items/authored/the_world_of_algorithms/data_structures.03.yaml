@@ -1,0 +1,49 @@
+id: A.9.maths.the_world_of_algorithms.data_structures.03
+skill_ids:
+- SK.A.9.maths.data_structures
+difficulty: 0.6
+pool: practice
+role: apply
+stem:
+  en: Items A, B and C are placed on a stack in that order. Which item is removed first?
+hints:
+- level: 1
+  en: Items come off the end where they went on.
+- level: 2
+  en: Which item was placed most recently?
+- level: 3
+  en: The most recent one comes out first.
+prediction_prompt:
+  en: Before you work it out, what do you think the answer will be, and why?
+status: draft
+provenance:
+  original: true
+  author: model-draft
+type: mcq
+options:
+- id: a
+  en: All three at once
+- id: b
+  en: A
+- id: c
+  en: B
+- id: d
+  en: C
+answer:
+  sympy: d
+  accept: []
+misconception_rules:
+- id: MC.A.7E2F8ED07302
+  when_answer_equals:
+  - b
+- id: MC.A.2D6418C55F78
+  when_answer_equals:
+  - c
+- id: MC.A.B83D5F465430
+  when_answer_equals:
+  - a
+solution_steps:
+- en: A stack removes from the same end where items were added.
+- en: The last item placed, C, is the first to be removed.
+- en: The correct option is d.
+tier: C

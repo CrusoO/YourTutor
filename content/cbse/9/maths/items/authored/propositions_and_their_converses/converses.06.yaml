@@ -1,0 +1,49 @@
+id: A.9.maths.propositions_and_their_converses.converses.06
+skill_ids:
+- SK.A.9.maths.converses
+difficulty: 0.9
+pool: practice
+role: transfer
+stem:
+  en: 'The statement is: if a quadrilateral is a rectangle then it has four right angles. Is the converse true?'
+hints:
+- level: 1
+  en: Ask what shape you get if all four angles are right angles.
+- level: 2
+  en: Check whether a square counts as a rectangle.
+- level: 3
+  en: A rhombus need not have right angles.
+prediction_prompt:
+  en: Before you work it out, what do you think the answer will be, and why?
+status: draft
+provenance:
+  original: true
+  author: model-draft
+type: mcq
+options:
+- id: a
+  en: No, since a rhombus has four right angles
+- id: b
+  en: No, since a square has four right angles
+- id: c
+  en: Yes, a quadrilateral with four right angles is a rectangle
+- id: d
+  en: Yes, since the converse of a true statement is always true
+answer:
+  sympy: c
+  accept: []
+misconception_rules:
+- id: MC.A.813B55FA732D
+  when_answer_equals:
+  - b
+- id: MC.A.009144322EBF
+  when_answer_equals:
+  - a
+- id: MC.A.ABE64A27EC2D
+  when_answer_equals:
+  - d
+solution_steps:
+- en: A quadrilateral with four right angles has opposite sides equal and parallel, so it is a rectangle.
+- en: A square is also a rectangle, so it does not break the converse.
+- en: The correct option is c.
+tier: C

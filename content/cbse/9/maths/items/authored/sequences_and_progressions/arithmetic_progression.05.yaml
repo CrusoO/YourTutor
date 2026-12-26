@@ -1,0 +1,49 @@
+id: A.9.maths.sequences_and_progressions.arithmetic_progression.05
+skill_ids:
+- SK.A.9.maths.arithmetic_progression
+difficulty: 0.9
+pool: practice
+role: apply
+stem:
+  en: The sum of the first n terms of an AP is n over 2 times (2a + (n minus 1) d). For a = 2, d = 4 and n = 5, what is the sum?
+hints:
+- level: 1
+  en: Work out the bracket first.
+- level: 2
+  en: n minus 1 is one less than 5.
+- level: 3
+  en: Multiply the bracket by 5 over 2.
+prediction_prompt:
+  en: Before you work it out, what do you think the answer will be, and why?
+status: draft
+provenance:
+  original: true
+  author: model-draft
+type: mcq
+options:
+- id: a
+  en: '40'
+- id: b
+  en: '100'
+- id: c
+  en: '42'
+- id: d
+  en: '50'
+answer:
+  sympy: d
+  accept: []
+misconception_rules:
+- id: MC.A.F20B91564756
+  when_answer_equals:
+  - a
+- id: MC.A.ED3277F18946
+  when_answer_equals:
+  - b
+- id: MC.A.84BC0B0FA003
+  when_answer_equals:
+  - c
+solution_steps:
+- en: Here 2a is 4 and (n minus 1) d is 4 times 4, which is 16.
+- en: So the bracket is 20, and half of 5 times 20 gives the sum.
+- en: The correct option is d.
+tier: C

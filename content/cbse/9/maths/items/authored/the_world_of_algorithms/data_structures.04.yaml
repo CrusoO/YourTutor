@@ -1,0 +1,49 @@
+id: A.9.maths.the_world_of_algorithms.data_structures.04
+skill_ids:
+- SK.A.9.maths.data_structures
+difficulty: 0.6
+pool: practice
+role: explain
+stem:
+  en: What does a list keep that a simple heap of items does not?
+hints:
+- level: 1
+  en: Think about positions.
+- level: 2
+  en: First, second and third are positions.
+- level: 3
+  en: A list keeps them in the order stored.
+prediction_prompt:
+  en: Before you work it out, what do you think the answer will be, and why?
+status: draft
+provenance:
+  original: true
+  author: model-draft
+type: mcq
+options:
+- id: a
+  en: The items in a definite order
+- id: b
+  en: The items without any positions
+- id: c
+  en: The items in size order always
+- id: d
+  en: Only the largest item
+answer:
+  sympy: a
+  accept: []
+misconception_rules:
+- id: MC.A.7F3E2E6BFD0C
+  when_answer_equals:
+  - c
+- id: MC.A.BABFC03CD29D
+  when_answer_equals:
+  - d
+- id: MC.A.F0E685EE9550
+  when_answer_equals:
+  - b
+solution_steps:
+- en: A list stores items in a definite order, so each item has a position.
+- en: A heap of items has no such order.
+- en: The correct option is a.
+tier: C

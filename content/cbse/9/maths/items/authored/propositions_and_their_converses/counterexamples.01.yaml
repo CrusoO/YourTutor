@@ -1,0 +1,49 @@
+id: A.9.maths.propositions_and_their_converses.counterexamples.01
+skill_ids:
+- SK.A.9.maths.counterexamples
+difficulty: 0.2
+pool: practice
+role: recall
+stem:
+  en: What is a counterexample?
+hints:
+- level: 1
+  en: It is used to disprove.
+- level: 2
+  en: It breaks the rule the statement claims.
+- level: 3
+  en: One case is enough.
+prediction_prompt:
+  en: Before you work it out, what do you think the answer will be, and why?
+status: draft
+provenance:
+  original: true
+  author: model-draft
+type: mcq
+options:
+- id: a
+  en: A single case that shows a general statement is false
+- id: b
+  en: The converse of a statement
+- id: c
+  en: Any example that fits the statement
+- id: d
+  en: A case that proves a statement is true
+answer:
+  sympy: a
+  accept: []
+misconception_rules:
+- id: MC.A.D9FEDF135FA4
+  when_answer_equals:
+  - d
+- id: MC.A.9F2B56CAF0EF
+  when_answer_equals:
+  - b
+- id: MC.A.CAACCF3017EC
+  when_answer_equals:
+  - c
+solution_steps:
+- en: A counterexample is one example where the statement fails.
+- en: It is enough to show that a general statement is false.
+- en: The correct option is a.
+tier: C

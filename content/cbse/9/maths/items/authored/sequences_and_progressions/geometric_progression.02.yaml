@@ -1,0 +1,49 @@
+id: A.9.maths.sequences_and_progressions.geometric_progression.02
+skill_ids:
+- SK.A.9.maths.geometric_progression
+difficulty: 0.2
+pool: practice
+role: apply
+stem:
+  en: What is the common ratio of the progression 3, 6, 12, 24?
+hints:
+- level: 1
+  en: Divide a term by the one just before it.
+- level: 2
+  en: Check with a second pair.
+- level: 3
+  en: Compute 6 divided by 3.
+prediction_prompt:
+  en: Before you work it out, what do you think the answer will be, and why?
+status: draft
+provenance:
+  original: true
+  author: model-draft
+type: mcq
+options:
+- id: a
+  en: '12'
+- id: b
+  en: '2'
+- id: c
+  en: '6'
+- id: d
+  en: '3'
+answer:
+  sympy: b
+  accept: []
+misconception_rules:
+- id: MC.A.180BE9C40F66
+  when_answer_equals:
+  - d
+- id: MC.A.ACCA0B9E8EF6
+  when_answer_equals:
+  - c
+- id: MC.A.96D0D5C158A2
+  when_answer_equals:
+  - a
+solution_steps:
+- en: Divide any term by the term before it.
+- en: Here 6 divided by 3 gives the ratio, and every other pair gives the same.
+- en: The correct option is b.
+tier: C

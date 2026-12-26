@@ -1,0 +1,383 @@
+class: 9
+subject: maths
+chapter: sequences_and_progressions
+drafted_by: claude-sonnet-5.5 (unchecked draft)
+items:
+- topic: sequence_rules
+  type: mcq
+  difficulty: easy
+  role: recall
+  stem: In the list 3, 6, 9, 12 the numbers follow a definite order. What is each number in such a list called?
+  correct: A term
+  unit: ''
+  wrong:
+  - text: An exponent
+    mistake: mixes up a term with the power in a number
+  - text: A coefficient
+    mistake: mixes up a term with the number multiplying a variable
+  - text: A remainder
+    mistake: confuses a term of a list with what is left after division
+  explanation: A sequence is a list of numbers in a definite order. Each number in it is called a term.
+  hints:
+  - Think of the word used for each place in a sequence.
+  - It is the same word used for each part of an expression added together.
+  - Pick the name for a single member of the list.
+  diagram: null
+  confidence: high
+- topic: sequence_rules
+  type: mcq
+  difficulty: easy
+  role: recall
+  stem: A sequence has the explicit rule that the nth term is n squared. What is its 5th term?
+  correct: '25'
+  unit: ''
+  wrong:
+  - text: '10'
+    mistake: doubles the position instead of squaring it
+  - text: '20'
+    mistake: multiplies the position by 4 instead of squaring it
+  - text: '55'
+    mistake: writes the digit 5 twice
+  explanation: An explicit rule gives each term directly from its position. For the 5th term put n equal to 5, so the term is 5 times 5.
+  hints:
+  - Put the position number into the rule.
+  - Squaring means multiplying a number by itself.
+  - Multiply 5 by itself.
+  diagram: null
+  confidence: high
+- topic: sequence_rules
+  type: mcq
+  difficulty: medium
+  role: recall
+  stem: 'A rule says: the first term is 2, and each term is 3 more than the term before it. What kind of rule is this?'
+  correct: A recursive rule
+  unit: ''
+  wrong:
+  - text: An explicit rule
+    mistake: thinks any rule with numbers is explicit
+  - text: A rule with no pattern
+    mistake: misses that each term depends on the previous one
+  - text: A conditional rule
+    mistake: mixes up sequences with if-then statements
+  explanation: A recursive rule gives the first term and then builds each term from the one before it. An explicit rule would give the nth term directly from n.
+  hints:
+  - Ask whether you need the previous term to find the next one.
+  - An explicit rule works from the position alone.
+  - A rule that uses the earlier term is built step by step.
+  diagram: null
+  confidence: high
+- topic: sequence_rules
+  type: mcq
+  difficulty: hard
+  role: apply
+  stem: A sequence starts 1, 1 and each later term is the sum of the two terms just before it. What is the 7th term?
+  correct: '13'
+  unit: ''
+  wrong:
+  - text: '16'
+    mistake: doubles the previous term instead of adding the two before it
+  - text: '21'
+    mistake: counts one term too far and gives the 8th term
+  - text: '11'
+    mistake: adds the wrong pair of earlier terms
+  explanation: The terms run 1, 1, 2, 3, 5, 8 and then the next one. The 7th term is the sum of the 5th and 6th terms.
+  hints:
+  - Write the terms one after another.
+  - Each new term adds the last two terms.
+  - Add the 5th and 6th terms.
+  diagram: null
+  confidence: high
+- topic: sequence_rules
+  type: mcq
+  difficulty: medium
+  role: apply
+  stem: A sequence has the explicit rule that the nth term is 2n + 1. What is the 10th term?
+  correct: '21'
+  unit: ''
+  wrong:
+  - text: '20'
+    mistake: forgets to add 1 after doubling
+  - text: '12'
+    mistake: adds 2 and 10 instead of multiplying
+  - text: '22'
+    mistake: doubles n plus 1 instead of adding 1 after doubling
+  explanation: Put n equal to 10 in the rule. Double 10 first, then add 1.
+  hints:
+  - Replace n by 10.
+  - Do the multiplication before the addition.
+  - Double 10, then add one more.
+  diagram: null
+  confidence: high
+- topic: sequence_rules
+  type: mcq
+  difficulty: hard
+  role: transfer
+  stem: Anil says a rule that needs the previous term to find the next term is an explicit rule. Why is he wrong?
+  correct: That is a recursive rule, while an explicit rule gives the nth term from n alone
+  unit: ''
+  wrong:
+  - text: An explicit rule always needs two earlier terms
+    mistake: thinks explicit rules use earlier terms
+  - text: A rule with the previous term is not a rule at all
+    mistake: thinks only direct formulas count as rules
+  - text: He is right, since both kinds use the previous term
+    mistake: does not tell the two kinds of rule apart
+  explanation: A rule that builds on earlier terms is recursive. An explicit rule lets you find any term, such as the 50th, without computing the ones before it.
+  hints:
+  - Ask what you must know before finding the 50th term.
+  - One kind of rule needs earlier terms, the other does not.
+  - Decide which kind lets you jump straight to any term.
+  diagram: null
+  confidence: high
+- topic: arithmetic_progression
+  type: mcq
+  difficulty: easy
+  role: recall
+  stem: The gap from each term to the next is always the same number. What is such a sequence called?
+  correct: An arithmetic progression
+  unit: ''
+  wrong:
+  - text: A geometric progression
+    mistake: mixes up a fixed gap with a fixed multiplier
+  - text: A square sequence
+    mistake: confuses a fixed gap with square numbers
+  - text: A recursive sequence only
+    mistake: thinks the name depends on the kind of rule, not the gap
+  explanation: When the difference between consecutive terms never changes, the sequence is an arithmetic progression. The fixed gap is called the common difference.
+  hints:
+  - Look at what stays the same between neighbours.
+  - The fixed quantity is added, not multiplied.
+  - The name starts with the word arithmetic.
+  diagram: null
+  confidence: high
+- topic: arithmetic_progression
+  type: mcq
+  difficulty: easy
+  role: apply
+  stem: What is the common difference of the progression 7, 12, 17, 22?
+  correct: '5'
+  unit: ''
+  wrong:
+  - text: '7'
+    mistake: reads the first term as the common difference
+  - text: '12'
+    mistake: reads the second term as the common difference
+  - text: '15'
+    mistake: adds up two terms instead of subtracting
+  explanation: The common difference is any term minus the term before it. Here 12 minus 7 gives the gap, and the same gap appears throughout.
+  hints:
+  - Subtract a term from the one that follows.
+  - Check the same gap between the next pair.
+  - Find 12 minus 7.
+  diagram: null
+  confidence: high
+- topic: arithmetic_progression
+  type: mcq
+  difficulty: medium
+  role: apply
+  stem: An AP has first term 4 and common difference 3. What is its 10th term?
+  correct: '31'
+  unit: ''
+  wrong:
+  - text: '34'
+    mistake: multiplies 3 by 10 and adds 4 without using n minus 1
+  - text: '30'
+    mistake: multiplies the difference by 10 and ignores the first term
+  - text: '27'
+    mistake: uses 8 steps instead of 9
+  explanation: The nth term is a + (n minus 1) d. With a = 4, d = 3 and n = 10 you take 9 steps of 3 from the first term.
+  hints:
+  - Count how many steps of the common difference you take from the first term.
+  - From the 1st term to the 10th term there is one step fewer than 10.
+  - Add 9 steps of 3 to the first term.
+  diagram: null
+  confidence: high
+- topic: arithmetic_progression
+  type: mcq
+  difficulty: medium
+  role: explain
+  stem: In an AP the terms are 6, 10 and 14 in a row. Why is the middle term 10 the average of its two neighbours?
+  correct: Because the gaps on both sides are equal, so 10 sits halfway between 6 and 14
+  unit: ''
+  wrong:
+  - text: Because 10 is bigger than 6
+    mistake: reasons from size, not from equal gaps
+  - text: Because 10 is half of 20
+    mistake: uses a number that is not in the sequence
+  - text: Because every sequence has this property
+    mistake: thinks averaging works for any sequence
+  explanation: In an AP the gap before a term equals the gap after it. So each term lies exactly halfway between the term before and the term after.
+  hints:
+  - Compare the gap from 6 to 10 with the gap from 10 to 14.
+  - Equal gaps put a term in the middle.
+  - This only works when the common difference is fixed.
+  diagram: null
+  confidence: high
+- topic: arithmetic_progression
+  type: mcq
+  difficulty: hard
+  role: apply
+  stem: The sum of the first n terms of an AP is n over 2 times (2a + (n minus 1) d). For a = 2, d = 4 and n = 5, what is the sum?
+  correct: '50'
+  unit: ''
+  wrong:
+  - text: '40'
+    mistake: drops the n over 2 factor partway
+  - text: '100'
+    mistake: forgets to halve n
+  - text: '42'
+    mistake: uses n minus 1 as 5 instead of 4
+  explanation: Here 2a is 4 and (n minus 1) d is 4 times 4, which is 16. So the bracket is 20, and half of 5 times 20 gives the sum.
+  hints:
+  - Work out the bracket first.
+  - n minus 1 is one less than 5.
+  - Multiply the bracket by 5 over 2.
+  diagram: null
+  confidence: high
+- topic: arithmetic_progression
+  type: mcq
+  difficulty: hard
+  role: transfer
+  stem: Find the sum of the natural numbers from 1 up to 10 using the rule n times (n + 1) divided by 2.
+  correct: '55'
+  unit: ''
+  wrong:
+  - text: '110'
+    mistake: forgets to divide by 2
+  - text: '45'
+    mistake: adds only 1 to 9
+  - text: '100'
+    mistake: squares 10 instead of using n + 1
+  explanation: Use n = 10 in the rule, so the sum is 10 times 11 divided by 2. This is the sum of an AP with first term 1 and common difference 1.
+  hints:
+  - Put 10 where n is.
+  - Multiply before you divide.
+  - Compute 10 times 11, then halve it.
+  diagram: null
+  confidence: high
+- topic: geometric_progression
+  type: mcq
+  difficulty: easy
+  role: recall
+  stem: In a sequence you reach each term by multiplying the previous term by the same fixed number. What is the fixed number called?
+  correct: The common ratio
+  unit: ''
+  wrong:
+  - text: The common difference
+    mistake: mixes up the multiplier with the fixed gap of an AP
+  - text: The first term
+    mistake: confuses the multiplier with where the sequence starts
+  - text: The remainder
+    mistake: uses a division word for a multiplier
+  explanation: In a geometric progression each term is the previous term times a fixed number, called the common ratio.
+  hints:
+  - It is the quantity you multiply by each time.
+  - The fixed gap of an AP has a different name.
+  - Think of the word that means how terms compare by division.
+  diagram: null
+  confidence: high
+- topic: geometric_progression
+  type: mcq
+  difficulty: easy
+  role: apply
+  stem: What is the common ratio of the progression 3, 6, 12, 24?
+  correct: '2'
+  unit: ''
+  wrong:
+  - text: '3'
+    mistake: reads the first term as the ratio
+  - text: '6'
+    mistake: reads the second term as the ratio
+  - text: '12'
+    mistake: takes a later term as the ratio
+  explanation: Divide any term by the term before it. Here 6 divided by 3 gives the ratio, and every other pair gives the same.
+  hints:
+  - Divide a term by the one just before it.
+  - Check with a second pair.
+  - Compute 6 divided by 3.
+  diagram: null
+  confidence: high
+- topic: geometric_progression
+  type: mcq
+  difficulty: medium
+  role: apply
+  stem: A GP has first term 2 and common ratio 3. What is its 4th term?
+  correct: '54'
+  unit: ''
+  wrong:
+  - text: '24'
+    mistake: multiplies 2 by 3 four times instead of three times
+  - text: '162'
+    mistake: uses the 5th term
+  - text: '14'
+    mistake: adds 3 each time instead of multiplying
+  explanation: The nth term is a times r to the power (n minus 1). Here that is 2 times 3 cubed.
+  hints:
+  - The power on r is one less than n.
+  - Three multiplications by the ratio take you from term 1 to term 4.
+  - Compute 2 times 3 times 3 times 3.
+  diagram: null
+  confidence: high
+- topic: geometric_progression
+  type: mcq
+  difficulty: medium
+  role: explain
+  stem: Why is the sequence 2, 4, 7, 11 not a geometric progression?
+  correct: The ratio of one term to the next is not the same each time
+  unit: ''
+  wrong:
+  - text: Because it has four terms
+    mistake: thinks a GP has a set number of terms
+  - text: Because it starts with 2
+    mistake: thinks only certain first terms are allowed
+  - text: Because the terms are increasing
+    mistake: thinks a GP cannot increase
+  explanation: A GP needs the same ratio between each term and the next. Here 4 over 2 is not equal to 7 over 4, so there is no common ratio.
+  hints:
+  - Test one ratio, then test the next.
+  - A GP needs one fixed multiplier throughout.
+  - Compare 4 over 2 with 7 over 4.
+  diagram: null
+  confidence: high
+- topic: geometric_progression
+  type: mcq
+  difficulty: hard
+  role: transfer
+  stem: A sequence has terms 5, 10, 15, 20. Zara says it is a GP because the terms keep growing. What is the right description?
+  correct: It is an AP with common difference 5, not a GP
+  unit: ''
+  wrong:
+  - text: It is a GP with common ratio 5
+    mistake: reads the gap as a ratio
+  - text: It is a GP with common ratio 2
+    mistake: uses the first ratio only
+  - text: It is neither an AP nor a GP
+    mistake: misses the fixed gap
+  explanation: The gaps are all 5, so it is an arithmetic progression. The ratios 10 over 5 and 15 over 10 differ, so it is not a GP.
+  hints:
+  - Check the gaps and the ratios separately.
+  - Growing does not decide the kind of progression.
+  - One of the two tests gives the same value every time.
+  diagram: null
+  confidence: high
+- topic: geometric_progression
+  type: mcq
+  difficulty: hard
+  role: apply
+  stem: A GP starts 1, 2, 4, 8. Which rule gives its nth term?
+  correct: 2 raised to the power (n minus 1)
+  unit: ''
+  wrong:
+  - text: 2 times n
+    mistake: fits only the first two terms
+  - text: n squared
+    mistake: fits only the first term
+  - text: 2 raised to the power n
+    mistake: starts one term too late
+  explanation: The first term is 1 and the common ratio is 2, so the nth term is 1 times 2 to the power (n minus 1). Check that n = 1 gives 1.
+  hints:
+  - Use a times r to the power n minus 1.
+  - The first term must come out as 1.
+  - Test the rule for n = 1 and n = 3.
+  diagram: null
+  confidence: high

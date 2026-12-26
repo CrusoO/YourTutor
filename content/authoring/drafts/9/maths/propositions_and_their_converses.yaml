@@ -1,0 +1,383 @@
+class: 9
+subject: maths
+chapter: propositions_and_their_converses
+drafted_by: claude-sonnet-5.5 (unchecked draft)
+items:
+- topic: propositions
+  type: mcq
+  difficulty: easy
+  role: recall
+  stem: Which of these sentences is a proposition, meaning it must be either true or false?
+  correct: The number 12 is divisible by 4
+  unit: ''
+  wrong:
+  - text: Please close the door
+    mistake: a request is neither true nor false
+  - text: What is your name?
+    mistake: a question is neither true nor false
+  - text: How lovely this garden is!
+    mistake: an exclamation is not true or false
+  explanation: A proposition is a sentence that is exactly one of true or false. Requests, questions and exclamations are not.
+  hints:
+  - Ask whether you could say the sentence is true or false.
+  - Commands and questions cannot be true or false.
+  - Look for a plain statement of fact.
+  diagram: null
+  confidence: high
+- topic: propositions
+  type: mcq
+  difficulty: easy
+  role: recall
+  stem: 'In the statement: if P then Q, what is P called?'
+  correct: The hypothesis
+  unit: ''
+  wrong:
+  - text: The conclusion
+    mistake: swaps the two parts of the statement
+  - text: The converse
+    mistake: confuses a part with a whole statement
+  - text: The counterexample
+    mistake: confuses a part with a test case
+  explanation: In if P then Q, the part after the word if is the hypothesis. The part after then is the conclusion.
+  hints:
+  - P comes first, after the word if.
+  - The other part is the conclusion.
+  - Name the part that is assumed.
+  diagram: null
+  confidence: high
+- topic: propositions
+  type: mcq
+  difficulty: medium
+  role: apply
+  stem: 'In the statement: if a shape has three sides then it is a triangle, which part is the conclusion?'
+  correct: It is a triangle
+  unit: ''
+  wrong:
+  - text: A shape has three sides
+    mistake: names the hypothesis as the conclusion
+  - text: If a shape has three sides
+    mistake: includes the word if in the part
+  - text: Three sides and a triangle together
+    mistake: joins both parts into one
+  explanation: The conclusion follows the word then. The hypothesis is the part after if.
+  hints:
+  - Find the word then.
+  - The conclusion is what follows it.
+  - It is the claim about the kind of shape.
+  diagram: null
+  confidence: high
+- topic: propositions
+  type: mcq
+  difficulty: medium
+  role: apply
+  stem: Which sentence is NOT a proposition?
+  correct: Is 15 an odd number?
+  unit: ''
+  wrong:
+  - text: Every square has four equal sides
+    mistake: a false statement is still a proposition
+  - text: 7 is greater than 9
+    mistake: treats a false sentence as not being a proposition
+  - text: The sum of 2 and 3 is 5
+    mistake: a true statement is a proposition
+  explanation: A proposition has to be true or false. A question has no truth value, even about a number. A false statement is still a proposition.
+  hints:
+  - Test each sentence for being true or false.
+  - A false sentence still counts as a proposition.
+  - Look for the one that asks something.
+  diagram: null
+  confidence: high
+- topic: propositions
+  type: mcq
+  difficulty: hard
+  role: explain
+  stem: Why is the sentence x + 2 = 5, with x not specified, not a proposition on its own?
+  correct: Its truth depends on what x is, so it is neither true nor false as it stands
+  unit: ''
+  wrong:
+  - text: Because it has an equals sign
+    mistake: thinks equations can never be propositions
+  - text: Because it uses a letter instead of a number
+    mistake: thinks any letter makes a sentence meaningless
+  - text: Because 5 is an odd number
+    mistake: uses a fact that does not decide truth
+  explanation: A proposition must be exactly one of true or false. Until x is given a value, the sentence can be true or false, so it is not a proposition.
+  hints:
+  - Ask whether the sentence has one fixed truth value.
+  - Try putting x equal to 3, then to 4.
+  - The result changes with x.
+  diagram: null
+  confidence: high
+- topic: propositions
+  type: mcq
+  difficulty: hard
+  role: transfer
+  stem: 'The statement is: if an animal is a cat then it is a mammal. Which conditional has the same hypothesis?'
+  correct: If an animal is a cat then it has whiskers
+  unit: ''
+  wrong:
+  - text: If an animal is a mammal then it is a cat
+    mistake: reverses the hypothesis and conclusion
+  - text: An animal has whiskers
+    mistake: drops the if-then form
+  - text: If an animal has whiskers then it is a mammal
+    mistake: uses a different hypothesis
+  explanation: The hypothesis is that the animal is a cat. A conditional with the same hypothesis must start with if an animal is a cat.
+  hints:
+  - Keep the part after the word if exactly as it is.
+  - Only the conclusion may change.
+  - Reject the options whose first part is different.
+  diagram: null
+  confidence: high
+- topic: converses
+  type: mcq
+  difficulty: easy
+  role: recall
+  stem: 'What is the converse of: if P then Q?'
+  correct: If Q then P
+  unit: ''
+  wrong:
+  - text: If not P then not Q
+    mistake: negates both parts instead of swapping them
+  - text: If P then not Q
+    mistake: negates the conclusion only
+  - text: P and Q are both true
+    mistake: drops the if-then form
+  explanation: The converse of a conditional swaps its two parts. The hypothesis becomes the conclusion and the conclusion becomes the hypothesis.
+  hints:
+  - Swap the two parts.
+  - The part after then moves to the front.
+  - No part is negated in a converse.
+  diagram: null
+  confidence: high
+- topic: converses
+  type: mcq
+  difficulty: easy
+  role: apply
+  stem: 'Write the converse of: if a number is divisible by 10 then it is divisible by 5.'
+  correct: If a number is divisible by 5 then it is divisible by 10
+  unit: ''
+  wrong:
+  - text: If a number is not divisible by 10 then it is not divisible by 5
+    mistake: negates both parts
+  - text: If a number is divisible by 10 then it is divisible by 5
+    mistake: repeats the original
+  - text: A number divisible by 5 is divisible by 2
+    mistake: changes the statement
+  explanation: Swap the hypothesis and the conclusion. The converse starts with the number being divisible by 5.
+  hints:
+  - Swap the two parts of the statement.
+  - Keep every word, just exchange the parts.
+  - The new if-part is the old then-part.
+  diagram: null
+  confidence: high
+- topic: converses
+  type: mcq
+  difficulty: medium
+  role: apply
+  stem: 'The statement is: if a number is divisible by 4 then it is even. Which number shows that its converse is false?'
+  correct: '6'
+  unit: ''
+  wrong:
+  - text: '8'
+    mistake: is divisible by 4, so it does not break the converse
+  - text: '12'
+    mistake: is a multiple of 4, so it keeps the converse true
+  - text: '5'
+    mistake: is not even, so the converse says nothing about it
+  explanation: The converse says every even number is divisible by 4. The even number 6 is not divisible by 4, so the converse is false.
+  hints:
+  - The converse starts with an even number.
+  - Look for an even number that is not divisible by 4.
+  - It must be even but fail the divisibility test.
+  diagram: null
+  confidence: high
+- topic: converses
+  type: mcq
+  difficulty: medium
+  role: apply
+  stem: Both the statement if P then Q and its converse are true. How can we say this in one sentence?
+  correct: P if and only if Q
+  unit: ''
+  wrong:
+  - text: P or Q
+    mistake: uses a different connective
+  - text: P and not Q
+    mistake: contradicts the statement
+  - text: If not P then not Q only
+    mistake: gives a different statement
+  explanation: When a statement and its converse are both true, P and Q always go together. We write this as P if and only if Q.
+  hints:
+  - The two directions must both hold.
+  - The phrase uses the word only.
+  - It joins if with only if.
+  diagram: null
+  confidence: high
+- topic: converses
+  type: mcq
+  difficulty: hard
+  role: transfer
+  stem: Which statement is true together with its converse?
+  correct: A number is even if and only if it leaves remainder 0 on division by 2
+  unit: ''
+  wrong:
+  - text: A number is divisible by 4 if and only if it is even
+    mistake: the converse of this fails for 6
+  - text: A shape is a square if and only if it has four sides
+    mistake: the converse fails for a rectangle
+  - text: A number is divisible by 3 if and only if it is odd
+    mistake: has no link between the parts
+  explanation: Even numbers are exactly those that leave remainder 0 on division by 2, so both directions hold. The other statements each fail in one direction.
+  hints:
+  - Test both directions for each option.
+  - Look for a case that breaks one direction.
+  - Check a rectangle and the number 6 as test cases.
+  diagram: null
+  confidence: high
+- topic: converses
+  type: mcq
+  difficulty: hard
+  role: transfer
+  stem: 'The statement is: if a quadrilateral is a rectangle then it has four right angles. Is the converse true?'
+  correct: Yes, a quadrilateral with four right angles is a rectangle
+  unit: ''
+  wrong:
+  - text: No, since a square has four right angles
+    mistake: treats a square as a counter case though a square is also a rectangle
+  - text: No, since a rhombus has four right angles
+    mistake: thinks every rhombus has right angles
+  - text: Yes, since the converse of a true statement is always true
+    mistake: gives a wrong reason
+  explanation: A quadrilateral with four right angles has opposite sides equal and parallel, so it is a rectangle. A square is also a rectangle, so it does not break the converse.
+  hints:
+  - Ask what shape you get if all four angles are right angles.
+  - Check whether a square counts as a rectangle.
+  - A rhombus need not have right angles.
+  diagram: null
+  confidence: high
+- topic: counterexamples
+  type: mcq
+  difficulty: easy
+  role: recall
+  stem: What is a counterexample?
+  correct: A single case that shows a general statement is false
+  unit: ''
+  wrong:
+  - text: A case that proves a statement is true
+    mistake: reverses the purpose of a counterexample
+  - text: The converse of a statement
+    mistake: mixes it up with the converse
+  - text: Any example that fits the statement
+    mistake: thinks examples that fit are counterexamples
+  explanation: A counterexample is one example where the statement fails. It is enough to show that a general statement is false.
+  hints:
+  - It is used to disprove.
+  - It breaks the rule the statement claims.
+  - One case is enough.
+  diagram: null
+  confidence: high
+- topic: counterexamples
+  type: mcq
+  difficulty: easy
+  role: apply
+  stem: 'The claim: every prime number is odd. Which number is a counterexample?'
+  correct: '2'
+  unit: ''
+  wrong:
+  - text: '3'
+    mistake: is a prime that fits the claim
+  - text: '9'
+    mistake: is odd and not prime, so it cannot be a prime that is even
+  - text: '4'
+    mistake: is even but not prime
+  explanation: A counterexample must be a prime that is not odd. The only even prime is 2.
+  hints:
+  - It must be prime.
+  - It must break the claim, so it must not be odd.
+  - Look at the smallest prime.
+  diagram: null
+  confidence: high
+- topic: counterexamples
+  type: mcq
+  difficulty: medium
+  role: explain
+  stem: Why can no number of examples prove a general statement true, yet one counterexample can disprove it?
+  correct: Examples cover only some cases, but one failing case breaks the claim for all
+  unit: ''
+  wrong:
+  - text: Examples are always wrong
+    mistake: thinks examples cannot be trusted
+  - text: A counterexample is a longer proof
+    mistake: thinks it is a long argument
+  - text: Because statements never need proof
+    mistake: thinks proof is not needed
+  explanation: A general statement claims something for every case. Checking some cases leaves others unchecked, but one failing case shows the claim is false.
+  hints:
+  - Compare checking a few cases with checking all of them.
+  - A single failure is enough to break a claim for all.
+  - Think about what the claim says for every case.
+  diagram: null
+  confidence: high
+- topic: counterexamples
+  type: mcq
+  difficulty: medium
+  role: apply
+  stem: 'Zoya says: if a number is a multiple of 7 then it is odd. Which number is a counterexample?'
+  correct: '14'
+  unit: ''
+  wrong:
+  - text: '21'
+    mistake: is a multiple of 7 and odd, so it fits the claim
+  - text: '9'
+    mistake: is odd and not a multiple of 7
+  - text: '10'
+    mistake: is even but not a multiple of 7
+  explanation: A counterexample must be a multiple of 7 that is not odd. The number 14 is a multiple of 7 and is even.
+  hints:
+  - It must satisfy the hypothesis.
+  - It must fail the conclusion.
+  - Look for an even multiple of 7.
+  diagram: null
+  confidence: high
+- topic: counterexamples
+  type: mcq
+  difficulty: hard
+  role: transfer
+  stem: Ria tests the claim that n squared is greater than n for n = 2, 3 and 4 and says the claim is proved for all whole numbers. What is the right response?
+  correct: Three cases do not prove it, and n = 1 is a counterexample since 1 squared is not greater than 1
+  unit: ''
+  wrong:
+  - text: She has proved the claim, since three cases is enough
+    mistake: treats a few cases as a proof
+  - text: The claim is false because 2, 3 and 4 are small
+    mistake: mixes up the numbers tested with the reason
+  - text: A claim about whole numbers cannot be tested
+    mistake: thinks such claims cannot be checked
+  explanation: Checking a few cases does not cover all cases. For n = 1 the square equals 1, which is not greater than 1, so one failing case disproves the claim.
+  hints:
+  - Ask how many cases the claim covers.
+  - A finite list of checks is not a proof.
+  - Test the smallest whole numbers as well.
+  diagram: null
+  confidence: high
+- topic: counterexamples
+  type: mcq
+  difficulty: hard
+  role: transfer
+  stem: 'Which single example disproves: if a number is a multiple of 5 then it ends in 5?'
+  correct: '10'
+  unit: ''
+  wrong:
+  - text: '15'
+    mistake: is a multiple of 5 and ends in 5
+  - text: '25'
+    mistake: is a multiple of 5 that ends in 5, so it fits
+  - text: '12'
+    mistake: is not a multiple of 5
+  explanation: A counterexample is a multiple of 5 that does not end in 5. The number 10 is a multiple of 5 and ends in 0.
+  hints:
+  - The number must be a multiple of 5.
+  - Its last digit must not be 5.
+  - Think of the multiples of 5 that end in another digit.
+  diagram: null
+  confidence: high

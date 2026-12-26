@@ -1,0 +1,49 @@
+id: A.9.maths.propositions_and_their_converses.counterexamples.04
+skill_ids:
+- SK.A.9.maths.counterexamples
+difficulty: 0.6
+pool: practice
+role: apply
+stem:
+  en: 'Zoya says: if a number is a multiple of 7 then it is odd. Which number is a counterexample?'
+hints:
+- level: 1
+  en: It must satisfy the hypothesis.
+- level: 2
+  en: It must fail the conclusion.
+- level: 3
+  en: Look for an even multiple of 7.
+prediction_prompt:
+  en: Before you work it out, what do you think the answer will be, and why?
+status: draft
+provenance:
+  original: true
+  author: model-draft
+type: mcq
+options:
+- id: a
+  en: '9'
+- id: b
+  en: '14'
+- id: c
+  en: '21'
+- id: d
+  en: '10'
+answer:
+  sympy: b
+  accept: []
+misconception_rules:
+- id: MC.A.516CA3F39FDF
+  when_answer_equals:
+  - c
+- id: MC.A.772178F6C272
+  when_answer_equals:
+  - a
+- id: MC.A.3B0F20C8A07F
+  when_answer_equals:
+  - d
+solution_steps:
+- en: A counterexample must be a multiple of 7 that is not odd.
+- en: The number 14 is a multiple of 7 and is even.
+- en: The correct option is b.
+tier: C

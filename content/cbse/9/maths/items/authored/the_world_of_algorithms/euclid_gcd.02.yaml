@@ -1,0 +1,50 @@
+id: A.9.maths.the_world_of_algorithms.euclid_gcd.02
+skill_ids:
+- SK.A.9.maths.euclid_gcd
+difficulty: 0.2
+pool: practice
+role: apply
+stem:
+  en: What is the GCD of 12 and 18?
+hints:
+- level: 1
+  en: List the divisors of each number.
+- level: 2
+  en: Find the divisors in both lists.
+- level: 3
+  en: Pick the largest of the shared ones.
+prediction_prompt:
+  en: Before you work it out, what do you think the answer will be, and why?
+status: draft
+provenance:
+  original: true
+  author: model-draft
+type: mcq
+options:
+- id: a
+  en: '36'
+- id: b
+  en: '3'
+- id: c
+  en: '6'
+- id: d
+  en: '2'
+answer:
+  sympy: c
+  accept: []
+misconception_rules:
+- id: MC.A.93C34D677C77
+  when_answer_equals:
+  - b
+- id: MC.A.304E2A3CEE4F
+  when_answer_equals:
+  - a
+- id: MC.A.059F2A86CFF2
+  when_answer_equals:
+  - d
+solution_steps:
+- en: The divisors of 12 are 1, 2, 3, 4, 6 and 12.
+- en: The divisors of 18 are 1, 2, 3, 6, 9 and 18.
+- en: The greatest one in both lists is the GCD.
+- en: The correct option is c.
+tier: C

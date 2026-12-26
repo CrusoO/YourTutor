@@ -1,0 +1,49 @@
+id: A.9.maths.propositions_and_their_converses.counterexamples.02
+skill_ids:
+- SK.A.9.maths.counterexamples
+difficulty: 0.2
+pool: practice
+role: apply
+stem:
+  en: 'The claim: every prime number is odd. Which number is a counterexample?'
+hints:
+- level: 1
+  en: It must be prime.
+- level: 2
+  en: It must break the claim, so it must not be odd.
+- level: 3
+  en: Look at the smallest prime.
+prediction_prompt:
+  en: Before you work it out, what do you think the answer will be, and why?
+status: draft
+provenance:
+  original: true
+  author: model-draft
+type: mcq
+options:
+- id: a
+  en: '2'
+- id: b
+  en: '3'
+- id: c
+  en: '4'
+- id: d
+  en: '9'
+answer:
+  sympy: a
+  accept: []
+misconception_rules:
+- id: MC.A.A8367C5D8A0A
+  when_answer_equals:
+  - b
+- id: MC.A.333BAB0A0296
+  when_answer_equals:
+  - d
+- id: MC.A.526930F02759
+  when_answer_equals:
+  - c
+solution_steps:
+- en: A counterexample must be a prime that is not odd.
+- en: The only even prime is 2.
+- en: The correct option is a.
+tier: C

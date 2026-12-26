@@ -1,0 +1,49 @@
+id: A.9.maths.the_world_of_algorithms.euclid_gcd.05
+skill_ids:
+- SK.A.9.maths.euclid_gcd
+difficulty: 0.9
+pool: practice
+role: transfer
+stem:
+  en: When does Euclid's algorithm stop?
+hints:
+- level: 1
+  en: Ask what gets smaller at each step.
+- level: 2
+  en: A remainder cannot go below zero.
+- level: 3
+  en: The process ends when nothing is left over.
+prediction_prompt:
+  en: Before you work it out, what do you think the answer will be, and why?
+status: draft
+provenance:
+  original: true
+  author: model-draft
+type: mcq
+options:
+- id: a
+  en: When the two numbers are equal at the start
+- id: b
+  en: After exactly two steps
+- id: c
+  en: When the remainder becomes zero
+- id: d
+  en: When the quotient becomes 1
+answer:
+  sympy: c
+  accept: []
+misconception_rules:
+- id: MC.A.0954861B9314
+  when_answer_equals:
+  - d
+- id: MC.A.927DD3EFFA60
+  when_answer_equals:
+  - a
+- id: MC.A.9434CC5CDDF5
+  when_answer_equals:
+  - b
+solution_steps:
+- en: Each step replaces the numbers with the smaller number and the remainder, and the remainder keeps getting smaller.
+- en: So it must reach zero after finitely many steps.
+- en: The correct option is c.
+tier: C

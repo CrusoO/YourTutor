@@ -1,0 +1,49 @@
+id: A.9.maths.sequences_and_progressions.arithmetic_progression.02
+skill_ids:
+- SK.A.9.maths.arithmetic_progression
+difficulty: 0.2
+pool: practice
+role: apply
+stem:
+  en: What is the common difference of the progression 7, 12, 17, 22?
+hints:
+- level: 1
+  en: Subtract a term from the one that follows.
+- level: 2
+  en: Check the same gap between the next pair.
+- level: 3
+  en: Find 12 minus 7.
+prediction_prompt:
+  en: Before you work it out, what do you think the answer will be, and why?
+status: draft
+provenance:
+  original: true
+  author: model-draft
+type: mcq
+options:
+- id: a
+  en: '12'
+- id: b
+  en: '5'
+- id: c
+  en: '15'
+- id: d
+  en: '7'
+answer:
+  sympy: b
+  accept: []
+misconception_rules:
+- id: MC.A.7888DD87740D
+  when_answer_equals:
+  - d
+- id: MC.A.E37C096B33D3
+  when_answer_equals:
+  - a
+- id: MC.A.87ACE6EDEC62
+  when_answer_equals:
+  - c
+solution_steps:
+- en: The common difference is any term minus the term before it.
+- en: Here 12 minus 7 gives the gap, and the same gap appears throughout.
+- en: The correct option is b.
+tier: C

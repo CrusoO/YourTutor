@@ -1,0 +1,49 @@
+id: A.9.maths.sequences_and_progressions.arithmetic_progression.01
+skill_ids:
+- SK.A.9.maths.arithmetic_progression
+difficulty: 0.2
+pool: practice
+role: recall
+stem:
+  en: The gap from each term to the next is always the same number. What is such a sequence called?
+hints:
+- level: 1
+  en: Look at what stays the same between neighbours.
+- level: 2
+  en: The fixed quantity is added, not multiplied.
+- level: 3
+  en: The name starts with the word arithmetic.
+prediction_prompt:
+  en: Before you work it out, what do you think the answer will be, and why?
+status: draft
+provenance:
+  original: true
+  author: model-draft
+type: mcq
+options:
+- id: a
+  en: A geometric progression
+- id: b
+  en: An arithmetic progression
+- id: c
+  en: A recursive sequence only
+- id: d
+  en: A square sequence
+answer:
+  sympy: b
+  accept: []
+misconception_rules:
+- id: MC.A.FA0152487B50
+  when_answer_equals:
+  - a
+- id: MC.A.C389F9AF18E3
+  when_answer_equals:
+  - d
+- id: MC.A.44C8531E0819
+  when_answer_equals:
+  - c
+solution_steps:
+- en: When the difference between consecutive terms never changes, the sequence is an arithmetic progression.
+- en: The fixed gap is called the common difference.
+- en: The correct option is b.
+tier: C

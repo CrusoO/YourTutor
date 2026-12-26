@@ -1,0 +1,49 @@
+id: A.9.maths.sequences_and_progressions.geometric_progression.04
+skill_ids:
+- SK.A.9.maths.geometric_progression
+difficulty: 0.6
+pool: practice
+role: explain
+stem:
+  en: Why is the sequence 2, 4, 7, 11 not a geometric progression?
+hints:
+- level: 1
+  en: Test one ratio, then test the next.
+- level: 2
+  en: A GP needs one fixed multiplier throughout.
+- level: 3
+  en: Compare 4 over 2 with 7 over 4.
+prediction_prompt:
+  en: Before you work it out, what do you think the answer will be, and why?
+status: draft
+provenance:
+  original: true
+  author: model-draft
+type: mcq
+options:
+- id: a
+  en: Because it starts with 2
+- id: b
+  en: Because the terms are increasing
+- id: c
+  en: The ratio of one term to the next is not the same each time
+- id: d
+  en: Because it has four terms
+answer:
+  sympy: c
+  accept: []
+misconception_rules:
+- id: MC.A.B2D600676769
+  when_answer_equals:
+  - d
+- id: MC.A.4AB3555E6922
+  when_answer_equals:
+  - a
+- id: MC.A.A33FA499E344
+  when_answer_equals:
+  - b
+solution_steps:
+- en: A GP needs the same ratio between each term and the next.
+- en: Here 4 over 2 is not equal to 7 over 4, so there is no common ratio.
+- en: The correct option is c.
+tier: C

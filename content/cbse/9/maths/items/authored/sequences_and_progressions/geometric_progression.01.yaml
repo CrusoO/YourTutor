@@ -1,0 +1,48 @@
+id: A.9.maths.sequences_and_progressions.geometric_progression.01
+skill_ids:
+- SK.A.9.maths.geometric_progression
+difficulty: 0.2
+pool: practice
+role: recall
+stem:
+  en: In a sequence you reach each term by multiplying the previous term by the same fixed number. What is the fixed number called?
+hints:
+- level: 1
+  en: It is the quantity you multiply by each time.
+- level: 2
+  en: The fixed gap of an AP has a different name.
+- level: 3
+  en: Think of the word that means how terms compare by division.
+prediction_prompt:
+  en: Before you work it out, what do you think the answer will be, and why?
+status: draft
+provenance:
+  original: true
+  author: model-draft
+type: mcq
+options:
+- id: a
+  en: The common difference
+- id: b
+  en: The common ratio
+- id: c
+  en: The first term
+- id: d
+  en: The remainder
+answer:
+  sympy: b
+  accept: []
+misconception_rules:
+- id: MC.A.BF0550FB1EE0
+  when_answer_equals:
+  - a
+- id: MC.A.9D75C425C64C
+  when_answer_equals:
+  - c
+- id: MC.A.33963343C182
+  when_answer_equals:
+  - d
+solution_steps:
+- en: In a geometric progression each term is the previous term times a fixed number, called the common ratio.
+- en: The correct option is b.
+tier: C

@@ -1,0 +1,49 @@
+id: A.9.maths.propositions_and_their_converses.propositions.06
+skill_ids:
+- SK.A.9.maths.propositions
+difficulty: 0.9
+pool: practice
+role: transfer
+stem:
+  en: 'The statement is: if an animal is a cat then it is a mammal. Which conditional has the same hypothesis?'
+hints:
+- level: 1
+  en: Keep the part after the word if exactly as it is.
+- level: 2
+  en: Only the conclusion may change.
+- level: 3
+  en: Reject the options whose first part is different.
+prediction_prompt:
+  en: Before you work it out, what do you think the answer will be, and why?
+status: draft
+provenance:
+  original: true
+  author: model-draft
+type: mcq
+options:
+- id: a
+  en: If an animal has whiskers then it is a mammal
+- id: b
+  en: If an animal is a mammal then it is a cat
+- id: c
+  en: If an animal is a cat then it has whiskers
+- id: d
+  en: An animal has whiskers
+answer:
+  sympy: c
+  accept: []
+misconception_rules:
+- id: MC.A.54626728BB8E
+  when_answer_equals:
+  - b
+- id: MC.A.05AD981F591A
+  when_answer_equals:
+  - d
+- id: MC.A.A2674098DE82
+  when_answer_equals:
+  - a
+solution_steps:
+- en: The hypothesis is that the animal is a cat.
+- en: A conditional with the same hypothesis must start with if an animal is a cat.
+- en: The correct option is c.
+tier: C

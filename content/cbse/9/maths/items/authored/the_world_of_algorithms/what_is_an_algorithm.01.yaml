@@ -1,0 +1,49 @@
+id: A.9.maths.the_world_of_algorithms.what_is_an_algorithm.01
+skill_ids:
+- SK.A.9.maths.what_is_an_algorithm
+difficulty: 0.2
+pool: practice
+role: recall
+stem:
+  en: What is an algorithm?
+hints:
+- level: 1
+  en: Think of a recipe with clear steps.
+- level: 2
+  en: It must end.
+- level: 3
+  en: It describes how to solve, not just the answer.
+prediction_prompt:
+  en: Before you work it out, what do you think the answer will be, and why?
+status: draft
+provenance:
+  original: true
+  author: model-draft
+type: mcq
+options:
+- id: a
+  en: A step-by-step procedure that solves a problem and ends after a finite number of steps
+- id: b
+  en: A list of answers to a problem
+- id: c
+  en: A procedure that may never stop
+- id: d
+  en: A single formula with an answer
+answer:
+  sympy: a
+  accept: []
+misconception_rules:
+- id: MC.A.D1BA4499F48A
+  when_answer_equals:
+  - d
+- id: MC.A.292BC4A46433
+  when_answer_equals:
+  - b
+- id: MC.A.4424739A17ED
+  when_answer_equals:
+  - c
+solution_steps:
+- en: An algorithm is a clear set of steps that solves a problem.
+- en: It must finish after a finite number of steps.
+- en: The correct option is a.
+tier: C

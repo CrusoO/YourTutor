@@ -1,0 +1,49 @@
+id: A.9.maths.sequences_and_progressions.sequence_rules.05
+skill_ids:
+- SK.A.9.maths.sequence_rules
+difficulty: 0.6
+pool: practice
+role: apply
+stem:
+  en: A sequence has the explicit rule that the nth term is 2n + 1. What is the 10th term?
+hints:
+- level: 1
+  en: Replace n by 10.
+- level: 2
+  en: Do the multiplication before the addition.
+- level: 3
+  en: Double 10, then add one more.
+prediction_prompt:
+  en: Before you work it out, what do you think the answer will be, and why?
+status: draft
+provenance:
+  original: true
+  author: model-draft
+type: mcq
+options:
+- id: a
+  en: '20'
+- id: b
+  en: '12'
+- id: c
+  en: '22'
+- id: d
+  en: '21'
+answer:
+  sympy: d
+  accept: []
+misconception_rules:
+- id: MC.A.6A78DE2E6D8F
+  when_answer_equals:
+  - a
+- id: MC.A.2FA57D1FA04E
+  when_answer_equals:
+  - b
+- id: MC.A.D5083B82EEE4
+  when_answer_equals:
+  - c
+solution_steps:
+- en: Put n equal to 10 in the rule.
+- en: Double 10 first, then add 1.
+- en: The correct option is d.
+tier: C

@@ -1,0 +1,49 @@
+id: A.9.maths.sequences_and_progressions.arithmetic_progression.03
+skill_ids:
+- SK.A.9.maths.arithmetic_progression
+difficulty: 0.6
+pool: practice
+role: apply
+stem:
+  en: An AP has first term 4 and common difference 3. What is its 10th term?
+hints:
+- level: 1
+  en: Count how many steps of the common difference you take from the first term.
+- level: 2
+  en: From the 1st term to the 10th term there is one step fewer than 10.
+- level: 3
+  en: Add 9 steps of 3 to the first term.
+prediction_prompt:
+  en: Before you work it out, what do you think the answer will be, and why?
+status: draft
+provenance:
+  original: true
+  author: model-draft
+type: mcq
+options:
+- id: a
+  en: '31'
+- id: b
+  en: '27'
+- id: c
+  en: '30'
+- id: d
+  en: '34'
+answer:
+  sympy: a
+  accept: []
+misconception_rules:
+- id: MC.A.0466CF998F67
+  when_answer_equals:
+  - d
+- id: MC.A.B70EFE6AE081
+  when_answer_equals:
+  - c
+- id: MC.A.D11B337656E8
+  when_answer_equals:
+  - b
+solution_steps:
+- en: The nth term is a + (n minus 1) d.
+- en: With a = 4, d = 3 and n = 10 you take 9 steps of 3 from the first term.
+- en: The correct option is a.
+tier: C

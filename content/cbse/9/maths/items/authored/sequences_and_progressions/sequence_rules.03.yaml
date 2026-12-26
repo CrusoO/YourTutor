@@ -1,0 +1,49 @@
+id: A.9.maths.sequences_and_progressions.sequence_rules.03
+skill_ids:
+- SK.A.9.maths.sequence_rules
+difficulty: 0.6
+pool: practice
+role: recall
+stem:
+  en: 'A rule says: the first term is 2, and each term is 3 more than the term before it. What kind of rule is this?'
+hints:
+- level: 1
+  en: Ask whether you need the previous term to find the next one.
+- level: 2
+  en: An explicit rule works from the position alone.
+- level: 3
+  en: A rule that uses the earlier term is built step by step.
+prediction_prompt:
+  en: Before you work it out, what do you think the answer will be, and why?
+status: draft
+provenance:
+  original: true
+  author: model-draft
+type: mcq
+options:
+- id: a
+  en: An explicit rule
+- id: b
+  en: A conditional rule
+- id: c
+  en: A recursive rule
+- id: d
+  en: A rule with no pattern
+answer:
+  sympy: c
+  accept: []
+misconception_rules:
+- id: MC.A.0F2186061645
+  when_answer_equals:
+  - a
+- id: MC.A.28435745117D
+  when_answer_equals:
+  - d
+- id: MC.A.B1921F20BE18
+  when_answer_equals:
+  - b
+solution_steps:
+- en: A recursive rule gives the first term and then builds each term from the one before it.
+- en: An explicit rule would give the nth term directly from n.
+- en: The correct option is c.
+tier: C
