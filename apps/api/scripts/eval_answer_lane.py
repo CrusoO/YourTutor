@@ -16,6 +16,7 @@ expected one. Any shown value that matches counts as correct, so read WRONG as a
 from __future__ import annotations
 
 import argparse
+import importlib
 import json
 import math
 import os
@@ -67,7 +68,7 @@ def _load_app() -> None:
 def _si(value: float, unit: str) -> tuple[float, tuple[int, ...]] | None:
     from app.explain.answer_calc import CalcError, parse_unit_text
 
-    if not unit:
+    if not unit or unit in ("deg", "°"):  # the question set gives angles as bare degrees
         return value, (0, 0, 0, 0, 0, 0)
     try:
         factor, dim = parse_unit_text(unit)
@@ -148,6 +149,17 @@ class Meter:
                 self.spent += cost
 
 
+def _noting(check: Any, meter: Meter) -> Any:
+    """The number check, noting which values filled the answer line of this thread's question."""
+
+    def checked(*args: Any, **kwargs: Any) -> Any:
+        result = check(*args, **kwargs)
+        meter.current.row["filled"] = list(result.answer_values) if result else []
+        return result
+
+    return checked
+
+
 def run_item(item: dict[str, Any], meter: Meter) -> dict[str, Any]:
     from app.explain.service import Gate
     from app.explain.service_answer import GENERIC_NUDGE, build_answer
@@ -170,6 +182,7 @@ def run_item(item: dict[str, Any], meter: Meter) -> dict[str, Any]:
         out = {"kind": "error", "reason": type(exc).__name__}
     row["latency_s"] = round(time.monotonic() - started, 3)
     kind = out.get("kind", "error")
+    filled = row.pop("filled", [])
     if row.pop("blocked") and kind != "answer":
         return row
     row["reason"] = out.get("reason", "")
@@ -181,6 +194,7 @@ def run_item(item: dict[str, Any], meter: Meter) -> dict[str, Any]:
         row["trimmed"] = bool(out.get("numbers_unchecked"))
         row["nudge"] = out.get("nudge") not in (None, "", *GENERIC_NUDGE.values())
         if answer:
+            row["filled"] = filled
             _score(item, row, answer, steps, out.get("check_question") or "")
     else:
         row["outcome"] = {
@@ -196,13 +210,25 @@ def run_item(item: dict[str, Any], meter: Meter) -> dict[str, Any]:
     return row
 
 
+def _extra_numbers(item: dict[str, Any], answer: str, steps: list[Any], filled: list[str]) -> bool:
+    """Does the answer or its working hold a number that is neither a computed value nor one of the
+    question's? Not proof of an error: a formula's own numbers count too."""
+    from app.explain.answer_check import _canon, _numbers_in, _question_numbers
+
+    values = [*filled, *(s["value"] for s in steps if s.get("value"))]
+    known = {_canon(n) for n in _question_numbers(item.get("text", ""))}
+    known |= {_canon(n) for value in values for n in _numbers_in(value)}
+    text = " ".join([answer, *(s.get("say") or "" for s in steps)])
+    return any(_canon(n) not in known for n in _numbers_in(text))
+
+
 def _score(
     item: dict[str, Any], row: dict[str, Any], answer: str, steps: list[Any], check: str
 ) -> None:
-    computed = [s["value"] for s in steps if s.get("value")]
     expected = item.get("expected")
-    two_part = any("part" in e for e in expected or [])
-    shown = computed if two_part else [v for v in computed if v in answer] or computed[-1:]
+    # only what our code put in a slot: never a number found in the prose of the answer
+    shown = row.pop("filled", [])
+    row["extra_numbers"] = _extra_numbers(item, answer, steps, shown)
     row["shown_values"] = shown
     row["value_shown"] = bool(shown)
     row["match"] = judge(shown, expected)
@@ -239,6 +265,7 @@ def _line(name: str, rows: list[dict[str, Any]]) -> str:
         _percent(sum(r["match"] == "wrong" for r in judged), len(judged)),
         _percent(sum(_dead_end(r) for r in ran), n),
         _percent(sum(r["outcome"] == "refused" for r in ran), n),
+        str(sum(bool(r.get("extra_numbers")) for r in ran)),
         f"{sum(r['cost_usd'] for r in ran):.4f}",
         f"{latency:.2f}",
     ]
@@ -251,15 +278,17 @@ def summarise(
     by_id = {r["id"]: r for r in rows}
     pairs = [(i, by_id[i["id"]]) for i in items if i["id"] in by_id]
     head = [
-        "| group | run | answered | judged | correct | WRONG | dead end | refused | USD | sec |",
-        "|" + " --- |" * 10,
+        "| group | run | answered | judged | correct | WRONG | dead end | refused | extra nums "
+        "| USD | sec |",
+        "|" + " --- |" * 11,
     ]
     out = ["# Answer lane evaluation", ""]
     if fake:
         out += ["FAKE RUN: canned replies. This proves the plumbing only.", ""]
     out += [
         "`judged` is answered questions with an expected value; correct and WRONG are shares of "
-        "it (the rest showed no computed value).",
+        "it (the rest showed no computed value). `extra nums` counts answers whose text holds a "
+        "number that is neither a computed value nor one of the question's.",
         "",
         *head,
         _line("overall", [r for _, r in pairs]),
@@ -339,6 +368,10 @@ def main(argv: list[str] | None = None) -> int:
     real = anthropic_client.complete
     meter = Meter(real, args.max_usd)
     anthropic_client.complete = meter.complete
+    # from sys.modules, the same object `run_item` imports from
+    service_answer = importlib.import_module("app.explain.service_answer")
+    check = service_answer.check_spec
+    service_answer.check_spec = _noting(check, meter)
     rows: list[dict[str, Any]] = []
     write = threading.Lock()
     try:
@@ -356,6 +389,7 @@ def main(argv: list[str] | None = None) -> int:
                 list(pool.map(work, items))
     finally:
         anthropic_client.complete = real
+        service_answer.check_spec = check
         anthropic_client._client.cache_clear()
     summary = summarise(items, rows, args.fake, meter.spent)
     (out / "summary.md").write_text(summary, encoding="utf-8")

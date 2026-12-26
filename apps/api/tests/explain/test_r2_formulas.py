@@ -168,7 +168,7 @@ def test_the_branch_current_of_a_parallel_circuit_passes() -> None:
 def test_a_computed_acceleration_passes() -> None:
     q = "a 6 N force acts on a 2 kg trolley. How long to cover 9 m from rest?"
     ok = spec(
-        "It takes {v1}.",
+        "It takes {v2}.",  # the time, the final step (ADR 0006: never a value of the working)
         [
             step("Force over mass.", "6 N / 2 kg", "v1", "m/s^2"),
             step("Use s = half a t squared.", "sqrt(2 * 9 m / v1)", "v2", "s"),

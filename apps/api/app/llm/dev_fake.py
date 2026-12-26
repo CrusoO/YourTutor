@@ -79,7 +79,7 @@ def canned(question: str) -> dict[str, Any]:
                 },
                 {
                     "say": "Ohm's law gives the current: {v2}.",
-                    "calc": "12 V / (4 ohm + 4 ohm)",
+                    "calc": "12 V / v1",
                     "value_slot": "v2",
                     "unit": "A",
                 },

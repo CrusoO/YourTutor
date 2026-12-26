@@ -145,7 +145,11 @@ PURE_NUMBERS = frozenset(
     {str(n) for n in range(13)}
     | {"24", "32", "60", "90", "180", "360", "3600", "0.5", "100", "1000"}
 )
-_ANGLE_UNITS = ("deg", "rad")  # dimensionless: allowed after a pure number
+_ANGLE_UNITS = ("deg", "rad")  # dimensionless
+# A pure number is written as an angle only inside sin, cos or tan, or when it is one of the angles
+# a formula names (right, straight, full turn): never to turn a ratio into "degrees".
+_FORMULA_ANGLES = ("90", "180", "360")
+_TRIG = ("sin", "cos", "tan")
 _FUNCS = ("sin", "cos", "tan", "sqrt", "ln", "log", "exp", "abs")
 _SLOT = re.compile(r"v[1-9]")
 _SPACE = re.compile(r"\s+")
@@ -235,6 +239,8 @@ class _Parser:
         self.slots = slots
         self.depth = 0
         self.grounding = grounding  # None: the older, permissive reading (used by the formulas)
+        self.angle_scale = Fraction(1)  # only `angle_power` changes it
+        self.trig = 0  # how many sin / cos / tan brackets we are inside
 
     def unit_ahead(self, offset: int = 0) -> bool:
         index = self.pos + offset
@@ -351,6 +357,8 @@ class _Parser:
             dim = ZERO
         else:
             scale, dim = unit_factor(name)
+        if name in _ANGLE_UNITS:
+            scale = _combine(scale, self.angle_scale, "*")
         if self.peek() == "^":
             # a unit's own power binds tighter than anything: m^2, s^-1
             save = self.pos
@@ -381,6 +389,8 @@ class _Parser:
                     if self.tokens[self.pos][1] in self.grounding.unit_ones:
                         return self.units_after_one(value)  # "a mole", "per kWh"
                 if self.peek() == "id" and self.tokens[self.pos][1] in _ANGLE_UNITS:
+                    if not (self.trig or text in _FORMULA_ANGLES):
+                        raise CalcError("a pure number cannot be made an angle here")
                     return self.units_after_one(value)  # an angle has no dimension
                 if self.unit_ahead():
                     raise CalcError("a pure number cannot carry a unit")
@@ -428,7 +438,9 @@ class _Parser:
                 if self.peek() != "(":
                     raise CalcError("a function needs (")
                 self.take()
+                self.trig += word in _TRIG
                 inner = self.expr()
+                self.trig -= word in _TRIG
                 if self.peek() != ")":
                     raise CalcError("missing )")
                 self.take()
@@ -607,6 +619,30 @@ def evaluate(
         if isinstance(exc, CalcError):
             raise
         raise CalcError(type(exc).__name__) from exc
+
+
+def angle_power(text: str, slots: dict[str, Quantity], angle_slots: set[str]) -> int | None:
+    """How an already checked calc grows with its angles. Every `deg`, `rad` and earlier angle is
+    made 10% larger: 1 means the result is an angle, 0 that it does not depend on the size of the
+    angle (a ratio, or no angle at all). None means angles and bare numbers were added together
+    (`360 - v1`), which means nothing. A function (sin, ln, ...) may give any growth: 0 then."""
+    step = Fraction(11, 10)
+    bumped = {
+        name: Quantity(_combine(q.value, step, "*"), q.dim) if name in angle_slots else q
+        for name, q in slots.items()
+    }
+    try:
+        base = evaluate(text, slots)
+        parser = _Parser(_tokens(text), bumped)
+        parser.angle_scale = step
+        other = _bounded(parser.parse()).value
+    except (CalcError, ArithmeticError, RecursionError):
+        return None
+    for power in (1, 0, 2, -1, -2, 3, -3):
+        if not _differs(_combine(base.value, step**power, "*"), other):
+            return power if base.value != 0 or power == 0 else 0
+    used_function = any(kind == "id" and tok in _FUNCS for kind, tok in _tokens(text))
+    return 0 if used_function else None
 
 
 def depends_on_given(

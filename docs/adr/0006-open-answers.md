@@ -32,6 +32,19 @@
 - **The nudge never states anything.** Slots are never filled in the nudge, and a nudge sentence is dropped if it holds a computed value or two or more of the answer's key words. An answer with a number nobody computed is replaced by the set-up only.
 - **Whole numbers are shown in full** (2^10 is 1024), not rounded to 3 significant figures.
 
+## After the first live run (26 Dec 2026)
+
+The first run of the 300-question set showed a computed but wrong value in 19% of judged answers: the schema asked for `answer` before `steps`, so the model wrote the answer line first and guessed which slot would be the result.
+
+- **Order.** `ANSWER_SCHEMA` lists `steps` before `answer`.
+- **The answer line carries the end of the working** (`_carries_result` in `answer_check.py`). When a step has a `calc`, the answer line must hold the slot of the last one and of every other result that no later calc used or overwrote. It may cite a value of the working only when its dimension differs from the final one's (a resistance, then a current; not a sum, then a mean). A calc that only repeats a slot (`v1`, `v1 * 1`) fails. Otherwise the learner gets the set-up only.
+- **The answer line is strict about numbers:** the question's and fact cards' numbers, and the value of a slot cited in the same sentence. A step's `say` may also name its own calc's numbers, the values that calc reads and its own value; a `say` with no calc gets nothing extra, and neither do the nudge, check question and follow-ups. This adds no new kind of trust: such a literal is one of the learner's numbers or a pure number our code used.
+- **Slots and calcs.** `value_slot` is limited to v1 to v9 in the schema; `{v1}` as a slot name or inside a calc is read as `v1`.
+- **Degrees.** `deg`, `degrees` and `°` are display units, for angle results only (a result that grows with its `deg` and `rad` values). An angle is never shown as a bare number, a calc that adds an angle to a bare number fails, and a pure number may carry `deg` or `rad` only inside sin, cos or tan, or when it is 90, 180 or 360.
+- **Words after a slot.** A repeat of the value's own unit is removed ("{v1} cm"). A different unit removes the sentence, and so do "per", "each", "every" or "/" unless they repeat the value's own denominator. "%" stays only on a value whose calc multiplied by 100.
+- **No conversion by hand.** A step whose result has a unit fails when its calc multiplies or divides by 60, 24, 1000, 3600, 86400 or 1000000 (or 100, unless the question is about percent) that the question did not write.
+- **Still open.** A step's `say` can name an intermediate value as if it were the result ("so the mean is 90"). A chain that works back to an earlier value (`v1 / 5`, then `v1 * 5`) is not seen as a repeat. A conversion written another way (`10^3`) is limit (1) above. A two-part answer with both parts in one unit, the second built on the first, is not shown.
+
 ## Scope for children and names (review round 1)
 
 - **Scope for under-18s relies on the prompt plus the model's `in_scope` flag** while the word pre-check (`ANSWER_SCOPE_PRECHECK`) is off. It is off because the device word table is noisy. A model can be talked out of a scope rule, so this is a softer guard than a code check.

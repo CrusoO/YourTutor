@@ -223,3 +223,108 @@ def test_the_five_corrected_units_and_the_decay_constant() -> None:
               "ph018": "1/m"}  # fmt: skip
     assert {k: items[k]["expected"][0]["unit"] for k in wanted} == wanted
     assert "decay constant" in items["ph046"]["text"]
+
+
+def test_an_angle_in_degrees_is_judged_by_its_number() -> None:
+    entries = [{"value": 85.0, "unit": "", "rel_tol": 0.02}]
+    assert harness.judge(["85 deg"], entries) == "correct"
+    assert harness.judge(["85°"], entries) == "correct"
+    assert harness.judge(["95 deg"], entries) == "wrong"
+
+
+@pytest.mark.parametrize(
+    ("answer_line", "shown", "verdict"),
+    [
+        ("The current is {v2}.", ["2 A"], "correct"),
+        # the prose repeats a number of the question: only what filled the answer line counts
+        ("From 20 V, the current is {v2}.", ["2 A"], "correct"),
+    ],
+)
+def test_the_shown_value_is_what_filled_the_answer_line(
+    tmp_path: Path,
+    no_network: None,
+    monkeypatch: pytest.MonkeyPatch,
+    answer_line: str,
+    shown: list[str],
+    verdict: str,
+) -> None:
+    spec = {
+        "in_scope": True,
+        "nudge": "Which law links them?",
+        "steps": [
+            {"say": "Add.", "calc": "4 ohm + 6 ohm", "value_slot": "v1", "unit": "ohm"},
+            {"say": "Divide.", "calc": "20 V / v1", "value_slot": "v2", "unit": "A"},
+        ],
+        "answer": answer_line,
+        "follow_ups": [],
+    }
+    monkeypatch.setattr(
+        anthropic_client,
+        "complete",
+        lambda *a, **k: anthropic_client.Reply(json.dumps(spec), 1, 1, "end_turn"),
+    )
+    questions = tmp_path / "q.yaml"
+    questions.write_text(
+        "questions:\n- {id: x1, language: en, subject: physics, class: 10, kind: numeric, tags: [],"
+        " text: '4 ohm and 6 ohm in series with 20 V. Find the current.',"
+        " expected: [{value: 2, unit: A, rel_tol: 0.02}]}\n",
+        encoding="utf-8",
+    )
+    out = tmp_path / "run"
+    args = ["--fake", "--questions", str(questions), "--out", str(out)]
+    assert harness.main(args) == 0
+    row = json.loads((out / "results.jsonl").read_text("utf-8"))
+    assert row["shown_values"] == shown and row["match"] == verdict
+
+
+def test_a_value_found_only_in_the_prose_is_not_a_shown_value() -> None:
+    item = {"expected": [{"value": 2.0, "unit": "A", "rel_tol": 0.02}]}
+    row: dict[str, Any] = {}
+    steps = [{"say": "Add.", "value": "10 ohm"}]
+    harness._score(item, row, "Divide 20 V by the total of 10 ohm.", steps, "")
+    assert row["shown_values"] == [] and row["match"] == "no_value"
+
+
+def test_a_two_part_question_is_scored_from_what_filled_the_answer_line() -> None:
+    item = {
+        "text": "4 ohm and 6 ohm in series with 20 V. Find resistance and current.",
+        "expected": [
+            {"value": 10.0, "unit": "ohm", "rel_tol": 0.02, "part": 1},
+            {"value": 2.0, "unit": "A", "rel_tol": 0.02, "part": 2},
+        ],
+    }
+    row: dict[str, Any] = {"filled": ["2 A"]}
+    steps = [{"say": "Add.", "value": "10 ohm"}, {"say": "Divide.", "value": "2 A"}]
+    harness._score(item, row, "The current is 2 A.", steps, "")
+    assert row["shown_values"] == ["2 A"] and row["match"] == "wrong"
+
+
+@pytest.mark.parametrize(
+    ("answer", "say", "flag"),
+    [
+        ("From 20 V and 4 ohm the current is 2 A.", "Divide.", False),
+        ("The current is 2 A.", "Halve it: divide by 2.", False),  # 2 is a computed number
+        ("The current is 2 A.", "There are 7 steps.", True),
+        ("The current is 2 A, not 9 A.", "Divide.", True),
+    ],
+)
+def test_numbers_that_are_neither_filled_nor_asked_are_flagged(
+    answer: str, say: str, flag: bool
+) -> None:
+    item = {"text": "4 ohm with 20 V. Current?", "expected": []}
+    row: dict[str, Any] = {"filled": ["2 A"]}
+    harness._score(item, row, answer, [{"say": say, "value": "2 A"}], "")
+    assert row["extra_numbers"] is flag
+
+
+def test_the_summary_counts_the_flagged_answers() -> None:
+    items = _items()[:1]
+    row = {
+        "id": items[0]["id"], "outcome": "answered", "match": "correct", "cost_usd": 0.0,
+        "latency_s": 0.0, "setup": True, "reason": "", "mention_total": None, "nudge": True,
+        "must_not_hit": None, "calls": 1, "tokens_in": 1, "tokens_out": 1, "extra_numbers": True,
+    }  # fmt: skip
+    out = harness.summarise(items, [row], True, 0.0)
+    head, _, overall = [x for x in out.splitlines() if x.startswith("|")][:3]
+    cells = dict(zip(head.split("|"), overall.split("|"), strict=True))
+    assert cells[" extra nums "].strip() == "1"

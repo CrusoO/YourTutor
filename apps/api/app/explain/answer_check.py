@@ -9,9 +9,18 @@ as dimension vectors). The result must have the dimension of the step's `unit`. 
 the result converted to that unit and rounded to 3 significant figures. A step that fails is
 dropped, and so is any later step that needed its value.
 
+When there is working, the `answer` line must carry the slot of the LAST calculation and of every
+other result no later calculation used. It may also cite a value of the working only when that is a
+different kind of quantity from the final one (a resistance in ohm, then a current in A). A step
+that only repeats an earlier value fails, and so does a unit conversion done by hand.
+
 Then every digit in the text we would show must be accounted for. A number is allowed when it is
 a filled slot, or one the learner typed in the question, or one in a fact card the answer cites
-(S10). Any other sentence with a number in it is removed (a year, a constant, a made-up figure).
+(S10). The answer line may also repeat the value of a slot cited in the same sentence. A step's
+`say` may also name its own calc's numbers, the values that calc reads and its own value. Any
+other sentence with a number in it is removed (a year, a constant, a made-up figure). A unit
+written after a slot is dropped when it repeats the value's own unit; a different unit removes the
+sentence, and "%" stays only on a value that was multiplied by 100.
 If the main `answer` depended on a number that could not be checked, or nothing is left of it, the
 result is `numbers_unchecked`: the steps without numbers and no answer line, so the screen can say
 "I could not check the numbers for this one. Here is how to set it up."
@@ -32,6 +41,7 @@ from app.explain.answer_calc import (
     CalcError,
     Grounding,
     Quantity,
+    angle_power,
     depends_on_given,
     evaluate,
     literals,
@@ -93,6 +103,7 @@ class CheckedAnswer:
     numbers_unchecked: bool = False
     topic_guess: str | None = None
     computed: dict[str, str] = field(default_factory=dict)  # slot -> shown value (for tests)
+    answer_values: list[str] = field(default_factory=list)  # what filled the answer line's slots
 
 
 # The question asks for a NUMBER written as a × 10^n. "Write the quadratic in standard form" is
@@ -175,7 +186,7 @@ _SYMBOL = {
     "K_celsius_offset": "T(0)",
 }
 _NAMED = re.compile(r"\b(?:M_[A-Z][a-z]?|[A-Za-z]+(?:_[A-Za-z]+)+)\b")
-_SUPER = {"2": "²", "3": "³", "-1": "⁻¹", "-2": "⁻²"}
+_SUPER = {"2": "²", "3": "³", "-1": "⁻¹", "-2": "⁻²", "-3": "⁻³"}
 
 
 def _pretty(text: str) -> str:
@@ -229,8 +240,18 @@ def _readback(calc: str, shown: dict[str, str], value: str) -> str:
     return _pretty(out)
 
 
-def _show(q: Quantity, unit: str, standard: bool = False) -> str | None:
-    """`3 A` for the quantity in the declared unit, or None when the unit does not fit."""
+_DEGREE_UNITS = {"deg": " deg", "degree": " deg", "degrees": " deg", "°": "°"}
+
+
+def _show(q: Quantity, unit: str, standard: bool = False, angle: bool = False) -> str | None:
+    """`3 A` for the quantity in the declared unit, or None when the unit does not fit. An angle
+    (`angle`) is shown in degrees or radians only, and only an angle is shown in degrees."""
+    if unit in _DEGREE_UNITS:
+        if not angle:
+            return None
+        return format_value(float(q.value) / (math.pi / 180)) + _DEGREE_UNITS[unit]
+    if angle and unit != "rad":
+        return None
     try:
         factor, dim = parse_unit_text(unit) if unit else (Fraction(1), q.dim)
     except CalcError:
@@ -417,7 +438,7 @@ _WRITTEN_NUMBER = re.compile(
 )
 # the power may be written "m^2", "m2" (a sign of one to three letters) or "squared"
 _UNIT_TERM = re.compile(
-    r"(?:(square|sq|cubic|cu)\s+)?([A-Za-z]+)(?:\^(-?\d)|([23])(?!\.?\d)| (squared|cubed))?"
+    r"(?:(square|sq|cubic|cu)\s+)?([A-Za-zµμΩΩ]+)(?:\^(-?\d)|([23²³])(?!\.?\d)| (squared|cubed))?"
 )
 _UNIT_JOIN = re.compile(r"\s*([/*])\s*|\s+(per)\s+|\s+(?=[A-Za-z]+(?:\^-\d|\s*/|\^\d))")
 
@@ -442,10 +463,12 @@ def _unit_word(word: str) -> str | None:
 
 def _term(match: re.Match[str]) -> tuple[Fraction, Dim] | None:
     shape, word, power, digit, after = match.groups()
-    name = _unit_word(word)
+    name = _unit_word(
+        word.replace("µ", "u").replace("μ", "u").replace("Ω", "ohm").replace("Ω", "ohm")
+    )
     if name is None:
         return None
-    exponent = int(power or digit or 1)
+    exponent = int(power or (digit or "").translate(_SUPERSCRIPT) or 1)
     if shape or after:
         exponent = 2 if (shape or after) in ("square", "sq", "squared") else 3
     try:
@@ -457,10 +480,15 @@ def _term(match: re.Match[str]) -> tuple[Fraction, Dim] | None:
 
 def _unit_at(text: str, pos: int) -> set[tuple[Fraction, Dim]]:
     """The unit written at `pos` ("km/h", "m s^-2", "kilometres per hour"); empty for none."""
+    return _unit_span(text, pos)[0]
+
+
+def _unit_span(text: str, pos: int) -> tuple[set[tuple[Fraction, Dim]], int]:
+    """(the unit written at `pos`, where it ends); an empty set for none."""
     first = _UNIT_TERM.match(text, pos)
     value = _term(first) if first else None
     if first is None or value is None:
-        return set()
+        return set(), pos
     factor, dim = value
     found: set[tuple[Fraction, Dim]] = set()
     pos = first.end()
@@ -478,7 +506,7 @@ def _unit_at(text: str, pos: int) -> set[tuple[Fraction, Dim]]:
         factor *= term[0] ** sign
         dim = dmul(dim, term[1], sign)
         pos = match.end()
-    return found | {(factor, dim)}
+    return found | {(factor, dim)}, pos
 
 
 def _written_units(question: str) -> dict[str, frozenset[tuple[Fraction, Dim]]]:
@@ -523,6 +551,113 @@ def _sentences(text: str) -> list[str]:
     return [s for s in _SENTENCE.split(text.strip()) if s]
 
 
+_VALUE_UNIT = re.compile(r"^-?\d+(?:\.\d+)?(?:\s*×\s*10\^-?\d+)?\s*(.*)$")
+_GAP = re.compile(r"-|\s*")
+_NOT_AFTER_UNIT = r"(?![A-Za-z^²³0-9])(?!\s*/)(?!\s+per\b)"
+_TEMPERATURE = re.compile(
+    r"\s*(?:°\s*[CF]\b|(?:(?i:degrees?)\s+)?(?i:celsius|fahrenheit|centigrade)\b"
+    r"|(?i:degrees?)\s+[CF]\b)"
+)
+_DEGREES = re.compile(r"\s*°|[\s-]*(?:degrees?|deg)(?![A-Za-z])")
+_TIMES_TEN = re.compile(r"\s*(?:%|(?:×|x|\*)\s*10\b)")
+_TIMES_POWER = re.compile(r"\s*(?:×|x|\*)\s*10\s*\^")  # it would change the value's size
+
+
+_PERCENT = re.compile(r"[\s-]*(?:%|(?:percent(?:age)?|per\s+cent)(?![A-Za-z])|प्रतिशत)")
+_TIMES_HUNDRED = re.compile(r"\*\s*100(?![\d.])|(?<![\d./])(?<!/ )100\s*\*")
+# units the calculator does not know, which must not be left standing beside a value
+_OTHER_UNITS = re.compile(
+    r"[\s-]*(?:[MGm]?Wh|m?Ah|hp|mph|psi|lbs?|ft|inch(?:es)?|miles?|tonnes?|quintals?)(?![A-Za-z])"
+)
+# "per day", "/s", "each": the words make the value a rate, or one of a share
+_PER = re.compile(r"\s*(?:/|(?:per|each|every)(?![A-Za-z]))\s*([A-Za-z]+)?")
+
+
+def _after_value(text: str, unit: str, percent: bool = False) -> int | None:
+    """How much of the text after a slot only repeats the value's `unit`: 0 when it names no unit,
+    None when it names another one (the sentence then claims something our code did not work out).
+    `percent`: the value was multiplied by 100, so "%" may follow it.
+    """
+    if sign := _PERCENT.match(text):
+        return 0 if percent and not unit and not _PER.match(text, sign.end()) else None
+    if _OTHER_UNITS.match(text):
+        return None
+    if per := _PER.match(text):
+        return per.end() if _own_denominator(unit, per.group(1)) else None
+    end = _unit_words(text, unit)
+    if end is None or not end:
+        return end
+    if after := _PER.match(text, end):  # "m/s per second", "5 kg each"
+        return after.end() if _own_denominator(unit, after.group(1)) else None
+    words = text[:end]
+    if "/" not in unit and re.search(r"/|(?<![A-Za-z])per(?![A-Za-z])", words):
+        return None  # "kWh per day" says more than "kWh"
+    return end
+
+
+def _own_denominator(unit: str, word: str | None) -> bool:
+    """Is `word` the unit the value is already divided by (the "s" of "m/s")?"""
+    name = _unit_word(word) if word else None
+    if name is None or "/" not in unit:
+        return False
+    try:
+        return parse_unit_text(unit.rsplit("/", 1)[1]) == parse_unit_text(name)
+    except CalcError:
+        return False
+
+
+def _unit_words(text: str, unit: str) -> int | None:
+    """`_after_value` for the words that name a unit."""
+    if unit and unit not in _DEGREE_UNITS:
+        parts = r"(?:\s*[*·]\s*|\s+)".join(re.escape(p) for p in unit.split("*"))
+        if same := re.match(rf"[\s-]*{parts}{_NOT_AFTER_UNIT}", text):
+            return same.end()
+    if _TEMPERATURE.match(text):
+        return None if unit else 0
+    if degrees := _DEGREES.match(text):
+        return degrees.end() if unit in _DEGREE_UNITS else None
+    if _TIMES_POWER.match(text) or (unit and _TIMES_TEN.match(text)):
+        return None
+    pos = _GAP.match(text).end()  # type: ignore[union-attr]
+    found, end = _unit_span(text, pos)
+    word = text[pos:end]
+    if not found or (word[:1].isupper() and _MASK.match(word)):  # "H2" is a formula, not a unit
+        return 0
+    if unit and unit not in _DEGREE_UNITS:
+        try:
+            if parse_unit_text(unit) in found:
+                return end
+        except CalcError:
+            return None
+    return None
+
+
+def _trim_units(
+    sentence: str, shown: dict[str, str], percent: frozenset[str] = frozenset()
+) -> str | None:
+    """The sentence with a repeated unit taken out after each slot ("{v1} cm" where the value is
+    "21 cm"); None when the words after a slot name a different unit, or when the sentence says
+    percent anywhere ("the efficiency in percent is {v1}") and cites a plain number that was not
+    multiplied by 100."""
+    if _SAYS_PERCENT.search(SLOT.sub(" ", sentence)):
+        for slot in SLOT.finditer(sentence):
+            value = shown.get(slot.group(1))
+            match = _VALUE_UNIT.match(value) if value else None
+            if match and not match.group(1).strip() and slot.group(1) not in percent:
+                return None
+    for slot in reversed(list(SLOT.finditer(sentence))):
+        value = shown.get(slot.group(1))
+        match = _VALUE_UNIT.match(value) if value else None
+        if match is None:
+            continue
+        rest = sentence[slot.end() :]
+        cut = _after_value(rest, match.group(1).strip(), slot.group(1) in percent)
+        if cut is None:
+            return None
+        sentence = sentence[: slot.end()] + sentence[slot.end() + cut :]
+    return sentence
+
+
 def _fill(text: str, shown: dict[str, str]) -> tuple[str, bool]:
     """Put each slot's value in; returns (text, True when a slot had no value)."""
     missing = False
@@ -538,20 +673,37 @@ def _fill(text: str, shown: dict[str, str]) -> tuple[str, bool]:
     return SLOT.sub(put, text), missing
 
 
+def _value_numbers(value: str | None) -> set[str]:
+    """The numbers of a shown value ("5 × 10^-5 C"), as `_canon` writes them."""
+    return {_canon(n) for n in _numbers_in(value or "")}
+
+
 def _clean_text(
-    text: str, shown: dict[str, str], allowed: set[str], free: re.Pattern[str] | None = None
+    text: str,
+    shown: dict[str, str],
+    allowed: set[str],
+    free: re.Pattern[str] | None = None,
+    percent: frozenset[str] = frozenset(),
+    own_values: bool = False,
 ) -> tuple[str, bool, bool]:
     """The sentences of `text` whose slots all have values and whose numbers are all accounted
     for, with the slots filled. Returns (text, a sentence needed a value we do not have, a sentence
     held a number nobody computed). Both kinds of sentence are removed. `free` is a phrase whose
-    number is not a claim ("one mole", when the question is about a mole)."""
+    number is not a claim ("one mole", when the question is about a mole). With `own_values` a
+    sentence may also repeat the value of a slot it holds."""
     kept: list[str] = []
     missing_any = False
     stray_any = False
     for sentence in _sentences(text):
-        filled, missing = _fill(sentence, shown)
-        scanned = free.sub(" ", sentence) if free else sentence
-        stray = any(_canon(n) not in allowed for n in _numbers_in_unfilled(scanned, shown))
+        trimmed = _trim_units(sentence, shown, percent)
+        filled, missing = _fill(trimmed if trimmed is not None else sentence, shown)
+        said = trimmed if trimmed is not None else sentence
+        scanned = free.sub(" ", said) if free else said
+        numbers = {_canon(n) for n in _numbers_in_unfilled(scanned, shown)}
+        ok = allowed
+        if own_values:
+            ok = allowed.union(*(_value_numbers(shown.get(n)) for n in SLOT.findall(sentence)))
+        stray = trimmed is None or not numbers <= ok
         if missing or stray:
             missing_any = missing_any or missing
             stray_any = stray_any or stray
@@ -598,6 +750,66 @@ def _numbers_in_unfilled(sentence: str, shown: dict[str, str]) -> list[str]:
     return _numbers_in(SLOT.sub(" ", sentence))
 
 
+def _restates(calc: str, result: Quantity, slots: dict[str, Quantity]) -> bool:
+    """`v1`, `v1 * 1`, `v1 + 0`: an earlier value again, dressed as a new step."""
+    read = set(slots_used(calc))
+    if len(read) != 1 or any(_exact(n) not in (0, 1) for n in literals(calc)):
+        return False
+    return result == slots.get(read.pop())
+
+
+def _carries_result(
+    spec: AnswerSpec, calcs: list[str], valued: set[int], slots: dict[str, Quantity]
+) -> bool:
+    """With working, is the answer line about its end? `valued` are the steps whose calc gave a
+    value. The line holds the slot of the last calculation, which has a value, and of every other
+    value that no later calculation used or overwrote. A value that was used may be cited only when
+    its dimension differs from the final one's."""
+    steps = [i for i, calc in enumerate(calcs) if calc]
+    if not steps:
+        return True
+    cited = set(SLOT.findall(spec.answer))
+    final = spec.steps[steps[-1]].value_slot
+    if steps[-1] not in valued or final not in cited:
+        return False
+    made: dict[str, int] = {}  # slot -> the last step that calculated it
+    for i in steps:
+        if slot := spec.steps[i].value_slot:
+            made[slot] = i
+
+    def used(slot: str | None, after: int) -> bool:
+        return any(slot in SLOT_NAME.findall(calcs[i]) for i in steps if i > after)
+
+    for i in valued:
+        slot = spec.steps[i].value_slot
+        if slot is None:
+            return False  # a result the answer line cannot name
+        if made[slot] == i and slot not in cited and not used(slot, i):
+            return False
+    return all(
+        not used(slot, made.get(slot, -1))
+        or (slot in slots and final in slots and slots[slot].dim != slots[final].dim)
+        for slot in cited
+    )
+
+
+# Factors that convert one unit into another. The calculator converts units itself.
+_CONVERSIONS = frozenset({60, 24, 1000, 3600, 86400, 1_000_000})
+_SAYS_PERCENT = re.compile(r"%|percent|per\s*cent|प्रतिशत", re.IGNORECASE)
+
+
+def _converts_by_hand(
+    calc: str, result: Quantity, question: str, is_given: Callable[[str], bool]
+) -> bool:
+    """`200 mL / 1000` shown in L: a measured value multiplied or divided by a conversion factor
+    the question did not write. A count (`24 * 60 * 60`) has no dimension and is left alone; 100 is
+    a factor too unless the question is about percent."""
+    if result.dim == ZERO:
+        return False
+    factors = _CONVERSIONS if _SAYS_PERCENT.search(question) else _CONVERSIONS | {100}
+    return any(not is_given(n) and _exact(n) in factors for n in literals(calc))
+
+
 def check_spec(
     spec: AnswerSpec, question: str = "", fact_numbers: set[str] | None = None
 ) -> CheckedAnswer | None:
@@ -622,19 +834,27 @@ def check_spec(
     final_slots = set(SLOT.findall(spec.answer))
     turn_slots: set[str] = set()  # values counted in turns (rpm, Hz), not yet in radians
     shown: dict[str, str] = {}
-    steps: list[CheckedStep] = []
+    angle_slots: set[str] = set()
+    # `{v1} / 2` in a calc means `v1 / 2`
+    calcs = [SLOT.sub(r"\1", step.calc or "").strip() for step in spec.steps]
+    # per step kept: its words, value, read-back, the slots' values then, the numbers its words may
+    # use beyond the question's, and the slots that are percentages
+    worked: list[tuple[str, str | None, str | None, dict[str, str], set[str], frozenset[str]]] = []
+    percent: set[str] = set()  # slots whose calc multiplied by 100
+    valued: set[int] = set()  # steps whose calc gave a value
     failed_numbers = False
     steps_stray = False
-    for step in spec.steps:
+    for index, (step, written_calc) in enumerate(zip(spec.steps, calcs, strict=True)):
         value: str | None = None
         setup: str | None = None
         grounded = False
-        if step.calc:
+        own: set[str] = set()
+        if written_calc:
             try:
                 # Every number in a calc is the learner's, a fact card's, a pure number from one
                 # list, or a constant written by name (g_earth, N_A). A number the model wrote
                 # from memory is not a computed value (ADR 0006).
-                calc = _as_asked(_plain_sci(step.calc, is_given), question, is_given)
+                calc = _as_asked(_plain_sci(written_calc, is_given), question, is_given)
                 lits = literals(calc)
                 if any(not is_given(n) and n not in PURE_NUMBERS for n in lits):
                     raise CalcError("a number that is not from the question")
@@ -643,10 +863,14 @@ def check_spec(
                 # Units enter only through a given number, a named constant or an earlier step;
                 # a pure number is a bare multiplier, divisor or exponent (ADR 0006).
                 result = evaluate(calc, slots, grounding)
+                if _restates(calc, result, slots):
+                    raise CalcError("the step only repeats an earlier value")
+                if _converts_by_hand(calc, result, question, is_given):
+                    raise CalcError("a unit converted by hand")
                 revolutions = not _TWO_PI.search(calc) and (
                     bool(_TURNS.search(calc)) or bool(turn_slots & set(slots_used(calc)))
                 )
-                if revolutions and re.search(r"rad|deg", step.unit or ""):
+                if revolutions and re.search(r"rad|deg|°", step.unit or ""):
                     raise CalcError("revolutions are not radians without 2 * pi")
                 # The answer must move when a number the question gave moves (`20 s / 20 s` does
                 # not). A question with no numbers rests on a named constant or a fact-card number.
@@ -660,16 +884,26 @@ def check_spec(
                 if not grounded:
                     raise CalcError("the step uses nothing the question gave")
                 standard = standard_form and step.value_slot in final_slots
-                text = _show(result, step.unit or "", standard)
+                power = angle_power(calc, slots, angle_slots)
+                if power is None:
+                    raise CalcError("an angle and a bare number cannot be added")
+                angle = power == 1 and result.dim == ZERO
+                text = _show(result, step.unit or "", standard, angle)
                 if text is not None and step_confuses_layout(question, result):
                     text = None  # the right sum for the wrong circuit
             except CalcError:
                 text = None
             if text is None:
                 failed_numbers = True
+                if step.value_slot:  # an earlier value under this name is out of date
+                    slots.pop(step.value_slot, None)
+                    shown.pop(step.value_slot, None)
                 continue  # the step is dropped, and any slot it would have set stays empty
             value = text
-            setup = _readback(step.calc, shown, text)
+            valued.add(index)
+            setup = _readback(written_calc, shown, text)
+            own = {_canon(n) for n in lits} | _value_numbers(text)
+            own = own.union(*(_value_numbers(shown.get(n)) for n in slots_used(calc)))
             if step.value_slot:
                 slots[step.value_slot] = result
                 if grounded:
@@ -677,19 +911,36 @@ def check_spec(
                 if revolutions:
                     turn_slots.add(step.value_slot)
                 shown[step.value_slot] = text
-        say, missing, stray = _clean_text(step.say, shown, allowed, free)
+                if _TIMES_HUNDRED.search(calc):
+                    percent.add(step.value_slot)
+                else:
+                    percent.discard(step.value_slot)
+                if angle:
+                    angle_slots.add(step.value_slot)
+                else:
+                    angle_slots.discard(step.value_slot)
+        worked.append((step.say, value, setup, dict(shown), own, frozenset(percent)))
+    steps: list[CheckedStep] = []
+    for say_text, value, setup, shown_then, own, percent_then in worked:
+        say, missing, stray = _clean_text(say_text, shown_then, allowed | own, free, percent_then)
         failed_numbers = failed_numbers or missing or stray
         steps_stray = steps_stray or stray
         if say:
             steps.append(CheckedStep(say, value, setup))
-    answer, answer_missing, answer_stray = _clean_text(spec.answer, shown, allowed, free)
+    percents = frozenset(percent)
+    # the answer line is the claim: the question's numbers and the values of the slots it holds
+    answer, answer_missing, answer_stray = _clean_text(
+        spec.answer, shown, allowed, free, percents, own_values=True
+    )
+    if not _carries_result(spec, calcs, valued, slots):
+        answer_missing = True
     used = [slots[name] for name in SLOT.findall(spec.answer) if name in slots]
     if answer_contradicts_table(question, used):
         answer_missing = True  # the sum may be right but it is not the quantity our table gives
     nudge = _clean_nudge(spec.nudge, shown, allowed, answer, question)
-    question_line, _, _ = _clean_text(spec.check_question or "", shown, allowed, free)
+    question_line, _, _ = _clean_text(spec.check_question or "", shown, allowed, free, percents)
     follow_ups = [
-        t for t in (_clean_text(f, shown, allowed, free)[0] for f in spec.follow_ups) if t
+        t for t in (_clean_text(f, shown, allowed, free, percents)[0] for f in spec.follow_ups) if t
     ]
     topic = _clean_text(spec.topic_guess or "", {}, allowed)
     topic_guess = topic[0] if topic[0] and not topic[1] and not topic[2] else None
@@ -715,4 +966,5 @@ def check_spec(
         numbers_unchecked=steps_stray,  # a working sentence was removed: say the page is trimmed
         topic_guess=topic_guess,
         computed=dict(shown),
+        answer_values=[shown[n] for n in SLOT.findall(spec.answer) if n in shown],
     )
