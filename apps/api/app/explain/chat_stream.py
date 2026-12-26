@@ -16,17 +16,21 @@ from __future__ import annotations
 
 import re
 from collections.abc import Iterator
+from dataclasses import replace
 from typing import Any
 
 from app.conversation.voice import SENTENCE_END
 from app.explain import service_chat
-from app.explain.answer_guard import WITHHOLD_RULE, ActiveItem, enforce_no_leak, leaks
+from app.explain.answer_guard import WITHHOLD_RULE, ActiveItem, enforce_no_leak, known_text, leaks
 from app.explain.service import unavailable
 from app.explain.service_chat import MAX_REPLY_CHARS, ChatCall, finish_text
+from app.explain.text_numbers import has_stray
 from app.llm.provider import ProviderError
 
 Event = dict[str, Any]
 _BLANKS = re.compile(r"\s+")
+_LIST_MARK = re.compile(r"^\s*(?:[-*•]\s+|\d{1,2}[.)]\s+)")
+_MARK_ONLY = re.compile(r"[-*•]|\d{1,2}[.)]")
 
 
 def delta(text: str) -> Event:
@@ -43,6 +47,7 @@ def stream_reply(call: ChatCall, active: ActiveItem | None) -> Iterator[Event]:
     The `final` result is the one to keep: the client replaces what it has shown with its text.
     It equals the shown text unless the guard had to step in (a leak, a provider failure).
     """
+    call = replace(call, known=known_text(active))  # the item's own numbers may be repeated
     withhold = active is not None and not active.may_reveal
     first = call.with_rule(WITHHOLD_RULE) if withhold else call
     limit = call.register.max_words if call.register is not None else 0
@@ -53,6 +58,8 @@ def stream_reply(call: ChatCall, active: ActiveItem | None) -> Iterator[Event]:
     leaked: str | None = None
     failed = False
     buffer = ""
+    allowed = call.allowed_numbers()
+    marks: list[str] = []
 
     def release(sentence: str) -> tuple[bool, Event | None]:
         """Decide one finished sentence. Returns (keep reading, event to send)."""
@@ -60,6 +67,15 @@ def stream_reply(call: ChatCall, active: ActiveItem | None) -> Iterator[Event]:
         sentence = _BLANKS.sub(" ", sentence).strip()
         if not sentence:
             return True, None
+        if _MARK_ONLY.fullmatch(sentence):  # "1." alone: a list mark, kept for the next sentence
+            marks[:] = [sentence]
+            return True, None
+        body = _LIST_MARK.sub("", sentence)  # a list mark is not a number
+        if has_stray(body, allowed):
+            marks.clear()
+            return True, None  # a number nobody checked is never sent: skip it, keep reading
+        if marks:
+            sentence = f"{marks.pop()} {sentence}"
         count = len(sentence.split())
         if (limit and words + count > limit) or chars + len(sentence) + 1 > MAX_REPLY_CHARS:
             return False, None  # the reply is long enough: stop reading, keep what is shown

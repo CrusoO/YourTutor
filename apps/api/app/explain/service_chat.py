@@ -16,7 +16,9 @@ from app.ask.config import load_safety, message
 from app.ask.guard import clean_question, screen
 from app.config import ANTHROPIC_PREFIX, key_for_model, settings
 from app.conversation.voice import Register, trim_to_words
+from app.explain import usage
 from app.explain.service import REQUEST_TIMEOUT_S, Gate, unavailable
+from app.explain.text_numbers import numbers_of, scrub_text
 from app.llm import anthropic_client
 from app.llm.prompt import STUDENT_TAG
 from app.llm.provider import ProviderError, claude_model_name
@@ -34,6 +36,12 @@ OPEN_SCOPE = (
     "Help students learn about any topic a curious learner might want to understand. "
     "Refuse only messages that are harmful, sexual, hateful, ask for personal advice or "
     "help with a crime: for those say exactly one sentence: 'I can only help with learning topics.'"
+)
+# The scope of the live conversation and the answer lane (ADR 0006): the same for every learner.
+ANSWER_LANE_SCOPE = (
+    "Help only with questions about Class 9 to 12 maths, physics, chemistry and biology, and the "
+    "ideas they are built on. If a message is not about that, say exactly one sentence: "
+    "'I can only help with school maths and science.'"
 )
 SYLLABUS_SCOPE = (
     "Help students understand topics from a school syllabus (classes 6 to 12) and the ideas "
@@ -55,8 +63,9 @@ def _build_system(
     register: Register | None = None,
     extra_rule: str | None = None,
     prompt_file: Path | None = None,
+    scope_text: str | None = None,
 ) -> str:
-    scope = SYLLABUS_SCOPE if restricted else OPEN_SCOPE
+    scope = scope_text or (SYLLABUS_SCOPE if restricted else OPEN_SCOPE)
     text = (prompt_file or PROMPT_FILE).read_text(encoding="utf-8").strip()
     text = text.replace("{scope_rule}", scope).replace("{register_rule}", _register_rule(register))
     return f"{text}\n\n{extra_rule}" if extra_rule else text
@@ -115,15 +124,25 @@ def _chat_complete(
     model: str,
     api_key: str,
 ) -> str:
-    """One multi-turn call to Claude. Returns the assistant's text or raises ProviderError."""
-    return anthropic_client.complete(
+    """One multi-turn call to Claude. Returns the assistant's text or raises ProviderError.
+
+    Thinking is off (a short reply needs none, and thinking would use up the small token limit).
+    A refused or cut-off reply raises ProviderError("refusal") or ProviderError("max_tokens"):
+    half an answer is never returned as if it were whole."""
+    usage.charge()
+    reply = anthropic_client.complete(
         system,
         _turns(history, user_message),
         claude_model_name(model),
         api_key,
         max_tokens=MAX_TOKENS,
         timeout_s=REQUEST_TIMEOUT_S,
-    ).text
+        thinking_off=True,
+    )
+    usage.note(model, reply.tokens_in, reply.tokens_out, reply.stop_reason)
+    if reply.stop_reason in ("refusal", "max_tokens"):
+        raise ProviderError(reply.stop_reason)
+    return reply.text
 
 
 @dataclass(frozen=True)
@@ -137,6 +156,13 @@ class ChatCall:
     api_key: str
     language: str
     register: Register | None = None
+    known: str = ""  # authored text whose numbers the reply may repeat (the item on screen)
+
+    def allowed_numbers(self) -> set[str]:
+        """The numbers the reply may repeat: the ones the learner typed (this message and their
+        earlier ones). A number only the model said before is not allowed (ADR 0006)."""
+        said = [str(t.get("content", "")) for t in self.history if t.get("role") == "user"]
+        return numbers_of(self.user_message, self.known, *said)
 
     def with_rule(self, rule: str | None) -> ChatCall:
         """The same call with one more instruction added to the system prompt."""
@@ -153,6 +179,7 @@ def prepare_chat(
     register: Register | None = None,
     extra_rule: str | None = None,
     prompt_file: Path | None = None,
+    scope_text: str | None = None,
 ) -> ChatCall | dict[str, Any]:
     """Screen the student's message. Returns the reply to give at once (off, empty, refused,
     distress, no consent, no key) or the `ChatCall` to send to the model. No model is called."""
@@ -187,7 +214,7 @@ def prepare_chat(
         f"\n\n{lang_note}" if lang_note else ""
     )
     return ChatCall(
-        system=_build_system(restricted, register, extra_rule, prompt_file),
+        system=_build_system(restricted, register, extra_rule, prompt_file, scope_text),
         history=_trim_history(history),
         user_message=user_msg,
         model=chosen,
@@ -195,6 +222,13 @@ def prepare_chat(
         language=language,
         register=register,
     )
+
+
+def provider_reason(exc: ProviderError) -> str:
+    """Why a call gave no reply: "refusal", "incomplete" (cut off at the token limit) or the
+    general "provider_error"."""
+    code = str(exc)
+    return {"refusal": "refusal", "max_tokens": "incomplete"}.get(code, "provider_error")
 
 
 def finish_text(text: str, register: Register | None) -> str:
@@ -214,9 +248,9 @@ def complete_chat(call: ChatCall) -> dict[str, Any]:
         text = _chat_complete(
             call.system, call.history, call.user_message, call.model, call.api_key
         )
-    except ProviderError:
-        return unavailable("provider_error")
-    text = finish_text(text, call.register)
+    except ProviderError as exc:
+        return unavailable(provider_reason(exc))
+    text = finish_text(scrub_text(text, call.allowed_numbers()), call.register)
     if not text:
         return unavailable("checks")
     return {"kind": "reply", "text": text, "language": call.language}
@@ -231,6 +265,7 @@ def build_chat(
     restricted: bool = False,
     register: Register | None = None,
     extra_rule: str | None = None,
+    known: str = "",
 ) -> dict[str, Any]:
     """Main entry: screen the student's message, call the tutor model, return the reply.
 
@@ -243,4 +278,4 @@ def build_chat(
     )
     if isinstance(prepared, dict):
         return prepared
-    return complete_chat(prepared)
+    return complete_chat(replace(prepared, known=known))

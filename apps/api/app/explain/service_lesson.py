@@ -16,6 +16,7 @@ from typing import Any
 
 from app.config import settings
 from app.explain import lesson_cache
+from app.explain.lesson_numbers import allowed_numbers, scrub_blocks
 from app.explain.quiz_verify import verify_choice
 from app.explain.service import Completer, ExplainProvider, Gate, precheck, unavailable
 from app.explain.story import extract_json
@@ -26,7 +27,7 @@ from app.llm.rules import default_rules
 log = logging.getLogger(__name__)
 
 PROMPT_FILE = Path(__file__).parent / "prompts" / "lesson.v4.md"
-PROMPT_VERSION = "lesson/v4"
+PROMPT_VERSION = "lesson/v5"  # v5: the number rule (ADR 0006)
 # A model that thinks before it answers spends part of this budget on the thinking (about 3,000 of
 # 4,000 tokens for Claude Haiku), which cut the JSON off mid-object.
 MAX_TOKENS = 8000
@@ -541,6 +542,37 @@ def clean_client_opening(raw: Any) -> list[dict[str, Any]] | None:
 # ── prompt + main entry point ─────────────────────────────────────────────────
 
 
+def _shape_ok(kind: str, blocks: list[dict[str, Any]]) -> bool:
+    """The same shape rules the cleaners enforce, checked again after blocks were dropped."""
+    if kind == "opening":
+        return tuple(b["kind"] for b in blocks) == OPENING_KINDS
+    has_check = any(b["kind"] == "check" for b in blocks)
+    if kind == "rest":
+        return len(blocks) >= MIN_REST_BLOCKS and has_check
+    return len(blocks) >= MIN_BLOCKS
+
+
+def _scrub(
+    cleaned: dict[str, Any], kind: str, question: str, opening: list[dict[str, Any]] | None
+) -> dict[str, Any] | None:
+    """Take unchecked numbers out of a cleaned lesson part; None if too little is left."""
+    allowed = allowed_numbers(question, cleaned["blocks"], opening or [])
+    blocks = scrub_blocks(cleaned["blocks"], allowed)
+    if not _shape_ok(kind, blocks):
+        return None
+    return {**cleaned, "blocks": blocks}
+
+
+def scrub_published_blocks(
+    blocks: list[dict[str, Any]], prompt: str
+) -> list[dict[str, Any]] | None:
+    """A published (group) lesson with unchecked numbers taken out, or None if no lesson is left."""
+    kept = scrub_blocks(blocks, allowed_numbers(prompt, blocks))
+    if len(kept) < MIN_BLOCKS or kept[0]["kind"] != "hook":
+        return None
+    return kept if any(b["kind"] == "check" for b in kept) else None
+
+
 def build_prompt(
     question: str,
     language: str,
@@ -589,9 +621,8 @@ def _run(
     if early is not None:
         return early
 
-    # lesson endpoint uses story model when set, falls back to strong model
     if not chosen:
-        chosen = settings.llm_story_model or settings.llm_model_strong
+        chosen = settings.llm_model_strong
     if not chosen:
         return unavailable("no_key")
 
@@ -616,7 +647,7 @@ def _run(
     story_provider = ExplainProvider(
         json_mode=True,
         max_tokens=tokens,
-        api_key=settings.llm_story_api_key or settings.anthropic_api_key or None,
+        api_key=settings.anthropic_api_key or None,
         # A hook and a question need no hidden reasoning, and skipping it halves the wait.
         thinking_off=part == "opening",
     )
@@ -657,6 +688,8 @@ def _run(
         else:
             cleaned = clean_lesson(data)
             kind = "lesson"
+        if cleaned is not None:
+            cleaned = _scrub(cleaned, kind, text_in, opening)
         if cleaned is None:
             outcome = unavailable("checks")
             continue

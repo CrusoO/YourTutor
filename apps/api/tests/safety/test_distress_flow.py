@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import uuid
 from collections.abc import Generator
 from typing import Any
@@ -43,10 +44,16 @@ class Fake:
 
 @pytest.fixture(autouse=True)
 def _explain_on() -> Generator[None, None, None]:
-    keep = settings.explain_enabled
+    keep = (
+        settings.explain_enabled,
+        settings.explain_answer_enabled,
+        settings.explain_scene_enabled,
+    )
     settings.explain_enabled = True
+    settings.explain_answer_enabled = True
+    settings.explain_scene_enabled = True
     yield
-    settings.explain_enabled = keep
+    settings.explain_enabled, settings.explain_answer_enabled, settings.explain_scene_enabled = keep
 
 
 @pytest.fixture
@@ -71,9 +78,7 @@ def model_calls(monkeypatch: pytest.MonkeyPatch) -> list[str]:
     monkeypatch.setattr(
         explain_router,
         "build_chat",
-        lambda prompt, language, history, gate, restricted=False, register=None, extra_rule=None: (
-            fake("chat")(prompt, language)
-        ),
+        lambda prompt, language, history, gate, **_kw: fake("chat")(prompt, language),
     )
     return calls
 
@@ -98,6 +103,25 @@ ROUTES = [
     ("/explain/lesson/opening", "lesson"),
     ("/explain/story", "story"),
 ]
+
+
+@pytest.mark.parametrize("text", [URGENT_EN, URGENT_HI])
+@pytest.mark.parametrize(("path", "route"), ROUTES)
+def test_the_number_scan_never_touches_the_helpline_numbers(
+    client: TestClient,
+    world: World,
+    model_calls: list[str],
+    path: str,
+    route: str,
+    text: str,
+) -> None:
+    """ADR 0006 round 2: the number rule applies to model text only. Safety text is built by code
+    before any model is called, so the helpline numbers are always shown in full."""
+    out = _post(client, world, path, text, "hi" if text == URGENT_HI else "en").json()
+    assert out["kind"] == "distress" and out["risk"] == "urgent"
+    assert {h["number"] for h in out["helplines"]} == {"14416", "1098"}
+    assert out["message"].strip()
+    assert model_calls == []
 
 
 @pytest.mark.parametrize(("path", "route"), ROUTES)
@@ -326,3 +350,33 @@ def test_the_small_exact_list_still_refuses(question: str) -> None:
     from app.ask.guard import screen
 
     assert screen(question, load_safety("en")).kind == "moderation"
+
+
+EXTRA_ROUTES = ["/explain/answer", "/explain/converse", "/explain/scene", "/explain/chat/stream"]
+
+
+def _first_result(response: Any) -> dict[str, Any]:
+    """The reply of a route; for the event stream, the `final` event's result."""
+    if "text/event-stream" not in response.headers.get("content-type", ""):
+        return response.json()
+    events = [
+        json.loads(line[6:]) for line in response.text.splitlines() if line.startswith("data: ")
+    ]
+    return events[-1]["result"]
+
+
+@pytest.mark.parametrize("text", [URGENT_EN, URGENT_HI])
+@pytest.mark.parametrize("path", EXTRA_ROUTES)
+def test_the_helpline_numbers_are_whole_on_the_answer_converse_scene_and_stream_routes(
+    client: TestClient,
+    world: World,
+    model_calls: list[str],
+    path: str,
+    text: str,
+) -> None:
+    response = _post(client, world, path, text, "hi" if text == URGENT_HI else "en")
+    out = _first_result(response)
+    assert out["kind"] == "distress" and out["risk"] == "urgent", (path, out)
+    assert {h["number"] for h in out["helplines"]} == {"14416", "1098"}
+    assert out["message"].strip()
+    assert model_calls == []

@@ -16,7 +16,13 @@ from app.config import settings
 from app.conversation.voice import Register
 from app.explain.converse import ScreenContext, parse_turn, turn_rule
 from app.explain.service import Gate, unavailable
-from app.explain.service_chat import _chat_complete, prepare_chat
+from app.explain.service_chat import (
+    ANSWER_LANE_SCOPE,
+    _chat_complete,
+    prepare_chat,
+    provider_reason,
+)
+from app.explain.text_numbers import numbers_of
 from app.llm.provider import ProviderError
 
 PROMPT_FILE = Path(__file__).parent / "prompts" / "converse.v1.md"
@@ -78,9 +84,9 @@ def build_converse(
 ) -> dict[str, Any]:
     """Screen the message, ask the model for a turn, return the checked turn or an unavailable one.
 
-    The scope is open: any topic a curious learner might ask about. The safety screen still
-    refuses what is harmful, sexual or hateful, and a distress message gets the distress reply
-    before any model call.
+    The scope is Class 9 to 12 maths and science, the same as the answer lane (ADR 0006). The
+    safety screen still refuses what is harmful, sexual or hateful, and a distress message gets the
+    distress reply before any model call.
     """
     # Drawing is possible only when the page can do it AND the server has model-drawn scenes on.
     screen = screen.model_copy(
@@ -91,10 +97,11 @@ def build_converse(
         language,
         history,
         gate,
-        restricted=False,
+        restricted=True,
         register=register,
         extra_rule=turn_rule(screen, language),
         prompt_file=PROMPT_FILE,
+        scope_text=ANSWER_LANE_SCOPE,
     )
     if isinstance(prepared, dict):
         return prepared  # off, empty, refused, distress, no consent or no key
@@ -106,9 +113,11 @@ def build_converse(
             prepared.model,
             prepared.api_key,
         )
-    except ProviderError:
-        return unavailable("provider_error")
-    turn = parse_turn(text, screen)
+    except ProviderError as exc:
+        return unavailable(provider_reason(exc))
+    said = [str(t.get("content", "")) for t in history if t.get("role") == "user"]
+    allowed = numbers_of(question, *said, screen.model_dump_json())
+    turn = parse_turn(text, screen, allowed)
     if turn is None:
         return unavailable("checks")
     if not draw_asked(question, history):

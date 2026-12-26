@@ -80,8 +80,8 @@ def _timeline() -> dict[str, Any]:
         "concept": "timeline",
         "title": "Steps of a seed's life",
         "items": [
-            {"when": "Day 1", "label": "Sowing", "meaning": "The seed is planted."},
-            {"when": "Day 7", "label": "Sprout", "meaning": "A shoot appears."},
+            {"when": "Day one", "label": "Sowing", "meaning": "The seed is planted."},
+            {"when": "Day seven", "label": "Sprout", "meaning": "A shoot appears."},
         ],
         "narration": ["First it is sown.", "Then a shoot appears."],
     }
@@ -253,7 +253,6 @@ def _counting(monkeypatch: pytest.MonkeyPatch, reply: str) -> list[int]:
 
     monkeypatch.setattr(ss, "ExplainProvider", Counting)
     monkeypatch.setattr(settings, "anthropic_api_key", "k")
-    monkeypatch.setattr(settings, "llm_story_model", "")
     monkeypatch.setattr(settings, "llm_model_strong", "anthropic/claude-haiku-5-5")
     return calls
 
@@ -268,7 +267,6 @@ def test_a_topic_asked_twice_costs_one_model_call(monkeypatch: pytest.MonkeyPatc
 
 def test_without_a_key_nothing_is_called(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(settings, "anthropic_api_key", "")
-    monkeypatch.setattr(settings, "llm_story_model", "")
     monkeypatch.setattr(settings, "llm_model_strong", "")
     out = ss.build_scene("how does rain form", "en", OPEN)
     assert out["kind"] == "unavailable"

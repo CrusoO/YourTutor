@@ -25,12 +25,13 @@ from app.explain.scene_objects import ready_objects
 from app.explain.service import Completer, ExplainProvider, Gate, precheck, unavailable
 from app.explain.shape_check import declared_parts, validate_shape
 from app.explain.story import extract_json
+from app.explain.text_numbers import numbers_of, strings_with_stray
 from app.llm.prompt import STUDENT_TAG, Prompt
 from app.llm.provider import ProviderError
 from app.llm.rules import default_rules
 
 PROMPT_FILE = Path(__file__).parent / "prompts" / "scene.v2.md"
-PROMPT_VERSION = "scene/v2"
+PROMPT_VERSION = "scene/v3"  # v3: the number rule (ADR 0006): older cached scenes are not served
 MAX_TOKENS = 3600  # a 3D shape plus its beats needs room
 MAX_ATTEMPTS = 2
 LANGUAGES = ("en", "hi")
@@ -468,7 +469,10 @@ def revalidate_scene(scene: dict[str, Any]) -> bool:
     if raw is None or clean_scene(raw) != scene:
         return False
     text = str(scene).lower()
-    return not any(term in text for term in default_rules().blocked_terms)
+    if any(term in text for term in default_rules().blocked_terms):
+        return False
+    # No question is at hand here, so no number is allowed: a scene that holds one is made again.
+    return not strings_with_stray(scene, set())
 
 
 def _feedback(reasons: list[str]) -> str:
@@ -519,7 +523,7 @@ def build_scene(
     if early is not None:
         return early
     if not chosen:
-        chosen = settings.llm_story_model or settings.llm_model_strong
+        chosen = settings.llm_model_strong
     if not chosen:
         return unavailable("no_key")
 
@@ -552,7 +556,7 @@ def build_scene(
     actual = provider or ExplainProvider(
         json_mode=True,
         max_tokens=MAX_TOKENS,
-        api_key=settings.llm_story_api_key or settings.anthropic_api_key or None,
+        api_key=settings.anthropic_api_key or None,
         thinking_off=True,
     )
     outcome: dict[str, Any] = unavailable("provider_error")
@@ -582,6 +586,16 @@ def build_scene(
         scene, reasons = check_scene(data)
         if scene is None:
             outcome = unavailable("checks")
+            continue
+        # A number our code did not check is never shown (ADR 0006): the model is told where, and
+        # asked again with the number written in words.
+        stray = strings_with_stray(scene, numbers_of(text_in))
+        if stray:
+            outcome = unavailable("checks")
+            reasons = [
+                f"{path}: has a number that is not in the question. Write it in words."
+                for path in stray
+            ]
             continue
         result = {"kind": "scene", "scene": scene}
         if shared_key is not None and store is not None:

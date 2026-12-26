@@ -32,10 +32,13 @@ def _plan() -> str:
     return json.dumps({"title": "Sum of roots", "scenes": scenes})
 
 
+WORDS = ["zero", "one", "two", "three"]
+
+
 def _scene(i: int, last: str = "Your turn: try a sum of roots question.") -> dict[str, Any]:
     return {
-        "heading": f"Part {i}",
-        "sentences": [f"The sum of roots is key {i}.", last],
+        "heading": f"Part {WORDS[i]}",
+        "sentences": [f"The sum of roots is key {WORDS[i]}.", last],
         "visuals": [{"kind": "circle", "cx": "5+t", "cy": 20, "r": 4, "role": "term"}],
         "highlights": [{"s": 0, "word": "sum", "role": "term"}],
     }
@@ -143,7 +146,7 @@ def test_v3_flags_a_bad_handoff_in_the_result(monkeypatch: pytest.MonkeyPatch) -
     monkeypatch.setenv(ENV, "v3")
     scenes = [_scene(i) for i in range(4)]
     scenes[0]["sentences"][-1] = "What is the sum of the roots?"
-    scenes[3]["sentences"][-1] = "So the answer is 5."
+    scenes[3]["sentences"][-1] = "So that is the whole story."
     out = build_story("q", "en", OPEN, FakeProvider([_plan(), json.dumps({"scenes": scenes})]), "m")
     assert any("last sentence" in n for n in out["role_notes"])
 

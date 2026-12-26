@@ -289,7 +289,6 @@ def test_only_the_opening_skips_thinking_and_uses_a_small_budget(
 
     monkeypatch.setattr(sl, "ExplainProvider", Spy)
     monkeypatch.setattr(settings, "anthropic_api_key", "k")
-    monkeypatch.setattr(settings, "llm_story_model", "")
     monkeypatch.setattr(settings, "llm_model_strong", "anthropic/claude-haiku-5-5")
     opening = sl.clean_client_opening(_blocks()[:2])
     assert opening is not None
@@ -409,7 +408,6 @@ def _counting_provider(monkeypatch: pytest.MonkeyPatch, reply: str) -> list[int]
 
     monkeypatch.setattr(sl, "ExplainProvider", Counting)
     monkeypatch.setattr(settings, "anthropic_api_key", "k")
-    monkeypatch.setattr(settings, "llm_story_model", "")
     monkeypatch.setattr(settings, "llm_model_strong", "anthropic/claude-haiku-5-5")
     return calls
 

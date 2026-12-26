@@ -338,7 +338,7 @@ def test_the_prompt_examples_pass_the_checker() -> None:
     shape = re.search(r"\n(\{\"version\":1,\"root\":\{\"kind\":\"smoothUnion\".*)\n", text)
     assert shape is not None
     assert validate_shape(json.loads(shape.group(1)))[0] is not None
-    assert ss.PROMPT_VERSION == "scene/v2" and ss.MAX_TOKENS == 3600
+    assert ss.PROMPT_VERSION == "scene/v3" and ss.MAX_TOKENS == 3600
 
 
 # ── the repair loop ──────────────────────────────────────────────────────────

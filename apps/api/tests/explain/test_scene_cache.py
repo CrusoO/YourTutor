@@ -89,7 +89,6 @@ def _real(monkeypatch: pytest.MonkeyPatch, reply: str) -> list[int]:
 
     monkeypatch.setattr(ss, "ExplainProvider", Counting)
     monkeypatch.setattr(settings, "anthropic_api_key", "k")
-    monkeypatch.setattr(settings, "llm_story_model", "")
     monkeypatch.setattr(settings, "llm_model_strong", "anthropic/claude-haiku-5-5")
     return calls
 
@@ -194,7 +193,7 @@ def test_no_learner_data_or_raw_question_is_stored(
     row = db.scalars(select(SceneCacheRow)).one()
     columns = {c.name for c in SceneCacheRow.__table__.columns}
     assert not any("student" in c or "user" in c or "actor" in c for c in columns)
-    assert row.key_text == "scene/v2|en|syllabus|rain".replace("syllabus", "open")
+    assert row.key_text == "scene/v3|en|syllabus|rain".replace("syllabus", "open")
     assert "please" not in row.key_text.lower() and "!" not in row.key_text
 
 

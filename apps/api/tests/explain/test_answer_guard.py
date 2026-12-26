@@ -174,8 +174,10 @@ def _session_on_item(client: TestClient, world: World, db: Session, **plan: Any)
     return sid
 
 
-def _chat(client: TestClient, world: World, session_id: str | None) -> Any:
-    body: dict[str, Any] = {"prompt": "what is x", "history": []}
+def _chat(
+    client: TestClient, world: World, session_id: str | None, prompt: str = "what is x"
+) -> Any:
+    body: dict[str, Any] = {"prompt": prompt, "history": []}
     if session_id is not None:
         body["session_id"] = session_id
     return client.post("/explain/chat", json=body, headers=auth_header(world.student_token))
@@ -215,7 +217,7 @@ def test_without_a_session_the_chat_behaves_as_before(
     client: TestClient, world: World, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     systems = _model(monkeypatch, "x is 12")
-    out = _chat(client, world, None).json()
+    out = _chat(client, world, None, "is x 12").json()
     assert out["text"] == "x is 12" and len(systems) == 1
     assert WITHHOLD_RULE not in systems[0]
 
@@ -252,4 +254,5 @@ def test_an_ended_session_applies_no_guard(
     row.ended_at = now_utc()
     db.commit()
     systems = _model(monkeypatch, "x is 12")
-    assert _chat(client, world, sid).json()["text"] == "x is 12" and len(systems) == 1
+    out = _chat(client, world, sid, "is x 12").json()
+    assert out["text"] == "x is 12" and len(systems) == 1

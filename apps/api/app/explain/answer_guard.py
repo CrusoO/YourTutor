@@ -47,6 +47,13 @@ class ActiveItem:
     answers: tuple[str, ...]
     hints: tuple[tuple[int, dict[str, str]], ...]
     may_reveal: bool
+    stem: str = ""  # the question on screen: its numbers are the item's own, not the model's
+
+
+def known_text(active: ActiveItem | None) -> str:
+    """Authored text of the item on screen (its question and accepted answers). Its numbers are
+    ours, so a reply may repeat them; the answer guard still holds the answer back."""
+    return "" if active is None else " ".join([active.stem, *active.answers])
 
 
 def load_active_item(
@@ -89,6 +96,7 @@ def load_active_item(
         answers=answers,
         hints=hints,
         may_reveal=reached and bool(plan.get("attempt_after_hint2")),
+        stem=" ".join(v for v in (item.stem or {}).values() if isinstance(v, str)),
     )
 
 

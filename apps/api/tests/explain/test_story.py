@@ -37,10 +37,13 @@ def _plan(n: int = 4) -> str:
     return json.dumps({"title": "Why things fall", "scenes": scenes})
 
 
+WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight"]
+
+
 def _scene(i: int) -> dict[str, Any]:
     return {
-        "heading": f"Part {i}",
-        "sentences": [f"First sentence {i}.", f"Second sentence {i}."],
+        "heading": f"Part {WORDS[i]}",
+        "sentences": [f"First sentence {WORDS[i]}.", f"Second sentence {WORDS[i]}."],
         "visuals": [{"kind": "circle", "cx": 50, "cy": 20, "r": 4, "in": {"s": 0}}],
     }
 
@@ -87,10 +90,10 @@ def test_a_story_is_planned_then_written() -> None:
     out = build_story("why do things fall", "en", OPEN, provider, "m")
     assert out["kind"] == "story"
     assert [s["heading"] for s in out["story"]["scenes"]] == [
-        "Part 0",
-        "Part 1",
-        "Part 2",
-        "Part 3",
+        "Part zero",
+        "Part one",
+        "Part two",
+        "Part three",
     ]
     assert out["fallbacks"] == 0
     assert "<student_text>" in provider.calls[0].user  # the question is wrapped as data
@@ -159,20 +162,10 @@ def test_the_gate_and_the_language() -> None:
     assert provider.calls == []
 
 
-def test_the_story_model_is_tried_first_then_the_general_one(
+def test_only_the_one_claude_model_is_a_candidate(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setattr(settings, "anthropic_api_key", "")  # a real key in .env must not leak in
-    monkeypatch.setattr(settings, "llm_story_model", "anthropic/story")
-    monkeypatch.setattr(settings, "llm_story_api_key", "story-key")
     monkeypatch.setattr(settings, "anthropic_api_key", "general-key")
-    assert _candidates("anthropic/m") == [
-        ("anthropic/story", "story-key"),
-        ("anthropic/m", "general-key"),
-    ]
-    monkeypatch.setattr(settings, "llm_story_api_key", "")
-    assert _candidates("anthropic/m")[0] == ("anthropic/story", "general-key")
-    monkeypatch.setattr(settings, "llm_story_model", "")
     assert _candidates("anthropic/m") == [("anthropic/m", "general-key")]
     monkeypatch.setattr(settings, "anthropic_api_key", "")
     assert _candidates("anthropic/m") == []

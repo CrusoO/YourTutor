@@ -16,6 +16,8 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.explain.text_numbers import scrub_lines
+
 INTENTS = ("explain", "part", "followup", "open", "clarify", "smalltalk", "decline")
 # What Brownie may DO on the screen. A closed list: the page maps each name to one thing it
 # already knows how to do, and nothing outside it runs. Mirrored in the page
@@ -294,7 +296,14 @@ def _actions(items: Any, ctx: ScreenContext, sentences: int = 0) -> list[dict[st
     return valid
 
 
-def parse_turn(text: str, ctx: ScreenContext) -> dict[str, Any] | None:
+def _unstray(say: list[str], allowed: set[str] | None) -> list[str]:
+    """The spoken sentences without those that hold a number our code did not check (ADR 0006)."""
+    return say if allowed is None else scrub_lines(say, allowed)
+
+
+def parse_turn(
+    text: str, ctx: ScreenContext, allowed: set[str] | None = None
+) -> dict[str, Any] | None:
     """The model's reply as a checked turn, or None when there is nothing sayable.
 
     Valid JSON gives the intent, the sentences and the actions that survive the checks. Plain text
@@ -310,8 +319,10 @@ def parse_turn(text: str, ctx: ScreenContext) -> dict[str, Any] | None:
             say = _speak(_salvage(text)) or _speak(text[: code.start()])
         else:
             say = _speak(text)
+        say = _unstray(say, allowed)
         return {"kind": "turn", "intent": "explain", "say": say, "actions": []} if say else None
-    say = _speak(data.get("say"))
+    # Sentences with a number nobody checked go first: actions point at sentence positions.
+    say = _unstray(_speak(data.get("say")), allowed)
     actions = _actions(data.get("actions"), ctx, len(say))
     if not say:
         return None

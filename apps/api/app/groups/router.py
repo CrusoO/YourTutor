@@ -23,7 +23,7 @@ from app.auth.deps import ActorDep, DbSession
 from app.auth.security import now_utc
 from app.config import adults_assumed, settings
 from app.db.models import GroupLessonRow, GroupResultRow
-from app.explain.service_lesson import clean_published_blocks
+from app.explain.service_lesson import clean_published_blocks, scrub_published_blocks
 from app.groups.service import (
     MAX_ITEMS,
     accept_items,
@@ -96,6 +96,8 @@ def _path(group: GroupLessonRow) -> str:
 def create_group(body: GroupIn, db: DbSession, actor: ActorDep) -> dict[str, Any]:
     owner = _organiser(actor)
     blocks = clean_published_blocks(body.blocks)
+    # The same number rule as any model-written lesson (ADR 0006): unchecked numbers are removed.
+    blocks = scrub_published_blocks(blocks, body.prompt) if blocks is not None else None
     if blocks is None:
         raise HTTPException(status_code=422, detail="lesson_not_usable")
     lowered = json.dumps(blocks, ensure_ascii=False).lower()
@@ -156,11 +158,15 @@ def my_groups(db: DbSession, actor: ActorDep) -> dict[str, Any]:
 def open_group(code: str, db: DbSession) -> dict[str, Any]:
     """The shared lesson itself. Public on purpose: the code is the key and it opens from a link."""
     group = _group(db, code)
+    # Lessons published before the number rule were not scrubbed: scrub them on every read.
+    blocks = scrub_published_blocks(group.blocks, group.prompt)
+    if blocks is None:
+        raise HTTPException(status_code=410, detail="lesson_not_usable")
     return {
         "code": group.code,
         "prompt": group.prompt,
         "language": group.language,
-        "blocks": group.blocks,
+        "blocks": blocks,
         "closed": group.closed_at is not None,
         # while learners count as adults results can be sent; otherwise the page offers no button
         "results_open": adults_assumed() and group.closed_at is None,

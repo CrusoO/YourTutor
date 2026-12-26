@@ -19,6 +19,13 @@ from typing import Any
 from app.config import key_for_model, settings
 from app.explain.service import Completer, ExplainProvider, Gate, precheck, unavailable
 from app.explain.story_templates import build_template_story
+from app.explain.text_numbers import (
+    has_stray,
+    numbers_of,
+    scrub_lines,
+    scrub_text,
+    text_fields_with_stray,
+)
 from app.llm.prompt import STUDENT_TAG, Prompt
 from app.llm.provider import ProviderError
 from app.llm.rules import default_rules
@@ -28,7 +35,7 @@ PLAN_FILE = PROMPTS / "story_plan.v2.md"
 SCENES_FILE = PROMPTS / "story_scenes.v2.md"
 PLAN_FILE_V3 = PROMPTS / "story_plan.v3.md"
 SCENES_FILE_V3 = PROMPTS / "story_scenes.v3.md"
-PROMPT_VERSION = "story/v3"
+PROMPT_VERSION = "story/v4"  # v4: the number rule (ADR 0006)
 MAX_SCENES = 7
 MIN_SCENES = 3
 ATTEMPTS = 2
@@ -340,6 +347,49 @@ def scenes_prompt(
     )
 
 
+# Every key that holds words or a formula a learner reads, at any depth of a visual (marks[].label,
+# a callout's target, an axis label, a symbol). The other strings are coordinates and expressions.
+_VISUAL_TEXT = frozenset(
+    {
+        "text", "label", "caption", "value", "title", "name", "latex", "xlabel", "ylabel",
+        "symbol", "target", "word", "display", "unit", "say",
+    }
+)  # fmt: skip
+
+
+def scrub_scene(scene: dict[str, Any], allowed: set[str]) -> dict[str, Any] | None:
+    """The scene without sentences, visuals and highlights that hold a number nobody checked; None
+    when fewer than two spoken sentences are left (the scene is dropped)."""
+    kept = [i for i, s in enumerate(scene["sentences"]) if scrub_text(s, allowed)]
+    sentences = scrub_lines(scene["sentences"], allowed)
+    if len(sentences) < 2:
+        return None
+    # Visuals and highlights point at a sentence by its position ("s"); the positions shift when a
+    # sentence is dropped, so each one now points at the next sentence that is still there.
+    where = {old: min(new, len(sentences) - 1) for new, old in enumerate(kept)}
+    last = len(scene["sentences"]) - 1
+    for old in range(last, -1, -1):
+        where.setdefault(old, where.get(old + 1, len(sentences) - 1))
+
+    def remap(value: Any) -> Any:
+        if isinstance(value, dict):
+            return {
+                k: (where.get(v, v) if k == "s" and isinstance(v, int) else remap(v))
+                for k, v in value.items()
+            }
+        return [remap(v) for v in value] if isinstance(value, list) else value
+
+    def clean(item: dict[str, Any]) -> bool:
+        return not text_fields_with_stray(item, allowed, _VISUAL_TEXT)
+
+    visuals = [remap(v) for v in scene["visuals"] if clean(v)]
+    out = {**scene, "sentences": sentences, "visuals": visuals}
+    out["heading"] = scrub_text(str(scene.get("heading") or ""), allowed)
+    if isinstance(scene.get("highlights"), list):
+        out["highlights"] = [remap(h) for h in scene["highlights"] if clean(h)]
+    return out
+
+
 def clean_scene(data: dict[str, Any] | None) -> dict[str, Any] | None:
     """One scene: heading, narration (2+ sentences), shapes."""
     if not data:
@@ -373,11 +423,8 @@ def _scenes_of(text: str) -> list[dict[str, Any]]:
 
 
 def _candidates(default_model: str) -> list[tuple[str, str]]:
-    """The (model, key) pairs to try, best first: the story model if set, then the general one."""
+    """The (model, key) pairs to try: the one Claude model (ADR 0006), if it has a key."""
     pairs: list[tuple[str, str]] = []
-    if settings.llm_story_model:
-        key = settings.llm_story_api_key or key_for_model(settings.llm_story_model)
-        pairs.append((settings.llm_story_model, key))
     key = key_for_model(default_model) if default_model else settings.anthropic_api_key
     pairs.append((default_model, key))
     seen: set[tuple[str, str]] = set()
@@ -676,10 +723,17 @@ def build_story(
             # re-merge roles after repair (repair LLM may have dropped them)
             for i, scene in enumerate(written[: len(plan["scenes"])]):
                 scene["role"] = plan["scenes"][i]["role"]
-        scenes = []
+        scenes: list[dict[str, Any]] = []
+        allowed = numbers_of(text_in, *(verified or []))
         for i, scene in enumerate(written[: len(plan["scenes"])]):
             scene["heading"] = scene["heading"] or plan["scenes"][i]["heading"]
-            scenes.append(scene)
+            # A number our code did not check is never shown or spoken (ADR 0006).
+            if (shown := scrub_scene(scene, allowed)) is not None:
+                shown["heading"] = shown["heading"] or f"Part {len(scenes) + 1}"
+                scenes.append(shown)
+        if len(scenes) < MIN_SCENES or has_stray(plan["title"], allowed):
+            reason = "checks"
+            continue
         terms = default_rules().blocked_terms
         text = " ".join(s for sc in scenes for s in sc["sentences"]).lower()
         if any(re.search(rf"\b{re.escape(t)}\b", text) for t in terms):

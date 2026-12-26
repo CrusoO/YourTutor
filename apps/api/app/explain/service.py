@@ -15,7 +15,9 @@ from typing import Any, Protocol
 from app.ask.config import load_safety, message
 from app.ask.guard import clean_question, screen
 from app.config import key_for_model, settings
+from app.explain import usage
 from app.explain.mathtext import plain_math
+from app.explain.text_numbers import numbers_of, scrub_text
 from app.llm import anthropic_client
 from app.llm.prompt import STUDENT_TAG, Prompt
 from app.llm.provider import ProviderError, ProviderResult, claude_model_name
@@ -95,6 +97,7 @@ class ExplainProvider:
 
     def complete(self, prompt: Prompt, model: str) -> ProviderResult:
         name = claude_model_name(model)
+        usage.charge()
         reply = anthropic_client.complete(
             prompt.system,
             [{"role": "user", "content": prompt.user}],
@@ -104,6 +107,7 @@ class ExplainProvider:
             timeout_s=REQUEST_TIMEOUT_S,
             thinking_off=self.thinking_off,
         )
+        usage.note(model, reply.tokens_in, reply.tokens_out, reply.stop_reason)
         return ProviderResult(
             text=reply.text, tokens_in=reply.tokens_in, tokens_out=reply.tokens_out
         )
@@ -134,6 +138,17 @@ def build_prompt(text: str, language: str, restricted: bool = False) -> Prompt:
     cleaned = STUDENT_TAG.sub("", text)
     user = f"<student_text>\n{cleaned}\n</student_text>\n\nExplain this idea in depth."
     return Prompt(system=system, user=user, version=PROMPT_VERSION, max_words=650)
+
+
+def scrub_sections(sections: list[dict[str, str]], allowed: set[str]) -> list[dict[str, str]]:
+    """Each section without the sentences that hold a number our code did not check; a section left
+    empty is dropped (ADR 0006)."""
+    kept = [
+        {**s, "heading": scrub_text(s.get("heading") or "", allowed) or "More", "body": body}
+        for s in sections
+        if (body := scrub_text(s["body"], allowed))
+    ]
+    return kept
 
 
 def parse_sections(text: str) -> tuple[str, list[dict[str, str]]]:
@@ -246,6 +261,9 @@ def explain(
             outcome = unavailable("checks")
             continue
         title, sections = parse_sections(plain_math(text))
+        allowed = numbers_of(text_in)
+        title = scrub_text(title, allowed) or "Your question"
+        sections = scrub_sections(sections, allowed)
         if len(sections) < MIN_SECTIONS:
             outcome = unavailable("checks")
             continue

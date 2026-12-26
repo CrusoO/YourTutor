@@ -23,7 +23,9 @@ from tests.conftest import World, auth_header
 from tests.explain.test_answer_guard import SAFE, _session_on_item
 
 CALL = ChatCall("sys", [], "hi", "anthropic/test", "key", "en")
-ACTIVE = ActiveItem("ITEM.G.1", ("12", "x=12"), ((1, {"en": SAFE}),), False)
+ACTIVE = ActiveItem(
+    "ITEM.G.1", ("12", "x=12"), ((1, {"en": SAFE}),), False, stem="Solve 3x + 5 = 41"
+)
 
 
 class Wire:
