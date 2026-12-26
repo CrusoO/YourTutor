@@ -23,7 +23,7 @@ from app.ask.scope import scope_of
 from app.config import key_for_model, settings
 from app.conversation.voice import Register
 from app.explain import usage
-from app.explain.answer_calc import PURE_NUMBERS
+from app.explain.answer_calc import INTEGER_FUNCS, NAMED_COUNTS, PURE_NUMBERS
 from app.explain.answer_check import CheckedAnswer, check_spec
 from app.explain.answer_guard import STRICT_RULE, WITHHOLD_RULE, ActiveItem, leaks
 from app.explain.answer_spec import ANSWER_SCHEMA, LEVELS, STYLES, AnswerSpec, parse_answer
@@ -40,7 +40,7 @@ from app.llm.provider import ProviderError, claude_model_name
 from app.safety import detection_from_verdict, distress_reply
 
 PROMPT_FILE = Path(__file__).parent / "prompts" / "answer.v1.md"
-PROMPT_VERSION = "answer/v1"
+PROMPT_VERSION = "answer/v2"
 MAX_TOKENS = 1600
 RETRY_MAX_TOKENS = 2400  # one retry when the first reply was cut off
 MAX_QUESTION_CHARS = 500
@@ -88,6 +88,11 @@ def _constant_names_text() -> str:
     return ", ".join(f"`{c.id}`" for c in PHYSICAL)
 
 
+def _count_names_text() -> str:
+    """The named counts, with their values and what they count."""
+    return ", ".join(f"`{n}` ({v}, {meaning})" for n, (v, meaning) in NAMED_COUNTS.items())
+
+
 def build_system(
     register: Register | None, language: str, style: str | None, level: str | None
 ) -> str:
@@ -108,6 +113,8 @@ def build_system(
         "{language_rule}": language_rule,
         "{pure_numbers}": _pure_numbers_text(),
         "{constant_names}": _constant_names_text(),
+        "{count_names}": _count_names_text(),
+        "{integer_functions}": ", ".join(INTEGER_FUNCS),
     }.items():
         text = text.replace(key, value)
     return text

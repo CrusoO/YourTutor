@@ -67,19 +67,19 @@ def test_a_zero_the_learner_gave_is_not_padding() -> None:
     ("question", "calc", "unit", "shown"),
     [
         ("energy of a photon of wavelength 500 nm", "h_planck * c_light / (500 nm)", "J",
-         "3.98 × 10^-19 J"),
+         "3.978 × 10^-19 J"),
         ("a 2000 W heater runs for 3 h, how much energy", "2000 W * 3 h", "kWh", "6 kWh"),
         ("a current of 500 mA for 4 s, what charge", "500 mA * 4 s", "C", "2 C"),
         ("a sound pulse takes 20 ms to go 7 m, speed", "7 m / 20 ms", "m/s", "350 m/s"),
         ("add 200 pm and 3 nm", "200 pm + 3 nm", "nm", "3.2 nm"),
         ("a 100 pF capacitor at 10 V, charge", "100 pF * 10 V", "nC", "1 nC"),
-        ("convert 2 MeV to joules", "2 MeV", "J", "3.2 × 10^-13 J"),
+        ("convert 2 MeV to joules", "2 MeV", "J", "3.204 × 10^-13 J"),
         ("convert 2 kcal to J", "2 kcal", "J", "8368 J"),
-        ("convert 100 cal to J", "100 cal", "J", "418 J"),
+        ("convert 100 cal to J", "100 cal", "J", "418.4 J"),
         ("2 mol in 4 dm^3, concentration", "2 mol / 4 dm^3", "mol/L", "0.5 mol/L"),
         ("convert 2 day to hours", "2 day", "h", "48 h"),
         ("a wheel turns at 120 rpm, frequency in Hz", "120 rpm", "Hz", "2 Hz"),
-        ("a wheel turns at 120 rpm, angular speed", "2 * pi * 120 rpm", "rad/s", "12.6 rad/s"),
+        ("a wheel turns at 120 rpm, angular speed", "2 * pi * 120 rpm", "rad/s", "12.57 rad/s"),
     ],
 )  # fmt: skip
 def test_the_added_units(question: str, calc: str, unit: str, shown: str) -> None:
@@ -113,7 +113,7 @@ def test_the_molecules_in_a_mole(calc: str) -> None:
     checked = _check(
         "how many molecules are in a mole", (calc, ""), answer="One mole has {v1} molecules."
     )
-    assert _value(checked) == "6.02 × 10^23"
+    assert _value(checked) == "6.022 × 10^23"
     assert checked is not None and checked.answer.startswith("One mole has")
 
 
@@ -411,13 +411,13 @@ def test_turns_are_not_radians(question: str, calc: str, unit: str) -> None:
 @pytest.mark.parametrize("calc", ["2 * pi * 2 Hz", "2 Hz * 2 * pi", "pi * 2 * 2 Hz"])
 def test_turns_times_two_pi_are_radians(calc: str) -> None:
     q = "A wheel spins at 2 Hz. Angular speed?"
-    assert _value(_check(q, (calc, "rad/s"))) == "12.6 rad/s"
+    assert _value(_check(q, (calc, "rad/s"))) == "12.57 rad/s"
 
 
 def test_the_two_pi_may_come_in_a_later_step() -> None:
     q = "A wheel spins at 2 Hz. Angular speed?"
     checked = _check(q, ("2 Hz", "Hz"), ("v1 * 2 * pi", "rad/s"))
-    assert _value(checked, "v2") == "12.6 rad/s"
+    assert _value(checked, "v2") == "12.57 rad/s"
     assert _refused(_check(q, ("2 Hz", "Hz"), ("v1", "rad/s")))
 
 

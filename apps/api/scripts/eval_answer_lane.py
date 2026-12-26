@@ -66,12 +66,14 @@ def _load_app() -> None:
 
 
 def _si(value: float, unit: str) -> tuple[float, tuple[int, ...]] | None:
-    from app.explain.answer_calc import CalcError, parse_unit_text
+    from app.explain.answer_calc import ZERO, CalcError, parse_unit_text
+    from app.explain.answer_check import _spaced_unit
 
-    if not unit or unit in ("deg", "°"):  # the question set gives angles as bare degrees
-        return value, (0, 0, 0, 0, 0, 0)
+    # the question set gives angles as bare degrees and percentages as bare numbers
+    if not unit or unit in ("deg", "°", "%"):
+        return value, ZERO
     try:
-        factor, dim = parse_unit_text(unit)
+        factor, dim = parse_unit_text(_spaced_unit(unit))
     except CalcError:
         return None
     return value * float(factor), tuple(dim)
@@ -81,7 +83,10 @@ def _matches(shown: str, entry: dict[str, Any]) -> bool:
     match = _SHOWN.match(shown.strip())
     if not match:
         return False
-    got = _si(float(match.group(1)) * 10.0 ** int(match.group(2) or 0), match.group(3).strip())
+    unit = match.group(3).strip()
+    if unit == "rupees" and not entry.get("unit"):
+        unit = ""  # the question set gives money as a bare number
+    got = _si(float(match.group(1)) * 10.0 ** int(match.group(2) or 0), unit)
     want = _si(float(entry["value"]), entry.get("unit") or "")
     if got is None or want is None or got[1] != want[1]:
         return False
@@ -369,7 +374,7 @@ def main(argv: list[str] | None = None) -> int:
     meter = Meter(real, args.max_usd)
     anthropic_client.complete = meter.complete
     # from sys.modules, the same object `run_item` imports from
-    service_answer = importlib.import_module("app.explain.service_answer")
+    service_answer: Any = importlib.import_module("app.explain.service_answer")
     check = service_answer.check_spec
     service_answer.check_spec = _noting(check, meter)
     rows: list[dict[str, Any]] = []

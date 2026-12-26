@@ -232,7 +232,7 @@ def test_working_may_name_computed_values_and_the_numbers_of_a_passed_calc() -> 
         "Halving the circle gives {v1}.",
         _step("pi * (7 cm)^2 / 2", "v1", "cm^2", say="Take pi r^2 and divide by 2."),
     )
-    assert checked.answer == "Halving the circle gives 77 cm^2."
+    assert checked.answer == "Halving the circle gives 76.97 cm^2."
     assert [s.say for s in checked.steps] == ["Take pi r^2 and divide by 2."]
     assert not checked.numbers_unchecked
 

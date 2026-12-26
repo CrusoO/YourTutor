@@ -179,17 +179,17 @@ def test_projectile_range_is_computed_by_code() -> None:
         ],
     )
     checked = check_spec(spec, "a ball is thrown at 20 m/s at 30 degrees, how far does it go")
-    assert checked is not None and checked.answer == "The ball lands about 35.3 m away."
+    assert checked is not None and checked.answer == "The ball lands about 35.35 m away."
 
 
 def test_format_value() -> None:
     assert format_value(Fraction(3)) == "3"
-    assert format_value(Fraction(12, 7)) == "1.71"
+    assert format_value(Fraction(12, 7)) == "1.714"
     assert format_value(Fraction(5, 2)) == "2.5"
-    assert format_value(Fraction(9996, 1000)) == "10"
-    assert format_value(Fraction(-1, 3)) == "-0.333"
-    assert format_value(1602176634 / 10**28) == "1.6 × 10^-19"
-    assert format_value(Fraction(6022, 10) * 10**21) == "6.02 × 10^23"
+    assert format_value(Fraction(99996, 10000)) == "10"  # the carry, at 4 figures
+    assert format_value(Fraction(-1, 3)) == "-0.3333"
+    assert format_value(1602176634 / 10**28) == "1.602 × 10^-19"
+    assert format_value(Fraction(6022, 10) * 10**21) == "6.022 × 10^23"
     assert format_value(Fraction(0)) == "0"
 
 
@@ -223,9 +223,9 @@ CASES: list[tuple[str, str, str, str, str]] = [
     ("pressure 50 N on 2 m^2", "50 N / 2 m^2", "Pa", "25 Pa", "The pressure is {v1}."),
     ("0.5 mol of gas", "0.5 mol * V_molar_stp", "L", "11.2 L", "The volume is {v1}."),
     ("36 g of water", "36 g / (2 * M_H + M_O)", "mol", "2 mol", "That is {v1}."),
-    ("area of circle radius 7 cm", "pi * (7 cm)^2", "cm^2", "154 cm^2", "The area is {v1}."),
+    ("area of circle radius 7 cm", "pi * (7 cm)^2", "cm^2", "153.9 cm^2", "The area is {v1}."),
     ("hypotenuse of 3 and 4", "sqrt((3 m)^2 + (4 m)^2)", "m", "5 m", "The hypotenuse is {v1}."),
-    ("sum of 1/2 and 1/3", "1/2 + 1/3", "1", "0.833", "The sum is {v1}."),
+    ("sum of 1/2 and 1/3", "1/2 + 1/3", "1", "0.8333", "The sum is {v1}."),
     ("2 to the power 10", "2^10", "1", "1024", "It is {v1}."),
     ("speed of 15 m/s for 4 s", "15 m/s * 4 s", "m", "60 m", "It travels {v1}."),
     ("lens f 10 cm u 30 cm", "1 / (1/(10 cm) - 1/(30 cm))", "cm", "15 cm", "The distance is {v1}."),
@@ -476,8 +476,13 @@ def test_units_come_only_from_grounded_sources(calc: str, unit: str, question: s
         ("36 km/h", "m/s", "convert 36 km/h to m/s", "10"),
         ("g_earth", "m/s^2", "how fast does a falling stone speed up", "9.8"),
         # a sector area (theta / 360), an arc length, the mean of 5 numbers, F to C
-        ("60 / 360 * pi * (7 cm)^2", "cm^2", "sector of angle 60 degrees, radius 7 cm", "25.7"),
-        ("90 / 360 * 2 * pi * 14 cm", "cm", "arc length for angle 90 degrees, radius 14 cm", "22"),
+        ("60 / 360 * pi * (7 cm)^2", "cm^2", "sector of angle 60 degrees, radius 7 cm", "25.66"),
+        (
+            "90 / 360 * 2 * pi * 14 cm",
+            "cm",
+            "arc length for angle 90 degrees, radius 14 cm",
+            "21.99",
+        ),
         ("(3 + 7 + 8 + 12 + 20) / 5", "", "find the mean of 3, 7, 8, 12 and 20", "10"),
         ("(98.6 - 32) * 5 / 9", "", "convert 98.6 F to Celsius", "37"),
         ("(212 - 32) * 5 / 9", "", "convert 212 F to Celsius", "100"),

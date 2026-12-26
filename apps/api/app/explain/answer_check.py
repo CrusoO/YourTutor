@@ -6,13 +6,17 @@ stands in for one.
 
 For each step with a `calc`: the expression is evaluated by `answer_calc` (exact fractions, units
 as dimension vectors). The result must have the dimension of the step's `unit`. The shown value is
-the result converted to that unit and rounded to 3 significant figures. A step that fails is
+the result converted to that unit and rounded to 4 significant figures, but no digit of its whole
+part is rounded away (below a million; above that it is written as a × 10^n). A step that fails is
 dropped, and so is any later step that needed its value.
 
 When there is working, the `answer` line must carry the slot of the LAST calculation and of every
 other result no later calculation used. It may also cite a value of the working only when that is a
 different kind of quantity from the final one (a resistance in ohm, then a current in A). A step
-that only repeats an earlier value fails, and so does a unit conversion done by hand.
+that only repeats an earlier value fails (unless a later calc reads it, or it shows the value in
+another unit), and so does a unit conversion done by hand. A step that only writes down one of the
+question's numbers need not be cited. A step that reads only table constants (a molar mass) is kept
+when a later calc reads it and the answer line does not cite it.
 
 Then every digit in the text we would show must be accounted for. A number is allowed when it is
 a filled slot, or one the learner typed in the question, or one in a fact card the answer cites
@@ -32,22 +36,32 @@ import math
 import re
 import unicodedata
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from decimal import ROUND_HALF_UP, Decimal
 from fractions import Fraction
 
 from app.explain.answer_calc import (
+    NAMED_COUNTS,
     PURE_NUMBERS,
+    ZERO,
     CalcError,
+    Dim,
     Grounding,
     Quantity,
     angle_power,
+    constants_used,
+    counts_chance,
+    counts_named_in,
     depends_on_given,
+    dmul,
     evaluate,
     literals,
+    negated_literals,
+    negated_powers,
     parse_unit_text,
     pure_mixes,
     slots_used,
+    times_hundred,
     unit_factor,
 )
 from app.explain.answer_formulas import (
@@ -58,18 +72,22 @@ from app.explain.answer_spec import SLOT, AnswerSpec
 from app.explain.number_words import words_to_digits
 from app.factory.kernel.constants import atomic_mass, constant
 from app.factory.kernel.exact import Reject
-from app.factory.kernel.units import ZERO, Dim, dmul
 
-SIG_FIGS = 3
+SIG_FIGS = 4
 _DIGIT = re.compile(r"\d")
 _SENTENCE = re.compile(r"(?<=[.!?।])\s+")
+# A number written with group commas, read as ONE number. Indian: the last group has 3 digits and
+# the ones before it 2 each ("1,20,000", "12,50,000"). Western: 3 each ("1,200,000"). With a space
+# after a comma ("1, 20, 30") or a short last group ("(1,20)") it is a list.
+_GROUPED = r"(?:\d{1,2}(?:,\d{2})+,\d{3}|\d{1,3}(?:,\d{3})+)(?!\d)"
+_GROUPED_NUMBER = re.compile(rf"(?<![\d.]){_GROUPED}")
 # A number as written in text: digits glued to letters count ("Ans48"), so do ".5", a leading sign
 # ("-12" is not 12) and the vulgar fractions. Not counted: an exponent of a unit (m^2), and the
 # digits of a chemical formula or a variable name (masked first, see `_MASK`).
 _NUMBER = re.compile(
     r"(?<![\d^_])(?<!\*\*)"
     r"(?:(?<![\w)\]])[-−])?"
-    r"(?:(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?|\.\d+|[½¼¾⅐-⅞↉])"
+    rf"(?:(?:{_GROUPED}|\d+)(?:\.\d+)?|\.\d+|[½¼¾⅐-⅞↉])"
     r"(?:\s*(?:×|x|\*)\s*10\s*\^?\s*[-−]?\d+|[eE][-+−]?\d+)?"
 )
 # H2O, CO2, Ca(OH)2, H2SO4 and a variable such as x1: digits that are part of a name, not a number.
@@ -131,7 +149,7 @@ def _wants_standard_form(question: str) -> bool:
 
 def format_standard(value: Fraction | float) -> str:
     """`3.4 × 10^3`. All the digits of an exact value of up to 12 digits are kept (the learner is
-    rewriting a number, not rounding it); otherwise 3 significant figures. 1 to 10 stays plain."""
+    rewriting a number, not rounding it); otherwise 4 significant figures. 1 to 10 stays plain."""
     if isinstance(value, Fraction):
         dec = Decimal(value.numerator) / Decimal(value.denominator)
         exact = Fraction(dec) == value and len(dec.normalize().as_tuple().digits) <= 12
@@ -147,8 +165,9 @@ def format_standard(value: Fraction | float) -> str:
 
 
 def format_value(value: Fraction | float) -> str:
-    """The value to 3 significant figures, half up, no trailing zeros; scientific when it is very
-    large or very small."""
+    """The value to 4 significant figures, half up, no trailing zeros; scientific when it is very
+    large or very small. Below a million no digit of the whole part is rounded away (12345.6 is
+    12346)."""
     if isinstance(value, Fraction) and value.denominator == 1 and abs(value.numerator) < 10**9:
         return str(value.numerator)  # an exact whole number is shown in full: 2^10 is 1024
     dec = (
@@ -159,7 +178,8 @@ def format_value(value: Fraction | float) -> str:
     if dec == 0:
         return "0"
     exponent = dec.copy_abs().adjusted()
-    quantum = Decimal(1).scaleb(exponent - (SIG_FIGS - 1))
+    place = exponent - (SIG_FIGS - 1)
+    quantum = Decimal(1).scaleb(min(place, 0) if exponent < 6 else place)
     rounded = dec.quantize(quantum, rounding=ROUND_HALF_UP)
     if rounded.copy_abs().adjusted() != exponent:  # 9.996 became 10.0
         exponent += 1
@@ -219,10 +239,25 @@ def _readback(calc: str, shown: dict[str, str], value: str) -> str:
     """The calculation as our code ran it, with earlier results filled in: `12 V / 8 ohm = 1.5 A`.
     Rendered from the `calc` expression, never from the model's own words. A named constant is
     shown by its symbol with its value (`g (9.8 m/s²)`); a molar mass is listed after the sum."""
-    text = SLOT_NAME.sub(lambda m: shown.get(m.group(0), m.group(0)), calc)
+
+    def filled(match: re.Match[str]) -> str:
+        value = shown.get(match.group(0))
+        if value is None:
+            return match.group(0)
+        compound = " " in value or "×" in value or value.endswith("%")
+        divided = calc[: match.start()].rstrip().endswith("/")
+        raised = calc[match.end() :].lstrip().startswith("^")
+        if (divided and compound) or (raised and (compound or value.startswith("-"))):
+            return f"({value})"  # "1 ÷ (7.95 × 10^-4 s)", "(5 m)²"
+        return value
+
+    text = SLOT_NAME.sub(filled, calc)
+    text = re.sub(r"₹\s*(\d+(?:\.\d+)?)", r"\1 rupees", text)
     masses: dict[str, str] = {}
 
     def name(match: re.Match[str]) -> str:
+        if match.group(0) in NAMED_COUNTS:
+            return str(NAMED_COUNTS[match.group(0)][0])
         info = _const_text(match.group(0))
         if info is None:
             return match.group(0)
@@ -233,6 +268,8 @@ def _readback(calc: str, shown: dict[str, str], value: str) -> str:
         return f"{symbol} ({shown_value})"
 
     text = _NAMED.sub(name, text)
+    text = re.sub(r"\bfactorial\((\d+)\)", r"\1!", text)
+    text = re.sub(r"\b(gcd|lcm|nCr|nPr)\(", lambda m: _FUNCTION_SIGNS[str(m.group(1))] + "(", text)
     text = text.replace(" * ", " × ").replace(" / ", " ÷ ")
     out = f"{text} = {value}"
     if masses:
@@ -241,9 +278,24 @@ def _readback(calc: str, shown: dict[str, str], value: str) -> str:
 
 
 _DEGREE_UNITS = {"deg": " deg", "degree": " deg", "degrees": " deg", "°": "°"}
+_FUNCTION_SIGNS = {"gcd": "HCF", "lcm": "LCM", "nCr": "C", "nPr": "P"}
+# Words a model writes in `unit` for a plain number. The number is shown bare: the word is not ours.
+_COUNT_LABELS = frozenset(
+    "atoms molecules ions electrons particles students people ways ph".split()
+)
+_PERCENT_UNITS = ("%", "percent")
+_MONEY_UNITS = ("₹", "rupee", "rupees", "Rupee", "Rupees", "Rs", "INR")
 
 
-def _show(q: Quantity, unit: str, standard: bool = False, angle: bool = False) -> str | None:
+def _spaced_unit(unit: str) -> str:
+    """ "kg m/s" is kg*m/s. A space after a "/" ("J/kg K") is ambiguous and left to fail."""
+    text = re.sub(r"\s*([/*^])\s*", r"\1", unit)
+    return text if re.search(r"/.*\s", text) else re.sub(r"\s+", "*", text)
+
+
+def _show(
+    q: Quantity, unit: str, standard: bool = False, angle: bool = False, hundred: bool = False
+) -> str | None:
     """`3 A` for the quantity in the declared unit, or None when the unit does not fit. An angle
     (`angle`) is shown in degrees or radians only, and only an angle is shown in degrees."""
     if unit in _DEGREE_UNITS:
@@ -252,17 +304,35 @@ def _show(q: Quantity, unit: str, standard: bool = False, angle: bool = False) -
         return format_value(float(q.value) / (math.pi / 180)) + _DEGREE_UNITS[unit]
     if angle and unit != "rad":
         return None
+    unit = unit.strip()
+    sign = ""
+    if unit in _PERCENT_UNITS:  # only a value our code multiplied by 100 is a percentage
+        if not hundred or q.dim != ZERO:
+            return None
+        unit, sign = "", "%"
+    elif unit.lower() in _COUNT_LABELS and q.dim == ZERO:
+        unit = ""
+    elif unit in _MONEY_UNITS:
+        unit = "rupees"
+    names = [re.sub(r"\^-?\d$", "", n) for n in re.split(r"[*/]", _spaced_unit(unit))]
+    if len(names) != len(set(names)):
+        return None  # "m m" is m^2 written so that it reads as something else
     try:
-        factor, dim = parse_unit_text(unit) if unit else (Fraction(1), q.dim)
+        factor, dim = parse_unit_text(_spaced_unit(unit)) if unit else (Fraction(1), q.dim)
     except CalcError:
         return None
-    if dim != q.dim or (not unit and q.dim != (0, 0, 0, 0, 0, 0)):
+    if dim != q.dim or (not unit and q.dim != ZERO):
         return None
     value = q.value / factor if isinstance(q.value, Fraction) else q.value / float(factor)
     if isinstance(value, float) and not math.isfinite(value):
         return None
     text = format_standard(value) if standard else format_value(value)
-    return f"{text} {unit}".strip()
+    return f"{text}{sign} {unit}".strip()
+
+
+def _ungrouped(text: str) -> str:
+    """ "Rs 1,20,000" as "Rs 120000", so that no part of it is read as a number of its own."""
+    return _GROUPED_NUMBER.sub(lambda m: m.group().replace(",", ""), text)
 
 
 def _numbers_in(text: str, small_words: bool = True) -> list[str]:
@@ -354,9 +424,22 @@ _SCI_GROUP = re.compile(
 )
 
 
+def _also_given(is_given: Callable[[str], bool], more: set[str]) -> Callable[[str], bool]:
+    return lambda number: number in more or is_given(number)
+
+
+# Questions where a base-10 log is meant. Anywhere else `log` is more likely a slip for `ln`.
+_ABOUT_LOGS = re.compile(
+    r"(?<!\ba )\blog(?:10|₁₀|s|arithm\w*)?\b(?!\s+of\s+(?:wood|timber))"  # not "a log of wood"
+    r"|\bpH\b|\bpOH\b|\bpK[ab]?\b|\bdecibels?\b|\bdB\b|nernst|richter|लघुगणक",
+    re.IGNORECASE,
+)
+_LOG10 = re.compile(r"(?<![A-Za-z_])log\s*\(")
+
+
 def _question_numbers(question: str) -> list[str]:
     """The numbers of the problem: the class or grade the learner is in does not count."""
-    return _numbers_in(_CLASS_MENTION.sub(" ", question))
+    return _numbers_in(_CLASS_MENTION.sub(" ", _MONEY_AHEAD.sub(r"\1 rupees", question)))
 
 
 def _exact(number: str) -> Fraction | None:
@@ -399,7 +482,7 @@ def _is_unit(name: str) -> bool:
     return True
 
 
-def _quantities(text: str) -> list[tuple[re.Match[str], str, tuple[Fraction, object]]]:
+def _quantities(text: str) -> list[tuple[re.Match[str], str, tuple[Fraction, Dim]]]:
     """Each number written with one plain unit: (where, the number, (SI value, dimension)). A
     compound unit (`m/s`) is left alone."""
     found = []
@@ -428,7 +511,7 @@ _WORD_UNITS = {
     "henry": "H", "ohm": "ohm", "electronvolt": "eV", "calorie": "cal", "kilocalorie": "kcal",
     "degree": "deg",
     "radian": "rad", "M": "mol/L", "molar": "mol/L", "kmph": "km/h", "kph": "km/h", "mps": "m/s",
-    "celsius": "K",
+    "celsius": "K", "molal": "mol/kg",
 }  # fmt: skip
 _PREFIX_WORDS = {"milli": "m", "micro": "u", "nano": "n", "pico": "p", "kilo": "k", "mega": "M",
                  "centi": "c"}  # fmt: skip
@@ -520,7 +603,8 @@ def _written_units(question: str) -> dict[str, frozenset[tuple[Fraction, Dim]]]:
     text = re.sub(r"°\s*C\b|\bdegrees?\s+(?:celsius|C)\b", " K", text)
     text = _BRACKETED.sub(r"/\1/\2", text)
     text = text.replace("°", " deg")
-    text = re.sub(r"(?<=\d),(?=\d{3}\b)", "", text)
+    text = re.sub(r"\bohm[\s-]+m\b", "ohm*m", text)  # the unit of resistivity
+    text = _ungrouped(text)
     text = words_to_digits(_ONE_UNIT.sub("uno", text))
     written: dict[str, set[tuple[Fraction, Dim]]] = {}
     for match in _WRITTEN_NUMBER.finditer(text):
@@ -547,6 +631,16 @@ def _as_asked(calc: str, question: str, is_given: Callable[[str], bool]) -> str:
     return "".join(out) + calc[last:]
 
 
+_CURRENCY_SIGN = r"(?:₹|\bRs\b\.?|\bINR\b)"
+# "Rs 800" and "₹800" to "800 rupees", so the unit sits after its number. Left alone before "lakh"
+# and the like, which change the value.
+_MONEY_AHEAD = re.compile(
+    _CURRENCY_SIGN
+    + r"\s*(\d[\d,]*(?:\.\d+)?)(?![\d,.]*\s*(?:lakh|crore|thousand|million|billion|hundred|k\b))"
+)
+_SIGN_BEFORE = re.compile(_CURRENCY_SIGN + r"\s*$")
+
+
 def _sentences(text: str) -> list[str]:
     return [s for s in _SENTENCE.split(text.strip()) if s]
 
@@ -564,10 +658,9 @@ _TIMES_POWER = re.compile(r"\s*(?:×|x|\*)\s*10\s*\^")  # it would change the va
 
 
 _PERCENT = re.compile(r"[\s-]*(?:%|(?:percent(?:age)?|per\s+cent)(?![A-Za-z])|प्रतिशत)")
-_TIMES_HUNDRED = re.compile(r"\*\s*100(?![\d.])|(?<![\d./])(?<!/ )100\s*\*")
 # units the calculator does not know, which must not be left standing beside a value
 _OTHER_UNITS = re.compile(
-    r"[\s-]*(?:[MGm]?Wh|m?Ah|hp|mph|psi|lbs?|ft|inch(?:es)?|miles?|tonnes?|quintals?)(?![A-Za-z])"
+    r"[\s-]*(?:[MGm]Wh|m?Ah|hp|mph|psi|lbs?|ft|inch(?:es)?|miles?|tonnes?|quintals?)(?![A-Za-z])"
 )
 # "per day", "/s", "each": the words make the value a rate, or one of a share
 _PER = re.compile(r"\s*(?:/|(?:per|each|every)(?![A-Za-z]))\s*([A-Za-z]+)?")
@@ -579,6 +672,8 @@ def _after_value(text: str, unit: str, percent: bool = False) -> int | None:
     `percent`: the value was multiplied by 100, so "%" may follow it.
     """
     if sign := _PERCENT.match(text):
+        if unit == "%":  # the value already says it
+            return None if _PER.match(text, sign.end()) else sign.end()
         return 0 if percent and not unit and not _PER.match(text, sign.end()) else None
     if _OTHER_UNITS.match(text):
         return None
@@ -650,6 +745,11 @@ def _trim_units(
         match = _VALUE_UNIT.match(value) if value else None
         if match is None:
             continue
+        if money := _SIGN_BEFORE.search(sentence[: slot.start()]):
+            if match.group(1).strip() != "rupees":
+                return None  # "₹{v1}" where the value is not money
+            sentence = sentence[: money.start()] + sentence[slot.start() :]
+            slot = SLOT.search(sentence, money.start())  # type: ignore[assignment]
         rest = sentence[slot.end() :]
         cut = _after_value(rest, match.group(1).strip(), slot.group(1) in percent)
         if cut is None:
@@ -694,6 +794,7 @@ def _clean_text(
     kept: list[str] = []
     missing_any = False
     stray_any = False
+    text = re.sub(r"\bRs\.\s*(?=\{v|\d)", "Rs ", text)  # not the end of a sentence
     for sentence in _sentences(text):
         trimmed = _trim_units(sentence, shown, percent)
         filled, missing = _fill(trimmed if trimmed is not None else sentence, shown)
@@ -758,13 +859,41 @@ def _restates(calc: str, result: Quantity, slots: dict[str, Quantity]) -> bool:
     return result == slots.get(read.pop())
 
 
+_ONE_NUMBER = re.compile(
+    r"-?\s*((?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?)((?:\s*[*/]?\s*[A-Za-z]+(?:\^-?\d)?)*)"
+)
+
+
+def _writes_down(calc: str, is_given: Callable[[str], bool], value: str) -> bool:
+    """`5 cm`, `-30 cm`: one of the question's numbers, shown in the unit it was written in, and
+    nothing worked out. "72 km/h" shown as 20 m/s is a conversion, so a result."""
+    match = _ONE_NUMBER.fullmatch(calc.strip())
+    if not match or not is_given(match.group(1)):
+        return False
+    if not all(_is_unit(name) for name in re.findall(r"[A-Za-z]+", match.group(2))):
+        return False
+    shown = _VALUE_UNIT.match(value)
+    written, unit = match.group(2).strip(), shown.group(1).strip() if shown else ""
+    if written == unit:
+        return True
+    try:
+        return parse_unit_text(_spaced_unit(written)) == parse_unit_text(_spaced_unit(unit))
+    except CalcError:
+        return False
+
+
 def _carries_result(
-    spec: AnswerSpec, calcs: list[str], valued: set[int], slots: dict[str, Quantity]
+    spec: AnswerSpec,
+    calcs: list[str],
+    valued: set[int],
+    slots: dict[str, Quantity],
+    written_down: set[int],
 ) -> bool:
     """With working, is the answer line about its end? `valued` are the steps whose calc gave a
     value. The line holds the slot of the last calculation, which has a value, and of every other
     value that no later calculation used or overwrote. A value that was used may be cited only when
-    its dimension differs from the final one's."""
+    its dimension differs from the final one's. `written_down` steps only hold one of the question's
+    numbers: they are nobody's result."""
     steps = [i for i, calc in enumerate(calcs) if calc]
     if not steps:
         return True
@@ -784,7 +913,7 @@ def _carries_result(
         slot = spec.steps[i].value_slot
         if slot is None:
             return False  # a result the answer line cannot name
-        if made[slot] == i and slot not in cited and not used(slot, i):
+        if i not in written_down and made[slot] == i and slot not in cited and not used(slot, i):
             return False
     return all(
         not used(slot, made.get(slot, -1))
@@ -810,10 +939,27 @@ def _converts_by_hand(
     return any(not is_given(n) and _exact(n) in factors for n in literals(calc))
 
 
+def _same_scale(a: str, b: str) -> bool:
+    """Do two shown values carry units of the same size? Then repeating one converts nothing."""
+    units: list[tuple[Fraction, Dim] | None] = []
+    for value in (a, b):
+        match = _VALUE_UNIT.match(value)
+        unit = match.group(1).strip() if match else ""
+        if unit in ("", "%") or unit in _DEGREE_UNITS:
+            units.append(None)
+            continue
+        try:
+            units.append(parse_unit_text(_spaced_unit(unit)))
+        except CalcError:
+            return True
+    return units[0] == units[1]
+
+
 def check_spec(
     spec: AnswerSpec, question: str = "", fact_numbers: set[str] | None = None
 ) -> CheckedAnswer | None:
     """Check and fill an AnswerSpec. None when nothing safe is left to show."""
+    question = _MONEY_AHEAD.sub(r"\1 rupees", _ungrouped(question))
     allowed = {_canon(n) for n in _question_numbers(question)} | {
         _canon(n) for n in (fact_numbers or set())
     }
@@ -826,7 +972,10 @@ def check_spec(
     grounded_slots: set[str] = set()
     unit_ones = frozenset(name for name, pattern in _NAMED_ONES if pattern.search(question))
     written = _written_units(question)
-    grounding = Grounding(is_given, _key, unit_ones=unit_ones, written=written)
+    counts = counts_named_in(question)
+    grounding = Grounding(is_given, _key, unit_ones=unit_ones, written=written, counts=counts)
+    written_down: set[int] = set()
+    chance_slots: set[str] = set()  # values built on a count of cards, faces or sides
     free = _ONE_MOLE if "mol" in unit_ones else None
     # "one" may be used or ignored: a question whose only number is 1 rests on a constant too
     question_has_numbers = any(_exact(n) != 1 for n in _question_numbers(question))
@@ -856,16 +1005,29 @@ def check_spec(
                 # from memory is not a computed value (ADR 0006).
                 calc = _as_asked(_plain_sci(written_calc, is_given), question, is_given)
                 lits = literals(calc)
-                if any(not is_given(n) and n not in PURE_NUMBERS for n in lits):
+                # "-0.76 V": the question's negative number, written with its minus
+                negative = {
+                    n for n in negated_literals(calc) if not is_given(n) and is_given(f"-{n}")
+                }
+                given = is_given if not negative else _also_given(is_given, negative)
+                if any(is_given(f"-{n}") for n in negated_powers(calc)):
+                    raise CalcError("a negative number is raised to a power in brackets")
+                if any(not given(n) and n not in PURE_NUMBERS for n in lits):
                     raise CalcError("a number that is not from the question")
-                if not question_has_numbers and pure_mixes(calc, is_given):
+                if not question_has_numbers and pure_mixes(calc, given):
                     raise CalcError("a number built from pure numbers")
                 # Units enter only through a given number, a named constant or an earlier step;
                 # a pure number is a bare multiplier, divisor or exponent (ADR 0006).
-                result = evaluate(calc, slots, grounding)
-                if _restates(calc, result, slots):
-                    raise CalcError("the step only repeats an earlier value")
-                if _converts_by_hand(calc, result, question, is_given):
+                if _LOG10.search(calc) and not _ABOUT_LOGS.search(question):
+                    raise CalcError("log is base 10, and the question is not about logs")
+                local = replace(grounding, is_given=given)
+                result = evaluate(calc, slots, local)
+                # a later calc reads this value and the answer line does not: it is working
+                working = step.value_slot not in final_slots and any(
+                    step.value_slot in SLOT_NAME.findall(c) for c in calcs[index + 1 :]
+                )
+                repeats = _restates(calc, result, slots)
+                if _converts_by_hand(calc, result, question, given):
                     raise CalcError("a unit converted by hand")
                 revolutions = not _TWO_PI.search(calc) and (
                     bool(_TURNS.search(calc)) or bool(turn_slots & set(slots_used(calc)))
@@ -878,17 +1040,38 @@ def check_spec(
                     calc,
                     slots,
                     grounded_slots,
-                    grounding,
+                    local,
                     include_constants=not question_has_numbers,
+                    chance_slots=frozenset(chance_slots),
                 )
-                if not grounded:
+                # A molar mass as its own step: a table value, used further on. It is the same
+                # sum as writing it inside the later calc, and it grounds nothing by itself.
+                table_value = (
+                    not grounded
+                    and working
+                    and bool(constants_used(calc) - set(NAMED_COUNTS))
+                    and depends_on_given(
+                        calc,
+                        slots,
+                        grounded_slots,
+                        local,
+                        include_constants=True,
+                        chance_slots=frozenset(chance_slots),
+                    )
+                )
+                if not (grounded or table_value):
                     raise CalcError("the step uses nothing the question gave")
                 standard = standard_form and step.value_slot in final_slots
                 power = angle_power(calc, slots, angle_slots)
                 if power is None:
                     raise CalcError("an angle and a bare number cannot be added")
                 angle = power == 1 and result.dim == ZERO
-                text = _show(result, step.unit or "", standard, angle)
+                hundred = times_hundred(calc, given)
+                text = _show(result, step.unit or "", standard, angle, hundred)
+                if text is not None and repeats and not working:
+                    before = shown.get(slots_used(calc)[0], "")
+                    if _same_scale(text, before):
+                        raise CalcError("the step only repeats an earlier value")
                 if text is not None and step_confuses_layout(question, result):
                     text = None  # the right sum for the wrong circuit
             except CalcError:
@@ -901,17 +1084,24 @@ def check_spec(
                 continue  # the step is dropped, and any slot it would have set stays empty
             value = text
             valued.add(index)
+            if _writes_down(calc, given, text):
+                written_down.add(index)
             setup = _readback(written_calc, shown, text)
             own = {_canon(n) for n in lits} | _value_numbers(text)
+            own |= {str(NAMED_COUNTS[n][0]) for n in constants_used(calc) if n in NAMED_COUNTS}
             own = own.union(*(_value_numbers(shown.get(n)) for n in slots_used(calc)))
             if step.value_slot:
+                if counts_chance(calc) or chance_slots & set(slots_used(calc)):
+                    chance_slots.add(step.value_slot)
+                else:
+                    chance_slots.discard(step.value_slot)
                 slots[step.value_slot] = result
                 if grounded:
                     grounded_slots.add(step.value_slot)
                 if revolutions:
                     turn_slots.add(step.value_slot)
                 shown[step.value_slot] = text
-                if _TIMES_HUNDRED.search(calc):
+                if hundred:
                     percent.add(step.value_slot)
                 else:
                     percent.discard(step.value_slot)
@@ -932,7 +1122,7 @@ def check_spec(
     answer, answer_missing, answer_stray = _clean_text(
         spec.answer, shown, allowed, free, percents, own_values=True
     )
-    if not _carries_result(spec, calcs, valued, slots):
+    if not _carries_result(spec, calcs, valued, slots, written_down):
         answer_missing = True
     used = [slots[name] for name in SLOT.findall(spec.answer) if name in slots]
     if answer_contradicts_table(question, used):

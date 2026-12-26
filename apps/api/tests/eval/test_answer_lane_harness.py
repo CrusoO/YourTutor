@@ -328,3 +328,21 @@ def test_the_summary_counts_the_flagged_answers() -> None:
     head, _, overall = [x for x in out.splitlines() if x.startswith("|")][:3]
     cells = dict(zip(head.split("|"), overall.split("|"), strict=True))
     assert cells[" extra nums "].strip() == "1"
+
+
+@pytest.mark.parametrize(
+    ("shown", "value", "unit", "verdict"),
+    [
+        ("3 kg m/s", 3.0, "kg*m/s", "correct"),
+        ("0.5 kg m^2", 0.5, "kg*m^2", "correct"),
+        ("10000 rupees", 10000.0, "", "correct"),
+        ("40%", 40.0, "", "correct"),
+        ("10000 rupees", 100.0, "", "wrong"),
+        ("3 kg", 3.0, "kg*m/s", "wrong"),
+    ],
+)
+def test_the_judge_reads_the_units_the_lane_shows(
+    shown: str, value: float, unit: str, verdict: str
+) -> None:
+    entry = {"value": value, "unit": unit, "rel_tol": 0.02}
+    assert harness.judge([shown], [entry]) == verdict

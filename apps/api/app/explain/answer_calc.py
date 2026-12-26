@@ -14,7 +14,10 @@ Grammar (whitespace between a number and a unit means multiply):
     atom   = number unit* | "(" expr ")" unit* | func "(" expr ")" | unit+ | slot
     func   = sin cos tan sqrt ln log exp abs   (sin/cos/tan take an angle: deg or rad, or a bare
                                                 number read as radians)
-A `slot` is v1..v9, the value of an earlier step.
+           gcd lcm factorial nCr nPr           (exact whole numbers only; arguments split by ",")
+A `slot` is v1..v9, the value of an earlier step. A named count (`die_faces`) is a small whole
+number from `NAMED_COUNTS`, allowed only when the question names the thing. An exponent may be a
+simple fraction (`^(1/3)`). Money (rupees) is a unit of its own dimension with a factor of 1.
 """
 
 from __future__ import annotations
@@ -27,7 +30,26 @@ from fractions import Fraction
 
 from app.factory.kernel.constants import atomic_mass, constant
 from app.factory.kernel.exact import Reject, frac, rational_sqrt
-from app.factory.kernel.units import ZERO, Dim, dmul, parse_unit
+from app.factory.kernel.units import parse_unit
+
+# The kernel's six dimensions and one more, money: rupees must never mix with a physical unit.
+Dim = tuple[int, ...]
+ZERO: Dim = (0,) * 7
+_MONEY: Dim = (0,) * 6 + (1,)
+
+
+def dmul(a: Dim, b: Dim, power: int = 1) -> Dim:
+    return tuple(x + power * y for x, y in zip(a, b, strict=True))
+
+
+def is_money(dim: Dim) -> bool:
+    return dim[6] != 0
+
+
+def _kernel_unit(name: str) -> tuple[Fraction, Dim]:
+    factor, dim = parse_unit(name)
+    return factor, (*dim, 0)
+
 
 MAX_CALC_CHARS = 200
 MAX_TOKENS = 90
@@ -61,7 +83,9 @@ class Grounding:
     written without a number from the question.
     `written` maps the key of a number the question wrote to the units written next to it, as
     (SI factor, dimension): such a number may carry one of those units and no other, and a bare
-    count carries none. A number with no entry (a fact card's) is not restricted.
+    count carries none. A number with no entry (a fact card's) is not restricted. Money is stricter:
+    a currency may only follow a number the question wrote as money.
+    `counts` are the named counts the question allows.
     `factors` (a number's key, or a slot name, to a multiplier) is only for the sensitivity test."""
 
     is_given: Callable[[str], bool]
@@ -69,6 +93,64 @@ class Grounding:
     factors: dict[str, Fraction] | None = None
     unit_ones: frozenset[str] = frozenset()
     written: dict[str, frozenset[tuple[Fraction, Dim]]] | None = None
+    counts: frozenset[str] = frozenset()
+
+
+# Counts that are part of what a thing is: (value, what the prompt calls it). A calc may use one
+# only when the question names the thing (`counts_named_in`). Not yet reviewed by the owner.
+NAMED_COUNTS: dict[str, tuple[int, str]] = {
+    "cards_in_deck": (52, "cards in a pack"),
+    "suits_in_deck": (4, "suits"),
+    "cards_in_suit": (13, "cards of one suit"),
+    "cards_of_each_rank": (4, "kings, or aces, or sevens"),
+    "face_cards_in_deck": (12, "face cards"),
+    "red_cards_in_deck": (26, "red cards, or black cards"),
+    "die_faces": (6, "faces of a die"),
+    "coin_sides": (2, "sides of a coin"),
+    "days_in_week": (7, "days in a week"),
+    "months_in_year": (12, "months in a year"),
+}
+_CARD_COUNTS = tuple(n for n in NAMED_COUNTS if "card" in n or "suit" in n)
+_CHANCE_COUNTS = frozenset({*_CARD_COUNTS, "die_faces", "coin_sides"})
+# Beside a count of cards, faces or sides, the only pure numbers: "without replacement" takes one
+# away, "a king or a queen" doubles, a percentage needs 100. A number of favourable outcomes the
+# model counted in its head (`3 / die_faces`) is not one of them.
+_BESIDE_CHANCE = frozenset({"0", "1", "2", "100"})
+# (the question names the thing, and nothing that would change the count)
+_COUNT_RULES: tuple[tuple[tuple[str, ...], str, str], ...] = (
+    (
+        _CARD_COUNTS,
+        r"\b(?:deck|pack)\s+of\s+(?:52\b|(?:playing\s+)?cards\b)|\bplaying\s+cards\b",
+        r"remov|missing|\blost\b|joker|discard|\badded\b|taken\s+out|\bdecks\b|\bpacks\b",
+    ),
+    (
+        ("die_faces",),
+        r"\bdice\b|\b(?:a|one|the|fair|each|single)\s+die\b",
+        r"sided|faced|\bfaces?\b|hedr|numbered|marked|loaded|biased|unfair",
+    ),
+    (
+        ("coin_sides",),
+        r"\bcoins?\b(?=.*(?:toss|flip|head|tail))|(?:toss|flip)\w*\b.*\bcoins?\b",
+        r"biased|unfair|loaded|both\s+sides|(?:two|double)[\s-]*headed",
+    ),
+    (
+        ("days_in_week",),
+        r"\bweek(?:s|ly)?\b",
+        r"\bworking\b|\bschool\s+days\b|\bdays?\s+(?:a|per|each|in\s+a|every)\s+week\b",
+    ),
+    (("months_in_year",), r"\bmonth(?:s|ly)?\b", r"\blunar\b"),
+)
+
+
+def counts_named_in(question: str) -> frozenset[str]:
+    """The named counts this question allows."""
+    out: set[str] = set()
+    for names, wanted, unless in _COUNT_RULES:
+        if re.search(wanted, question, re.IGNORECASE | re.DOTALL) and not re.search(
+            unless, question, re.IGNORECASE
+        ):
+            out.update(names)
+    return frozenset(out)
 
 
 _PREFIXED = {
@@ -103,22 +185,27 @@ _EXTRA_BASE = {
     "day": ("86400", "s"),
     # revolutions per minute, counted like Hz; an angular speed needs 2 * pi (see answer_check)
     "rpm": ("1/60", "1/s"),
+    "Wh": ("3600", "J"),
+    "dioptre": ("1", "1/m"),
+    "diopter": ("1", "1/m"),
 }
+# One currency, exact, no physical dimension. No paise and no other currency: no exchange rate.
+_MONEY_NAMES = ("rupee", "rupees", "Rupee", "Rupees", "Rs", "INR")
 _EXTRA_PREFIX_OK = ("V", "ohm", "Hz", "F", "H", "T", "Wb", "eV")
 _BASE_PREFIX_OK = ("A", "N", "Pa", "J", "W", "C", "g", "m", "s", "L")
 
 
 def _extra_units() -> dict[str, tuple[Fraction, Dim]]:
-    table: dict[str, tuple[Fraction, Dim]] = {}
+    table: dict[str, tuple[Fraction, Dim]] = {n: (Fraction(1), _MONEY) for n in _MONEY_NAMES}
     for name, (scale, expr) in _EXTRA_BASE.items():
-        factor, dim = parse_unit(expr)
+        factor, dim = _kernel_unit(expr)
         table[name] = (Fraction(scale) * factor, dim)
     for name in _EXTRA_PREFIX_OK:
         factor, dim = table[name]
         for prefix, scale in _PREFIXED.items():
             table[prefix + name] = (factor * Fraction(scale), dim)
     for name in _BASE_PREFIX_OK:
-        factor, dim = table[name] if name in table else parse_unit(name)
+        factor, dim = table[name] if name in table else _kernel_unit(name)
         for prefix in _PREFIXED:
             full = prefix + name
             if full in _EXTRA_BASE or _kernel_has(full):
@@ -150,7 +237,8 @@ _ANGLE_UNITS = ("deg", "rad")  # dimensionless
 # a formula names (right, straight, full turn): never to turn a ratio into "degrees".
 _FORMULA_ANGLES = ("90", "180", "360")
 _TRIG = ("sin", "cos", "tan")
-_FUNCS = ("sin", "cos", "tan", "sqrt", "ln", "log", "exp", "abs")
+INTEGER_FUNCS = ("gcd", "lcm", "factorial", "nCr", "nPr")
+_FUNCS = ("sin", "cos", "tan", "sqrt", "ln", "log", "exp", "abs", *INTEGER_FUNCS)
 _SLOT = re.compile(r"v[1-9]")
 _SPACE = re.compile(r"\s+")
 
@@ -160,7 +248,7 @@ def unit_factor(name: str) -> tuple[Fraction, Dim]:
     if name in _EXTRA:
         return _EXTRA[name]
     try:
-        return parse_unit(name)
+        return _kernel_unit(name)
     except Reject as exc:
         raise CalcError(f"unknown unit {name!r}") from exc
 
@@ -188,6 +276,7 @@ def parse_unit_text(text: str) -> tuple[Fraction, Dim]:
 
 def _tokens(text: str) -> list[tuple[str, str]]:
     text = _SPACE.sub(" ", text.strip())
+    text = re.sub(r"₹\s*(\d+(?:\.\d+)?)", r"\1 rupees", text).replace("₹", "rupees")
     if not text or len(text) > MAX_CALC_CHARS:
         raise CalcError("empty or too long")
     out: list[tuple[str, str]] = []
@@ -217,7 +306,7 @@ def _tokens(text: str) -> list[tuple[str, str]]:
                 out.append(("id", word))
             pos = ident.end()
             continue
-        if ch in "+-*/^()":
+        if ch in "+-*/^(),":
             out.append((ch, ch))
             pos += 1
             continue
@@ -273,6 +362,10 @@ class _Parser:
         group = self.unit_group(Quantity(Fraction(1)))
         written = self.grounding.written
         allowed = written.get(self.grounding.canon(text)) if written is not None else None
+        if is_money(group.dim) and (group.value, group.dim) not in (allowed or ()):
+            raise CalcError("the question did not write this number as money")
+        if allowed is not None and frac(text) == 0 and not allowed:
+            allowed = None  # "from 0 to 20 m/s": nothing is nothing in any unit
         if allowed is not None and (group.value, group.dim) != (1, ZERO):
             angle = group.dim == ZERO and group.value == math.pi / 180
             named_one = text == "1" and any(
@@ -421,7 +514,12 @@ class _Parser:
             return slot
         if kind == "const":
             name = self.take()[1]
-            const = _constant(name)
+            if name in NAMED_COUNTS:
+                if self.grounding is not None and name not in self.grounding.counts:
+                    raise CalcError("the question does not name what this counts")
+                const = Quantity(Fraction(NAMED_COUNTS[name][0]))
+            else:
+                const = _constant(name)
             factor = (self.grounding.factors or {}).get(name) if self.grounding else None
             if factor is not None:
                 const = Quantity(_combine(const.value, factor, "*"), const.dim)
@@ -439,12 +537,19 @@ class _Parser:
                     raise CalcError("a function needs (")
                 self.take()
                 self.trig += word in _TRIG
-                inner = self.expr()
+                args = [self.expr()]
+                while self.peek() == ",":
+                    self.take()
+                    args.append(self.expr())
                 self.trig -= word in _TRIG
                 if self.peek() != ")":
                     raise CalcError("missing )")
                 self.take()
-                return _function(word, inner)
+                if word in INTEGER_FUNCS:
+                    return _integer_function(word, args)
+                if len(args) != 1:
+                    raise CalcError(f"{word} takes one value")
+                return _function(word, args[0])
             if self.grounding is not None:
                 if word in self.grounding.unit_ones:
                     return self.units_after_one(Quantity(Fraction(1)))
@@ -496,6 +601,74 @@ def pure_mixes(text: str, is_given: Callable[[str], bool]) -> bool:
             return True
         before_op, previous = previous, "pure" if pure else "other"
     return False
+
+
+def negated_literals(text: str) -> set[str]:
+    """The numbers of a calc that are written with a unary minus everywhere they appear."""
+    tokens = _tokens(text)
+    negated: set[str] = set()
+    bare: set[str] = set()
+    for index, (kind, tok) in enumerate(tokens):
+        if kind != "num":
+            continue
+        unary = (
+            index > 0
+            and tokens[index - 1][0] == "-"
+            and (index == 1 or tokens[index - 2][0] in ("+", "-", "*", "/", "(", ","))
+        )
+        (negated if unary else bare).add(tok)
+    return negated - bare
+
+
+def counts_chance(text: str) -> bool:
+    """Does the calc name a count of cards, faces or sides?"""
+    return any(kind == "const" and tok in _CHANCE_COUNTS for kind, tok in _tokens(text))
+
+
+def negated_powers(text: str) -> set[str]:
+    """The numbers written `-n^...`: the minus applies after the power, so `-3^2` is -9."""
+    tokens = _tokens(text)
+    return {
+        tok
+        for index, (kind, tok) in enumerate(tokens)
+        if kind == "num"
+        and index > 0
+        and tokens[index - 1][0] == "-"
+        and (index == 1 or tokens[index - 2][0] in ("+", "-", "*", "/", "(", ","))
+        and index + 1 < len(tokens)
+        and tokens[index + 1][0] == "^"
+    }
+
+
+def times_hundred(text: str, is_given: Callable[[str], bool]) -> bool:
+    """Is the whole calc "something * 100" (or "100 * something")? Only then is its value a
+    percentage: not `20 / (50 * 100)` or `x * 100 / 100`. This reads the shape, not the ratio."""
+    tokens = _tokens(text)
+    depth = 0
+    factors: list[list[str]] = [[]]
+    operators: list[str] = []
+    previous = ""
+    for kind, tok in tokens:
+        depth += (kind == "(") - (kind == ")")
+        if depth == 0 and kind in ("+", "-") and previous in ("num", "id", "const", "slot", ")"):
+            return False
+        if depth == 0 and kind in ("*", "/"):
+            operators.append(kind)
+            factors.append([])
+        else:
+            factors[-1].append(tok)
+        previous = kind
+    if not operators:
+        return False
+    only_one = sum(tok == "100" for _, tok in tokens) == 1
+    if operators[-1] == "*" and factors[-1] == ["100"]:
+        return only_one or is_given("100")  # "30 / 100 * 100" when the question says 100
+    return operators[0] == "*" and factors[0] == ["100"] and only_one
+
+
+def constants_used(text: str) -> set[str]:
+    """The named constants and counts of a calc."""
+    return {tok for kind, tok in _tokens(text) if kind == "const"}
 
 
 def slots_used(text: str) -> list[str]:
@@ -552,7 +725,57 @@ def _power(base: Quantity, exponent: Fraction) -> Quantity:
         return _bounded(Quantity(float(base.value) ** n, _dim_pow(base.dim, n)))
     if exponent == Fraction(1, 2):
         return _function("sqrt", base)
-    raise CalcError("only whole and one-half exponents")
+    return _root_power(base, exponent)
+
+
+def _nth_root(value: int, n: int) -> int | None:
+    """The exact n-th root of a whole number >= 0, or None."""
+    guess = round(value ** (1 / n))
+    return next((r for r in (guess - 1, guess, guess + 1) if r >= 0 and r**n == value), None)
+
+
+def _root_power(base: Quantity, exponent: Fraction) -> Quantity:
+    """`^(1/3)`, `^(2/3)`: a simple fraction, of a value that is not negative, whose unit has a
+    root (the cube root of cm^3 is cm)."""
+    p, q = exponent.numerator, exponent.denominator
+    if q > MAX_EXPONENT or abs(p) > MAX_EXPONENT:
+        raise CalcError("only simple fractions as exponents")
+    if any(d * p % q for d in base.dim):
+        raise CalcError("cannot take this root of this unit")
+    dim = tuple(d * p // q for d in base.dim)
+    if base.value < 0:
+        raise CalcError("root of a negative number")
+    if p < 0 and _is_zero(base.value):
+        raise CalcError("division by zero")
+    if isinstance(base.value, Fraction):
+        top = _nth_root(base.value.numerator, q)
+        bottom = _nth_root(base.value.denominator, q)
+        if top is not None and bottom is not None:
+            return _bounded(Quantity(Fraction(top, bottom) ** p, dim))
+    return _bounded(Quantity(float(base.value) ** (p / q), dim))
+
+
+def _integer_function(name: str, args: list[Quantity]) -> Quantity:
+    """gcd, lcm, factorial, nCr, nPr on exact whole numbers, small enough to be cheap."""
+    values: list[int] = []
+    for arg in args:
+        v = arg.value
+        if arg.dim != ZERO or not isinstance(v, Fraction) or v.denominator != 1 or v < 0:
+            raise CalcError(f"{name} needs whole numbers")
+        values.append(int(v))
+    if name in ("gcd", "lcm"):
+        if not 2 <= len(values) <= 6 or not all(1 <= v <= 10**12 for v in values):
+            raise CalcError(f"{name} needs two to six positive whole numbers")
+        out = math.gcd(*values) if name == "gcd" else math.lcm(*values)
+    elif name == "factorial":
+        if len(values) != 1 or values[0] > 50:
+            raise CalcError("factorial needs one whole number up to 50")
+        out = math.factorial(values[0])
+    else:
+        if len(values) != 2 or not values[1] <= values[0] <= 100:
+            raise CalcError(f"{name} needs n and r with r <= n <= 100")
+        out = math.comb(*values) if name == "nCr" else math.perm(*values)
+    return _bounded(Quantity(Fraction(out)))
 
 
 def _angle(q: Quantity) -> float:
@@ -651,6 +874,7 @@ def depends_on_given(
     grounded_slots: set[str],
     grounding: Grounding,
     include_constants: bool = False,
+    chance_slots: frozenset[str] = frozenset(),
 ) -> bool:
     """Does every value in the calc do some work, and does the result rest on the question?
 
@@ -664,7 +888,16 @@ def depends_on_given(
     given = {grounding.canon(t) for t in _value_literals(text) if grounding.is_given(t)}
     used_slots = set(slots_used(text))
     constants = {tok for kind, tok in _tokens(text) if kind == "const"}
-    anchors = given | (used_slots & grounded_slots)
+    counts = constants & set(NAMED_COUNTS)
+    if (counts_chance(text) or used_slots & chance_slots) and (
+        any(not grounding.is_given(t) and t not in _BESIDE_CHANCE for t in _value_literals(text))
+        # 3 built as 2 + 1 is still a count made up; "1 - p" is how a complement is written
+        or pure_mixes(re.sub(r"^\s*1\s*-", "", text), grounding.is_given)
+    ):
+        return False
+    # a named count is there because the question named the thing: the result may rest on it
+    anchors = given | (used_slots & grounded_slots) | counts
+    whole = any(kind == "id" and tok in INTEGER_FUNCS for kind, tok in _tokens(text))
     if include_constants:  # a question with no numbers: a named constant is what it rests on
         anchors |= constants
     neutral = given & {"0"}
@@ -673,18 +906,40 @@ def depends_on_given(
     neutral |= {name for name in used_slots if name in slots and _is_zero(slots[name].value)}
     moved: set[str] = set()
     for key in given | used_slots | constants:
-        factors = {**(grounding.factors or {}), key: Fraction(11, 10)}
-        bumped = replace(grounding, factors=factors)
-        try:
-            other = evaluate(text, slots, bumped).value
-        except CalcError:
-            moved.add(key)
-            continue
-        if _differs(base, other):
+        bumps = [Fraction(11, 10)]
+        value = _plain_value(key, slots) if whole else None
+        if value:
+            # gcd and friends take whole numbers, so a value is moved by whole steps
+            bumps = [(value + d) / value for d in (1, -1, 2, -2, 7)]
+        changed = False
+        for bump in bumps:
+            bumped = replace(grounding, factors={**(grounding.factors or {}), key: bump})
+            try:
+                other = evaluate(text, slots, bumped).value
+            except CalcError:
+                # outside the integer functions a bump that breaks the sum shows it mattered;
+                # inside them it shows nothing (gcd(x, 1) refuses 10.5 whether x matters or not)
+                changed = changed or not whole
+                continue
+            changed = changed or _differs(base, other)
+        if changed:
             moved.add(key)
         elif key not in neutral:
             return False
     return bool(moved & anchors)
+
+
+def _plain_value(key: str, slots: dict[str, Quantity]) -> Fraction | None:
+    """The number behind a sensitivity key: an earlier value, a count, or a given number."""
+    if key in slots:
+        value = slots[key].value
+        return value if isinstance(value, Fraction) else None
+    if key in NAMED_COUNTS:
+        return Fraction(NAMED_COUNTS[key][0])
+    try:
+        return Fraction(key)
+    except ValueError:
+        return None
 
 
 def _value_literals(text: str) -> list[str]:
