@@ -1,0 +1,21 @@
+# Formula claims for Class 9 physics, checked by sympy (python -m app.content.formulas), not by the book check.
+# Draft until the formula is confirmed to be in the 2026 chapter and a teacher has read it.
+chapter: how_forces_affect_motion
+status: draft
+formulas:
+  - id: phy9-force-f01
+    topic: second_law
+    claim: Force equals mass times acceleration, so a newton is a kilogram metre per second squared.
+    check: {kind: dimensions, lhs: F, rhs: m*a, vars: {F: newton, a: meter/second**2, m: kilogram}}
+  - id: phy9-force-f02
+    topic: second_law
+    claim: Force as the rate of change of momentum, m times (v minus u) divided by t, is the same as mass times acceleration.
+    check: {conclusion: F = m*a, eliminate: [t], given: [a = (v-u)/t, F = m*(v-u)/t], kind: derived}
+  - id: phy9-force-f03
+    topic: momentum
+    claim: Momentum is mass times velocity, measured in kilogram metres per second, which is the same as newton seconds.
+    check: {kind: dimensions, lhs: p, rhs: F*t, vars: {F: newton, p: kilogram*meter/second, t: second}}
+  - id: phy9-force-f04
+    topic: momentum
+    claim: A 2 kilogram body moving at 3 metres per second has a momentum of 6 kilogram metres per second.
+    check: {equals: 6, expr: 2*kilogram*3*meter/second, kind: value, to: kilogram*meter/second, tol: 0.001}

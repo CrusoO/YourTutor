@@ -1,0 +1,21 @@
+# Formula claims for Class 12 physics, checked by sympy (python -m app.content.formulas), not by the book check.
+# Draft until the formula is confirmed to be in the 2026 chapter and a teacher has read it.
+chapter: current_electricity
+status: draft
+formulas:
+  - id: phy12-current-f01
+    topic: drift
+    claim: The current in a wire is n A e v_d, the charge carriers per volume times area times charge times drift speed.
+    check: {kind: dimensions, lhs: I, rhs: n*A*e*v, vars: {A: meter**2, I: ampere, e: coulomb, n: 1/meter**3, v: meter/second}}
+  - id: phy12-current-f02
+    topic: wheatstone
+    claim: A Wheatstone bridge is balanced when P S equals Q R.
+    check: {conclusion: P*S = Q*R, eliminate: [], given: [I1*P = I2*R, I1*Q = I2*S], kind: derived, nonzero: [I1, I2]}
+  - id: phy12-current-f03
+    topic: emf
+    claim: A cell of emf E and internal resistance r driving a current I through a resistance R satisfies E = I (R plus r), so the terminal potential difference is E minus I r.
+    check: {conclusion: V = E-I*r, eliminate: [R], given: [E = I*(R+r), V = I*R], kind: derived}
+  - id: phy12-current-f04
+    topic: power
+    claim: The power delivered to a load is greatest when the load resistance equals the internal resistance.
+    check: {equals: -E**2/(4*r), expr: -E**2*R/(R+r)**2, kind: minimum, positive: [E, r, R], wrt: R}

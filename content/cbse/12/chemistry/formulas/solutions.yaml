@@ -1,0 +1,17 @@
+# Formula claims for Class 12 chemistry, checked by sympy (python -m app.content.formulas), not by the book check.
+# Draft until the formula is confirmed to be in the 2026 chapter and a teacher has read it.
+chapter: solutions
+status: draft
+formulas:
+  - id: chem12-soln-f01
+    topic: colligative
+    claim: The rise in boiling point is the molal boiling point constant times the molality.
+    check: {kind: dimensions, lhs: dTb, rhs: Kb*m, vars: {Kb: kelvin*kilogram/mole, dTb: kelvin, m: mole/kilogram}}
+  - id: chem12-soln-f02
+    topic: osmosis
+    claim: The osmotic pressure is concentration times R T.
+    check: {kind: dimensions, lhs: pi_, rhs: C*R*T, vars: {C: mole/meter**3, R: joule/(mole*kelvin), T: kelvin, pi_: pascal}}
+  - id: chem12-soln-f03
+    topic: osmosis
+    claim: The molar mass of a solute from osmotic pressure is w R T over (pressure times volume).
+    check: {kind: dimensions, lhs: M, rhs: w*R*T/(pi_*V), vars: {M: kilogram/mole, R: joule/(mole*kelvin), T: kelvin, V: meter**3, pi_: pascal, w: kilogram}}

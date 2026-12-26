@@ -1,0 +1,25 @@
+# Formula claims for Class 12 physics, checked by sympy (python -m app.content.formulas), not by the book check.
+# Draft until the formula is confirmed to be in the 2026 chapter and a teacher has read it.
+chapter: electrostatic_potential_and_capacitance
+status: draft
+formulas:
+  - id: phy12-pot-f01
+    topic: potential
+    claim: The potential of a point charge is k q over r.
+    check: {kind: dimensions, lhs: V, rhs: k*q/r, vars: {V: volt, k: newton*meter**2/coulomb**2, q: coulomb, r: meter}}
+  - id: phy12-pot-f02
+    topic: capacitance
+    claim: A parallel-plate capacitor has capacitance epsilon0 A over d.
+    check: {kind: dimensions, lhs: C, rhs: e0*A/d, vars: {A: meter**2, C: farad, d: meter, e0: coulomb**2/(newton*meter**2)}}
+  - id: phy12-pot-f03
+    topic: capacitance
+    claim: The energy stored in a capacitor is half C V squared.
+    check: {kind: dimensions, lhs: U, rhs: C*V**2/2, vars: {C: farad, U: joule, V: volt}}
+  - id: phy12-pot-f04
+    topic: combinations
+    claim: 'Capacitors in parallel add: C equals C1 plus C2.'
+    check: {conclusion: C = C1+C2, eliminate: [Q, Q1, Q2], given: [Q = Q1+Q2, Q1 = C1*V, Q2 = C2*V, Q = C*V], kind: derived, nonzero: [V]}
+  - id: phy12-pot-f05
+    topic: combinations
+    claim: Capacitors in series give one over C equal to one over C1 plus one over C2.
+    check: {conclusion: 1/C = 1/C1+1/C2, eliminate: [V, V1, V2], given: [V = V1+V2, V1 = Q/C1, V2 = Q/C2, V = Q/C], kind: derived, nonzero: [Q]}

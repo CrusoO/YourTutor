@@ -20,7 +20,7 @@ formulas:
   - id: math11-complex-f04
     topic: modulus
     claim: "A complex number x plus i y multiplied by its conjugate x minus i y gives x squared plus y squared, which is the square of its modulus."
-    check: {kind: identity, lhs: "expand((x+I*y)*(x-I*y))", rhs: "x**2+y**2"}
+    check: {kind: identity, lhs: "expand((x+sqrt(-1)*y)*(x-sqrt(-1)*y))", rhs: "x**2+y**2"}
   - id: math11-complex-f05
     topic: modulus
     claim: "The modulus of a product of two complex numbers is the product of their moduli."

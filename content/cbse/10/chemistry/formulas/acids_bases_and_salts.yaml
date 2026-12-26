@@ -1,0 +1,33 @@
+# Formula claims for Class 10 chemistry, checked by sympy (python -m app.content.formulas), not by the book check.
+# Draft until the formula is confirmed to be in the 2026 chapter and a teacher has read it.
+chapter: acids_bases_and_salts
+status: draft
+formulas:
+  - id: chem10-acids-f01
+    topic: neutralisation
+    claim: Sodium hydroxide and hydrochloric acid give sodium chloride and water.
+    check: {kind: balanced, reaction: NaOH + HCl -> NaCl + H2O}
+  - id: chem10-acids-f02
+    topic: acid_carbonate
+    claim: Sodium carbonate with hydrochloric acid gives sodium chloride, water and carbon dioxide.
+    check: {kind: balanced, reaction: Na2CO3 + 2HCl -> 2NaCl + H2O + CO2}
+  - id: chem10-acids-f03
+    topic: metal_water
+    claim: Sodium reacts with water to give sodium hydroxide and hydrogen.
+    check: {kind: balanced, reaction: 2Na + 2H2O -> 2NaOH + H2}
+  - id: chem10-acids-f04
+    topic: ph
+    claim: A solution with hydrogen ion concentration 0.001 mole per litre has pH 3.
+    check: {kind: identity, lhs: '-log(Rational(1,1000),10)', rhs: '3'}
+  - id: chem10-acids-f05
+    topic: ph
+    claim: pH plus pOH is 14 at room temperature, because the product of the two ion concentrations is ten to the minus 14.
+    check: {kind: identity, lhs: '-log(h,10)-log(Rational(1,10**14)/h,10)', positive: [h], rhs: '14'}
+  - id: chem10-acids-f06
+    topic: molar_mass
+    claim: The molar mass of sodium chloride is about 58.5 grams per mole.
+    check: {equals: 58.44, formula: NaCl, kind: molar_mass}
+  - id: chem10-acids-f07
+    topic: molar_mass
+    claim: The molar mass of calcium carbonate is about 100 grams per mole.
+    check: {equals: 100.09, formula: CaCO3, kind: molar_mass}

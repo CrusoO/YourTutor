@@ -1,0 +1,25 @@
+# Formula claims for Class 12 physics, checked by sympy (python -m app.content.formulas), not by the book check.
+# Draft until the formula is confirmed to be in the 2026 chapter and a teacher has read it.
+chapter: nuclei
+status: draft
+formulas:
+  - id: phy12-nuclei-f01
+    topic: size
+    claim: Nuclear density does not depend on the mass number A, because the volume grows in proportion to A.
+    check: {kind: identity, lhs: '(A*mp)/((4/3)*pi*(R0*A**Rational(1,3))**3)', positive: [A, mp, R0], rhs: mp/((4/3)*pi*R0**3)}
+  - id: phy12-nuclei-f02
+    topic: decay
+    claim: The half-life of a radioactive sample is the natural logarithm of 2 divided by the decay constant.
+    check: {equation: exp(-l*t)-1/2, kind: solutions, positive: [l], roots: [log(2)/l], wrt: t}
+  - id: phy12-nuclei-f03
+    topic: decay
+    claim: The mean life of a decaying nucleus is one over the decay constant.
+    check: {equals: 1/l, integrand: t*l*exp(-l*t), kind: definite, lower: '0', positive: [l, t], upper: oo, wrt: t}
+  - id: phy12-nuclei-f04
+    topic: mass_energy
+    claim: One atomic mass unit is equivalent to about 1.49 times ten to the minus 10 joules.
+    check: {equals: 1.4924e-10, expr: 1.6605e-27*kilogram*(2.998e8*meter/second)**2, kind: value, to: joule, tol: 0.001}
+  - id: phy12-nuclei-f05
+    topic: mass_energy
+    claim: E equals m c squared has the dimensions of energy.
+    check: {kind: dimensions, lhs: E, rhs: m*c**2, vars: {E: joule, c: meter/second, m: kilogram}}

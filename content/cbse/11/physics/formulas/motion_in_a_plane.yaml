@@ -1,0 +1,17 @@
+# Formula claims for Class 11 physics, checked by sympy (python -m app.content.formulas), not by the book check.
+# Draft until the formula is confirmed to be in the 2026 chapter and a teacher has read it.
+chapter: motion_in_a_plane
+status: draft
+formulas:
+  - id: phy11-plane-f01
+    topic: projectile
+    claim: A projectile fired at speed u and angle theta covers a horizontal range 2 u squared sin theta cos theta divided by g, using the time of flight 2 u sin theta over g.
+    check: {conclusion: R = 2*u**2*sin(th)*cos(th)/g, eliminate: [T], given: [T = 2*u*sin(th)/g, R = u*cos(th)*T], kind: derived}
+  - id: phy11-plane-f02
+    topic: circular_motion
+    claim: Centripetal acceleration v squared over r, and also omega squared r, is measured in metres per second squared.
+    check: {kind: dimensions, lhs: a, rhs: v**2/r, vars: {a: meter/second**2, r: meter, v: meter/second}}
+  - id: phy11-plane-f03
+    topic: circular_motion
+    claim: A body at speed v on a circle of radius r with angular speed omega has v equal to omega r, so v squared over r equals omega squared r.
+    check: {conclusion: v**2/r = w**2*r, eliminate: [], given: [v = w*r], kind: derived}

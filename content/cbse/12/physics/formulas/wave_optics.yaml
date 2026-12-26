@@ -1,0 +1,13 @@
+# Formula claims for Class 12 physics, checked by sympy (python -m app.content.formulas), not by the book check.
+# Draft until the formula is confirmed to be in the 2026 chapter and a teacher has read it.
+chapter: wave_optics
+status: draft
+formulas:
+  - id: phy12-wave-f01
+    topic: young
+    claim: The fringe width in a double slit experiment is lambda D over d.
+    check: {kind: dimensions, lhs: beta, rhs: l*D/d, vars: {D: meter, beta: meter, d: meter, l: meter}}
+  - id: phy12-wave-f02
+    topic: young
+    claim: Light of 600 nanometres with slits 1 millimetre apart and a screen 1 metre away gives fringes 0.6 millimetre wide.
+    check: {equals: 0.0006, expr: 600e-9*meter*1*meter/(1e-3*meter), kind: value, to: meter, tol: 0.001}

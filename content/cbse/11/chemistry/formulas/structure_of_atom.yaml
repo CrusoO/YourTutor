@@ -1,0 +1,17 @@
+# Formula claims for Class 11 chemistry, checked by sympy (python -m app.content.formulas), not by the book check.
+# Draft until the formula is confirmed to be in the 2026 chapter and a teacher has read it.
+chapter: structure_of_atom
+status: draft
+formulas:
+  - id: chem11-struct-f01
+    topic: shell_capacity
+    claim: The number of electrons a shell can hold is the sum over its subshells of 2 times (2 l plus 1), which is 2 n squared.
+    check: {count: n, equals: 2*n**2, index: l, kind: sum, lower: '0', term: 2*(2*l+1), upper: n-1}
+  - id: chem11-struct-f02
+    topic: bohr_model
+    claim: An electron falling from n equal to 2 to n equal to 1 in hydrogen gives light of wavelength about 121.5 nanometres.
+    check: {equals: 1.215e-07, expr: '6.626e-34*joule*second*2.998e8*meter/second/(2.18e-18*joule*(1-Rational(1,4)))', kind: value, to: meter, tol: 0.003}
+  - id: chem11-struct-f03
+    topic: uncertainty
+    claim: The product of uncertainty in position and in momentum has the dimensions of Planck's constant.
+    check: {kind: dimensions, lhs: dx*dp, rhs: h, vars: {dp: kilogram*meter/second, dx: meter, h: joule*second}}

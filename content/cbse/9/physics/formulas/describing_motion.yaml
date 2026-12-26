@@ -1,0 +1,17 @@
+# Formula claims for Class 9 physics, checked by sympy (python -m app.content.formulas), not by the book check.
+# Draft until the formula is confirmed to be in the 2026 chapter and a teacher has read it.
+chapter: describing_motion
+status: draft
+formulas:
+  - id: phy9-motion-f01
+    topic: speed
+    claim: Average speed is the distance travelled divided by the time taken.
+    check: {kind: dimensions, lhs: v, rhs: d/t, vars: {d: meter, t: second, v: meter/second}}
+  - id: phy9-motion-f02
+    topic: acceleration
+    claim: Acceleration is the change in velocity divided by the time taken, and is measured in metres per second squared.
+    check: {kind: dimensions, lhs: a, rhs: dv/t, vars: {a: meter/second**2, dv: meter/second, t: second}}
+  - id: phy9-motion-f03
+    topic: echo
+    claim: A sound that travels 340 metres each second and returns after 2 seconds has come from a surface 340 metres away.
+    check: {equals: 340, expr: 340*meter/second*2*second/2, kind: value, to: meter, tol: 0.001}

@@ -1,0 +1,13 @@
+# Formula claims for Class 11 chemistry, checked by sympy (python -m app.content.formulas), not by the book check.
+# Draft until the formula is confirmed to be in the 2026 chapter and a teacher has read it.
+chapter: equilibrium
+status: draft
+formulas:
+  - id: chem11-equil-f01
+    topic: buffers
+    claim: For a buffer, pH equals pKa plus the logarithm of the salt concentration over the acid concentration.
+    check: {kind: identity, lhs: '-log(Ka*HA/A,10)', positive: [Ka, HA, A], rhs: '-log(Ka,10)+log(A/HA,10)'}
+  - id: chem11-equil-f02
+    topic: units
+    claim: The ideal gas equation P V = n R T balances, in joules, on both sides.
+    check: {kind: dimensions, lhs: P*V, rhs: n*R*T, vars: {P: pascal, R: joule/(mole*kelvin), T: kelvin, V: meter**3, n: mole}}

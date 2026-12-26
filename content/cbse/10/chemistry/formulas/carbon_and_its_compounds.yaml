@@ -1,0 +1,33 @@
+# Formula claims for Class 10 chemistry, checked by sympy (python -m app.content.formulas), not by the book check.
+# Draft until the formula is confirmed to be in the 2026 chapter and a teacher has read it.
+chapter: carbon_and_its_compounds
+status: draft
+formulas:
+  - id: chem10-carbon-f01
+    topic: combustion
+    claim: Ethanol burns to carbon dioxide and water.
+    check: {kind: balanced, reaction: C2H5OH + 3O2 -> 2CO2 + 3H2O}
+  - id: chem10-carbon-f02
+    topic: combustion
+    claim: Propane burns to carbon dioxide and water.
+    check: {kind: balanced, reaction: C3H8 + 5O2 -> 3CO2 + 4H2O}
+  - id: chem10-carbon-f03
+    topic: combustion
+    claim: Glucose is respired to carbon dioxide and water.
+    check: {kind: balanced, reaction: C6H12O6 + 6O2 -> 6CO2 + 6H2O}
+  - id: chem10-carbon-f04
+    topic: esterification
+    claim: Ethanol and ethanoic acid give ethyl ethanoate and water.
+    check: {kind: balanced, reaction: C2H5OH + CH3COOH -> CH3COOC2H5 + H2O}
+  - id: chem10-carbon-f05
+    topic: molar_mass
+    claim: The molar mass of ethanol is about 46 grams per mole.
+    check: {equals: 46.07, formula: C2H5OH, kind: molar_mass}
+  - id: chem10-carbon-f06
+    topic: molar_mass
+    claim: The molar mass of ethanoic acid is about 60 grams per mole.
+    check: {equals: 60.05, formula: CH3COOH, kind: molar_mass}
+  - id: chem10-carbon-f07
+    topic: general_formula
+    claim: The alkanes with n carbons have 2 n plus 2 hydrogens, so the molar mass is about 14 n plus 2.
+    check: {kind: identity, lhs: 12.011*n+(2*n+2)*1.008, rhs: 14.027*n+2.016}

@@ -1,0 +1,17 @@
+# Formula claims for Class 12 physics, checked by sympy (python -m app.content.formulas), not by the book check.
+# Draft until the formula is confirmed to be in the 2026 chapter and a teacher has read it.
+chapter: dual_nature_of_radiation_and_matter
+status: draft
+formulas:
+  - id: phy12-dual-f01
+    topic: photon
+    claim: A photon of wavelength 500 nanometres carries about 3.98 times ten to the minus 19 joules.
+    check: {equals: 3.976e-19, expr: 6.626e-34*joule*second*2.998e8*meter/second/(500e-9*meter), kind: value, to: joule, tol: 0.002}
+  - id: phy12-dual-f02
+    topic: de_broglie
+    claim: The de Broglie wavelength h over p has the dimension of length.
+    check: {kind: dimensions, lhs: l, rhs: h/p, vars: {h: joule*second, l: meter, p: kilogram*meter/second}}
+  - id: phy12-dual-f03
+    topic: de_broglie
+    claim: An electron accelerated through 100 volts has a de Broglie wavelength of about 0.123 nanometre.
+    check: {equals: 1.227e-10, expr: 6.626e-34*joule*second/sqrt(2*9.109e-31*kilogram*1.602e-19*coulomb*100*volt), kind: value, to: meter, tol: 0.003}

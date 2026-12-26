@@ -1,0 +1,13 @@
+# Formula claims for Class 10 physics, checked by sympy (python -m app.content.formulas), not by the book check.
+# Draft until the formula is confirmed to be in the 2026 chapter and a teacher has read it.
+chapter: magnetic_effects_of_electric_current
+status: draft
+formulas:
+  - id: phy10-magnet-f01
+    topic: force_on_conductor
+    claim: The force on a straight conductor of length L carrying current I in a field B at right angles is B I L.
+    check: {kind: dimensions, lhs: F, rhs: B*I*L, vars: {B: tesla, F: newton, I: ampere, L: meter}}
+  - id: phy10-magnet-f02
+    topic: emf
+    claim: A conductor of length L moving at speed v across a field B has a potential difference B L v across it.
+    check: {kind: dimensions, lhs: E, rhs: B*L*v, vars: {B: tesla, E: volt, L: meter, v: meter/second}}

@@ -1,0 +1,13 @@
+# Formula claims for Class 11 physics, checked by sympy (python -m app.content.formulas), not by the book check.
+# Draft until the formula is confirmed to be in the 2026 chapter and a teacher has read it.
+chapter: units_and_measurement
+status: draft
+formulas:
+  - id: phy11-units-f01
+    topic: dimensions
+    claim: Pressure has the dimensions of force over area, which is energy per unit volume.
+    check: {kind: dimensions, lhs: P, rhs: E/V, vars: {E: joule, P: pascal, V: meter**3}}
+  - id: phy11-units-f02
+    topic: dimensions
+    claim: The gravitational constant G has dimensions length cubed over mass times time squared.
+    check: {kind: dimensions, lhs: F*r**2/(m1*m2), rhs: G, vars: {F: newton, G: meter**3/(kilogram*second**2), m1: kilogram, m2: kilogram, r: meter}}

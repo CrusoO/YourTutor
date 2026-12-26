@@ -1,0 +1,17 @@
+# Formula claims for Class 11 physics, checked by sympy (python -m app.content.formulas), not by the book check.
+# Draft until the formula is confirmed to be in the 2026 chapter and a teacher has read it.
+chapter: motion_in_a_straight_line
+status: draft
+formulas:
+  - id: phy11-line-f01
+    topic: equations_of_motion
+    claim: With constant acceleration, v squared equals u squared plus 2 a s, which follows from v = u + a t and s = u t + half a t squared.
+    check: {conclusion: v**2 = u**2 + 2*a*s, eliminate: [t], given: [v = u + a*t, s = u*t + a*t**2/2], kind: derived}
+  - id: phy11-line-f02
+    topic: equations_of_motion
+    claim: The distance covered in time t with constant acceleration is the average of the starting and final speeds times t.
+    check: {conclusion: s = (u+v)*t/2, eliminate: [a], given: [v = u + a*t, s = u*t + a*t**2/2], kind: derived, nonzero: [t]}
+  - id: phy11-line-f03
+    topic: free_fall
+    claim: A body dropped from rest falls 4.9 metres in 1 second when g is 9.8 metres per second squared.
+    check: {equals: 4.9, expr: 9.8*meter/second**2*(1*second)**2/2, kind: value, to: meter, tol: 0.001}

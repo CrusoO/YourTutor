@@ -1,0 +1,41 @@
+# Formula claims for Class 10 physics, checked by sympy (python -m app.content.formulas), not by the book check.
+# Draft until the formula is confirmed to be in the 2026 chapter and a teacher has read it.
+chapter: electricity
+status: draft
+formulas:
+  - id: phy10-elec-f01
+    topic: ohms_law
+    claim: Potential difference equals current times resistance, so a volt is an ampere ohm.
+    check: {kind: dimensions, lhs: V, rhs: I*R, vars: {I: ampere, R: ohm, V: volt}}
+  - id: phy10-elec-f02
+    topic: power
+    claim: Electric power is potential difference times current.
+    check: {kind: dimensions, lhs: P, rhs: V*I, vars: {I: ampere, P: watt, V: volt}}
+  - id: phy10-elec-f03
+    topic: power
+    claim: From V = I R, the power V I can be written I squared times R.
+    check: {conclusion: P = I**2*R, eliminate: [V], given: [P = V*I, V = I*R], kind: derived}
+  - id: phy10-elec-f04
+    topic: power
+    claim: From V = I R, the power V I can be written V squared divided by R.
+    check: {conclusion: P = V**2/R, eliminate: [I], given: [P = V*I, V = I*R], kind: derived}
+  - id: phy10-elec-f05
+    topic: series
+    claim: 'Resistors in series add: the total resistance is R1 plus R2.'
+    check: {conclusion: R = R1+R2, eliminate: [V, V1, V2], given: [V = V1+V2, V1 = I*R1, V2 = I*R2, V = I*R], kind: derived, nonzero: [I]}
+  - id: phy10-elec-f06
+    topic: parallel
+    claim: Resistors in parallel have the same potential difference, so one over the total resistance is one over R1 plus one over R2.
+    check: {conclusion: 1/R = 1/R1+1/R2, eliminate: [I, I1, I2], given: [I = I1+I2, I1 = V/R1, I2 = V/R2, I = V/R], kind: derived, nonzero: [V]}
+  - id: phy10-elec-f07
+    topic: resistivity
+    claim: The resistance of a wire is its resistivity times its length divided by its cross-section area.
+    check: {kind: dimensions, lhs: R, rhs: rho*l/A, vars: {A: meter**2, R: ohm, l: meter, rho: ohm*meter}}
+  - id: phy10-elec-f08
+    topic: heating
+    claim: The heat produced in a resistor is current squared times resistance times time; 2 amperes through 5 ohms for 10 seconds gives 200 joules.
+    check: {equals: 200, expr: (2*ampere)**2*5*ohm*10*second, kind: value, to: joule, tol: 0.001}
+  - id: phy10-elec-f09
+    topic: heating
+    claim: The heat I squared R t has the dimensions of energy.
+    check: {kind: dimensions, lhs: H, rhs: I**2*R*t, vars: {H: joule, I: ampere, R: ohm, t: second}}

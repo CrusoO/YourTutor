@@ -1,0 +1,21 @@
+# Formula claims for Class 12 physics, checked by sympy (python -m app.content.formulas), not by the book check.
+# Draft until the formula is confirmed to be in the 2026 chapter and a teacher has read it.
+chapter: electromagnetic_induction
+status: draft
+formulas:
+  - id: phy12-emi-f01
+    topic: faraday
+    claim: For a flux B A cos (omega t), the induced emf is B A omega sin (omega t), the rate of change of flux with its sign reversed.
+    check: {kind: identity, lhs: '-Derivative(B*A*cos(w*t),t)', range: [0.1, 3.0], rhs: B*A*w*sin(w*t)}
+  - id: phy12-emi-f02
+    topic: motional_emf
+    claim: The motional emf B l v has the dimensions of a volt.
+    check: {kind: dimensions, lhs: E, rhs: B*l*v, vars: {B: tesla, E: volt, l: meter, v: meter/second}}
+  - id: phy12-emi-f03
+    topic: inductance
+    claim: The energy stored in an inductor is half L I squared.
+    check: {kind: dimensions, lhs: U, rhs: L*I**2/2, vars: {I: ampere, L: henry, U: joule}}
+  - id: phy12-emi-f04
+    topic: inductance
+    claim: The emf across an inductor is L times the rate of change of current.
+    check: {kind: dimensions, lhs: E, rhs: L*I/t, vars: {E: volt, I: ampere, L: henry, t: second}}

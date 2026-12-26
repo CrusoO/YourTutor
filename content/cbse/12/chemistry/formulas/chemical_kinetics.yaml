@@ -1,0 +1,25 @@
+# Formula claims for Class 12 chemistry, checked by sympy (python -m app.content.formulas), not by the book check.
+# Draft until the formula is confirmed to be in the 2026 chapter and a teacher has read it.
+chapter: chemical_kinetics
+status: draft
+formulas:
+  - id: chem12-kinetics-f01
+    topic: first_order
+    claim: The half-life of a first order reaction is the natural logarithm of 2 divided by the rate constant.
+    check: {equation: exp(-k*t)-1/2, kind: solutions, positive: [k], roots: [log(2)/k], wrt: t}
+  - id: chem12-kinetics-f02
+    topic: first_order
+    claim: The natural logarithm of a ratio equals 2.303 times its logarithm to base 10.
+    check: {kind: identity, lhs: log(a), positive: [a], rhs: 'log(a,10)*log(10)'}
+  - id: chem12-kinetics-f03
+    topic: zero_order
+    claim: The half-life of a zero order reaction is the starting concentration divided by twice the rate constant.
+    check: {equation: A0-k*t-A0/2, kind: solutions, positive: [k, A0], roots: [A0/(2*k)], wrt: t}
+  - id: chem12-kinetics-f04
+    topic: second_order
+    claim: The half-life of a second order reaction with one reactant is one over the rate constant times the starting concentration.
+    check: {equation: 1/(A0/2)-1/A0-k*t, kind: solutions, positive: [k, A0], roots: [1/(k*A0)], wrt: t}
+  - id: chem12-kinetics-f05
+    topic: arrhenius
+    claim: From k equal to A times the exponential of minus Ea over R T, the logarithm of k2 over k1 is Ea over R times (1 over T1 minus 1 over T2).
+    check: {kind: identity, lhs: log(A*exp(-Ea/(R*T2))/(A*exp(-Ea/(R*T1)))), positive: [A, Ea, R, T1, T2], rhs: Ea/R*(1/T1-1/T2)}

@@ -1,0 +1,13 @@
+# Formula claims for Class 11 physics, checked by sympy (python -m app.content.formulas), not by the book check.
+# Draft until the formula is confirmed to be in the 2026 chapter and a teacher has read it.
+chapter: mechanical_properties_of_solids
+status: draft
+formulas:
+  - id: phy11-solids-f01
+    topic: elasticity
+    claim: Young's modulus is stress over strain and has the dimensions of pressure.
+    check: {kind: dimensions, lhs: Y, rhs: (F/A)/(dl/l), vars: {A: meter**2, F: newton, Y: pascal, dl: meter, l: meter}}
+  - id: phy11-solids-f02
+    topic: elasticity
+    claim: Elastic energy per unit volume is half stress times strain, which has the dimensions of pressure.
+    check: {kind: dimensions, lhs: u, rhs: s*e/2, vars: {e: '1', s: pascal, u: joule/meter**3}}

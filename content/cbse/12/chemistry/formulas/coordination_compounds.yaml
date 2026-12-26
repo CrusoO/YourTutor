@@ -1,0 +1,9 @@
+# Formula claims for Class 12 chemistry, checked by sympy (python -m app.content.formulas), not by the book check.
+# Draft until the formula is confirmed to be in the 2026 chapter and a teacher has read it.
+chapter: coordination_compounds
+status: draft
+formulas:
+  - id: chem12-coord-f01
+    topic: molar_mass
+    claim: The molar mass of potassium hexacyanoferrate(II) is about 368 grams per mole.
+    check: {equals: 368.35, formula: K4Fe(CN)6, kind: molar_mass}

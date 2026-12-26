@@ -1,0 +1,25 @@
+# Formula claims for Class 9 physics, checked by sympy (python -m app.content.formulas), not by the book check.
+# Draft until the formula is confirmed to be in the 2026 chapter and a teacher has read it.
+chapter: work_energy_and_simple_machines
+status: draft
+formulas:
+  - id: phy9-energy-f01
+    topic: work
+    claim: Work is force times distance, so a joule is a newton metre.
+    check: {kind: dimensions, lhs: W, rhs: F*s, vars: {F: newton, W: joule, s: meter}}
+  - id: phy9-energy-f02
+    topic: kinetic_energy
+    claim: A 2 kilogram body moving at 3 metres per second has a kinetic energy of 9 joules.
+    check: {equals: 9, expr: 2*kilogram*(3*meter/second)**2/2, kind: value, to: joule, tol: 0.001}
+  - id: phy9-energy-f03
+    topic: kinetic_energy
+    claim: Starting from rest, the work done by a constant force equals half the mass times the final speed squared.
+    check: {conclusion: W = m*v**2/2, eliminate: [F, a], given: [F = m*a, W = F*s, v**2 = 2*a*s], kind: derived, nonzero: [m]}
+  - id: phy9-energy-f04
+    topic: potential_energy
+    claim: Potential energy m g h has the dimensions of energy.
+    check: {kind: dimensions, lhs: E, rhs: m*g*h, vars: {E: joule, g: meter/second**2, h: meter, m: kilogram}}
+  - id: phy9-energy-f05
+    topic: power
+    claim: Power is work divided by time, so a watt is a joule per second.
+    check: {kind: dimensions, lhs: P, rhs: W/t, vars: {P: watt, W: joule, t: second}}

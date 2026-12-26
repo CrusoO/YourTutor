@@ -1,0 +1,17 @@
+# Formula claims for Class 11 physics, checked by sympy (python -m app.content.formulas), not by the book check.
+# Draft until the formula is confirmed to be in the 2026 chapter and a teacher has read it.
+chapter: laws_of_motion
+status: draft
+formulas:
+  - id: phy11-laws-f01
+    topic: impulse
+    claim: Impulse, force times time, has the same dimensions as momentum.
+    check: {kind: dimensions, lhs: J, rhs: m*v, vars: {J: newton*second, m: kilogram, v: meter/second}}
+  - id: phy11-laws-f02
+    topic: friction
+    claim: The limiting friction force is the coefficient of friction times the normal force.
+    check: {kind: dimensions, lhs: f, rhs: mu*N_, vars: {N_: newton, f: newton, mu: '1'}}
+  - id: phy11-laws-f03
+    topic: collisions
+    claim: After a perfectly inelastic collision the joint velocity is (m1 u1 plus m2 u2) divided by (m1 plus m2).
+    check: {conclusion: v = (m1*u1+m2*u2)/(m1+m2), eliminate: [], given: [m1*u1+m2*u2 = (m1+m2)*v], kind: derived}

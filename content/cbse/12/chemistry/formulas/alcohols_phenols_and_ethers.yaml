@@ -1,0 +1,17 @@
+# Formula claims for Class 12 chemistry, checked by sympy (python -m app.content.formulas), not by the book check.
+# Draft until the formula is confirmed to be in the 2026 chapter and a teacher has read it.
+chapter: alcohols_phenols_and_ethers
+status: draft
+formulas:
+  - id: chem12-alcohol-f01
+    topic: reactions
+    claim: Methanol reacts with sodium to give sodium methoxide and hydrogen.
+    check: {kind: balanced, reaction: 2CH3OH + 2Na -> 2CH3ONa + H2}
+  - id: chem12-alcohol-f02
+    topic: reactions
+    claim: Ethanol dehydrates to ethene and water.
+    check: {kind: balanced, reaction: C2H5OH -> C2H4 + H2O}
+  - id: chem12-alcohol-f03
+    topic: molar_mass
+    claim: The molar mass of methanol is about 32 grams per mole.
+    check: {equals: 32.04, formula: CH3OH, kind: molar_mass}

@@ -1,0 +1,21 @@
+# Formula claims for Class 11 physics, checked by sympy (python -m app.content.formulas), not by the book check.
+# Draft until the formula is confirmed to be in the 2026 chapter and a teacher has read it.
+chapter: oscillations
+status: draft
+formulas:
+  - id: phy11-osc-f01
+    topic: shm
+    claim: For a mass m on a spring of constant k, the period 2 pi times the square root of m over k is a time.
+    check: {kind: dimensions, lhs: T, rhs: 2*pi*sqrt(m/k), vars: {T: second, k: newton/meter, m: kilogram}}
+  - id: phy11-osc-f02
+    topic: shm
+    claim: For a simple pendulum of length L the period 2 pi times the square root of L over g is a time.
+    check: {kind: dimensions, lhs: T, rhs: 2*pi*sqrt(L/g), vars: {L: meter, T: second, g: meter/second**2}}
+  - id: phy11-osc-f03
+    topic: shm
+    claim: For x equal to A sin (omega t), the velocity is A omega cos (omega t).
+    check: {equals: A*w*cos(w*t), kind: derivative, of: A*sin(w*t), range: [0.1, 3.0], wrt: t}
+  - id: phy11-osc-f04
+    topic: shm
+    claim: For x equal to A sin (omega t), the acceleration is minus omega squared times x.
+    check: {kind: identity, lhs: 'Derivative(A*sin(w*t),(t,2))', range: [0.1, 3.0], rhs: -w**2*(A*sin(w*t))}
