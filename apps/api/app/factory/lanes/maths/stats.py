@@ -370,6 +370,128 @@ class GroupedMode(Family):
         )
 
 
+# ---------------------------------------------------------------- 4. cumulative frequency
+
+
+class CumulativeFrequency(Family):
+    id = "stat_cumulative"
+
+    def build(self, tpl: Mapping[str, Any], p: Mapping[str, Any]) -> Built:
+        freq, classes, w = _rows(p)
+        j, below = p["j"], p["dir"] == "less"
+        k = len(freq)
+        if below and j >= k - 1:
+            raise IllPosed("limit_at_the_last_class")
+        if not below and j < 1:
+            raise IllPosed("limit_at_the_first_class")
+        if j >= k:
+            raise IllPosed("class_out_of_range")
+        n = sum(freq)
+        if below:
+            key = F(sum(freq[: j + 1]))
+            limit = classes[j][1]
+            wrong = [
+                ("MC.STAT.CUM_CLASS_ONLY", F(freq[j])),
+                ("MC.STAT.CUM_ONE_CLASS_SHORT", F(sum(freq[:j]))),
+                ("MC.STAT.CUM_ONE_CLASS_EXTRA", F(sum(freq[: j + 2]))),
+                ("MC.STAT.CUM_WRONG_DIRECTION", F(sum(freq[j + 1 :]))),
+                ("MC.STAT.CUM_TOTAL", F(n)),
+            ]
+            ask = f"How many observations are less than {limit}?"
+        else:
+            key = F(sum(freq[j:]))
+            limit = classes[j][0]
+            wrong = [
+                ("MC.STAT.CUM_CLASS_ONLY", F(freq[j])),
+                ("MC.STAT.CUM_ONE_CLASS_SHORT", F(sum(freq[j + 1 :]))),
+                ("MC.STAT.CUM_ONE_CLASS_EXTRA", F(sum(freq[j - 1 :]))),
+                ("MC.STAT.CUM_WRONG_DIRECTION", F(sum(freq[:j]))),
+                ("MC.STAT.CUM_TOTAL", F(n)),
+            ]
+            ask = f"How many observations are {limit} or more?"
+        _need_whole(key)
+        seen: set[Fraction] = {key}
+        distinct: list[tuple[str, Fraction]] = []
+        for mc, v in wrong:  # zero and repeated values are not real options
+            if v > 0 and v not in seen:
+                seen.add(v)
+                distinct.append((mc, v))
+
+        def closed(spec: Mapping[str, Any]) -> Any:
+            m = spec["model"]
+            fr = m["freq"]
+            return _ans(F(sum(fr[: m["j"] + 1]) if m["dir"] == "less" else sum(fr[m["j"] :])))
+
+        def enum(spec: Mapping[str, Any]) -> Any:
+            m = spec["model"]
+            limit_value = (
+                m["lower"] + m["w"] * (m["j"] + 1)
+                if m["dir"] == "less"
+                else m["lower"] + m["w"] * m["j"]
+            )
+            count = 0
+            for i, f in enumerate(m["freq"]):  # place every observation at its class lower limit
+                for _ in range(f):
+                    start = m["lower"] + m["w"] * i
+                    if m["dir"] == "less":
+                        count += 1 if start + m["w"] <= limit_value else 0
+                    else:
+                        count += 1 if start >= limit_value else 0
+            return _ans(F(count))
+
+        def sym(spec: Mapping[str, Any]) -> Any:
+            m = spec["model"]
+            fr = [sympy.Integer(x) for x in m["freq"]]
+            part = fr[: m["j"] + 1] if m["dir"] == "less" else fr[m["j"] :]
+            return _ans(_sym(sympy.Add(*part)))
+
+        model = _model(self.id, p)
+        model["j"], model["dir"] = j, p["dir"]
+        return Built(
+            spec=_spec(scalar(key)[2], model),
+            answer=_ans(key),
+            witness=scalar(key)[1],
+            stem=pick(
+                [
+                    f"The marks of {n} students are grouped as class interval: number of students. {_table(freq, classes)}. {ask}",
+                    f"A survey of {n} workers gives the following table of class interval: frequency. {_table(freq, classes)}. {ask}",
+                ],
+                {"v": p["row"] + p["s"] + p["k"] + j},
+            ),
+            steps=[
+                "A cumulative frequency adds up the frequencies of all the classes on one side of a limit.",
+                (
+                    f"The limit {limit} is the upper limit of the class {classes[j][0]}-{classes[j][1]}, so add the frequencies from the first class up to that class."
+                    if below
+                    else f"The limit {limit} is the lower limit of the class {classes[j][0]}-{classes[j][1]}, so add the frequencies from that class to the last class."
+                ),
+                f"Total = {' + '.join(str(x) for x in (freq[: j + 1] if below else freq[j:]))} = {fstr(key)}.",
+            ],
+            hints=[
+                pick(
+                    [
+                        "Decide first whether the question counts the observations below the limit or above it.",
+                        "Picture the classes in order along the number line and mark where the limit falls.",
+                        "Only classes that sit completely on the correct side of the limit should be counted.",
+                        "Look at which end of the table the question is asking about.",
+                    ],
+                    p,
+                ),
+                "Add up the frequencies of every class on that side of the limit, one after the other, and stop where the limit is.",
+                "Full method: a less-than cumulative frequency adds the frequencies from the first class up to the class whose upper limit is the given value. A more-than one adds from the class whose lower limit is the given value to the last class.",
+            ],
+            wrong=[(mc, _ans(v), fstr(v)) for mc, v in _whole_first(distinct)],
+            key_text=fstr(key),
+            tokens=[fstr(key)],
+            difficulty=clamp_difficulty(0.3, p["k"], p["row"] // 10, steps=3),
+            role="procedure",
+            prediction="Will the answer be more or less than half of all the observations?",
+            methods=_methods("stat_cumulative", closed, enum, sym, "cumulative_frequency"),
+            slug=_slug(p["row"], p["s"], w, p["k"], j, p["dir"]),
+            tags=[f"marks:{tpl['form']['marks']}", "steps:3"],
+        )
+
+
 STAT_FAMILIES: dict[str, Family] = {
-    f.id: f for f in (GroupedMean(), GroupedMedian(), GroupedMode())
+    f.id: f for f in (GroupedMean(), GroupedMedian(), GroupedMode(), CumulativeFrequency())
 }

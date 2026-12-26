@@ -55,6 +55,15 @@ TEMPLATES: list[dict[str, Any]] = [
         "worked_problem_as_mcq",
         ["grouped_mode"],
     ),
+    tpl(
+        "C10.STAT.CUMULATIVE",
+        "stat_cumulative",
+        P + "CUMULATIVE",
+        {**_box([4, 5]), "j": _c(0, 1, 2, 3), "dir": _c("less", "more")},
+        2,
+        "worked_problem_as_mcq",
+        ["cumulative_frequency"],
+    ),
 ]
 
 SKILLS: list[tuple[str, str, list[int], list[str], list[str]]] = [
@@ -77,6 +86,13 @@ SKILLS: list[tuple[str, str, list[int], list[str], list[str]]] = [
         "Find the mode of grouped data from the modal class",
         [10],
         ["MATH.STAT.GROUPED.MEAN", "MATH.ALG.SUBSTITUTE"],
+        [],
+    ),
+    (
+        "CUMULATIVE",
+        "Find a less-than or more-than cumulative frequency from a grouped table",
+        [10],
+        ["MATH.ARITH.INTEGERS.OPERATIONS"],
         [],
     ),
 ]

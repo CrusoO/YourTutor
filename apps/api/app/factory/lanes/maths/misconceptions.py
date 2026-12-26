@@ -882,6 +882,26 @@ TEXT.update(
             "Gives the upper limit of the modal class",
             "You may have named where the modal class ends.",
         ),
+        "MC.STAT.CUM_CLASS_ONLY": (
+            "Gives the frequency of one class only",
+            "You may have read off the single class at the limit and not added the classes before or after it.",
+        ),
+        "MC.STAT.CUM_ONE_CLASS_SHORT": (
+            "Leaves out the class at the limit",
+            "You may have stopped one class too early and missed the class that ends or starts at the limit.",
+        ),
+        "MC.STAT.CUM_ONE_CLASS_EXTRA": (
+            "Adds one class too many",
+            "You may have carried on one class past the limit.",
+        ),
+        "MC.STAT.CUM_WRONG_DIRECTION": (
+            "Counts from the wrong end of the table",
+            "You may have added the classes on the other side of the limit, the less-than count where the more-than count was asked, or the other way round.",
+        ),
+        "MC.STAT.CUM_TOTAL": (
+            "Gives the total number of observations",
+            "You may have given the whole total and not the count on one side of the limit.",
+        ),
     }
 )
 

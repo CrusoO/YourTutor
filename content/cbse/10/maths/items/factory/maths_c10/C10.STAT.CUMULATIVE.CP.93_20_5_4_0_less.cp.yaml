@@ -1,0 +1,136 @@
+id: C10.STAT.CUMULATIVE.CP.93_20_5_4_0_less.cp
+skill_ids:
+- MATH.STAT.GROUPED.CUMULATIVE
+difficulty: 0.39
+pool: checkpoint
+role: procedure
+stem:
+  en: 'A survey of 37 workers gives the following table of class interval: frequency.
+    20-25: 3; 25-30: 9; 30-35: 13; 35-40: 12. How many observations are less than
+    25?'
+hints:
+- level: 1
+  en: Decide first whether the question counts the observations below the limit or
+    above it.
+- level: 2
+  en: Add up the frequencies of every class on that side of the limit, one after the
+    other, and stop where the limit is.
+- level: 3
+  en: 'Full method: a less-than cumulative frequency adds the frequencies from the
+    first class up to the class whose upper limit is the given value. A more-than
+    one adds from the class whose lower limit is the given value to the last class.'
+prediction_prompt:
+  en: Will the answer be more or less than half of all the observations?
+status: draft
+template_id: TPL.C10.STAT.CUMULATIVE.CP
+generator_version: factory-2
+template_hash: 895410adee4ec6aaae2060dc3f131a594420e0192bd82efad931da9660e0abb2
+provenance:
+  original: true
+  author: app.factory
+type: mcq
+options:
+- id: a
+  en: '3'
+- id: b
+  en: '12'
+- id: c
+  en: '37'
+- id: d
+  en: '34'
+answer:
+  sympy: a
+  accept: []
+misconception_rules:
+- id: MC.STAT.CUM_ONE_CLASS_EXTRA
+  when_answer_equals:
+  - b
+- id: MC.STAT.CUM_TOTAL
+  when_answer_equals:
+  - c
+- id: MC.STAT.CUM_WRONG_DIRECTION
+  when_answer_equals:
+  - d
+solution_steps:
+- en: A cumulative frequency adds up the frequencies of all the classes on one side
+    of a limit.
+- en: The limit 25 is the upper limit of the class 20-25, so add the frequencies from
+    the first class up to that class.
+- en: Total = 3 = 3.
+- en: The correct option is a.
+tier: A
+verification:
+  schema: vrec/1
+  item_hash: e41b20b1a274aeed70050e6f85e7868d479ac6fa3e798eff5dfd99a032fbb920
+  template_hash: 895410adee4ec6aaae2060dc3f131a594420e0192bd82efad931da9660e0abb2
+  certificate_hash: a5f4f4be1dbe0b16e5b5b02ba85db93362ca05433f85cb04cf1a06539dfc1f42
+  label: calculation-checked
+  tier: A
+  lane: maths_c10
+  chapter_ref: cbse.10.maths.ch14
+  methods_agreeing:
+  - kernel.algebra
+  - maths.stat_cumulative.closed
+  - maths.stat_cumulative.enumeration
+  - maths.stat_cumulative.sympy
+  checks:
+  - id: schema.strict
+    v: '1'
+    status: pass
+  - id: rights.gate
+    v: '1'
+    status: pass
+  - id: syllabus.scope
+    v: '1'
+    status: pass
+  - id: wellposed.predicates
+    v: '1'
+    status: pass
+  - id: units.dimension
+    v: '1'
+    status: skip
+  - id: verify.method_1
+    v: '1'
+    status: pass
+  - id: verify.methods_2n
+    v: '1'
+    status: pass
+  - id: syllabus.allowed_methods
+    v: '1'
+    status: pass
+  - id: answer.key_consistency
+    v: '1'
+    status: pass
+  - id: mcq.distractors
+    v: '1'
+    status: pass
+  - id: leak.hints
+    v: '1'
+    status: pass
+  - id: language.lint
+    v: '1'
+    status: pass
+  - id: facts.lookup
+    v: '1'
+    status: skip
+  - id: diagram.package
+    v: '1'
+    status: skip
+  - id: originality.gate
+    v: '1'
+    status: pass
+  - id: dedupe
+    v: '1'
+    status: pass
+  - id: stamp
+    v: '1'
+    status: pass
+  generated_by:
+    tool: app.factory
+    generator_version: factory-2
+    kernel_version: '1'
+    constants_hash: c1b7f8c872cdeec17ea4188c93b26fb2093931619bc686415385297491023531
+    git_sha: 8c337ad1
+  llm_involved: false
+  stamped_at: '2026-12-26T21:08:40+00:00'
+  record_hash: c9ad2411bb890fae19efc36c09aec9f5788dc8b0f6cf78835d16009e9d5d707e

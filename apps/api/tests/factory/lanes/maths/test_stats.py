@@ -16,8 +16,13 @@ from .support import tuples
 STAT = {t["short"]: t for t in all_templates() if t["short"].startswith("C10.STAT.")}
 
 
-def test_three_statistics_templates_exist() -> None:
-    assert sorted(STAT) == ["C10.STAT.MEAN", "C10.STAT.MEDIAN", "C10.STAT.MODE"]
+def test_four_statistics_templates_exist() -> None:
+    assert sorted(STAT) == [
+        "C10.STAT.CUMULATIVE",
+        "C10.STAT.MEAN",
+        "C10.STAT.MEDIAN",
+        "C10.STAT.MODE",
+    ]
 
 
 @pytest.mark.parametrize("short", sorted(STAT))
@@ -64,3 +69,12 @@ def test_mode_lies_inside_the_most_crowded_class() -> None:
         lo = params["s"] + params["w"] * j
         value = Fraction(LANE.render(STAT["C10.STAT.MODE"], params).options[0]["text"])
         assert lo <= value <= lo + params["w"]
+
+
+def test_cumulative_matches_a_direct_count_of_the_observations() -> None:
+    for params in tuples(STAT["C10.STAT.CUMULATIVE"], 60):
+        freq = FREQS[params["row"]][: params["k"]]
+        j = params["j"]
+        expected = sum(freq[: j + 1]) if params["dir"] == "less" else sum(freq[j:])
+        item = LANE.render(STAT["C10.STAT.CUMULATIVE"], params)
+        assert int(item.options[0]["text"]) == expected
