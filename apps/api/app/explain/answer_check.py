@@ -454,6 +454,38 @@ def _plain_digits(text: str) -> str:
 _VULGAR = frozenset("½¼¾⅐⅑⅒⅓⅔⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞↉")
 
 
+# Labels, not values (round 4, finding 8): an electron configuration (1s2 2s2 2p6), an isotope
+# (Carbon-14, U-235) and, in prose only, a whole pH on the scale (pH 7).
+_ELECTRON_CONFIG = re.compile(r"(?<![\w.])[1-7][spdf]\d{1,2}(?!\w)(?!\.\d)")
+_ELEMENT_NAMES = (
+    "hydrogen|helium|lithium|carbon|nitrogen|oxygen|sodium|magnesium|phosphorus|sulphur|sulfur|"
+    "chlorine|potassium|calcium|iron|cobalt|nickel|copper|zinc|strontium|iodine|caesium|cesium|"
+    "barium|radium|radon|thorium|uranium|plutonium|polonium|technetium|lead|tritium|deuterium"
+)
+_ISOTOPE = re.compile(rf"(?<![\w.-])(?:(?i:{_ELEMENT_NAMES})|[A-Z][a-z]?)-(\d{{1,3}})(?![\w.-]|\d)")
+_WHOLE_PH = re.compile(r"\bpH\s*(?:1[0-4]|\d)(?!\w)(?!\.\d)")
+# a roman numeral after a name or a word that takes one: Louis XIV, Class XII, Chapter IX
+_NUMBERED = re.compile(
+    r"(?:\b(?i:class|chapter|part|king|queen|section|unit|volume|book|act|phase|group|step|pope)"
+    r"|\b(?!(?:Then|Now|So|Next|Take|Use|Add|Subtract|Multiply|Divide|Find|Also|And|But|If|When|"
+    r"After|Before|First|Second|Finally|Here|There|This|That|It|Is|Are|Was|Were|Be|To|Of|In|On|"
+    r"At|By|For|With|From|The|A|An)\b)[A-Z][a-z]+)\s+$"
+)
+
+
+_NUCLIDE_SYMBOLS = frozenset({"U", "Pu", "Ra", "Th", "Sr", "Cs", "Tc", "Po", "Rn", "Co", "Am"})
+
+
+def _is_isotope(match: re.Match[str]) -> bool:
+    name = match.group(0).split("-")[0]
+    if len(name) <= 2 and name not in _NUCLIDE_SYMBOLS:
+        try:
+            atomic_mass(name)
+        except Reject:
+            return False
+    return 1 <= int(match.group(1)) <= 300
+
+
 def _roman_value(token: str) -> int:
     total = 0
     for ch, nxt in zip(token, token[1:] + " ", strict=True):
@@ -485,6 +517,8 @@ def _word_numbers(text: str, small_words: bool, loose: bool = False) -> list[str
     ]
     for m in _ROMAN.finditer(text):
         roman = _roman_value(m.group(1))
+        if _NUMBERED.search(text[: m.start()]) and not loose:
+            continue  # Louis XIV, Class XII
         if (roman > 10 or loose) and m.group(1) not in _NOT_ROMAN:
             found.append(str(roman))  # loose (a held value): III is 3, too
     for value in [
@@ -638,6 +672,11 @@ def _scan(
         lambda m: "^" + m.group(1).replace("⁻", "-") + m.group(2).translate(_SUPERSCRIPT), text
     )
     text = _plain_digits(text)
+    if not loose:  # the learner's own numbers (loose) keep every digit
+        text = _ELECTRON_CONFIG.sub(" ", text)
+        text = _ISOTOPE.sub(lambda m: " " if _is_isotope(m) else m.group(0), text)
+        if not small_words and not lane:  # prose: "pure water has pH 7" is a fact
+            text = _WHOLE_PH.sub(" ", text)
     glued = [m.group(2) for m in _LETTER_DIGITS.finditer(text) if m.group() not in _KNOWN_LABELS]
     plain = _MASK.sub(" ", text)
     matches = list(_NUMBER.finditer(plain))
