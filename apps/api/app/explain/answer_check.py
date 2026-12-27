@@ -854,29 +854,195 @@ def _value_numbers(value: str | None) -> set[str]:
     return {_canon(n) for n in _numbers_in(value or "")}
 
 
-# Words, signs and digits around a slot that change the number it shows ("-{v1}", "twice {v1}",
-# "{v1} squared", "20{v1}", "{v1} million"). The second solve compares the value only, so such a
-# sentence says something our code did not work out: it is dropped.
-_BEFORE_SLOT = re.compile(
-    r"(?:(?<![\w)\]}])[-\u2212+\u00b1~]|[\d.^\u221a\u221b}]|\d[eE]|"
-    r"\b(?:minus|negative|twice|thrice|double|doubled|triple|tripled|treble|quadruple|reciprocal|"
-    r"inverse|opposite|negation|half|times|multiple|multiples|sqrt)\s*(?:(?:of|the|an?)\s+)?|"
-    r"\b(?:quarter|third|fifth|tenth|square|cube|root|fraction|percent|part|square\s+root|"
-    r"cube\s+root|absolute\s+value)\s+of\s+(?:(?:the|an?)\s+)?|%\s*of\s+(?:the\s+)?)$",
-    re.IGNORECASE,
+# What may stand around a slot (review round 3, finding 1). This is an ALLOW-LIST: a slot passes
+# only where nothing beside it can change the number it shows. The sentence is read after NFKC and
+# with zero-width characters and emphasis marks removed, and every dash written as "-".
+_ZERO_WIDTH = {ord(c): None for c in "\u200b\u200c\u200d\u2060\ufeff"}
+_DASHES = {
+    ord(c): "-" for c in "\u2010\u2011\u2012\u2013\u2014\u2015\u2212\u2043\ufe58\ufe63\uff0d"
+}
+_MARK = "\ue000"  # stands for one slot in the text that is read
+_TOKEN_BREAK = re.compile(
+    r"[\s.,;:!?()\[\]\"'\u201c\u201d\u2018\u2019\u00ab\u00bb=*/\u00d7\u00f7+^|।-]+"
 )
-_AFTER_SLOT = re.compile(
-    r"(?:[A-Za-z\d^\u00b2\u00b3\u221a!]|\.\d|\s*(?:squared|cubed|lakhs?|crores?|millions?|"
-    r"billions?|trillions?|thousands?|hundreds?|dozens?|k\b)|\s+times\s+(?:\d|\.\d|\{))",
-    re.IGNORECASE,
+_CLAUSE_END = re.compile(r"[.,;:!?)\]।]")
+# words that, nearest before a slot, change the value it shows (or the claim made about it)
+_BEFORE_DENY = frozenset(
+    "minus negative plus positive twice thrice double doubled triple tripled treble quadruple "
+    "reciprocal inverse opposite negation half halve times multiple multiples sqrt root square "
+    "cube quarter third fourth fifth tenth fraction percent part log ln exp sin cos tan abs "
+    "absolute squared cubed over by into x power exponent raised factorial than not no never "
+    "lakh lakhs lac "
+    "lacs crore crores million billion thousand hundred score dozen gross mn bn "
+    "ऋणात्मक माइनस ऋण "
+    "धन गुना लाख करोड़ "
+    "हज़ार हजार आधा "
+    "चौथाई वर्ग घन "
+    "दोगुना तिगुना "
+    "aadha adha minus rin lakh crore hazaar hazar guna".split()
 )
+# words that may be skipped to find the nearest one ("minus about {v1}", "twice the {v1}")
+_FILLERS = frozenset(
+    "about approximately roughly around nearly the a an of only exactly just as much many".split()
+)
+# words that, within three words after a slot, change the value it shows
+_AFTER_DENY = frozenset(
+    "squared cubed halved doubled tripled factorial lac lacs lakh lakhs crore crores million "
+    "millions billion billions trillion thousand thousands hundred hundreds dozen dozens gross "
+    "score base power exponent raised over multiplied divided plus minus mod modulo mn bn k "
+    "गुना लाख करोड़ हज़ार "
+    "हजार आधा चौथाई "
+    "वर्ग घन दोगुना "
+    "तिगुना दुगना "
+    "तिहाई aadha adha guna hazaar hazar".split()
+)
+# the word right after a slot (and its unit) may be one of these
+_AFTER_OK = frozenset(
+    "and or but because so which that is are was were when if then in on at for of to per from "
+    "as with while has have will can gives means since where whereas also too only exactly "
+    "approximately roughly about long tall high wide deep thick away apart each altogether total "
+    "seconds second metres metre meters meter "
+    "है हैं और या में का "
+    "की के को से पर तो कि "
+    "था थे थी होगा होगी "
+    "ने भी बनता बनती".split()
+)
+# what a word before a spaced dash must not be for the dash to be a label ("Answer - {v1}")
+_LINKING = frozenset(
+    "is are was were be equals equal gives give get becomes of to and or by from than as at".split()
+)
+_OPEN_CLOSE = {"(": ")", "[": "]"}
+_QUOTES = "\"'\u201c\u201d\u2018\u2019\u00ab\u00bb"
+_SIGNS_BEFORE = set("+-\u00b1~*/\u00d7\u00f7^\u221a\u221b%<>\u2248|\\&#@_")
 
 
-def _slot_misread(sentence: str) -> bool:
+def _words(text: str) -> list[str]:
+    return [w for w in _TOKEN_BREAK.split(text.lower()) if w]
+
+
+def _bad_before(before: str) -> bool:
+    """Does what stands before a slot (already stripped of the bracket around it) change it?"""
+    if not before:
+        return False
+    direct = before[-1]
+    if not direct.isspace():
+        if direct == ":":  # "Answer: {v1}", but not "20:{v1}"
+            return len(before) > 1 and (before[-2].isdigit() or before[-2] == _MARK)
+        return direct not in "=" + _QUOTES
+    text = before.rstrip()
+    if not text:
+        return False
+    last = text[-1]
+    if last == "-":  # a spaced dash is a label ("Answer - {v1}"), never a minus
+        head = text[:-1]
+        if not head or not head[-1].isspace():
+            return True
+        words = _words(head)
+        return (
+            not words
+            or len(words[-1]) < 3
+            or words[-1] in _LINKING
+            or any(ch.isdigit() for ch in words[-1])
+        )
+    if last in "=:,;.!?।" or last in _QUOTES or last in ")]":
+        return False  # a boundary: what is before it does not touch the slot
+    if last in _SIGNS_BEFORE or last in "([{" or last.isdigit() or last == _MARK:
+        return True
+    words = _words(text)
+    skipped = 0
+    while words and words[-1] in _FILLERS and skipped < 4:
+        words.pop()
+        skipped += 1
+    if not words:
+        return False
+    return words[-1] in _BEFORE_DENY or any(ch.isdigit() for ch in words[-1])
+
+
+def _bad_tail(tail: str) -> bool:
+    """After a comma: no word that scales the value comes next ("{v1}, squared")."""
+    clause = re.split(r"[.;:!?)\]।]", tail, maxsplit=1)[0]
+    return any(w in _AFTER_DENY for w in _words(clause)[:3])
+
+
+def _bad_after(after: str, has_unit: bool, percent: bool = False) -> bool:
+    """Does what stands after a slot (and the unit it takes) change what it shows?"""
+    if not after:
+        return False
+    first = after[0]
+    if not first.isspace():
+        if first == ".":
+            return after[1:2].isdigit() or after[1:2] == _MARK
+        if first == ",":
+            return (
+                bool(re.match(r",\s*(?:0{3}|\ue000)", after))
+                and after[1:2] != " "
+                or _bad_tail(after[1:])
+            )
+        if first == ":":
+            return after[1:2].isdigit() or after[1:2] == _MARK
+        if first == "'":
+            return after[1:2].isalpha()
+        if first == "%":
+            return not percent  # only a value that was multiplied by 100 may carry it
+        return first not in ";!?)]\u201d\u2019\u00bb।" + '"'
+    rest = after.lstrip()
+    if not rest:
+        return False
+    first = rest[0]
+    if (
+        first == "-"
+    ):  # a spaced dash before a word is a pair around a clause, before a number a minus
+        return not (rest[1:2].isspace() and rest[1:].lstrip()[:1].isalpha())
+    if first == "(":
+        rest = rest[1:].lstrip()
+        first = rest[:1]
+        if first.isdigit():
+            return False
+    if first == ",":
+        return _bad_tail(rest[1:])
+    if not first or _CLAUSE_END.match(first):
+        return False
+    if not first.isalpha() and not ("ऀ" <= first <= "ॿ" and not first.isdigit()):
+        return True  # a digit, another slot, or a symbol (x, /, +, ^ ...)
+    clause = _CLAUSE_END.split(rest, maxsplit=1)[0]
+    words = _words(clause)
+    if not words:
+        return False
+    if any(w in _AFTER_DENY for w in words[:3]):
+        return True
+    if words[0] == "times" and len(words) > 1:
+        return True  # "{v1} times 6", "{v1} times as many"
+    if words[0] == "per" and len(words) > 1 and words[1] in ("cent", "centum"):
+        return True
+    if words[0] in _AFTER_OK or words[0] == "times":
+        return False
+    # a plain count noun after a value with no unit ("{v1} pens"); a value with a unit already
+    # had its own unit taken out, so any other word there is not plain
+    return has_unit or len(words[0]) < 3 or any(ch.isdigit() for ch in words[0])
+
+
+def _slot_misread(
+    sentence: str, shown: dict[str, str] | None = None, percent: frozenset[str] = frozenset()
+) -> bool:
     """Does something beside a slot in `sentence` (units already trimmed) change what it shows?"""
-    for slot in SLOT.finditer(sentence):
-        before = sentence[: slot.start()]
-        if _BEFORE_SLOT.search(before) or _AFTER_SLOT.match(sentence, slot.end()):
+    text = unicodedata.normalize("NFKC", sentence.translate(_ZERO_WIDTH))
+    text = text.translate(_DASHES)
+    text = re.sub(r"[*`$]", "", text)
+    names = SLOT.findall(text)
+    text = SLOT.sub(_MARK, text)
+    for index, name in enumerate(names):
+        start = [m.start() for m in re.finditer(_MARK, text)][index]
+        low, high = start, start + 1
+        while True:  # a bracket round the slot and nothing else: look at what is outside it
+            left, right = text[:low].rstrip(), text[high:].lstrip()
+            if left[-1:] in _OPEN_CLOSE and right[:1] == _OPEN_CLOSE[left[-1]]:
+                low, high = len(left) - 1, len(text) - len(right) + 1
+            else:
+                break
+        value = (shown or {}).get(name)
+        unit = _VALUE_UNIT.match(value) if value else None
+        unit_text = unit.group(1).strip() if unit else ""
+        if _bad_before(text[:low]) or _bad_after(text[high:], bool(unit_text), name in percent):
             return True
     return False
 
@@ -907,7 +1073,7 @@ def _clean_text(
         ok = allowed
         if own_values:
             ok = allowed.union(*(_value_numbers(shown.get(n)) for n in SLOT.findall(sentence)))
-        stray = trimmed is None or not numbers <= ok or _slot_misread(said)
+        stray = trimmed is None or not numbers <= ok or _slot_misread(said, shown, percent)
         if missing or stray:
             missing_any = missing_any or missing
             stray_any = stray_any or stray
