@@ -1,0 +1,70 @@
+{
+ "certificate": {
+  "box": {
+   "axes": [
+    "ask",
+    "inside",
+    "pat"
+   ],
+   "box_hash": "e2dfaf74dd07fe7f5e78a131f593aeea2feb142611c711a151483c263d6a6971",
+   "kind": "exhaustive",
+   "seed": null,
+   "size": "120",
+   "tested": "120"
+  },
+  "checker_versions": {
+   "answer.key_consistency": "1",
+   "dedupe": "1",
+   "diagram.package": "1",
+   "facts.lookup": "1",
+   "language.lint": "1",
+   "leak.hints": "1",
+   "mcq.distractors": "1",
+   "originality.gate": "1",
+   "rights.gate": "1",
+   "schema.strict": "1",
+   "stamp": "1",
+   "syllabus.allowed_methods": "1",
+   "syllabus.scope": "1",
+   "units.dimension": "1",
+   "verify.method_1": "1",
+   "verify.methods_2n": "1",
+   "wellposed.predicates": "1"
+  },
+  "error_bound": {
+   "confidence": "19/20",
+   "kind": "exhaustive_zero",
+   "target": "1/10000",
+   "upper": "0"
+  },
+  "fault_injection_report_id": null,
+  "kernel": {
+   "checker_versions": {
+    "algebra": "1",
+    "genetics": "1",
+    "kinematics": "1",
+    "stoichiometry": "1"
+   },
+   "constants_hash": "c1b7f8c872cdeec17ea4188c93b26fb2093931619bc686415385297491023531",
+   "constants_version": "2026-11-14.1",
+   "version": "1"
+  },
+  "kind": "template",
+  "outcomes": {
+   "failures": "0",
+   "ok": "104",
+   "skip_reasons": {
+    "a_solution_would_have_negative_strength": "6",
+    "answer_is_not_a_clean_positive_number": "10"
+   },
+   "skipped_ill_posed": "16"
+  },
+  "schema": "cert/1",
+  "subject": {
+   "template_hash": "e1cfb736f70088d151021aa91e78792ecbd735d519d83527ba793a85a84d90b6",
+   "template_id": "TPL2.BIO.CELL.OSMOSIS"
+  },
+  "verdict": "accept"
+ },
+ "hash": "229eaa1a69c05b9b8a66d8994f1d53df01a3ba841d02de677f18407eab386a4e"
+}

@@ -32,6 +32,8 @@ def test_skill_counts_per_chapter_and_prerequisites_reach_class_8_9():
         "cbse.10.biology.reproduction": 3,
         "cbse.10.biology.life_processes": 2,
         "cbse.10.biology.control_and_coordination": 1,
+        "cbse.9.biology.fundamental_unit_of_life": 1,
+        "cbse.9.biology.biodiversity_and_classification": 1,
     }
     for skills in by_chapter.values():
         for sid in skills:
@@ -42,13 +44,13 @@ def test_skill_counts_per_chapter_and_prerequisites_reach_class_8_9():
                         seen.add(p)
                         stack.append(p)
             assert seen & low, f"{sid} has no Class 8-9 prerequisite"
-            assert docs[sid]["grade_band"] == [10] and docs[sid]["status"] == "draft"
+            assert docs[sid]["status"] == "draft"
             assert docs[sid]["subject"] == "biology"
     assert all(docs[p]["grade_band"] == [8, 9] for p in low)
 
 
 def test_every_template_skill_is_in_the_graph_and_every_skill_has_a_template():
-    ids = {d["id"] for d in skill_docs() if d["grade_band"] == [10]}
+    ids = {d["id"] for d in skill_docs() if d["grade_band"] in ([9], [10])}
     assert {m.skill for m in ALL_MODELS.values()} == ids
     assert set(all_templates()) == set(ALL_MODELS)
 
@@ -76,19 +78,24 @@ def test_no_board_or_publisher_names_in_student_text():
 
 def test_content_validates_and_templates_are_factory_templates(tmp_path):
     counts = write_content(tmp_path)
-    assert counts["skills"] == 29 and counts["templates"] == 19 and counts["overlays"] == 5
+    assert counts["skills"] == 31 and counts["templates"] == 19 and counts["overlays"] == 5
+    nine = write_content(tmp_path, 9)
+    assert nine["skills"] == 2 and nine["templates"] == 2 and nine["overlays"] == 2
     report = validator.validate_path(tmp_path)
     assert not report.errors, report.errors[:3]
     for tpl in all_templates().values():
         data = yaml.safe_load(template_path(tmp_path, tpl["id"]).read_text(encoding="utf-8"))
         assert data["schema"] == "factory-template/1" and data["lane"] == "biology"
-        assert data["syllabus"]["grade"] == 10
-        assert data["syllabus"]["chapter_ref"].startswith("cbse.10.biology.")
+        grade = ALL_MODELS[data["model"]].chapter.split(".")[1]
+        assert data["syllabus"]["grade"] == int(grade)
+        assert data["syllabus"]["chapter_ref"].startswith(f"cbse.{grade}.biology.")
         assert "free_text" in data["syllabus"]["forbidden_content"]
 
 
 def test_overlays_are_not_live():
-    docs = overlay_docs()
+    docs = overlay_docs(10)
     assert len(docs) == 5
+    nine = overlay_docs(9)
+    assert len(nine) == 2 and all(d["live"] is False and d["grade"] == 9 for d in nine)
     for doc in docs:
         assert doc["live"] is False and doc["grade"] == 10 and doc["skill_ids"]

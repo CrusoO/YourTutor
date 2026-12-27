@@ -25,6 +25,8 @@ CHAPTERS = {
     "REPRO": "cbse.10.biology.reproduction",
     "LIFE": "cbse.10.biology.life_processes",
     "CTRL": "cbse.10.biology.control_and_coordination",
+    "CELL": "cbse.9.biology.fundamental_unit_of_life",
+    "DIV": "cbse.9.biology.biodiversity_and_classification",
 }
 AREA_OF_CHAPTER = {v: k for k, v in CHAPTERS.items()}
 NO_BOARD_WORDS = ("cbse", "ncert", "board", "textbook", "publisher", "syllabus", "exam")

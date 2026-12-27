@@ -26,6 +26,8 @@ CHAPTER_KEYS = {
     CHAPTERS["REPRO"]: "reproduction",
     CHAPTERS["LIFE"]: "life_processes",
     CHAPTERS["CTRL"]: "control_and_coordination",
+    CHAPTERS["CELL"]: "fundamental_unit_of_life",
+    CHAPTERS["DIV"]: "biodiversity_and_classification",
 }
 P = "BIO.PREREQ."
 PREREQS: list[tuple[str, str, list[int]]] = [
@@ -43,6 +45,8 @@ PREREQS: list[tuple[str, str, list[int]]] = [
     (P + "INHERIT_BASICS", "Offspring get one allele for each gene from each parent", [8, 9]),
     (P + "FORMULA_ATOMS", "Read a chemical formula and count its atoms", [8, 9]),
     (P + "ORDERED_PATH", "Follow a path in order, one step after another", [8, 9]),
+    (P + "COMPARE_NUMBERS", "Compare two numbers and say which is larger", [8, 9]),
+    (P + "SORT_BY_RULE", "Sort things into groups using a rule", [8, 9]),
 ]
 # the Class 8-9 stubs each model rests on, by model id
 _BASE = {
@@ -65,13 +69,21 @@ _BASE = {
     "LIFE.EQUATION": ["FORMULA_ATOMS", "RATIO_FRACTION"],
     "LIFE.RATES": ["RATE_UNITS"],
     "CTRL.REFLEX_ARC": ["ORDERED_PATH"],
+    "CELL.OSMOSIS": ["COMPARE_NUMBERS"],
+    "DIV.KINGDOM": ["SORT_BY_RULE"],
 }
 
 
-def _model_rows() -> list[tuple[str, str, str, list[str]]]:
+def grade_of(chapter: str) -> int:
+    return int(chapter.split(".")[1])
+
+
+def _model_rows(grade: int | None = None) -> list[tuple[str, str, str, list[str]]]:
     """(skill id, title, chapter, prerequisites) for every model, in model order."""
     rows = []
     for model in ALL_MODELS.values():
+        if grade is not None and grade_of(model.chapter) != grade:
+            continue
         prereqs = [*model.prereqs, *(P + b for b in _BASE[model.id])]
         rows.append((model.skill, model.title, model.chapter, prereqs))
     return rows
@@ -98,10 +110,15 @@ def _usage() -> dict[str, set[str]]:
     return users
 
 
-def used_misconceptions() -> dict[str, str]:
+def used_misconceptions(grade: int | None = None) -> dict[str, str]:
     """misconception id -> its remedial skill (the first skill, in model order, that uses it)."""
     order = [m.skill for m in ALL_MODELS.values()]
-    return {mc: min(skills, key=order.index) for mc, skills in sorted(_usage().items())}
+    mine = {m.skill for m in ALL_MODELS.values() if grade is None or grade_of(m.chapter) == grade}
+    return {
+        mc: min(skills, key=order.index)
+        for mc, skills in sorted(_usage().items())
+        if min(skills, key=order.index) in mine
+    }
 
 
 def skill_misconceptions(skill_id: str) -> list[str]:
@@ -113,33 +130,35 @@ def mc_texts(mc_id: str) -> tuple[str, str]:
     return MISC[area][name]
 
 
-def skill_docs() -> list[dict[str, Any]]:
+def skill_docs(grade: int | None = None) -> list[dict[str, Any]]:
     docs: list[dict[str, Any]] = []
-    for sid, title, grades in PREREQS:
+    for sid, title, grades in PREREQS if grade in (None, 10) else []:
         docs.append({"id": sid, "title": {"en": title}, "grade_band": grades, "subject": "biology",
                      "prerequisites": [], "misconceptions": [], "bkt": BKT, "status": "draft"})  # fmt: skip
-    for sid, title, _, prereqs in _model_rows():
-        docs.append({"id": sid, "title": {"en": title}, "grade_band": [10], "subject": "biology",
+    for sid, title, chapter, prereqs in _model_rows(grade):
+        docs.append({"id": sid, "title": {"en": title}, "grade_band": [grade_of(chapter)], "subject": "biology",
                      "prerequisites": prereqs, "misconceptions": skill_misconceptions(sid),
                      "bkt": BKT, "status": "draft"})  # fmt: skip
     return docs
 
 
-def misconception_docs() -> list[dict[str, Any]]:
+def misconception_docs(grade: int | None = None) -> list[dict[str, Any]]:
     docs = []
-    for mc_id, skill in used_misconceptions().items():
+    for mc_id, skill in used_misconceptions(grade).items():
         title, explanation = mc_texts(mc_id)
         docs.append({"id": mc_id, "title": {"en": title}, "explanation": {"en": explanation},
                      "remedial_skill": skill, "status": "draft"})  # fmt: skip
     return docs
 
 
-def overlay_docs() -> list[dict[str, Any]]:
+def overlay_docs(grade: int | None = None) -> list[dict[str, Any]]:
     out = []
     for chapter, key in CHAPTER_KEYS.items():
+        if grade is not None and grade_of(chapter) != grade:
+            continue
         out.append({
-            "id": chapter, "curriculum_id": "cbse", "grade": 10, "chapter": key,
-            "skill_ids": [sid for sid, _, ch, _ in _model_rows() if ch == chapter],
+            "id": chapter, "curriculum_id": "cbse", "grade": grade_of(chapter), "chapter": key,
+            "skill_ids": [sid for sid, _, ch, _ in _model_rows(grade) if ch == chapter],
             "live": False, "section_map": {},
         })  # fmt: skip
     return out
@@ -156,18 +175,22 @@ def template_path(root: Path, template_id: str) -> Path:
     return root / "factory" / "templates" / f"{template_id}.yaml"
 
 
-def write_content(root: Path) -> dict[str, int]:
+def write_content(root: Path, grade: int | None = 10) -> dict[str, int]:
     """Write skills, misconceptions, overlays and templates under `root` (idempotent)."""
-    skills = skill_docs()
+    skills = skill_docs(grade)
     for doc in skills:
         _dump(root / "skills" / f"{doc['id'].lower()}.yaml", doc)
-    mcs = misconception_docs()
+    mcs = misconception_docs(grade)
     for doc in mcs:
         _dump(root / "misconceptions" / f"{doc['id'].lower()}.yaml", doc)
-    overlays = overlay_docs()
+    overlays = overlay_docs(grade)
     for doc in overlays:
         _dump(root / "overlays" / f"{doc['id']}.yaml", doc)
-    templates = all_templates()
+    templates = {
+        mid: t
+        for mid, t in all_templates().items()
+        if grade is None or grade_of(ALL_MODELS[mid].chapter) == grade
+    }
     for tpl in templates.values():
         _dump(template_path(root, tpl["id"]), tpl)
     return {
