@@ -111,3 +111,8 @@ def test_the_first_prompt_asks_for_ascending_order_and_names() -> None:
     text = service_answer.PROMPT_FILE.read_text(encoding="utf-8")
     assert "smallest to largest" in text
     assert service_answer.PROMPT_VERSION == "answer/v3"
+
+
+@pytest.mark.parametrize("text", ["[" * 5000, '{"values": ' + "[" * 5000, "{" * 5000])
+def test_a_deeply_nested_reply_is_unreadable_not_a_crash(text: str) -> None:
+    assert parse_second(text) is None
