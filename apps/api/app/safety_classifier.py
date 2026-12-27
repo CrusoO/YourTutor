@@ -13,12 +13,14 @@ from __future__ import annotations
 import json
 import logging
 import os
+import re
 from collections.abc import Callable, Iterator
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from dataclasses import dataclass
 from typing import Any, Literal, Protocol
 
+from app.llm.prompt import strip_tags
 from app.safety_lexicon import CONCERN, NONE, URGENT, Detection
 
 log = logging.getLogger("app.safety")
@@ -30,6 +32,7 @@ CATEGORIES = (*DISTRESS_CATEGORIES, *MODERATION_CATEGORIES, "other", "none")
 RISKS = (NONE, CONCERN, URGENT)
 
 Source = Literal["input", "output"]
+_TEXT_TAG = re.compile(r"<\s*/?\s*text\b[^<>\n]{0,200}>?", re.IGNORECASE)
 
 
 @dataclass(frozen=True)
@@ -86,6 +89,7 @@ class AnthropicSafetyClient:
         self._model = model
 
     def classify(self, text: str, source: Source) -> Classification:
+        text = strip_tags(text, _TEXT_TAG)  # a learner's own `</text>` must not close our wrapper
         # No temperature, top_p, top_k or assistant prefill. Structured output via output_config.
         message = self._client.messages.create(
             model=self._model,

@@ -20,7 +20,7 @@ from app.explain import usage
 from app.explain.service import REQUEST_TIMEOUT_S, Gate, unavailable
 from app.explain.text_numbers import numbers_of, scrub_text
 from app.llm import anthropic_client
-from app.llm.prompt import student_block
+from app.llm.prompt import strip_student_tags, student_block
 from app.llm.provider import ProviderError, claude_model_name
 from app.safety import detection_from_verdict, distress_reply
 
@@ -85,7 +85,16 @@ def _trim_history(history: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
 def _turns(history: list[dict[str, Any]], user_message: str) -> list[dict[str, str]]:
     """The conversation so far plus the new question, each message cut to the length limit."""
-    turns = [{"role": m["role"], "content": str(m["content"])[:MAX_REPLY_CHARS]} for m in history]
+    # an earlier turn of the learner's is as much theirs as the new message: no tag of ours in it
+    turns = [
+        {
+            "role": m["role"],
+            "content": strip_student_tags(str(m["content"]))[:MAX_REPLY_CHARS]
+            if m["role"] == "user"
+            else str(m["content"])[:MAX_REPLY_CHARS],
+        }
+        for m in history
+    ]
     turns.append({"role": "user", "content": user_message})
     return turns
 

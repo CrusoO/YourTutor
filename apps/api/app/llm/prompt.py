@@ -6,6 +6,7 @@ the authored source, the glossary and the forbidden answer. Student text is wrap
 
 from __future__ import annotations
 
+import html
 import re
 import unicodedata
 from dataclasses import dataclass, field
@@ -25,23 +26,42 @@ EXCERPT_PATH = PROMPTS_DIR / "constitution_excerpt.md"
 # A student_text tag in any spelling a model would still read as one: spaces, a slash, attributes,
 # no closing ">" and full-width brackets (the text is read after NFKC, see `strip_student_tags`).
 STUDENT_TAG = re.compile(r"<\s*/?\s*student_text\b[^<>\n]{0,200}>?", re.IGNORECASE)
-_INVISIBLE = {ord(c): None for c in "\u200b\u200c\u200d\u2060\ufeff"}
+
+
+def readable_text(text: str) -> str:
+    """The text as a model would read it: HTML entities decoded (`&lt;`, `&#60;`, `&#x3c;`, up to
+    three layers), NFKC, and every format character (category Cf: zero-width, soft hyphen,
+    left-to-right and right-to-left marks) taken out."""
+    plain = text
+    for _ in range(3):
+        decoded = html.unescape(plain)
+        if decoded == plain:
+            break
+        plain = decoded
+    plain = unicodedata.normalize("NFKC", plain)
+    return "".join(ch for ch in plain if unicodedata.category(ch) != "Cf")
 
 
 def strip_student_tags(text: str) -> str:
     """`text` without any student_text tag, also one built by removing another
-    ("</student</student_text>_text>" would otherwise leave "</student_text>"). Text with no tag
-    is returned as it was. Text with one is returned after NFKC, with zero-width characters taken
-    out, and repeated until no tag is left (20 rounds); if one still is, every "<" and ">" goes."""
-    plain = unicodedata.normalize("NFKC", text.translate(_INVISIBLE))
-    if not STUDENT_TAG.search(plain):
+    ("</student</student_text>_text>" would otherwise leave "</student_text>"), one written with
+    entities (`&lt;/student_text&gt;`) and one with a format character inside its name. Text with
+    no tag is returned as it was. Text with one is returned as `readable_text` reads it, and
+    repeated until no tag is left (20 rounds); if one still is, every "<" and ">" goes."""
+    return strip_tags(text, STUDENT_TAG)
+
+
+def strip_tags(text: str, tag: re.Pattern[str]) -> str:
+    """`strip_student_tags` for any one tag name (`tag` matches its open and close forms)."""
+    plain = readable_text(text)
+    if not tag.search(plain):
         return text
     for _ in range(20):
-        cleaned = STUDENT_TAG.sub("", plain)
+        cleaned = tag.sub("", plain)
         if cleaned == plain:
             return cleaned
         plain = cleaned
-    return STUDENT_TAG.sub("", plain).replace("<", "").replace(">", "")
+    return tag.sub("", plain).replace("<", "").replace(">", "")
 
 
 def student_block(text: str) -> str:
