@@ -1,0 +1,10 @@
+# One pull-deploy run, started by yourtutor-pull-deploy.timer. Not tested under systemd.
+[Unit]
+Description=Deploy the newest tested commit (tested/* tag) if there is one
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/srv/yourtutor/deploy/pull-deploy.sh
+TimeoutStartSec=1800

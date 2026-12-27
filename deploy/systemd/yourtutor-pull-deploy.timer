@@ -1,0 +1,12 @@
+# Checks every two minutes for a new tested/* tag. Enable the timer, not the service:
+#   systemctl enable --now yourtutor-pull-deploy.timer
+[Unit]
+Description=Look for a new tested commit to deploy
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=2min
+AccuracySec=15s
+
+[Install]
+WantedBy=timers.target

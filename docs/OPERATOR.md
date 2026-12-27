@@ -383,6 +383,21 @@ Written 2026-12-07 from the hosting audit. Nothing here has been deployed yet; t
 7. **Videos are optional and off for the first launch.** The engine's voices are marked development-only and there is no Class 10 light or Class 9 science video yet. When you do turn them on: start the worker with `docker compose --profile video up -d worker` (needs `ENGINE_HOST_DIR`; the image is `apps/api/Dockerfile.worker`, built from this repo's API code, with the engine mounted, not copied); raise `VIDEO_JOB_TIMEOUT_SECONDS` (a 105 s animated video took about 250 s on a small laptop); set `VIDEO_QUEUE_MAX` and `VIDEO_JOBS_PER_DAY`. A render that fails now writes the last 20 lines of the engine's error output into the worker log, so read `docker compose logs worker`. To keep finished videos in object storage, set `VIDEO_PUBLIC_BASE_URL` (https only; the bucket must allow CORS GET from the web origin; captions and `result.json` are still read from the API's disk).
 8. **Not yet checked on a real server:** the worker image, the S3/R2 path, and the full Postgres test run after these changes (Docker was off when they were written). Run the full suite and one real render before relying on them.
 
+### 8.7 Deploying without GitHub Actions (tested tag, pulled by the server)
+
+Use this when GitHub Actions cannot run (for example a billing block: the `ci` job fails in seconds with "recent account payments have failed"). It costs nothing and puts no AWS keys on a laptop. Written 2026-12-27; the scripts are tested against a throwaway git remote, not yet on the real server.
+
+How it works: after the full test suite passes for a commit that is on `main`, a person runs `deploy/tag-tested.sh "what was tested"` on the developer machine. That pushes an annotated tag `tested/<time>-<sha>`. The server runs `deploy/pull-deploy.sh` every two minutes (a systemd timer). It deploys the newest tagged commit only if the commit is on `origin/main`, is ahead of the server and the tag is annotated, by calling `update.sh` (same lock, migrations, health check and rollback as before). A commit whose deploy failed is not retried until a newer tag arrives. A tag pushed by anyone with write access deploys, the same as a push to `main` does with `deploy.yml`.
+
+One-time install on the server (as root, after the code is at the version that contains these files):
+
+1. `install -m 644 /srv/yourtutor/deploy/systemd/yourtutor-pull-deploy.service /srv/yourtutor/deploy/systemd/yourtutor-pull-deploy.timer /etc/systemd/system/`
+2. `chmod +x /srv/yourtutor/deploy/pull-deploy.sh && systemctl daemon-reload`
+3. Run it once by hand and read the output: `/srv/yourtutor/deploy/pull-deploy.sh` (expect "no new tested commit" or "already live").
+4. `systemctl enable --now yourtutor-pull-deploy.timer`. Watch it with `journalctl -u yourtutor-pull-deploy -f`.
+
+Each release: push the commit to `main` of the deploy remote, then `deploy/tag-tested.sh "full suite 7346 passed; walked /ask locally"` from that commit. The helper refuses an uncommitted tree, a commit that is not at the remote `main`, and a note shorter than 15 characters. To stop automatic deploys: `systemctl disable --now yourtutor-pull-deploy.timer`. `deploy.yml` keeps working when Actions is back; both paths go through `update.sh`, whose lock stops two updates running at once.
+
 ## 9. The content factory (verified questions)
 
 Run from `apps/api`. Nothing here calls a model or a paid service. Design: `docs/adr/0004-content-factory-kernel.md`.
