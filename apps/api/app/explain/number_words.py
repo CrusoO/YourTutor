@@ -165,3 +165,44 @@ def hindi_numbers(text: str) -> list[float]:
         else:
             i += 1
     return found
+
+
+# Romanised Hindi (Hinglish), the part that cannot be mistaken for an English word: the fractions,
+# the scales, and the numbers from eleven. "do sau" is read; a lone "do", "teen" or "char" is not.
+_RO_FRACTION = {"dedh": 1.5, "dhai": 2.5, "adhai": 2.5, "dhaai": 2.5, "aadha": 0.5, "adha": 0.5,
+                "aadhi": 0.5, "aadhe": 0.5, "paun": 0.75, "sava": 1.25, "sawa": 1.25}  # fmt: skip
+_RO_PREFIX = {"sadhe": 0.5, "saadhe": 0.5, "sava": 0.25, "sawa": 0.25, "paune": -0.25}
+_RO_SCALE = {"sau": 100, "hazaar": 1000, "hazar": 1000, "hajar": 1000, "karod": 10_000_000}
+_RO_BIG = {"gyarah": 11, "barah": 12, "terah": 13, "chaudah": 14, "pandrah": 15, "solah": 16,
+           "satrah": 17, "atharah": 18, "unnis": 19, "bees": 20, "chalis": 40, "pachas": 50,
+           "sattar": 70, "assi": 80, "nabbe": 90}  # fmt: skip
+_RO_SMALL = {"ek": 1, "do": 2, "teen": 3, "char": 4, "paanch": 5, "panch": 5, "chhe": 6,
+             "chhah": 6, "saat": 7, "aath": 8, "nau": 9, "das": 10}  # fmt: skip
+_RO_WORD = re.compile(r"[a-z]+")
+
+
+def romanised_hindi_numbers(text: str) -> list[float]:
+    """Numbers written as romanised Hindi words ("dedh", "dhai", "do sau", "sadhe barah")."""
+    words = _RO_WORD.findall(text.lower())
+    found: list[float] = []
+    i = 0
+    while i < len(words):
+        word = words[i]
+        nxt = words[i + 1] if i + 1 < len(words) else ""
+        known = nxt in _RO_BIG or nxt in _RO_SMALL
+        if word in _RO_PREFIX and known:
+            found.append(_RO_BIG.get(nxt) or _RO_SMALL[nxt])
+            found[-1] += _RO_PREFIX[word]
+            i += 2
+        elif (word in _RO_SMALL or word in _RO_BIG) and nxt in _RO_SCALE:
+            found.append((_RO_SMALL.get(word) or _RO_BIG[word]) * _RO_SCALE[nxt])
+            i += 2
+        elif word in _RO_BIG or word in _RO_SCALE:
+            found.append(float(_RO_BIG.get(word) or _RO_SCALE[word]))
+            i += 1
+        elif word in _RO_FRACTION:
+            found.append(_RO_FRACTION[word])
+            i += 1
+        else:
+            i += 1
+    return found

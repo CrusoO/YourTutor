@@ -69,7 +69,7 @@ from app.explain.answer_formulas import (
     step_confuses_layout,
 )
 from app.explain.answer_spec import SLOT, AnswerSpec
-from app.explain.number_words import hindi_numbers, words_to_digits
+from app.explain.number_words import hindi_numbers, romanised_hindi_numbers, words_to_digits
 from app.factory.kernel.constants import atomic_mass, constant
 from app.factory.kernel.exact import Reject
 
@@ -343,46 +343,91 @@ _SUPER_RUN = re.compile(r"(⁻?)([⁰¹²³⁴⁵⁶⁷⁸⁹]+)")
 # A power: the letters just before the sign tell a unit (m^2, s^-2: not a number) from a variable
 # or a plain base (x^12, 2^12, 10^48: the exponent is a number to account for).
 _POWER = re.compile(r"([A-Za-z]*)\s*(?:\^|\*\*)\s*\(?\s*([-−]?\d+)")
-_FRACTION_PARTS = {
-    "half": "0.5", "halves": "0.5", "quarter": "0.25", "fourth": "0.25", "third": "0.333333",
-    "fifth": "0.2", "sixth": "0.166667", "seventh": "0.142857", "eighth": "0.125",
-    "ninth": "0.111111", "tenth": "0.1",
+_ORDINALS = {
+    "first": 1, "second": 2, "third": 3, "fourth": 4, "fifth": 5, "sixth": 6, "seventh": 7,
+    "eighth": 8, "ninth": 9, "tenth": 10, "eleventh": 11, "twelfth": 12, "thirteenth": 13,
+    "fourteenth": 14, "fifteenth": 15, "sixteenth": 16, "seventeenth": 17, "eighteenth": 18,
+    "nineteenth": 19, "twentieth": 20,
 }  # fmt: skip
-# Every fraction word, in any wording ("half the time", "one-half", "a third", "two thirds"): what
-# a held-back value may be said as.
+# the parts of a whole: half, quarter, third ... twentieth, hundredth, thousandth
+_PARTS = {"half": 2, "halves": 2, "quarter": 4, "hundredth": 100, "thousandth": 1000} | {
+    word: n for word, n in _ORDINALS.items() if n >= 3
+}
+_PART = (
+    r"(?:half|halves|quarters?|(?:"
+    + "|".join(sorted((w for w in _PARTS if w not in ("half", "halves", "quarter")), key=len))
+    + r")s?)"
+)
 _NUMBER_WORD_VALUE = {"a": 1, "an": 1, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5,
                       "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10}  # fmt: skip
-_FRACTION_UNIT = {"half": 0.5, "halves": 0.5, "quarter": 0.25, "fourth": 0.25, "third": 1 / 3,
-                  "fifth": 0.2, "sixth": 1 / 6, "seventh": 1 / 7, "eighth": 0.125,
-                  "ninth": 1 / 9, "tenth": 0.1}  # fmt: skip
-_FRACTION_ANY = re.compile(
-    r"\b(?:(an?|one|two|three|four|five|six|seven|eight|nine|ten)[\s-]+)?"
-    r"(half|halves|quarters?|(?:fourth|third|fifth|sixth|seventh|eighth|ninth|tenth)s?)\b",
-    re.IGNORECASE,
-)
+_COUNT_WORD = "(?:" + "|".join(_NUMBER_WORD_VALUE) + ")"
+
+
+def _part_of(word: str) -> int:
+    """The n of "a nth": half is 2, twelfth is 12."""
+    word = word.lower()
+    return _PARTS.get(word) or _PARTS[word.removesuffix("s").replace("halve", "half")]
+
+
+# Every fraction word, in any wording ("half the time", "one-half", "a third", "two thirds"): what
+# a held-back value may be said as.
+_FRACTION_ANY = re.compile(rf"\b(?:({_COUNT_WORD})[\s-]+)?({_PART})\b", re.IGNORECASE)
 _A_OVER_B = re.compile(r"(?<![\d./])(\d+(?:\.\d+)?)\s*/\s*(\d+(?:\.\d+)?)(?![\d/])")
 _PERCENT_OF = re.compile(
     r"(\d+(?:\.\d+)?)\s*(?:%|per\s*cent|percent|\u092a\u094d\u0930\u0924\u093f\u0936\u0924)",
     re.IGNORECASE,
 )
 # A fraction word is a value only where something says so: "is a third", "by a quarter", "than a
-# half". "A third idea" and "a quarter turn" are not numbers (review round 3, finding 3).
+# half", or with a number word before it ("one-half", "two thirds"). "A third idea" and "a
+# quarter turn" are not numbers (review round 3, findings 3 and 7).
+_NOT_A_NOUN = (
+    r"(?!\s+(?:idea|turn|law|step|way|part|person|time|row|place|of\s+(?:the\s+)?(?:way|turn)))"
+)
 _FRACTION_WORD = re.compile(
     r"\b(?:is|are|be|was|were|equals?|about|only|just|roughly|exactly|nearly|almost|than|by|to|at|"
-    r"becomes?|reach(?:es)?|left|drops?|falls?|rises?|grows?|reduced|increased|decreased)\s+"
-    r"(?:an?|one|two|three|four|five|six|seven|eight|nine|ten)\s+"
-    r"(half|halves|(?:quarter|fourth|third|fifth|sixth|seventh|eighth|ninth|tenth)s?)\b"
-    r"(?!\s+(?:idea|turn|law|step|way|part|person|time|row|place|of\s+(?:the\s+)?(?:way|turn)))"
+    rf"becomes?|reach(?:es)?|left|drops?|falls?|rises?|grows?|reduced|increased|decreased)\s+"
+    rf"{_COUNT_WORD}[\s-]+({_PART})\b{_NOT_A_NOUN}"
+    rf"|\b(?:one|two|three|four|five|six|seven|eight|nine|ten)[\s-]+({_PART})\b{_NOT_A_NOUN}"
     r"|\b(?:is|are|be|equals?|was|exactly|about|only|just|roughly)\s+(half)\b"
     r"(?!\s+(?:of|the|an?|as|way|past|term|life))",
     re.IGNORECASE,
 )
 _SCALE_VALUES = {"lakh": 10**5, "crore": 10**7, "million": 10**6, "billion": 10**9,
-                 "trillion": 10**12}  # fmt: skip
+                 "trillion": 10**12, "score": 20}  # fmt: skip
 _SCALE_WORD = re.compile(
-    r"(?<![\w.])(\d{1,30}(?:\.\d{1,30})?|an?)\s+(lakh|crore|million|billion|trillion)s?\b",
+    r"(?<![\w.])(\d{1,30}(?:\.\d{1,30})?|an?)\s+(lakh|crore|million|billion|trillion)s?\b"
+    r"|(?<![\w.])(\d{1,30}|an?)\s+(score)s?\b(?=\s*(?:[.,;:!?)]|$|and\b|or\b))",
     re.IGNORECASE,
 )
+# "x to the twelfth", "raised to the fifteenth power": an ordinal that is a power. "go to the
+# third step" is not one, so the base must be a letter, digit or bracket, or "power" must follow.
+_ORDINAL_POWER = re.compile(
+    rf"(?:(?<![A-Za-z])[A-Za-z]|\d|\)|raised)\s+to\s+the\s+({'|'.join(_ORDINALS)})\b"
+    r"(?=\s+power\b|\s*[.,;:!?)]|\s*$)",
+    re.IGNORECASE,
+)
+# "the fourth metre": an ordinal right before a unit
+_ORDINAL_UNIT = re.compile(
+    rf"\b({'|'.join(_ORDINALS)})\s+(?:metres?|meters?|grams?|litres?|liters?|joules?|ohms?|volts?|"
+    r"amperes?|newtons?|moles?|kg|cm|mm|km)\b",
+    re.IGNORECASE,
+)
+_FOLD_VALUES = {
+    "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9,
+    "ten": 10, "eleven": 11, "twelve": 12, "fifteen": 15, "twenty": 20, "thirty": 30,
+    "forty": 40, "fifty": 50, "hundred": 100, "thousand": 1000,
+}  # fmt: skip
+_FOLD = re.compile(rf"\b({'|'.join(_FOLD_VALUES)})[\s-]?fold\b", re.IGNORECASE)
+_ROMAN = re.compile(
+    r"(?<![\w.])((?=[IVXLCDM]{2,}(?![\w]))M{0,3}(?:CM|CD|D?C{0,3})(?:XC|XL|L?X{0,3})(?:IX|IV|V?I{0,3}))"
+    r"(?![\w])"
+)
+_ROMAN_VALUES = {"I": 1, "V": 5, "X": 10, "L": 50, "C": 100, "D": 500, "M": 1000}
+_NOT_ROMAN = frozenset({"DC", "CD", "MC", "CC", "MM", "MD", "DM", "CM", "MIX", "XL", "XXL", "LI"})
+# a letter and two or more digits stuck together (V48, y48): not a formula such as C12H22O11, which
+# has several groups, and not the few well-known labels
+_LETTER_DIGITS = re.compile(r"(?<![\w^_])([A-Za-z][a-z]?)(\d{2,})(?![\w(])")
+_KNOWN_LABELS = frozenset({"B12", "C14", "C60", "U235", "U238"})
 _SMALL_MULTIPLE = {"twice": "2", "double": "2", "doubled": "2", "doubles": "2", "thrice": "3",
                    "triple": "3", "tripled": "3", "triples": "3", "treble": "3",
                    "quadruple": "4", "quadrupled": "4"}  # fmt: skip
@@ -405,20 +450,45 @@ def _plain_digits(text: str) -> str:
 _VULGAR = frozenset("½¼¾⅐⅑⅒⅓⅔⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞↉")
 
 
+def _roman_value(token: str) -> int:
+    total = 0
+    for ch, nxt in zip(token, token[1:] + " ", strict=True):
+        value = _ROMAN_VALUES[ch]
+        total += -value if _ROMAN_VALUES.get(nxt, 0) > value else value
+    return total
+
+
 def _word_numbers(text: str, small_words: bool, loose: bool = False) -> list[str]:
-    """Numbers spelled as a fraction or scale word: "a half", "a quarter", "a lakh", "ten million",
-    "twice". The multiples (twice, double, triple) count only where small number words do."""
+    """Numbers spelled as a fraction or scale word: "a half", "a quarter", "one-half", "a lakh",
+    "ten million", "a score", "fivefold", an ordinal power, a roman numeral from 11 up, a Hindi
+    number word. The multiples (twice, double, triple) count only where small number words do."""
     found = [
-        _FRACTION_PARTS[
-            (m.group(1) or m.group(2)).lower().removesuffix("s").replace("halve", "half")
-        ]
+        _canon(f"{1 / _part_of(next(g for g in m.groups() if g)):.6g}")
         for m in _FRACTION_WORD.finditer(text)
     ]
     if loose:
         found = _loose_values(text)
     for m in _SCALE_WORD.finditer(words_to_digits(_ONE_UNIT.sub("uno", text))):
-        lead = 1 if m.group(1).lower() in ("a", "an") else Decimal(m.group(1))
-        found.append(str(int(lead * _SCALE_VALUES[m.group(2).lower()])))
+        count, word = (m.group(1), m.group(2)) if m.group(1) else (m.group(3), m.group(4))
+        lead = 1 if count.lower() in ("a", "an") else Decimal(count)
+        found.append(str(int(lead * _SCALE_VALUES[word.lower()])))
+    found += [str(_ORDINALS[m.group(1).lower()]) for m in _ORDINAL_POWER.finditer(text)]
+    found += [str(_ORDINALS[m.group(1).lower()]) for m in _ORDINAL_UNIT.finditer(text)]
+    found += [
+        str(_FOLD_VALUES[m.group(1).lower()])
+        for m in _FOLD.finditer(text)
+        if small_words or loose or _FOLD_VALUES[m.group(1).lower()] > 10
+    ]
+    for m in _ROMAN.finditer(text):
+        roman = _roman_value(m.group(1))
+        if roman > 10 and m.group(1) not in _NOT_ROMAN:
+            found.append(str(roman))
+    for value in [
+        *hindi_numbers(text),
+        *romanised_hindi_numbers(text),
+    ]:  # prose reads only the larger ones, as for English words
+        if small_words or loose or (value == int(value) and value > 10):
+            found.append(format_value(value))
     if small_words:
         found += [_SMALL_MULTIPLE[m.group(1).lower()] for m in _SMALL_MULTIPLE_WORD.finditer(text)]
     return found
@@ -460,16 +530,11 @@ def _loose_values(text: str) -> list[str]:
     values: list[float] = []
     for m in _FRACTION_ANY.finditer(text):
         count = _NUMBER_WORD_VALUE.get((m.group(1) or "a").lower(), 1)
-        word = m.group(2).lower()
-        unit = _FRACTION_UNIT[
-            word.removesuffix("s").replace("halve", "half").replace("quarter", "quarter")
-        ]
-        values.append(count * unit)
+        values.append(count / _part_of(m.group(2)))
     for m in _A_OVER_B.finditer(text):
         if float(m.group(2)):
             values.append(float(m.group(1)) / float(m.group(2)))
     values += [float(m.group(1)) / 100 for m in _PERCENT_OF.finditer(text)]
-    values += hindi_numbers(text)
     return [format_value(v) for v in values]
 
 
@@ -488,12 +553,16 @@ def _numbers_in(text: str, small_words: bool = True, loose: bool = False) -> lis
         lambda m: "^" + m.group(1).replace("⁻", "-") + m.group(2).translate(_SUPERSCRIPT), text
     )
     text = _plain_digits(text)
+    glued = [m.group(2) for m in _LETTER_DIGITS.finditer(text) if m.group() not in _KNOWN_LABELS]
     plain = _MASK.sub(" ", text)
     matches = list(_NUMBER.finditer(plain))
-    found = [m.group().strip() for m in matches]
+    found = [m.group().strip() for m in matches] + glued
     for power in _POWER.finditer(plain):
         inside = any(m.start() <= power.start(2) < m.end() for m in matches)
-        if not inside and not (power.group(1) and _is_unit(power.group(1))):
+        unit_power = bool(power.group(1)) and _is_unit(power.group(1))
+        if unit_power and len(power.group(2).lstrip("-\u2212")) >= 2:
+            found.append(power.group(2))  # m^48: no unit has a power like that
+        elif not inside and not unit_power:
             if loose or not _harmless_exponent(plain, power):
                 found.append(power.group(2))
     spelled = words_to_digits(_ONE_UNIT.sub("uno", plain))
