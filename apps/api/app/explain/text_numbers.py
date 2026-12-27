@@ -30,7 +30,7 @@ _LIST_MARK = re.compile(r"^(\s*(?:[-*•]\s+|\d{1,2}[.)]\s+))")
 def numbers_of(*texts: str) -> set[str]:
     """The numbers (canonical form) written in these texts, spelled small ones too: a learner who
     typed "two" may be answered with 2."""
-    return {_canon(n) for text in texts for n in _numbers_in(text, small_words=True)}
+    return {_canon(n) for text in texts for n in _numbers_in(text, small_words=True, loose=True)}
 
 
 def stray_numbers(text: str, allowed: set[str]) -> list[str]:

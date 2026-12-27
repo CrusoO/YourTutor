@@ -348,9 +348,21 @@ _FRACTION_PARTS = {
     "fifth": "0.2", "sixth": "0.166667", "seventh": "0.142857", "eighth": "0.125",
     "ninth": "0.111111", "tenth": "0.1",
 }  # fmt: skip
-_FRACTION_WORD = re.compile(
+_FRACTION_ANY = re.compile(
     r"\b(?:an?|one|two|three|four|five|six|seven|eight|nine|ten)\s+"
     r"(half|halves|(?:quarter|fourth|third|fifth|sixth|seventh|eighth|ninth|tenth)s?)\b"
+    r"|\b(?:is|are|be|equals?|was|exactly|about|only|just|roughly)\s+(half)\b"
+    r"(?!\s+(?:of|the|an?|as|way|past|term|life))",
+    re.IGNORECASE,
+)
+# A fraction word is a value only where something says so: "is a third", "by a quarter", "than a
+# half". "A third idea" and "a quarter turn" are not numbers (review round 3, finding 3).
+_FRACTION_WORD = re.compile(
+    r"\b(?:is|are|be|was|were|equals?|about|only|just|roughly|exactly|nearly|almost|than|by|to|at|"
+    r"becomes?|reach(?:es)?|left|drops?|falls?|rises?|grows?|reduced|increased|decreased)\s+"
+    r"(?:an?|one|two|three|four|five|six|seven|eight|nine|ten)\s+"
+    r"(half|halves|(?:quarter|fourth|third|fifth|sixth|seventh|eighth|ninth|tenth)s?)\b"
+    r"(?!\s+(?:idea|turn|law|step|way|part|person|time|row|place|of\s+(?:the\s+)?(?:way|turn)))"
     r"|\b(?:is|are|be|equals?|was|exactly|about|only|just|roughly)\s+(half)\b"
     r"(?!\s+(?:of|the|an?|as|way|past|term|life))",
     re.IGNORECASE,
@@ -383,14 +395,14 @@ def _plain_digits(text: str) -> str:
 _VULGAR = frozenset("½¼¾⅐⅑⅒⅓⅔⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞↉")
 
 
-def _word_numbers(text: str, small_words: bool) -> list[str]:
+def _word_numbers(text: str, small_words: bool, loose: bool = False) -> list[str]:
     """Numbers spelled as a fraction or scale word: "a half", "a quarter", "a lakh", "ten million",
     "twice". The multiples (twice, double, triple) count only where small number words do."""
     found = [
         _FRACTION_PARTS[
             (m.group(1) or m.group(2)).lower().removesuffix("s").replace("halve", "half")
         ]
-        for m in _FRACTION_WORD.finditer(text)
+        for m in (_FRACTION_ANY if loose else _FRACTION_WORD).finditer(text)
     ]
     for m in _SCALE_WORD.finditer(words_to_digits(_ONE_UNIT.sub("uno", text))):
         lead = 1 if m.group(1).lower() in ("a", "an") else Decimal(m.group(1))
@@ -400,13 +412,45 @@ def _word_numbers(text: str, small_words: bool) -> list[str]:
     return found
 
 
-def _numbers_in(text: str, small_words: bool = True) -> list[str]:
+_CHARGE_SIGN = "\u207a\u207b+-\u2212"
+
+
+def _harmless_exponent(plain: str, power: re.Match[str]) -> bool:
+    """A square or cube of a letter or of a bracketed expression with a letter in it (a^2, v\u00b2,
+    (x + 1)^3), and the charge of an ion (Fe^3\u207a, SO4^2-): not a claim about a value."""
+    exponent, end = power.group(2), power.end(2)
+    after = plain[end : end + 1]
+    if after in tuple(_CHARGE_SIGN) and not plain[end + 1 : end + 2].isalnum():
+        base = power.group(1)
+        if not exponent.startswith(("-", "\u2212")) and (
+            not base or re.fullmatch(r"[A-Z][a-z]?", base)
+        ):
+            return True  # an ion: a chemical symbol or a masked formula, then a charge
+    if exponent not in ("2", "3"):
+        return False
+    if power.group(1):  # a letter base: a^2, mc^2
+        return True
+    before = plain[: power.start()].rstrip()
+    if before.endswith(")"):
+        depth, i = 0, len(before) - 1
+        while i >= 0:
+            depth += (before[i] == ")") - (before[i] == "(")
+            if depth == 0:
+                break
+            i -= 1
+        return any(ch.isalpha() for ch in before[max(i, 0) :])
+    return False
+
+
+def _numbers_in(text: str, small_words: bool = True, loose: bool = False) -> list[str]:
     """The numbers written in `text`: digits (Devanagari too), vulgar fractions, and spelled-out
     English numbers from zero up ("two", "forty-eight"; "one" only before a unit). Also exponents
     (x^12, 10^48; not a unit's m^2), fraction and scale words ("a half", "a lakh") and odd digit
     forms (subscripts, circled digits, roman numerals).
 
     `small_words=False` leaves out the spelled words below eleven (prose routes, text_numbers).
+    `loose=True` also reads what ordinary teaching text holds (a^2, an ion's charge, "a quarter
+    turn"): for the numbers a learner typed and for the values held back.
 
     TODO: Hindi and Nepali number words (needs a reviewed word list from a native speaker)."""
     text = _SUPER_RUN.sub(
@@ -419,7 +463,8 @@ def _numbers_in(text: str, small_words: bool = True) -> list[str]:
     for power in _POWER.finditer(plain):
         inside = any(m.start() <= power.start(2) < m.end() for m in matches)
         if not inside and not (power.group(1) and _is_unit(power.group(1))):
-            found.append(power.group(2))
+            if loose or not _harmless_exponent(plain, power):
+                found.append(power.group(2))
     spelled = words_to_digits(_ONE_UNIT.sub("uno", plain))
     if spelled != plain:
         for m in _NUMBER.finditer(spelled):
@@ -429,7 +474,7 @@ def _numbers_in(text: str, small_words: bool = True) -> list[str]:
             if not small_words and number.lstrip("-").isdigit() and abs(int(number)) <= 10:
                 continue
             found.append(number)
-    return found + _word_numbers(plain, small_words)
+    return found + _word_numbers(plain, small_words, loose)
 
 
 def _canon(number: str) -> str:
@@ -515,7 +560,9 @@ _LOG10 = re.compile(r"(?<![A-Za-z_])log\s*\(")
 
 def _question_numbers(question: str) -> list[str]:
     """The numbers of the problem: the class or grade the learner is in does not count."""
-    return _numbers_in(_CLASS_MENTION.sub(" ", _MONEY_AHEAD.sub(r"\1 rupees", question)))
+    return _numbers_in(
+        _CLASS_MENTION.sub(" ", _MONEY_AHEAD.sub(r"\1 rupees", question)), loose=True
+    )
 
 
 def _exact(number: str) -> Fraction | None:
@@ -1244,7 +1291,7 @@ def withhold_answer(checked: CheckedAnswer, question: str) -> CheckedAnswer:
     computed = {n for value in values for n in _value_numbers(value)} | checked.held_numbers
 
     def safe(text: str) -> bool:
-        numbers = {_canon(n) for n in _numbers_in(text)}
+        numbers = {_canon(n) for n in _numbers_in(text, loose=True)}
         return numbers <= asked and not numbers & computed
 
     return CheckedAnswer(
@@ -1452,7 +1499,7 @@ def check_spec(
         hidden = held | {_canon(n) for value in shown.values() for n in _numbers_in(value)}
 
         def safe(text: str) -> bool:
-            numbers = {_canon(n) for n in _numbers_in(text)}
+            numbers = {_canon(n) for n in _numbers_in(text, loose=True)}
             return numbers <= allowed and not numbers & hidden
 
         return CheckedAnswer(
