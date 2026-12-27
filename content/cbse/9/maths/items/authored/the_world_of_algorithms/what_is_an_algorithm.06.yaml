@@ -1,0 +1,49 @@
+id: A.9.maths.the_world_of_algorithms.what_is_an_algorithm.06
+skill_ids:
+- SK.A.9.maths.what_is_an_algorithm
+difficulty: 0.9
+pool: practice
+role: transfer
+stem:
+  en: A set of steps works for the numbers 2 and 3 but gives a wrong result for 7 and 9. Is it a good algorithm for addition?
+hints:
+- level: 1
+  en: Think about which inputs the problem covers.
+- level: 2
+  en: One wrong output is enough to reject it.
+- level: 3
+  en: This is like a counterexample.
+prediction_prompt:
+  en: Before you work it out, what do you think the answer will be, and why?
+status: draft
+provenance:
+  original: true
+  author: model-draft
+type: mcq
+options:
+- id: a
+  en: No, an algorithm must solve the problem for every allowed input
+- id: b
+  en: Yes, because it worked for 2 and 3
+- id: c
+  en: Yes, because it ends
+- id: d
+  en: No, because it uses numbers
+answer:
+  sympy: a
+  accept: []
+misconception_rules:
+- id: MC.A.EDCBA639764D
+  when_answer_equals:
+  - b
+- id: MC.A.9738847B2497
+  when_answer_equals:
+  - c
+- id: MC.A.C90398848D0C
+  when_answer_equals:
+  - d
+solution_steps:
+- en: An algorithm must give the right result for all inputs of the problem.
+- en: One failing input shows the steps are not a correct algorithm.
+- en: The correct option is a.
+tier: C

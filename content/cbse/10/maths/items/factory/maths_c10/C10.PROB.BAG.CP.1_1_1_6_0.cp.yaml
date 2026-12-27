@@ -1,0 +1,133 @@
+id: C10.PROB.BAG.CP.1_1_1_6_0.cp
+skill_ids:
+- MATH.PROB.CLASSICAL.EQUALLY_LIKELY
+difficulty: 0.29
+pool: checkpoint
+role: procedure
+stem:
+  en: A bag contains 1 red, 1 blue, 1 green, 6 white marbles, all of the same size.
+    A marble is drawn without looking. Find the probability that it is red.
+hints:
+- level: 1
+  en: Probability compares the number of ways the event can happen with the number
+    of all possible draws.
+- level: 2
+  en: Count the marbles that match the event, then divide by the total number of marbles.
+    Write the fraction in lowest terms.
+- level: 3
+  en: 'Full method: probability = number of favourable outcomes ÷ total number of
+    outcomes. A probability is always between 0 and 1.'
+prediction_prompt:
+  en: Is the event more likely than not, and so is the probability above or below
+    one half?
+status: draft
+template_id: TPL.C10.PROB.BAG.CP
+generator_version: factory-2
+template_hash: fe5c6c9225ce823507636acd392af39e58947b95250a50ea8ff4bd81c53cc0d9
+provenance:
+  original: true
+  author: app.factory
+type: mcq
+options:
+- id: a
+  en: 1/4
+- id: b
+  en: 8/9
+- id: c
+  en: 1/9
+- id: d
+  en: 1/8
+answer:
+  sympy: c
+  accept: []
+misconception_rules:
+- id: MC.PROB.COLOURS_EQUALLY_LIKELY
+  when_answer_equals:
+  - a
+- id: MC.PROB.COMPLEMENT_GIVEN
+  when_answer_equals:
+  - b
+- id: MC.PROB.ODDS_FOR_PROBABILITY
+  when_answer_equals:
+  - d
+solution_steps:
+- en: There are 9 marbles in the bag, so there are 9 equally likely outcomes.
+- en: The outcomes that match the event (red) number 1.
+- en: Probability = favourable outcomes ÷ all outcomes = 1/9 = 1/9.
+- en: The correct option is c.
+tier: A
+verification:
+  schema: vrec/1
+  item_hash: 5c9d4b5a61e4c2d87791625f46bf3a44c71b2392d81348764349912cc4d30df4
+  template_hash: fe5c6c9225ce823507636acd392af39e58947b95250a50ea8ff4bd81c53cc0d9
+  certificate_hash: 951b435f04ae771ddcc145cf486f3d3e64fb52b070e6734319b8dbe65f0d5a17
+  label: calculation-checked
+  tier: A
+  lane: maths_c10
+  chapter_ref: cbse.10.maths.ch15
+  methods_agreeing:
+  - kernel.algebra
+  - maths.prob_bag.closed
+  - maths.prob_bag.enumeration
+  - maths.prob_bag.sympy
+  checks:
+  - id: schema.strict
+    v: '1'
+    status: pass
+  - id: rights.gate
+    v: '1'
+    status: pass
+  - id: syllabus.scope
+    v: '1'
+    status: pass
+  - id: wellposed.predicates
+    v: '1'
+    status: pass
+  - id: units.dimension
+    v: '1'
+    status: skip
+  - id: verify.method_1
+    v: '1'
+    status: pass
+  - id: verify.methods_2n
+    v: '1'
+    status: pass
+  - id: syllabus.allowed_methods
+    v: '1'
+    status: pass
+  - id: answer.key_consistency
+    v: '1'
+    status: pass
+  - id: mcq.distractors
+    v: '1'
+    status: pass
+  - id: leak.hints
+    v: '1'
+    status: pass
+  - id: language.lint
+    v: '1'
+    status: pass
+  - id: facts.lookup
+    v: '1'
+    status: skip
+  - id: diagram.package
+    v: '1'
+    status: skip
+  - id: originality.gate
+    v: '1'
+    status: pass
+  - id: dedupe
+    v: '1'
+    status: pass
+  - id: stamp
+    v: '1'
+    status: pass
+  generated_by:
+    tool: app.factory
+    generator_version: factory-2
+    kernel_version: '1'
+    constants_hash: c1b7f8c872cdeec17ea4188c93b26fb2093931619bc686415385297491023531
+    git_sha: dd2b86d1
+  llm_involved: false
+  stamped_at: '2026-12-26T17:01:09+00:00'
+  record_hash: f63d9971ca777740010936d2595cf03618e23806e2347084603e69c06b0af1a6

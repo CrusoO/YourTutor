@@ -1,0 +1,134 @@
+id: C10.SURF.RECAST.8_5_2_2
+skill_ids:
+- MATH.MENS.SOLIDS.RECAST_SOLIDS
+difficulty: 0.67
+pool: practice
+role: procedure
+stem:
+  en: A solid metal cylinder of radius 8 cm and height 5 cm is melted and recast into
+    small cones, each of radius 2 cm and height 2 cm. How many cones are made?
+hints:
+- level: 1
+  en: What stays the same when the metal is melted and made into new shapes?
+- level: 2
+  en: Write the volume of the cylinder and the volume of one cone. Divide the first
+    by the second, and let π cancel.
+- level: 3
+  en: 'Full method: cylinder volume is π × radius² × height. One cone is 1/3 of π
+    × radius² × height. Divide the cylinder volume by the cone volume to get the number
+    of cones.'
+prediction_prompt:
+  en: Is one cone's volume bigger or smaller than the cylinder's, and roughly how
+    many times over?
+status: draft
+template_id: TPL.C10.SURF.RECAST
+generator_version: factory-2
+template_hash: 107f3fd602979556ed633029571665f8cd651adadf1cd1f34b3179feaa021d38
+provenance:
+  original: true
+  author: app.factory
+type: mcq
+options:
+- id: a
+  en: '120'
+- id: b
+  en: '16'
+- id: c
+  en: '30'
+- id: d
+  en: '40'
+answer:
+  sympy: a
+  accept: []
+misconception_rules:
+- id: MC.SURF.RECAST_BASE_AREAS_ONLY
+  when_answer_equals:
+  - b
+- id: MC.SURF.RECAST_NO_SQUARE
+  when_answer_equals:
+  - c
+- id: MC.SURF.RECAST_CYLINDER_FOR_CONE
+  when_answer_equals:
+  - d
+solution_steps:
+- en: No metal is lost, so the volume of the cylinder equals the total volume of all
+    the cones.
+- en: 'Cylinder: π × 8² × 5. One cone: 1/3 × π × 2² × 2. The π cancels when you divide.'
+- en: Number of cones = (320) ÷ (1/3 × 8) = 120.
+- en: The correct option is a.
+tier: A
+verification:
+  schema: vrec/1
+  item_hash: a9f40d1aafbba9b2c6bd9950fda17b04c48490b03e8252e5bfb9138658f06d85
+  template_hash: 107f3fd602979556ed633029571665f8cd651adadf1cd1f34b3179feaa021d38
+  certificate_hash: 046398e5280674dc9ee046006a5f5e58573f48982bba74e4b370970740636a55
+  label: calculation-checked
+  tier: A
+  lane: maths_c10
+  chapter_ref: cbse.10.maths.ch13
+  methods_agreeing:
+  - kernel.algebra
+  - maths.surf_recast.closed
+  - maths.surf_recast.enumeration
+  - maths.surf_recast.sympy
+  checks:
+  - id: schema.strict
+    v: '1'
+    status: pass
+  - id: rights.gate
+    v: '1'
+    status: pass
+  - id: syllabus.scope
+    v: '1'
+    status: pass
+  - id: wellposed.predicates
+    v: '1'
+    status: pass
+  - id: units.dimension
+    v: '1'
+    status: skip
+  - id: verify.method_1
+    v: '1'
+    status: pass
+  - id: verify.methods_2n
+    v: '1'
+    status: pass
+  - id: syllabus.allowed_methods
+    v: '1'
+    status: pass
+  - id: answer.key_consistency
+    v: '1'
+    status: pass
+  - id: mcq.distractors
+    v: '1'
+    status: pass
+  - id: leak.hints
+    v: '1'
+    status: pass
+  - id: language.lint
+    v: '1'
+    status: pass
+  - id: facts.lookup
+    v: '1'
+    status: skip
+  - id: diagram.package
+    v: '1'
+    status: skip
+  - id: originality.gate
+    v: '1'
+    status: pass
+  - id: dedupe
+    v: '1'
+    status: pass
+  - id: stamp
+    v: '1'
+    status: pass
+  generated_by:
+    tool: app.factory
+    generator_version: factory-2
+    kernel_version: '1'
+    constants_hash: c1b7f8c872cdeec17ea4188c93b26fb2093931619bc686415385297491023531
+    git_sha: 099ccad5
+  llm_involved: false
+  stamped_at: '2026-12-26T16:19:35+00:00'
+  record_hash: 655ba8ae0a1e870c94a5c8a76a36172804ad05eb12e40422135180ef6fb0503d

@@ -1,0 +1,132 @@
+id: C10.PROB.TICKETS.49_0_square
+skill_ids:
+- MATH.PROB.CLASSICAL.COMPLEMENT
+difficulty: 0.59
+pool: practice
+role: procedure
+stem:
+  en: Tickets numbered 1 to 49 are placed in a box and mixed well. One ticket is drawn
+    at random. What is the probability that the number is a perfect square?
+hints:
+- level: 1
+  en: Sometimes it is quicker to count the tickets that do NOT fit and then take them
+    away from the total.
+- level: 2
+  en: Count the tickets that match the event, then divide by the total number of tickets,
+    and write the fraction in lowest terms.
+- level: 3
+  en: 'Full method: probability = favourable outcomes ÷ total outcomes. For a not-event,
+    probability = 1 − probability of the event.'
+prediction_prompt:
+  en: Is the event likely to be rarer or commoner than its opposite?
+status: draft
+template_id: TPL.C10.PROB.TICKETS
+generator_version: factory-2
+template_hash: f812ba713b019e13cb9c077a3dbc2e504e58b9b04ad2016b64d5424631106c86
+provenance:
+  original: true
+  author: app.factory
+type: mcq
+options:
+- id: a
+  en: 1/6
+- id: b
+  en: 1/7
+- id: c
+  en: '7'
+- id: d
+  en: 6/7
+answer:
+  sympy: b
+  accept: []
+misconception_rules:
+- id: MC.PROB.ODDS_FOR_PROBABILITY
+  when_answer_equals:
+  - a
+- id: MC.PROB.COUNT_NOT_DIVIDED
+  when_answer_equals:
+  - c
+- id: MC.PROB.COMPLEMENT_GIVEN
+  when_answer_equals:
+  - d
+solution_steps:
+- en: There are 49 tickets, so there are 49 equally likely outcomes.
+- en: The tickets that match the event (a perfect square) number 7.
+- en: Probability = 7/49 = 1/7.
+- en: The correct option is b.
+tier: A
+verification:
+  schema: vrec/1
+  item_hash: 018566fa3551ca086fe3e468c25d882690d034b71d135b333573940f22e7d561
+  template_hash: f812ba713b019e13cb9c077a3dbc2e504e58b9b04ad2016b64d5424631106c86
+  certificate_hash: 212907bfda7666cf2b3b3eafa88fb87ad9a85f346bdb36a5384907c27d45906d
+  label: calculation-checked
+  tier: A
+  lane: maths_c10
+  chapter_ref: cbse.10.maths.ch15
+  methods_agreeing:
+  - kernel.algebra
+  - maths.prob_tickets.closed
+  - maths.prob_tickets.enumeration
+  - maths.prob_tickets.sympy
+  checks:
+  - id: schema.strict
+    v: '1'
+    status: pass
+  - id: rights.gate
+    v: '1'
+    status: pass
+  - id: syllabus.scope
+    v: '1'
+    status: pass
+  - id: wellposed.predicates
+    v: '1'
+    status: pass
+  - id: units.dimension
+    v: '1'
+    status: skip
+  - id: verify.method_1
+    v: '1'
+    status: pass
+  - id: verify.methods_2n
+    v: '1'
+    status: pass
+  - id: syllabus.allowed_methods
+    v: '1'
+    status: pass
+  - id: answer.key_consistency
+    v: '1'
+    status: pass
+  - id: mcq.distractors
+    v: '1'
+    status: pass
+  - id: leak.hints
+    v: '1'
+    status: pass
+  - id: language.lint
+    v: '1'
+    status: pass
+  - id: facts.lookup
+    v: '1'
+    status: skip
+  - id: diagram.package
+    v: '1'
+    status: skip
+  - id: originality.gate
+    v: '1'
+    status: pass
+  - id: dedupe
+    v: '1'
+    status: pass
+  - id: stamp
+    v: '1'
+    status: pass
+  generated_by:
+    tool: app.factory
+    generator_version: factory-2
+    kernel_version: '1'
+    constants_hash: c1b7f8c872cdeec17ea4188c93b26fb2093931619bc686415385297491023531
+    git_sha: dd2b86d1
+  llm_involved: false
+  stamped_at: '2026-12-26T16:58:25+00:00'
+  record_hash: 836af3c63c4b2c0fe7cea1d6f290b2f6b11febb4ea6305c13e0dfedd2977a67c

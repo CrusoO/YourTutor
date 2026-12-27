@@ -1,0 +1,56 @@
+# Brownie's own fact layer for Class 11 maths, chapter "relations_and_functions".
+# One claim per entry, in our own words, never copied from a book. `status: draft` until the offline
+# book check has run and every flag is settled. Check with:
+#   python -m app.bookcheck claims --class 11 --subject maths
+chapter: relations_and_functions
+book_file: kemh102.pdf  # a pointer only; the text stays outside the repo
+status: draft
+facts:
+  - id: math11-fn-01
+    topic: cartesian
+    claim: "Pair every element of A with every element of B and the set of all such ordered pairs is called A times B, the Cartesian product."
+  - id: math11-fn-02
+    topic: cartesian
+    claim: "If A has p elements and B has q elements, then A times B has p q elements."
+  - id: math11-fn-03
+    topic: cartesian
+    claim: "Ordered pairs (a, b) and (b, a) are different unless a equals b."
+  - id: math11-fn-04
+    topic: relations
+    claim: "Any subset of A times B counts as a relation from A to B."
+  - id: math11-fn-05
+    topic: relations
+    claim: "The domain of a relation is the set of first elements, and the range is the set of second elements."
+  - id: math11-fn-06
+    topic: relations
+    claim: "The codomain of a relation from A to B is the set B."
+  - id: math11-fn-07
+    topic: functions
+    claim: "A function from A to B assigns to each element of A exactly one element of B."
+  - id: math11-fn-08
+    topic: functions
+    claim: "Every function is a relation, but not every relation is a function."
+  - id: math11-fn-09
+    topic: functions
+    claim: "The domain of a function is the set of all inputs, and its range is the set of all outputs."
+  - id: math11-fn-10
+    topic: functions
+    claim: "The identity function sends every element to itself."
+  - id: math11-fn-11
+    topic: functions
+    claim: "A constant function gives the same output for every input."
+  - id: math11-fn-12
+    topic: functions
+    claim: "The modulus function f(x) equals x for x at least 0 and minus x for x less than 0."
+  - id: math11-fn-13
+    topic: functions
+    claim: "The signum function gives 1 for positive x, 0 for x equal to 0 and minus 1 for negative x."
+  - id: math11-fn-14
+    topic: functions
+    claim: "The greatest integer function gives the largest integer less than or equal to x."
+  - id: math11-fn-15
+    topic: algebra_of_functions
+    claim: "Functions can be added, subtracted and multiplied by adding, subtracting and multiplying their values at each point."
+  - id: math11-fn-16
+    topic: algebra_of_functions
+    claim: "The quotient of f by g is defined only where g is not zero."

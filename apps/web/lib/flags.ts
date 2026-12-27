@@ -143,3 +143,29 @@ export function jarvisDoorsEnabled(): boolean {
 export function jarvisImproveEnabled(): boolean {
   return jarvisEnabled() && process.env.NEXT_PUBLIC_JARVIS_IMPROVE === "true";
 }
+
+/**
+ * The "confront" step of the concave-mirror lesson: after a learner picks "behind the mirror" or "between P and F" wrongly, Brownie draws
+ * that guess on the picture (marked "?" and "your guess"), follows the two real rays to show neither reaches it, then shows the true
+ * picture; the lesson still ends with a check using new numbers. Off unless exactly "true" (and the guided tutor is on). When off, the
+ * lessons are exactly as before, and so is the teacher sign-off stamp.
+ */
+export function jarvisConfrontEnabled(): boolean {
+  return jarvisEnabled() && process.env.NEXT_PUBLIC_JARVIS_CONFRONT === "true";
+}
+
+/**
+ * Re-checks for the concave-mirror mistakes: when a lesson ends having shown "behind the mirror" or "between P and F", Brownie keeps a note
+ * of it on this device (the notebook), so a quick question with new numbers can follow on a later day. Nothing is sent. Off unless exactly "true".
+ */
+export function jarvisRecheckEnabled(): boolean {
+  return jarvisEnabled() && process.env.NEXT_PUBLIC_JARVIS_RECHECK === "true";
+}
+
+/**
+ * Hindi for the mirrors-and-lenses lesson (a DRAFT, written by a model, not yet read by a teacher). With this on, the More menu offers a
+ * Hindi switch; the choice stays on the device. There is no Hindi voice yet, so Brownie is silent in Hindi. Off unless exactly "true".
+ */
+export function jarvisHindiEnabled(): boolean {
+  return jarvisEnabled() && process.env.NEXT_PUBLIC_JARVIS_HI === "true";
+}

@@ -1,0 +1,56 @@
+# Brownie's own fact layer for Class 12 maths, chapter "relations_and_functions".
+# One claim per entry, in our own words, never copied from a book. `status: draft` until the offline
+# book check has run and every flag is settled. Check with:
+#   python -m app.bookcheck claims --class 12 --subject maths
+chapter: relations_and_functions
+book_file: lemh101.pdf  # a pointer only; the text stays outside the repo
+status: draft
+facts:
+  - id: math12-rel-01
+    topic: types
+    claim: "A relation R on a set A is reflexive if every element is related to itself."
+  - id: math12-rel-02
+    topic: types
+    claim: "A relation is symmetric if a related to b implies b related to a."
+  - id: math12-rel-03
+    topic: types
+    claim: "A relation is transitive if a related to b and b related to c implies a related to c."
+  - id: math12-rel-04
+    topic: types
+    claim: "A relation that is reflexive, symmetric and transitive is an equivalence relation."
+  - id: math12-rel-05
+    topic: types
+    claim: "The equivalence class of an element is the set of all elements related to it."
+  - id: math12-rel-06
+    topic: types
+    claim: "The empty relation has no pair related, and the universal relation relates every pair."
+  - id: math12-rel-07
+    topic: functions
+    claim: "A function is one-one if different inputs give different outputs."
+  - id: math12-rel-08
+    topic: functions
+    claim: "A function is onto if every element of the codomain is the output of some input."
+  - id: math12-rel-09
+    topic: functions
+    claim: "A function that is both one-one and onto is called a bijection."
+  - id: math12-rel-10
+    topic: functions
+    claim: "A function from a finite set to itself is one-one if and only if it is onto."
+  - id: math12-rel-11
+    topic: composition
+    claim: "The composition g of f means applying f first and then g."
+  - id: math12-rel-12
+    topic: composition
+    claim: "The composition of two functions is generally not commutative."
+  - id: math12-rel-13
+    topic: inverse
+    claim: "A function has an inverse if and only if it is a bijection."
+  - id: math12-rel-14
+    topic: inverse
+    claim: "The inverse of f undoes f, so f inverse of f of x equals x."
+  - id: math12-rel-15
+    topic: binary
+    claim: "A binary operation on a set combines two elements of the set to give another element of the set."
+  - id: math12-rel-16
+    topic: binary
+    claim: "The identity element e of an operation satisfies a star e equals a for all a."

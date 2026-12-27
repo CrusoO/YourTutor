@@ -1,0 +1,83 @@
+# Brownie's own fact layer for Class 9 physics, chapter "describing_motion".
+# One claim per entry, in our own words, never copied from a book. `status: draft` until the offline
+# book check has run and every flag is settled. Check with:
+#   python -m app.bookcheck claims --class 9 --subject physics
+chapter: describing_motion
+book_file: 04_iesc104.pdf  # a pointer only; the text stays outside the repo
+status: draft
+facts:
+  - id: phy9-motion-01
+    topic: motion_straight_line
+    claim: "An object is in motion if its position changes with time compared with a reference point."
+  - id: phy9-motion-02
+    topic: motion_straight_line
+    claim: "Distance is the total length of path travelled and has only a magnitude, so it is a scalar."
+  - id: phy9-motion-03
+    topic: motion_straight_line
+    claim: "Displacement is the shortest straight-line change in position from start to finish, with a direction, so it is a vector."
+  - id: phy9-motion-04
+    topic: motion_straight_line
+    claim: "The distance travelled can be greater than the displacement, but the magnitude of displacement can never be greater than the distance."
+  - id: phy9-motion-05
+    topic: motion_straight_line
+    claim: "When an object returns to its starting point its displacement is zero even though the distance travelled is not."
+  - id: phy9-motion-06
+    topic: motion_straight_line
+    claim: "Speed is the distance travelled per unit time, and its SI unit is metre per second."
+  - id: phy9-motion-07
+    topic: motion_straight_line
+    claim: "Velocity is the displacement per unit time, so it has a direction as well as a magnitude."
+  - id: phy9-motion-08
+    topic: motion_straight_line
+    claim: "An object has uniform motion when it covers equal distances in equal intervals of time, and non-uniform motion otherwise."
+  - id: phy9-motion-09
+    topic: motion_straight_line
+    claim: "Dividing the whole distance covered by the whole time taken gives the average speed."
+  - id: phy9-motion-10
+    topic: motion_straight_line
+    claim: "Acceleration is the rate of change of velocity, and its SI unit is metre per second squared."
+  - id: phy9-motion-11
+    topic: motion_straight_line
+    claim: "Negative acceleration, in which the velocity decreases, is also called retardation or deceleration."
+  - id: phy9-motion-12
+    topic: graphical_motion
+    claim: "A position-time graph of an object at rest is a horizontal line."
+  - id: phy9-motion-13
+    topic: graphical_motion
+    claim: "On a position-time graph, a straight sloping line means uniform velocity, and the slope of the line gives the velocity."
+  - id: phy9-motion-14
+    topic: graphical_motion
+    claim: "A curved position-time graph means the velocity is changing, so the object is accelerating."
+  - id: phy9-motion-15
+    topic: graphical_motion
+    claim: "On a velocity-time graph, a horizontal line means constant velocity."
+  - id: phy9-motion-16
+    topic: graphical_motion
+    claim: "The steepness of a velocity-time graph tells us the acceleration."
+  - id: phy9-motion-17
+    topic: graphical_motion
+    claim: "On a velocity-time graph, the area between the line and the time axis gives the displacement."
+  - id: phy9-motion-18
+    topic: kinematic_equations
+    claim: "For uniform acceleration the final velocity is v = u + at, where u is the initial velocity."
+  - id: phy9-motion-19
+    topic: kinematic_equations
+    claim: "For uniform acceleration the displacement is s = ut + one half a t squared."
+  - id: phy9-motion-20
+    topic: kinematic_equations
+    claim: "For uniform acceleration, v squared minus u squared equals 2 a s."
+  - id: phy9-motion-22
+    topic: kinematic_equations
+    claim: "An object thrown straight up has zero velocity at the top of its path, and gravity still acts on it there."
+  - id: phy9-motion-23
+    topic: motion_in_plane
+    claim: "Uniform circular motion is motion in a circle at constant speed, and its velocity keeps changing because its direction keeps changing."
+  - id: phy9-motion-24
+    topic: motion_in_plane
+    claim: "An object in uniform circular motion is accelerating, because its velocity changes direction."
+  - id: phy9-motion-25
+    topic: motion_in_plane
+    claim: "The time taken for one complete turn in circular motion is called the period."
+  - id: phy9-motion-26
+    topic: motion_in_plane
+    claim: "The speed of an object going once round a circle of radius r in time T is 2 pi r divided by T."

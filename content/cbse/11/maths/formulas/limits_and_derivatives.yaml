@@ -1,0 +1,43 @@
+chapter: limits_and_derivatives
+status: draft
+formulas:
+  - id: math11-limits-f01
+    topic: standard_limits
+    claim: "As x tends to 0, sine x divided by x tends to 1."
+    check: {kind: limit, of: "sin(x)/x", var: x, to: "0", equals: "1"}
+  - id: math11-limits-f02
+    topic: standard_limits
+    claim: "As x tends to 0, (e to the x minus 1) divided by x tends to 1."
+    check: {kind: limit, of: "(exp(x)-1)/x", var: x, to: "0", equals: "1"}
+  - id: math11-limits-f03
+    topic: standard_limits
+    claim: "As x tends to 0, (1 minus cosine x) divided by x squared tends to one half."
+    check: {kind: limit, of: "(1-cos(x))/x**2", var: x, to: "0", equals: "1/2"}
+  - id: math11-limits-f04
+    topic: standard_limits
+    claim: "As x tends to a, (x to the n minus a to the n) divided by (x minus a) tends to n times a to the power (n minus 1)."
+    check: {kind: limit, of: "(x**5-a**5)/(x-a)", var: x, to: "a", equals: "5*a**4"}
+  - id: math11-limits-f05
+    topic: rules_of_differentiation
+    claim: "The derivative of x to the power n is n times x to the power (n minus 1)."
+    check: {kind: derivative, of: "x**n", wrt: x, equals: "n*x**(n-1)", positive: [x]}
+  - id: math11-limits-f06
+    topic: rules_of_differentiation
+    claim: "The derivative of a product u v is u prime v plus u v prime."
+    check: {kind: identity, lhs: "Derivative(u(x)*v(x),x)", rhs: "Derivative(u(x),x)*v(x)+u(x)*Derivative(v(x),x)", functions: [u, v]}
+  - id: math11-limits-f07
+    topic: rules_of_differentiation
+    claim: "The derivative of a quotient u over v is (u prime v minus u v prime) divided by v squared."
+    check: {kind: identity, lhs: "Derivative(u(x)/v(x),x)", rhs: "(Derivative(u(x),x)*v(x)-u(x)*Derivative(v(x),x))/v(x)**2", functions: [u, v]}
+  - id: math11-limits-f08
+    topic: derivatives_of_functions
+    claim: "The derivative of sine x is cosine x."
+    check: {kind: derivative, of: "sin(x)", wrt: x, equals: "cos(x)", range: [0.1, 3.0]}
+  - id: math11-limits-f10
+    topic: derivatives_of_functions
+    claim: "The derivative of cosine x is minus sine x."
+    check: {kind: derivative, of: "cos(x)", wrt: x, equals: "-sin(x)", range: [0.1, 3.0]}
+  - id: math11-limits-f09
+    topic: derivatives_of_functions
+    claim: "The derivative of tangent x is secant squared x."
+    check: {kind: derivative, of: "tan(x)", wrt: x, equals: "1/cos(x)**2", range: [0.1, 1.2]}

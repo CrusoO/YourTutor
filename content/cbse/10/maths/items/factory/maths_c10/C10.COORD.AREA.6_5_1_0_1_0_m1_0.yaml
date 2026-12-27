@@ -1,0 +1,135 @@
+id: C10.COORD.AREA.6_5_1_0_1_0_m1_0
+skill_ids:
+- MATH.GEO.COORD.TRIANGLE_AREA
+difficulty: 0.57
+pool: practice
+role: procedure
+stem:
+  en: Find the area, in square units, of the triangle with vertices A(0, -1), B(6,
+    5) and C(1, 5).
+hints:
+- level: 1
+  en: An area can never be negative, so decide what to do if your first total comes
+    out below zero.
+- level: 2
+  en: Put each x value next to the difference of the other two y values, add the three
+    terms, and then take the absolute value and halve it.
+- level: 3
+  en: 'Full method: compute x1(y2 - y3) + x2(y3 - y1) + x3(y1 - y2), ignore any minus
+    sign, and halve the result. Do not forget the half.'
+prediction_prompt:
+  en: Roughly how big is the box around the three corners, and is the triangle smaller
+    than that box?
+status: draft
+template_id: TPL.C10.COORD.AREA
+generator_version: factory-2
+template_hash: 3ab755b00e8efeff496488265a222d978df1d778d68209d3f58883d422e6baa9
+provenance:
+  original: true
+  author: app.factory
+type: mcq
+options:
+- id: a
+  en: '15'
+- id: b
+  en: '18'
+- id: c
+  en: '-15'
+- id: d
+  en: '30'
+answer:
+  sympy: a
+  accept: []
+misconception_rules:
+- id: MC.COORD.AREA_ONE_TERM_DROPPED
+  when_answer_equals:
+  - b
+- id: MC.COORD.AREA_SIGN_KEPT
+  when_answer_equals:
+  - c
+- id: MC.COORD.AREA_NO_HALF
+  when_answer_equals:
+  - d
+solution_steps:
+- en: 'Use the area formula: half of the absolute value of x1(y2 - y3) + x2(y3 - y1)
+    + x3(y1 - y2).'
+- en: 'Substitute: 0(5 - (5)) + 6(5 - (-1)) + 1(-1 - (5)) = 30.'
+- en: 'Take the absolute value and halve it: |30| / 2 = 15. The area is 15 square
+    units.'
+- en: The correct option is a.
+tier: A
+verification:
+  schema: vrec/1
+  item_hash: a8523fc5646a0146ea799641b3f5b30c2ae94885155b97e3e7aa0a1ac5172fea
+  template_hash: 3ab755b00e8efeff496488265a222d978df1d778d68209d3f58883d422e6baa9
+  certificate_hash: 8fa523e578fbe207f9be7ef64979b72cd234e880e826389498daf4d5b90cb053
+  label: calculation-checked
+  tier: A
+  lane: maths_c10
+  chapter_ref: cbse.10.maths.ch07
+  methods_agreeing:
+  - kernel.algebra
+  - maths.coord_area.closed
+  - maths.coord_area.enumeration
+  - maths.coord_area.sympy
+  checks:
+  - id: schema.strict
+    v: '1'
+    status: pass
+  - id: rights.gate
+    v: '1'
+    status: pass
+  - id: syllabus.scope
+    v: '1'
+    status: pass
+  - id: wellposed.predicates
+    v: '1'
+    status: pass
+  - id: units.dimension
+    v: '1'
+    status: skip
+  - id: verify.method_1
+    v: '1'
+    status: pass
+  - id: verify.methods_2n
+    v: '1'
+    status: pass
+  - id: syllabus.allowed_methods
+    v: '1'
+    status: pass
+  - id: answer.key_consistency
+    v: '1'
+    status: pass
+  - id: mcq.distractors
+    v: '1'
+    status: pass
+  - id: leak.hints
+    v: '1'
+    status: pass
+  - id: language.lint
+    v: '1'
+    status: pass
+  - id: facts.lookup
+    v: '1'
+    status: skip
+  - id: diagram.package
+    v: '1'
+    status: skip
+  - id: originality.gate
+    v: '1'
+    status: pass
+  - id: dedupe
+    v: '1'
+    status: pass
+  - id: stamp
+    v: '1'
+    status: pass
+  generated_by:
+    tool: app.factory
+    generator_version: factory-2
+    kernel_version: '1'
+    constants_hash: c1b7f8c872cdeec17ea4188c93b26fb2093931619bc686415385297491023531
+    git_sha: eb77f9bc
+  llm_involved: false
+  stamped_at: '2026-12-26T15:24:08+00:00'
+  record_hash: 3136ab8875a15f6dbd6b232b9c3febed74f54cf88b81ee8b0cddffdd527b5b2f

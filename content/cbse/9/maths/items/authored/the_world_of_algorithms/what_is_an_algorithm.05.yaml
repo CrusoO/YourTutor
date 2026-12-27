@@ -1,0 +1,49 @@
+id: A.9.maths.the_world_of_algorithms.what_is_an_algorithm.05
+skill_ids:
+- SK.A.9.maths.what_is_an_algorithm
+difficulty: 0.9
+pool: practice
+role: transfer
+stem:
+  en: Two recipes both make a correct sum of any two numbers. One needs 20 steps and one needs 200. What can we say?
+hints:
+- level: 1
+  en: Both give right answers.
+- level: 2
+  en: Ask what differs between them.
+- level: 3
+  en: Efficiency compares the number of steps.
+prediction_prompt:
+  en: Before you work it out, what do you think the answer will be, and why?
+status: draft
+provenance:
+  original: true
+  author: model-draft
+type: mcq
+options:
+- id: a
+  en: Neither is an algorithm because they differ
+- id: b
+  en: Only the longer one is an algorithm
+- id: c
+  en: Both are algorithms for the same problem, and the shorter one is more efficient
+- id: d
+  en: They must be the same algorithm
+answer:
+  sympy: c
+  accept: []
+misconception_rules:
+- id: MC.A.C8C38AFB488A
+  when_answer_equals:
+  - b
+- id: MC.A.490FC8338F8A
+  when_answer_equals:
+  - a
+- id: MC.A.03CB6D26375D
+  when_answer_equals:
+  - d
+solution_steps:
+- en: A problem can have several algorithms.
+- en: Each is correct if it solves the problem and ends, and the one with fewer steps is more efficient.
+- en: The correct option is c.
+tier: C

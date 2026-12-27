@@ -1,0 +1,49 @@
+id: A.9.biology.earth_as_a_system.heating_and_winds.03
+skill_ids:
+- SK.A.9.biology.heating_and_winds
+difficulty: 0.6
+pool: practice
+role: apply
+stem:
+  en: Which statement correctly describes how wind forms?
+hints:
+- level: 1
+  en: Wind moves from one pressure region to another.
+- level: 2
+  en: Which pressure is the starting region?
+- level: 3
+  en: Think of air rushing to fill a low-pressure area.
+prediction_prompt:
+  en: Before you work it out, what do you think the answer will be, and why?
+status: draft
+provenance:
+  original: true
+  author: model-draft
+type: mcq
+options:
+- id: a
+  en: Cool air rises and warm air sinks
+- id: b
+  en: Air flows from low pressure to high pressure
+- id: c
+  en: Air flows from a region of higher pressure to a region of lower pressure
+- id: d
+  en: Air stays still unless the Moon pulls it
+answer:
+  sympy: c
+  accept: []
+misconception_rules:
+- id: MC.A.53F5D262CD81
+  when_answer_equals:
+  - b
+- id: MC.A.361DCC778A58
+  when_answer_equals:
+  - a
+- id: MC.A.3C2DA90B0928
+  when_answer_equals:
+  - d
+solution_steps:
+- en: Warm air becomes lighter and rises, while cooler air sinks.
+- en: Wind is air flowing from where pressure is high to where it is low.
+- en: The correct option is c.
+tier: C

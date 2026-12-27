@@ -1,0 +1,49 @@
+id: A.9.biology.earth_as_a_system.water_and_carbon_cycles.03
+skill_ids:
+- SK.A.9.biology.water_and_carbon_cycles
+difficulty: 0.6
+pool: practice
+role: apply
+stem:
+  en: How do plants add water vapour to the air as part of the water cycle?
+hints:
+- level: 1
+  en: Think of water loss from leaves.
+- level: 2
+  en: It is a process in plants, not in animals.
+- level: 3
+  en: Its name sounds like the word transport.
+prediction_prompt:
+  en: Before you work it out, what do you think the answer will be, and why?
+status: draft
+provenance:
+  original: true
+  author: model-draft
+type: mcq
+options:
+- id: a
+  en: By fertilisation
+- id: b
+  en: By transpiration
+- id: c
+  en: By respiration only
+- id: d
+  en: By germination
+answer:
+  sympy: b
+  accept: []
+misconception_rules:
+- id: MC.A.04AFD28DD1AE
+  when_answer_equals:
+  - c
+- id: MC.A.70B260834CEB
+  when_answer_equals:
+  - a
+- id: MC.A.939324D6A0B4
+  when_answer_equals:
+  - d
+solution_steps:
+- en: Plants lose water vapour through their leaves in transpiration.
+- en: This adds to the water vapour in the air.
+- en: The correct option is b.
+tier: C

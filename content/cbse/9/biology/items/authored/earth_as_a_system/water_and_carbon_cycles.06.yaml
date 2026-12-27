@@ -1,0 +1,49 @@
+id: A.9.biology.earth_as_a_system.water_and_carbon_cycles.06
+skill_ids:
+- SK.A.9.biology.water_and_carbon_cycles
+difficulty: 0.9
+pool: practice
+role: transfer
+stem:
+  en: A forest grows back on bare land. What effect does this have on the carbon dioxide in the air?
+hints:
+- level: 1
+  en: Which process do plants use for food making?
+- level: 2
+  en: More plants take in more of a gas.
+- level: 3
+  en: Think of what plants take from the air.
+prediction_prompt:
+  en: Before you work it out, what do you think the answer will be, and why?
+status: draft
+provenance:
+  original: true
+  author: model-draft
+type: mcq
+options:
+- id: a
+  en: The carbon dioxide in the air does not change at all
+- id: b
+  en: The carbon dioxide turns into water
+- id: c
+  en: More carbon dioxide is taken in by photosynthesis
+- id: d
+  en: More carbon dioxide is released by photosynthesis
+answer:
+  sympy: c
+  accept: []
+misconception_rules:
+- id: MC.A.65BA5E3C08BE
+  when_answer_equals:
+  - d
+- id: MC.A.2E699E33792F
+  when_answer_equals:
+  - a
+- id: MC.A.495CAB50C056
+  when_answer_equals:
+  - b
+solution_steps:
+- en: Growing plants carry out photosynthesis and take in carbon dioxide.
+- en: A larger forest therefore removes more carbon dioxide from the air.
+- en: The correct option is c.
+tier: C

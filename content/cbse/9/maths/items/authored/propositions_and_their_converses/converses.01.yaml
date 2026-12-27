@@ -1,0 +1,49 @@
+id: A.9.maths.propositions_and_their_converses.converses.01
+skill_ids:
+- SK.A.9.maths.converses
+difficulty: 0.2
+pool: practice
+role: recall
+stem:
+  en: 'What is the converse of: if P then Q?'
+hints:
+- level: 1
+  en: Swap the two parts.
+- level: 2
+  en: The part after then moves to the front.
+- level: 3
+  en: No part is negated in a converse.
+prediction_prompt:
+  en: Before you work it out, what do you think the answer will be, and why?
+status: draft
+provenance:
+  original: true
+  author: model-draft
+type: mcq
+options:
+- id: a
+  en: If not P then not Q
+- id: b
+  en: P and Q are both true
+- id: c
+  en: If Q then P
+- id: d
+  en: If P then not Q
+answer:
+  sympy: c
+  accept: []
+misconception_rules:
+- id: MC.A.804E9BA89400
+  when_answer_equals:
+  - a
+- id: MC.A.A00247846222
+  when_answer_equals:
+  - d
+- id: MC.A.38485B8A1269
+  when_answer_equals:
+  - b
+solution_steps:
+- en: The converse of a conditional swaps its two parts.
+- en: The hypothesis becomes the conclusion and the conclusion becomes the hypothesis.
+- en: The correct option is c.
+tier: C

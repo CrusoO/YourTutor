@@ -155,6 +155,15 @@ GOLDEN = [
         "8 bubbles per minute",
     ),
     ("LIFE.RATES", {"ctx": "heart", "variant": "time", "r": "60", "t": "2", "tu": "h"}, "2 hours"),
+    ("CTRL.REFLEX_ARC", {"q": "reflex:pan", "cut": "3", "ask": "reached"}, "3 parts"),
+    ("CTRL.REFLEX_ARC", {"q": "reflex:thorn", "cut": "3", "ask": "blocked"}, "2 parts"),
+    ("CTRL.REFLEX_ARC", {"q": "voluntary:page", "cut": "2", "ask": "passed_on"}, "1 part"),
+    ("CTRL.REFLEX_ARC", {"q": "voluntary:door", "cut": "4", "ask": "blocked"}, "1 part"),
+    # inside 4, outside 2 3 4 5 6 (pattern p1): two swell, two shrink, one unchanged
+    ("CELL.OSMOSIS", {"inside": "4", "pat": "p1", "ask": "swell"}, "2 cells"),
+    ("CELL.OSMOSIS", {"inside": "4", "pat": "p1", "ask": "same"}, "1 cell"),
+    # inside 5, outside 5 5 6 7 8 (pattern p6): three cells shrink
+    ("CELL.OSMOSIS", {"inside": "5", "pat": "p6", "ask": "shrink"}, "3 cells"),
 ]
 
 
@@ -167,13 +176,16 @@ def _ctx_cached(model_id: str, variant: str):
 
 
 def test_counts():
-    assert len(ALL_MODELS) == 18 and len(CASES) >= 50
+    assert len(ALL_MODELS) == 21 and len(CASES) >= 50
     chapters = {m.chapter for m in ALL_MODELS.values()}
     assert chapters == {
         "cbse.10.biology.heredity",
         "cbse.10.biology.environment",
         "cbse.10.biology.reproduction",
         "cbse.10.biology.life_processes",
+        "cbse.10.biology.control_and_coordination",
+        "cbse.9.biology.fundamental_unit_of_life",
+        "cbse.9.biology.biodiversity_and_classification",
     }
     assert set(TEMPLATES) == set(ALL_MODELS)
 
@@ -204,7 +216,9 @@ def test_options_hints_and_words(model_id, variant):
     assert len(ctx.options) == 4 and ctx.key_option == "key"
     assert ctx.options[0]["procedure"] == "correct"
     for option in ctx.options[1:]:
-        assert re.fullmatch(r"BIO\.MC\.(HERED|ENV|REPRO|LIFE)\.[A-Z0-9_]+", option["procedure"])
+        assert re.fullmatch(
+            r"BIO\.MC\.(HERED|ENV|REPRO|LIFE|CTRL|CELL|DIV)\.[A-Z0-9_]+", option["procedure"]
+        )
         area_key, name = option["procedure"].split(".")[2:]
         assert name in MISC[area_key]
     assert len({o["text"] for o in ctx.options}) == 4

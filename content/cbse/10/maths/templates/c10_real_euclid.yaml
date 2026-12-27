@@ -1,0 +1,29 @@
+id: TPL.C10.REAL.EUCLID
+short: C10.REAL.EUCLID
+schema: factory-template/1
+lane: maths_c10
+family: real_euclid
+family_version: '1'
+skill_id: MATH.NUM.REAL.EUCLID_HCF
+box:
+  h:
+    min: 2
+    max: 25
+  q:
+    min: 2
+    max: 9
+  d:
+    min: 1
+    max: 8
+form:
+  marks: 2
+  kind: short_answer_as_mcq
+syllabus:
+  grade: 10
+  chapter_ref: cbse.10.maths.ch01
+  skill_id: MATH.NUM.REAL.EUCLID_HCF
+  allowed_methods:
+  - euclid_algorithm
+  forbidden_content:
+  - irrationality_proofs
+  - calculator_use

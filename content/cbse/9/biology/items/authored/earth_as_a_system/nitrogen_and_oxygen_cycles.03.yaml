@@ -1,0 +1,49 @@
+id: A.9.biology.earth_as_a_system.nitrogen_and_oxygen_cycles.03
+skill_ids:
+- SK.A.9.biology.nitrogen_and_oxygen_cycles
+difficulty: 0.6
+pool: practice
+role: apply
+stem:
+  en: How do animals get the nitrogen they need?
+hints:
+- level: 1
+  en: Think about how animals get their food.
+- level: 2
+  en: They rely on other living things.
+- level: 3
+  en: Plants make the nitrogen compounds first.
+prediction_prompt:
+  en: Before you work it out, what do you think the answer will be, and why?
+status: draft
+provenance:
+  original: true
+  author: model-draft
+type: mcq
+options:
+- id: a
+  en: By eating plants or other animals
+- id: b
+  en: By breathing in nitrogen gas and using it
+- id: c
+  en: By photosynthesis
+- id: d
+  en: By absorbing nitrates through their skin
+answer:
+  sympy: a
+  accept: []
+misconception_rules:
+- id: MC.A.84046920AA47
+  when_answer_equals:
+  - d
+- id: MC.A.0F2887B92D1D
+  when_answer_equals:
+  - b
+- id: MC.A.3CFBABD09AF3
+  when_answer_equals:
+  - c
+solution_steps:
+- en: Animals cannot make food from the air or the soil.
+- en: They get nitrogen by eating plants, or by eating other animals.
+- en: The correct option is a.
+tier: C

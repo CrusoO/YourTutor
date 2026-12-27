@@ -1,0 +1,49 @@
+id: A.9.biology.reproduction_how_life_continues.asexual_reproduction.03
+skill_ids:
+- SK.A.9.biology.asexual_reproduction
+difficulty: 0.6
+pool: practice
+role: apply
+stem:
+  en: A small bulge forms on the side of a Hydra and grows into a new Hydra. Which method is this?
+hints:
+- level: 1
+  en: The new individual grows out of the parent's body.
+- level: 2
+  en: The parent is not split into two equal halves.
+- level: 3
+  en: The growth looks like a small bud.
+prediction_prompt:
+  en: Before you work it out, what do you think the answer will be, and why?
+status: draft
+provenance:
+  original: true
+  author: model-draft
+type: mcq
+options:
+- id: a
+  en: Binary fission
+- id: b
+  en: Spore formation
+- id: c
+  en: Budding
+- id: d
+  en: Fertilisation
+answer:
+  sympy: c
+  accept: []
+misconception_rules:
+- id: MC.A.F261CF3DBA56
+  when_answer_equals:
+  - a
+- id: MC.A.82FE49374BC6
+  when_answer_equals:
+  - b
+- id: MC.A.ADAA326EA90A
+  when_answer_equals:
+  - d
+solution_steps:
+- en: In budding a bud grows on the parent and develops into a new individual.
+- en: Yeast also reproduces this way.
+- en: The correct option is c.
+tier: C

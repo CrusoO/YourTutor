@@ -1,0 +1,133 @@
+id: C10.CIRC.RING.35_14_1
+skill_ids:
+- MATH.MENS.CIRCLE.RING_AREA
+difficulty: 0.53
+pool: practice
+role: procedure
+stem:
+  en: A ring-shaped region lies between two circles with the same centre, of radii
+    35 cm and 49 cm. What is its area in cm²? Take π = 22/7.
+hints:
+- level: 1
+  en: The shaded region is what is left over when the inner circle is removed.
+- level: 2
+  en: Subtract the two circle areas. You can use the same π for both, so take it outside
+    the brackets.
+- level: 3
+  en: 'Full method: area of the ring is π × (outer radius squared − inner radius squared).
+    Square each radius first, subtract, and then multiply by π.'
+prediction_prompt:
+  en: Is the ring's area bigger or smaller than the inner circle's area, and by roughly
+    how much?
+status: draft
+template_id: TPL.C10.CIRC.RING
+generator_version: factory-2
+template_hash: dd58865f6e03afa2975f4a9cded66aed1448146a482907c7a08f05206ce70e59
+provenance:
+  original: true
+  author: app.factory
+type: mcq
+options:
+- id: a
+  en: '7546'
+- id: b
+  en: '3696'
+- id: c
+  en: '11396'
+- id: d
+  en: '616'
+answer:
+  sympy: b
+  accept: []
+misconception_rules:
+- id: MC.CIRC.RING_OUTER_ONLY
+  when_answer_equals:
+  - a
+- id: MC.CIRC.RING_SUM_OF_SQUARES
+  when_answer_equals:
+  - c
+- id: MC.CIRC.RING_DIFFERENCE_SQUARED
+  when_answer_equals:
+  - d
+solution_steps:
+- en: 'The ring is the big circle with the small circle taken away: area = π × (49²
+    − 35²).'
+- en: 'Work out the squares: 49² = 2401 and 35² = 1225, so the difference is 1176.'
+- en: 'Multiply by 22/7: 22/7 × 1176 = 3696. The ring''s area is 3696.'
+- en: The correct option is b.
+tier: A
+verification:
+  schema: vrec/1
+  item_hash: b582dad6c8b24655fa7ad1af5ba53709079355493e8fe26d6cec2eacd883fa70
+  template_hash: dd58865f6e03afa2975f4a9cded66aed1448146a482907c7a08f05206ce70e59
+  certificate_hash: 508cbded9f39ce63bd260b00314af71b96514b45d465a4e27f4adf2ce3ce0e70
+  label: calculation-checked
+  tier: A
+  lane: maths_c10
+  chapter_ref: cbse.10.maths.ch12
+  methods_agreeing:
+  - kernel.algebra
+  - maths.circ_ring.closed
+  - maths.circ_ring.enumeration
+  - maths.circ_ring.sympy
+  checks:
+  - id: schema.strict
+    v: '1'
+    status: pass
+  - id: rights.gate
+    v: '1'
+    status: pass
+  - id: syllabus.scope
+    v: '1'
+    status: pass
+  - id: wellposed.predicates
+    v: '1'
+    status: pass
+  - id: units.dimension
+    v: '1'
+    status: skip
+  - id: verify.method_1
+    v: '1'
+    status: pass
+  - id: verify.methods_2n
+    v: '1'
+    status: pass
+  - id: syllabus.allowed_methods
+    v: '1'
+    status: pass
+  - id: answer.key_consistency
+    v: '1'
+    status: pass
+  - id: mcq.distractors
+    v: '1'
+    status: pass
+  - id: leak.hints
+    v: '1'
+    status: pass
+  - id: language.lint
+    v: '1'
+    status: pass
+  - id: facts.lookup
+    v: '1'
+    status: skip
+  - id: diagram.package
+    v: '1'
+    status: skip
+  - id: originality.gate
+    v: '1'
+    status: pass
+  - id: dedupe
+    v: '1'
+    status: pass
+  - id: stamp
+    v: '1'
+    status: pass
+  generated_by:
+    tool: app.factory
+    generator_version: factory-2
+    kernel_version: '1'
+    constants_hash: c1b7f8c872cdeec17ea4188c93b26fb2093931619bc686415385297491023531
+    git_sha: 099ccad5
+  llm_involved: false
+  stamped_at: '2026-12-26T16:18:58+00:00'
+  record_hash: c7c596c7518ca3e1c67d5f483c17310d3aeeff626d8c9eb981ed0ae470144cb2

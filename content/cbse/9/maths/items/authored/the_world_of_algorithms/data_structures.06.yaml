@@ -1,0 +1,49 @@
+id: A.9.maths.the_world_of_algorithms.data_structures.06
+skill_ids:
+- SK.A.9.maths.data_structures
+difficulty: 0.9
+pool: practice
+role: transfer
+stem:
+  en: A line of people at a counter is served in the order they arrived. Which behaviour does this show, compared with a stack?
+hints:
+- level: 1
+  en: Ask who leaves first.
+- level: 2
+  en: In a stack the latest item leaves first.
+- level: 3
+  en: Compare the order of arrival with the order of leaving.
+prediction_prompt:
+  en: Before you work it out, what do you think the answer will be, and why?
+status: draft
+provenance:
+  original: true
+  author: model-draft
+type: mcq
+options:
+- id: a
+  en: It is the same as a stack
+- id: b
+  en: The earliest item leaves first, unlike a stack where the latest leaves first
+- id: c
+  en: It is a stack because only one person is served at a time
+- id: d
+  en: People leave from the middle
+answer:
+  sympy: b
+  accept: []
+misconception_rules:
+- id: MC.A.C6D838DC6BCF
+  when_answer_equals:
+  - c
+- id: MC.A.E745741CFB5F
+  when_answer_equals:
+  - a
+- id: MC.A.5AC1C5B33BAB
+  when_answer_equals:
+  - d
+solution_steps:
+- en: A queue serves the earliest arrival first.
+- en: A stack serves the latest arrival first, so the two differ in which end removal happens.
+- en: The correct option is b.
+tier: C

@@ -1,0 +1,36 @@
+id: TPL.C10.CIRC.ARC.DX
+short: C10.CIRC.ARC.DX
+schema: factory-template/1
+lane: maths_c10
+family: circ_arc
+family_version: '1'
+skill_id: MATH.MENS.CIRCLE.ARC_LENGTH
+box:
+  r:
+    choices:
+    - 7
+    - 14
+    - 21
+    - 35
+    - 42
+  theta:
+    choices:
+    - 30
+    - 60
+    - 120
+    - 180
+    - 300
+form:
+  marks: 2
+  kind: short_answer_as_mcq
+syllabus:
+  grade: 10
+  chapter_ref: cbse.10.maths.ch12
+  skill_id: MATH.MENS.CIRCLE.ARC_LENGTH
+  allowed_methods:
+  - arc_length
+  forbidden_content:
+  - segment_with_sine
+  - irrational_pi
+  - calculator_use
+variant: diagnostic

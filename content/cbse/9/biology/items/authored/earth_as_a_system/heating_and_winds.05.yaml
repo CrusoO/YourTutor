@@ -1,0 +1,49 @@
+id: A.9.biology.earth_as_a_system.heating_and_winds.05
+skill_ids:
+- SK.A.9.biology.heating_and_winds
+difficulty: 0.9
+pool: practice
+role: explain
+stem:
+  en: Why does the land breeze blow from land to sea at night?
+hints:
+- level: 1
+  en: Which cools faster at night?
+- level: 2
+  en: The warmer surface has rising air above it.
+- level: 3
+  en: Cool air moves towards the warmer area.
+prediction_prompt:
+  en: Before you work it out, what do you think the answer will be, and why?
+status: draft
+provenance:
+  original: true
+  author: model-draft
+type: mcq
+options:
+- id: a
+  en: The sea cools faster than the land
+- id: b
+  en: The Moon pulls the air towards the sea
+- id: c
+  en: The land cools faster than the sea, so the air over the sea is warmer and rises
+- id: d
+  en: The land becomes warmer than the sea at night
+answer:
+  sympy: c
+  accept: []
+misconception_rules:
+- id: MC.A.BCAE30A5BF61
+  when_answer_equals:
+  - d
+- id: MC.A.ABE6B4F7E6DD
+  when_answer_equals:
+  - a
+- id: MC.A.3C2DA90B0928
+  when_answer_equals:
+  - b
+solution_steps:
+- en: At night the land loses heat faster than the water.
+- en: The warmer air over the sea rises and cooler air flows in from the land.
+- en: The correct option is c.
+tier: C

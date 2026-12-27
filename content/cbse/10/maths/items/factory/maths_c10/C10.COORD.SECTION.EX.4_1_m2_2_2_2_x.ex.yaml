@@ -1,0 +1,137 @@
+id: C10.COORD.SECTION.EX.4_1_m2_2_2_2_x.ex
+skill_ids:
+- MATH.GEO.COORD.SECTION_FORMULA
+difficulty: 0.44
+pool: practice
+role: explain
+stem:
+  en: 'A(2, 2) and B(-8, 12) are two points. A point P on AB satisfies AP : PB = 4
+    : 1. What is the x-coordinate of P? A classmate says the answer is 0. Work it
+    out yourself and choose the correct answer.'
+hints:
+- level: 1
+  en: Which end of the segment is P closer to? That tells you which way the answer
+    should lean.
+- level: 2
+  en: The first number of the ratio goes with the far end of the segment. Multiply
+    each end by the other part of the ratio, add, and divide by the total number of
+    parts.
+- level: 3
+  en: 'Full method: use the section formula for the asked coordinate, multiplying
+    the second end by the first part and the first end by the second part, then divide
+    by the sum of the parts. Check that your answer lies between the two ends.'
+prediction_prompt:
+  en: Is P nearer to A or to B, and so is the answer nearer to the first value or
+    the second?
+status: draft
+template_id: TPL.C10.COORD.SECTION.EX
+generator_version: factory-2
+template_hash: fbaa6ab2543abae9b62a3c738118cf92d91aa41e1bb26dd7ffc72d04a46fd575
+provenance:
+  original: true
+  author: app.factory
+type: mcq
+options:
+- id: a
+  en: '-6'
+- id: b
+  en: '-30'
+- id: c
+  en: '-3'
+- id: d
+  en: '0'
+answer:
+  sympy: a
+  accept: []
+misconception_rules:
+- id: MC.COORD.SEC_NOT_DIVIDED
+  when_answer_equals:
+  - b
+- id: MC.COORD.SEC_MIDPOINT
+  when_answer_equals:
+  - c
+- id: MC.COORD.SEC_RATIO_SWAPPED
+  when_answer_equals:
+  - d
+solution_steps:
+- en: 'For a point that divides AB in the ratio 4 : 1, multiply each end by the OTHER
+    part of the ratio: P has x = (4 × -8 + 1 × 2) / (4 + 1).'
+- en: 'Work out the top: 4 × -8 + 1 × 2 = -30. The bottom is 5.'
+- en: 'Divide: -30 / 5 = -6. The x-coordinate of P is -6.'
+- en: The correct option is a.
+tier: A
+verification:
+  schema: vrec/1
+  item_hash: e9f5b601c43bb0ab52cf24c6a33c5ae5ec069fd298db6a4e44e4a7c460153974
+  template_hash: fbaa6ab2543abae9b62a3c738118cf92d91aa41e1bb26dd7ffc72d04a46fd575
+  certificate_hash: 93d4aee0d2c50b31c39a8665eee51f6d09490771c7aed679a04b6183ecbd3999
+  label: calculation-checked
+  tier: A
+  lane: maths_c10
+  chapter_ref: cbse.10.maths.ch07
+  methods_agreeing:
+  - kernel.algebra
+  - maths.coord_section.closed
+  - maths.coord_section.enumeration
+  - maths.coord_section.sympy
+  checks:
+  - id: schema.strict
+    v: '1'
+    status: pass
+  - id: rights.gate
+    v: '1'
+    status: pass
+  - id: syllabus.scope
+    v: '1'
+    status: pass
+  - id: wellposed.predicates
+    v: '1'
+    status: pass
+  - id: units.dimension
+    v: '1'
+    status: skip
+  - id: verify.method_1
+    v: '1'
+    status: pass
+  - id: verify.methods_2n
+    v: '1'
+    status: pass
+  - id: syllabus.allowed_methods
+    v: '1'
+    status: pass
+  - id: answer.key_consistency
+    v: '1'
+    status: pass
+  - id: mcq.distractors
+    v: '1'
+    status: pass
+  - id: leak.hints
+    v: '1'
+    status: pass
+  - id: language.lint
+    v: '1'
+    status: pass
+  - id: facts.lookup
+    v: '1'
+    status: skip
+  - id: diagram.package
+    v: '1'
+    status: skip
+  - id: originality.gate
+    v: '1'
+    status: pass
+  - id: dedupe
+    v: '1'
+    status: pass
+  - id: stamp
+    v: '1'
+    status: pass
+  generated_by:
+    tool: app.factory
+    generator_version: factory-2
+    kernel_version: '1'
+    constants_hash: c1b7f8c872cdeec17ea4188c93b26fb2093931619bc686415385297491023531
+    git_sha: eb77f9bc
+  llm_involved: false
+  stamped_at: '2026-12-26T15:25:02+00:00'
+  record_hash: e8336d2c309664c3367e3b287a3b93c2b55aba2b6619d31675ee4372a62d0fb5

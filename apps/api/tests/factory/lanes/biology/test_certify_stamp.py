@@ -130,7 +130,7 @@ def test_the_stamped_pack_passes_the_content_validator_checks(stamped):
     ):
         check(bundle, report)
     assert not [e for e in report.errors if "distinct stems" not in e], report.errors[:3]
-    assert len(bundle.items) == 6 and len(bundle.skills) == 27
+    assert len(bundle.items) == 6 and len(bundle.skills) == 31
 
 
 def test_item_ids_are_unique_and_stems_differ(stamped):

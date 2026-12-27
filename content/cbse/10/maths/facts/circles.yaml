@@ -1,0 +1,41 @@
+# Brownie's own fact layer for Class 10 maths, chapter "circles".
+# One claim per entry, in our own words, never copied from a book. `status: draft` until the offline
+# book check has run and every flag is settled. Check with:
+#   python -m app.bookcheck claims --class 10 --subject maths
+chapter: circles
+book_file: jemh110.pdf  # a pointer only; the text stays outside the repo
+status: draft
+facts:
+  - id: math10-circ-01
+    topic: tangent_to_circle
+    claim: "A line that meets a circle at one point only, and does not cross into it, is a tangent, and the point it touches is the point of contact."
+  - id: math10-circ-02
+    topic: tangent_to_circle
+    claim: "A secant is a line that cuts the circle at two points."
+  - id: math10-circ-03
+    topic: tangent_to_circle
+    claim: "The radius drawn to the point of contact meets the tangent at a right angle."
+  - id: math10-circ-04
+    topic: tangent_to_circle
+    claim: "There is exactly one tangent to a circle at any point on it."
+  - id: math10-circ-05
+    topic: tangent_to_circle
+    claim: "No tangent can be drawn to a circle from a point inside it."
+  - id: math10-circ-06
+    topic: tangent_to_circle
+    claim: "From a point outside the circle exactly two tangents can be drawn."
+  - id: math10-circ-07
+    topic: tangent_lengths
+    claim: "The lengths of the two tangents drawn to a circle from an external point are equal."
+  - id: math10-circ-08
+    topic: tangent_lengths
+    claim: "Because the two tangent lengths from an external point are equal, the line from that point through the centre bisects the angle between the tangents."
+  - id: math10-circ-09
+    topic: tangent_lengths
+    claim: "If the distance of an external point from the centre is d and the radius is r, the tangent length is the square root of d squared minus r squared."
+  - id: math10-circ-10
+    topic: tangent_lengths
+    claim: "Two parallel tangents of a circle touch it at the two ends of a diameter."
+  - id: math10-circ-11
+    topic: tangent_lengths
+    claim: "Two tangents from an external point and the two radii to their points of contact enclose a figure in which the angle at the centre and the angle between the tangents are supplementary."

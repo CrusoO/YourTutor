@@ -13,7 +13,19 @@ from typing import Any
 
 from app.factory.kernel.certify import box_axes
 from app.factory.kernel.exact import chash
-from app.factory.lanes.maths import catalog_ap, catalog_lin2, catalog_quad, catalog_trig
+from app.factory.lanes.maths import (
+    catalog_ap,
+    catalog_circ,
+    catalog_coord,
+    catalog_lin2,
+    catalog_poly,
+    catalog_prob,
+    catalog_quad,
+    catalog_real,
+    catalog_stats,
+    catalog_surf,
+    catalog_trig,
+)
 from app.factory.lanes.maths.core import IllPosed, distinct_wrong
 
 # The lane's chapter refs (kept: they sit inside every template hash and certificate) name chapters
@@ -30,6 +42,14 @@ CHAPTERS: dict[str, dict[str, str]] = {
                            "title": "Pair of Linear Equations in Two Variables"},
     "cbse.10.maths.ch04": {"key": "quadratic_equations", "title": "Quadratic Equations"},
     "cbse.10.maths.ch05": {"key": "arithmetic_progressions", "title": "Arithmetic Progressions"},
+    "cbse.10.maths.ch07": {"key": "coordinate_geometry", "title": "Coordinate Geometry"},
+    "cbse.10.maths.ch01": {"key": "real_numbers", "title": "Real Numbers"},
+    "cbse.10.maths.ch02": {"key": "polynomials", "title": "Polynomials"},
+    "cbse.10.maths.ch06": {"key": "triangles", "title": "Triangles"},
+    "cbse.10.maths.ch15": {"key": "probability", "title": "Probability"},
+    "cbse.10.maths.ch14": {"key": "statistics", "title": "Statistics"},
+    "cbse.10.maths.ch13": {"key": "surface_areas_and_volumes", "title": "Surface Areas and Volumes"},
+    "cbse.10.maths.ch12": {"key": "areas_related_to_circles", "title": "Areas Related to Circles"},
     "cbse.10.maths.ch09": {"key": "introduction_to_trigonometry",
                            "title": "Introduction to Trigonometry"},
     "cbse.10.maths.ch10": {"key": "trigonometric_identities", "title": "Trigonometric Identities"},
@@ -126,6 +146,13 @@ def all_templates() -> list[dict[str, Any]]:
         *catalog_ap.TEMPLATES,
         *catalog_trig.TEMPLATES,
         *catalog_lin2.TEMPLATES,
+        *catalog_coord.TEMPLATES,
+        *catalog_circ.TEMPLATES,
+        *catalog_surf.TEMPLATES,
+        *catalog_stats.TEMPLATES,
+        *catalog_prob.TEMPLATES,
+        *catalog_poly.TEMPLATES,
+        *catalog_real.TEMPLATES,
     ]
     for t in out:  # the template records the generator version it was written for
         t["family_version"] = FAMILIES[t["family"]].version
@@ -167,6 +194,20 @@ def skill_records() -> list[dict[str, Any]]:
         out.append(record(sid, title, band, prereq))
     for suffix, title, band, prereq, _ in catalog_lin2.SKILLS:
         out.append(record(catalog_lin2.P + suffix, title, band, prereq))
+    for suffix, title, band, prereq, _ in catalog_coord.SKILLS:
+        out.append(record(catalog_coord.P + suffix, title, band, prereq))
+    for suffix, title, band, prereq, _ in catalog_circ.SKILLS:
+        out.append(record(catalog_circ.P + suffix, title, band, prereq))
+    for suffix, title, band, prereq, _ in catalog_surf.SKILLS:
+        out.append(record(catalog_surf.P + suffix, title, band, prereq))
+    for suffix, title, band, prereq, _ in catalog_stats.SKILLS:
+        out.append(record(catalog_stats.P + suffix, title, band, prereq))
+    for suffix, title, band, prereq, _ in catalog_prob.SKILLS:
+        out.append(record(catalog_prob.P + suffix, title, band, prereq))
+    for suffix, title, band, prereq, _ in catalog_real.SKILLS:
+        out.append(record(catalog_real.P + suffix, title, band, prereq))
+    for pfx, suffix, title, prereq in catalog_poly.SKILLS:
+        out.append(record(pfx + suffix, title, [10], prereq))
     stubs = [record(sid, title, band, prereq) for sid, title, band, prereq in PREREQUISITES]
     return [*out, *stubs]
 
@@ -197,6 +238,17 @@ def used_misconceptions() -> dict[str, set[str]]:
     return dict(found)
 
 
+# Chapters that the curriculum file splits into sections need every section keyed here.
+SECTION_MAPS: dict[str, dict[str, list[str]]] = {
+    "cbse.10.maths.ch02": {
+        "s2_1": [],
+        "s2_2": [],
+        "s2_3": ["MATH.ALG.POLY.ZEROS_COEFFICIENTS"],
+        "s2_4": ["MATH.ALG.POLY.REMAINDER"],
+    }
+}
+
+
 def overlay_records() -> list[dict[str, Any]]:
     out = []
     for ref, info in CHAPTERS.items():
@@ -208,7 +260,7 @@ def overlay_records() -> list[dict[str, Any]]:
                 "chapter": info["key"],
                 "skill_ids": skills_of_chapter(ref),
                 "live": False,
-                "section_map": {},
+                "section_map": SECTION_MAPS.get(ref, {}),
             }
         )
     return out

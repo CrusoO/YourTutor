@@ -1,0 +1,50 @@
+id: A.9.maths.propositions_and_their_converses.propositions.04
+skill_ids:
+- SK.A.9.maths.propositions
+difficulty: 0.6
+pool: practice
+role: apply
+stem:
+  en: Which sentence is NOT a proposition?
+hints:
+- level: 1
+  en: Test each sentence for being true or false.
+- level: 2
+  en: A false sentence still counts as a proposition.
+- level: 3
+  en: Look for the one that asks something.
+prediction_prompt:
+  en: Before you work it out, what do you think the answer will be, and why?
+status: draft
+provenance:
+  original: true
+  author: model-draft
+type: mcq
+options:
+- id: a
+  en: The sum of 2 and 3 is 5
+- id: b
+  en: Is 15 an odd number?
+- id: c
+  en: 7 is greater than 9
+- id: d
+  en: Every square has four equal sides
+answer:
+  sympy: b
+  accept: []
+misconception_rules:
+- id: MC.A.4A5FA5F3BFD1
+  when_answer_equals:
+  - d
+- id: MC.A.0241F61FD47C
+  when_answer_equals:
+  - c
+- id: MC.A.A82BAFD64719
+  when_answer_equals:
+  - a
+solution_steps:
+- en: A proposition has to be true or false.
+- en: A question has no truth value, even about a number.
+- en: A false statement is still a proposition.
+- en: The correct option is b.
+tier: C

@@ -1,0 +1,140 @@
+id: ITM.BIO.DIV.KINGDOM.Protista.8c4d1359
+skill_ids:
+- BIO.DIV.KINGDOM
+difficulty: 0.5
+pool: practice
+role: apply
+stem:
+  en: Five organisms are described. P has a single cell, has no nucleus, has a cell
+    wall, takes in food from other organisms. Q has a single cell, has a nucleus,
+    has no cell wall, takes in food from other organisms. R has a single cell, has
+    a nucleus, has no cell wall, absorbs food from dead or living matter. S has a
+    single cell, has no nucleus, has no cell wall, takes in food from other organisms.
+    T has a single cell, has no nucleus, has no cell wall, absorbs food from dead
+    or living matter. Using the five kingdom classification, how many of them belong
+    to the kingdom Protista?
+hints:
+- level: 1
+  en: Before you start, name what the question tells you and what you must find. Each
+    kingdom is picked out by a few features, so first ask which features the kingdom
+    in the question must have.
+- level: 2
+  en: Check each organism against those features one at a time, starting with whether
+    it has a nucleus and how many cells it has.
+- level: 3
+  en: Go through the organisms in order and keep a tally of the ones that fit every
+    feature of the kingdom.
+prediction_prompt:
+  en: Before you count, how many of the five do you expect to be in this kingdom?
+status: draft
+template_id: TPL2.BIO.DIV.KINGDOM
+generator_version: factory-2
+template_hash: d0b95a5dca98aeba83ab5d4baaa705e9c55d96604c7882819df79db4c2d9d853
+provenance:
+  original: true
+  author: app.factory
+type: mcq
+options:
+- id: a
+  en: 2 organisms
+- id: b
+  en: 5 organisms
+- id: c
+  en: 1 organism
+- id: d
+  en: 3 organisms
+answer:
+  sympy: a
+  accept: []
+misconception_rules:
+- id: BIO.MC.DIV.COUNTS_ALL_FIVE
+  when_answer_equals:
+  - b
+- id: BIO.MC.DIV.LEAVES_OUT_ONE
+  when_answer_equals:
+  - c
+- id: BIO.MC.DIV.COUNTS_NEAREST_KINGDOM
+  when_answer_equals:
+  - d
+solution_steps:
+- en: Decide for each organism whether it has a nucleus, how many cells it has, whether
+    it has a cell wall and how it gets food.
+- en: Match each organism with the kingdom whose features it has. The tally for Protista
+    is 2.
+- en: So 2 organisms belong to Protista.
+- en: The correct option is a.
+tier: A
+verification:
+  schema: vrec/1
+  item_hash: d1217aa6c0a7ff45793bcd72b55263cad5630db1835c5eff4f288939d31ff775
+  template_hash: d0b95a5dca98aeba83ab5d4baaa705e9c55d96604c7882819df79db4c2d9d853
+  certificate_hash: 7b55a20f18633c9a5b1e2401d3b139af63f608b70c7b0a971298f5b729503425
+  label: calculation-checked
+  tier: A
+  lane: biology
+  chapter_ref: cbse.9.biology.biodiversity_and_classification
+  methods_agreeing:
+  - kernel.algebra
+  - bio.kingdom_tree
+  - bio.kingdom_features
+  checks:
+  - id: schema.strict
+    v: '1'
+    status: pass
+  - id: rights.gate
+    v: '1'
+    status: pass
+  - id: syllabus.scope
+    v: '1'
+    status: pass
+  - id: wellposed.predicates
+    v: '1'
+    status: pass
+  - id: units.dimension
+    v: '1'
+    status: skip
+  - id: verify.method_1
+    v: '1'
+    status: pass
+  - id: verify.methods_2n
+    v: '1'
+    status: pass
+  - id: syllabus.allowed_methods
+    v: '1'
+    status: pass
+  - id: answer.key_consistency
+    v: '1'
+    status: pass
+  - id: mcq.distractors
+    v: '1'
+    status: pass
+  - id: leak.hints
+    v: '1'
+    status: pass
+  - id: language.lint
+    v: '1'
+    status: pass
+  - id: facts.lookup
+    v: '1'
+    status: skip
+  - id: diagram.package
+    v: '1'
+    status: skip
+  - id: originality.gate
+    v: '1'
+    status: pass
+  - id: dedupe
+    v: '1'
+    status: pass
+  - id: stamp
+    v: '1'
+    status: pass
+  generated_by:
+    tool: app.factory
+    generator_version: factory-2
+    kernel_version: '1'
+    constants_hash: c1b7f8c872cdeec17ea4188c93b26fb2093931619bc686415385297491023531
+    git_sha: 7b96f6a2
+  llm_involved: false
+  stamped_at: '2026-12-27T04:40:16+00:00'
+  record_hash: d4b0fb74f4192d577cced48a9c6ef0e046f77a6a8a8d8c6cae45d433601daef4

@@ -1,0 +1,21 @@
+# Formula claims for Class 12 physics, checked by sympy (python -m app.content.formulas), not by the book check.
+# Draft until the formula is confirmed to be in the 2026 chapter and a teacher has read it.
+chapter: ray_optics_and_optical_instruments
+status: draft
+formulas:
+  - id: phy12-ray-f01
+    topic: lens_formula
+    claim: For a convex lens of focal length 10 centimetres, an object at minus 15 centimetres gives an image at plus 30 centimetres.
+    check: {equation: 1/v-1/(-15)-1/10, kind: solutions, roots: ['30'], wrt: v}
+  - id: phy12-ray-f02
+    topic: prism
+    claim: A prism of angle 60 degrees with minimum deviation 30 degrees has refractive index root 2.
+    check: {kind: identity, lhs: sin((pi/3+pi/6)/2)/sin((pi/3)/2), rhs: sqrt(2)}
+  - id: phy12-ray-f03
+    topic: total_reflection
+    claim: A medium of refractive index root 2 has a critical angle of 45 degrees.
+    check: {kind: identity, lhs: asin(1/sqrt(2)), rhs: pi/4}
+  - id: phy12-ray-f04
+    topic: telescope
+    claim: The magnifying power of a telescope at normal adjustment is the focal length of the objective over that of the eyepiece.
+    check: {kind: identity, lhs: 100/5, rhs: '20'}

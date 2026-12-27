@@ -1,0 +1,27 @@
+chapter: binomial_theorem
+status: draft
+formulas:
+  - id: math11-binom-f01
+    topic: expansion
+    claim: "Expanding a plus b all cubed gives a cubed plus 3 a squared b plus 3 a b squared plus b cubed."
+    check: {kind: identity, lhs: "expand((a+b)**3)", rhs: "a**3+3*a**2*b+3*a*b**2+b**3"}
+  - id: math11-binom-f02
+    topic: expansion
+    claim: "Expanding a plus b all to the fourth gives the coefficients 1, 4, 6, 4 and 1 on the terms from a to the fourth down to b to the fourth."
+    check: {kind: identity, lhs: "expand((a+b)**4)", rhs: "a**4+4*a**3*b+6*a**2*b**2+4*a*b**3+b**4"}
+  - id: math11-binom-f03
+    topic: coefficients
+    claim: "Adding the two binomial coefficients nCr and nC(r plus 1) gives the one for the next row, (n plus 1)C(r plus 1), which is how Pascal's triangle is built."
+    check: {kind: identity, lhs: "binomial(n,r)+binomial(n,r+1)", rhs: "binomial(n+1,r+1)", integers: {n: [1, 12], r: [0, 11]}, where: "r < n"}
+  - id: math11-binom-f04
+    topic: coefficients
+    claim: "The coefficient nCr equals n factorial divided by r factorial times (n minus r) factorial."
+    check: {kind: identity, lhs: "binomial(n,r)", rhs: "factorial(n)/(factorial(r)*factorial(n-r))", integers: {n: [1, 12], r: [0, 12]}, where: "r <= n"}
+  - id: math11-binom-f05
+    topic: coefficients
+    claim: "The binomial coefficients of one row add up to 2 to the power n."
+    check: {kind: sum, term: "binomial(n,k)", index: k, lower: "0", upper: "n", equals: "2**n", count: n}
+  - id: math11-binom-f06
+    topic: coefficients
+    claim: "The coefficients nCr and nC(n minus r) are equal, so each row of Pascal's triangle reads the same from both ends."
+    check: {kind: identity, lhs: "binomial(n,r)", rhs: "binomial(n,n-r)", integers: {n: [1, 12], r: [0, 12]}, where: "r <= n"}

@@ -15,6 +15,8 @@ export default function HeaderMenu({
   onWords,
   learner,
   onLearner,
+  hindi,
+  onHindi,
 }: {
   tutorOn: boolean;
   onTutor: (next: boolean) => void;
@@ -24,6 +26,9 @@ export default function HeaderMenu({
   onWords: (next: boolean) => void;
   learner: { on: boolean } | null;
   onLearner: (next: boolean) => void;
+  /** The Hindi (draft) switch; null hides it. */
+  hindi?: { on: boolean } | null;
+  onHindi?: (next: boolean) => void;
 }) {
   const [open, setOpen] = useState(false);
   const wrap = useRef<HTMLDivElement>(null);
@@ -81,6 +86,12 @@ export default function HeaderMenu({
             <label className="jv-switch jv-item">
               <input type="checkbox" className="jv-sw" checked={learner.on} onChange={(e) => onLearner(e.target.checked)} />
               {copy({ key: "ui.menu.learner" })}
+            </label>
+          ) : null}
+          {hindi ? (
+            <label className="jv-switch jv-item" lang="hi">
+              <input type="checkbox" className="jv-sw" checked={hindi.on} onChange={(e) => onHindi?.(e.target.checked)} data-testid="jv-hindi" />
+              हिन्दी (मसौदा)
             </label>
           ) : null}
           <label className="jv-switch jv-item">

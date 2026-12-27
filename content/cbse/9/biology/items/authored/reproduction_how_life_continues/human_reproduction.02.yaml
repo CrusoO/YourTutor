@@ -1,0 +1,48 @@
+id: A.9.biology.reproduction_how_life_continues.human_reproduction.02
+skill_ids:
+- SK.A.9.biology.human_reproduction
+difficulty: 0.2
+pool: practice
+role: recall
+stem:
+  en: Where does the developing baby get food and oxygen from the mother?
+hints:
+- level: 1
+  en: It connects the mother and the developing baby.
+- level: 2
+  en: It also removes waste from the baby.
+- level: 3
+  en: It forms in the uterus during pregnancy.
+prediction_prompt:
+  en: Before you work it out, what do you think the answer will be, and why?
+status: draft
+provenance:
+  original: true
+  author: model-draft
+type: mcq
+options:
+- id: a
+  en: The ovary
+- id: b
+  en: The placenta
+- id: c
+  en: The testes
+- id: d
+  en: The oviduct only
+answer:
+  sympy: b
+  accept: []
+misconception_rules:
+- id: MC.A.9D29FD49E43D
+  when_answer_equals:
+  - a
+- id: MC.A.60D1108FA458
+  when_answer_equals:
+  - c
+- id: MC.A.E7C755DF369C
+  when_answer_equals:
+  - d
+solution_steps:
+- en: The placenta supplies the developing baby with food and oxygen and also removes its waste.
+- en: The correct option is b.
+tier: C

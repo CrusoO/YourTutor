@@ -1,0 +1,137 @@
+id: ITM.BIO.CELL.OSMOSIS.shrink.cc935661
+skill_ids:
+- BIO.CELL.OSMOSIS
+difficulty: 0.4
+pool: practice
+role: apply
+stem:
+  en: Five plant cells P, Q, R, S and T each have salt solution of strength 6 inside
+    them. Each cell is put in its own beaker of salt solution, and a bigger number
+    means a stronger solution. P is in a solution of strength 5; Q is in a solution
+    of strength 6; R is in a solution of strength 7; S is in a solution of strength
+    8; T is in a solution of strength 8. How many of the five cells lose water and
+    shrink?
+hints:
+- level: 1
+  en: Read the question once more and mark what it gives and what it asks for. Water
+    crosses the membrane from where it is more plentiful to where it is less plentiful.
+- level: 2
+  en: A weaker solution holds more water. Compare the strength in each beaker with
+    the strength inside the cells.
+- level: 3
+  en: Go through the beakers one at a time and keep a tally for the group the question
+    asks about.
+prediction_prompt:
+  en: Before you count, will most of the cells swell, shrink or stay the same?
+status: draft
+template_id: TPL2.BIO.CELL.OSMOSIS
+generator_version: factory-2
+template_hash: e1cfb736f70088d151021aa91e78792ecbd735d519d83527ba793a85a84d90b6
+provenance:
+  original: true
+  author: app.factory
+type: mcq
+options:
+- id: a
+  en: 4 cells
+- id: b
+  en: 3 cells
+- id: c
+  en: 5 cells
+- id: d
+  en: 1 cell
+answer:
+  sympy: b
+  accept: []
+misconception_rules:
+- id: BIO.MC.CELL.EQUAL_INCLUDED
+  when_answer_equals:
+  - a
+- id: BIO.MC.CELL.ALL_FIVE
+  when_answer_equals:
+  - c
+- id: BIO.MC.CELL.DIRECTION_REVERSED
+  when_answer_equals:
+  - d
+solution_steps:
+- en: Compare the strength outside each cell with the strength inside, which is 6.
+- en: A weaker solution outside means water goes in and the cell swells. A stronger
+    one means the cell shrinks. An equal one means no overall movement. That gives
+    1 swelling, 3 shrinking and 1 unchanged.
+- en: So 3 cells shrink.
+- en: The correct option is b.
+tier: A
+verification:
+  schema: vrec/1
+  item_hash: 708ae2f3d1a5329c0fa1c218a67abfa2a4a8b7cc2d7bad66743af04221a18a51
+  template_hash: e1cfb736f70088d151021aa91e78792ecbd735d519d83527ba793a85a84d90b6
+  certificate_hash: e59dfa693671cc243944c11a5553716d1b56e9d77d0bd216938c720831d95151
+  label: calculation-checked
+  tier: A
+  lane: biology
+  chapter_ref: cbse.9.biology.fundamental_unit_of_life
+  methods_agreeing:
+  - kernel.algebra
+  - bio.osmosis_compare
+  - bio.osmosis_flow
+  checks:
+  - id: schema.strict
+    v: '1'
+    status: pass
+  - id: rights.gate
+    v: '1'
+    status: pass
+  - id: syllabus.scope
+    v: '1'
+    status: pass
+  - id: wellposed.predicates
+    v: '1'
+    status: pass
+  - id: units.dimension
+    v: '1'
+    status: skip
+  - id: verify.method_1
+    v: '1'
+    status: pass
+  - id: verify.methods_2n
+    v: '1'
+    status: pass
+  - id: syllabus.allowed_methods
+    v: '1'
+    status: pass
+  - id: answer.key_consistency
+    v: '1'
+    status: pass
+  - id: mcq.distractors
+    v: '1'
+    status: pass
+  - id: leak.hints
+    v: '1'
+    status: pass
+  - id: language.lint
+    v: '1'
+    status: pass
+  - id: facts.lookup
+    v: '1'
+    status: skip
+  - id: diagram.package
+    v: '1'
+    status: skip
+  - id: originality.gate
+    v: '1'
+    status: pass
+  - id: dedupe
+    v: '1'
+    status: pass
+  - id: stamp
+    v: '1'
+    status: pass
+  generated_by:
+    tool: app.factory
+    generator_version: factory-2
+    kernel_version: '1'
+    constants_hash: c1b7f8c872cdeec17ea4188c93b26fb2093931619bc686415385297491023531
+    git_sha: 7b96f6a2
+  llm_involved: false
+  stamped_at: '2026-12-27T04:40:14+00:00'
+  record_hash: 252d27ba83959d09b2ef8866708bbadd089692274476700c555413e2511594cc

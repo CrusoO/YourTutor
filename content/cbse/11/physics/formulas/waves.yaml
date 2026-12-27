@@ -1,0 +1,17 @@
+# Formula claims for Class 11 physics, checked by sympy (python -m app.content.formulas), not by the book check.
+# Draft until the formula is confirmed to be in the 2026 chapter and a teacher has read it.
+chapter: waves
+status: draft
+formulas:
+  - id: phy11-waves-f01
+    topic: wave_speed
+    claim: The speed of a wave on a string is the square root of tension over mass per unit length.
+    check: {kind: dimensions, lhs: v, rhs: sqrt(T/mu), vars: {T: newton, mu: kilogram/meter, v: meter/second}}
+  - id: phy11-waves-f02
+    topic: beats
+    claim: Two notes of 256 and 260 hertz give 4 beats each second.
+    check: {kind: identity, lhs: 260-256, rhs: '4'}
+  - id: phy11-waves-f03
+    topic: wave_speed
+    claim: A wave of frequency f and wavelength lambda moves at f lambda, and its period 1 over f is a time.
+    check: {kind: dimensions, lhs: T, rhs: 1/f, vars: {T: second, f: hertz}}

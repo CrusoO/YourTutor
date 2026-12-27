@@ -64,6 +64,7 @@ LANE_CHAPTERS = {
     "cbse.10.biology.environment",
     "cbse.10.biology.reproduction",
     "cbse.10.biology.life_processes",
+    "cbse.10.biology.control_and_coordination",
     "cbse.10.chemistry.reactions",
     "cbse.10.chemistry.acids_bases_salts",
     "cbse.10.chemistry.metals_nonmetals",

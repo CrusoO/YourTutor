@@ -1,0 +1,25 @@
+# Formula claims for Class 11 chemistry, checked by sympy (python -m app.content.formulas), not by the book check.
+# Draft until the formula is confirmed to be in the 2026 chapter and a teacher has read it.
+chapter: some_basic_concepts_of_chemistry
+status: draft
+formulas:
+  - id: chem11-basic-f01
+    topic: molarity
+    claim: Diluting a solution keeps the amount of solute fixed, so M1 V1 equals M2 V2.
+    check: {conclusion: M1*V1 = M2*V2, eliminate: [n], given: [n = M1*V1, n = M2*V2], kind: derived}
+  - id: chem11-basic-f02
+    topic: mole_fraction
+    claim: The mole fractions of the two parts of a mixture add up to 1.
+    check: {kind: identity, lhs: n1/(n1+n2)+n2/(n1+n2), rhs: '1'}
+  - id: chem11-basic-f03
+    topic: molar_mass
+    claim: The molar mass of sulphuric acid is about 98 grams per mole.
+    check: {equals: 98.08, formula: H2SO4, kind: molar_mass}
+  - id: chem11-basic-f04
+    topic: molar_mass
+    claim: The molar mass of glucose is about 180 grams per mole.
+    check: {equals: 180.16, formula: C6H12O6, kind: molar_mass}
+  - id: chem11-basic-f05
+    topic: stoichiometry
+    claim: Propane burns completely in a ratio of 1 mole of propane to 5 moles of oxygen.
+    check: {kind: balanced, reaction: C3H8 + 5O2 -> 3CO2 + 4H2O}

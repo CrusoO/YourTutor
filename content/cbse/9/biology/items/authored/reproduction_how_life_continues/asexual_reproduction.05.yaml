@@ -1,0 +1,49 @@
+id: A.9.biology.reproduction_how_life_continues.asexual_reproduction.05
+skill_ids:
+- SK.A.9.biology.asexual_reproduction
+difficulty: 0.9
+pool: practice
+role: transfer
+stem:
+  en: A farmer wants many plants that all have exactly the same fruit quality as one excellent plant. Which choice is best?
+hints:
+- level: 1
+  en: Which choice uses one parent only?
+- level: 2
+  en: Identical offspring need no mixing of gametes.
+- level: 3
+  en: Consider cuttings from stem or leaf.
+prediction_prompt:
+  en: Before you work it out, what do you think the answer will be, and why?
+status: draft
+provenance:
+  original: true
+  author: model-draft
+type: mcq
+options:
+- id: a
+  en: Let the seeds fall and grow wherever they land
+- id: b
+  en: Grow new plants from cuttings of that plant
+- id: c
+  en: Cross it with a different plant
+- id: d
+  en: Grow new plants from seeds of that plant
+answer:
+  sympy: b
+  accept: []
+misconception_rules:
+- id: MC.A.21958029F82A
+  when_answer_equals:
+  - d
+- id: MC.A.A2548A113BF7
+  when_answer_equals:
+  - c
+- id: MC.A.4CEEB1A98E7D
+  when_answer_equals:
+  - a
+solution_steps:
+- en: Cuttings are a form of vegetative propagation, so the new plants are identical to the parent.
+- en: Seeds come from sexual reproduction and give variation.
+- en: The correct option is b.
+tier: C

@@ -1,0 +1,48 @@
+id: A.9.maths.the_world_of_algorithms.data_structures.05
+skill_ids:
+- SK.A.9.maths.data_structures
+difficulty: 0.9
+pool: practice
+role: transfer
+stem:
+  en: To check whether a sentence has matching brackets, we read the brackets in order and put each opening bracket aside, removing it when its closing bracket comes. Which structure suits this?
+hints:
+- level: 1
+  en: Ask which opening bracket must be matched first.
+- level: 2
+  en: The latest one opened is closed first.
+- level: 3
+  en: Choose the structure that returns the latest item first.
+prediction_prompt:
+  en: Before you work it out, what do you think the answer will be, and why?
+status: draft
+provenance:
+  original: true
+  author: model-draft
+type: mcq
+options:
+- id: a
+  en: A single number
+- id: b
+  en: A table sorted by size
+- id: c
+  en: A set with no order
+- id: d
+  en: A stack
+answer:
+  sympy: d
+  accept: []
+misconception_rules:
+- id: MC.A.20215934DEE1
+  when_answer_equals:
+  - a
+- id: MC.A.B32B5CAFF264
+  when_answer_equals:
+  - b
+- id: MC.A.5CA12DB18C2A
+  when_answer_equals:
+  - c
+solution_steps:
+- en: The last opening bracket must be matched first, and a stack gives back the most recently added item first.
+- en: The correct option is d.
+tier: C

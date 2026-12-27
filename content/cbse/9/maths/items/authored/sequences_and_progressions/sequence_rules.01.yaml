@@ -1,0 +1,49 @@
+id: A.9.maths.sequences_and_progressions.sequence_rules.01
+skill_ids:
+- SK.A.9.maths.sequence_rules
+difficulty: 0.2
+pool: practice
+role: recall
+stem:
+  en: In the list 3, 6, 9, 12 the numbers follow a definite order. What is each number in such a list called?
+hints:
+- level: 1
+  en: Think of the word used for each place in a sequence.
+- level: 2
+  en: It is the same word used for each part of an expression added together.
+- level: 3
+  en: Pick the name for a single member of the list.
+prediction_prompt:
+  en: Before you work it out, what do you think the answer will be, and why?
+status: draft
+provenance:
+  original: true
+  author: model-draft
+type: mcq
+options:
+- id: a
+  en: A remainder
+- id: b
+  en: A term
+- id: c
+  en: A coefficient
+- id: d
+  en: An exponent
+answer:
+  sympy: b
+  accept: []
+misconception_rules:
+- id: MC.A.AD521402BCEA
+  when_answer_equals:
+  - d
+- id: MC.A.67AE3F731B4F
+  when_answer_equals:
+  - c
+- id: MC.A.B606E88A340B
+  when_answer_equals:
+  - a
+solution_steps:
+- en: A sequence is a list of numbers in a definite order.
+- en: Each number in it is called a term.
+- en: The correct option is b.
+tier: C

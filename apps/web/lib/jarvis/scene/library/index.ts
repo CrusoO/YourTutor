@@ -293,6 +293,7 @@ const lungs3d = fromDemo("lungs3d", "lungs3d", "lungs", "biology");
 const eye3d = fromDemo("eye3d", "eye3d", "eye", "biology");
 const neuron3d = fromDemo("neuron3d", "neuron3d", "neuron", "biology");
 const kidney3d = fromDemo("kidney3d", "kidney3d", "kidney", "biology");
+const roots3d = fromDemo("roots3d", "roots3d", "roots", "biology");
 const glucose3d = fromDemo("glucose3d", "glucose3d", "glucose", "chemistry");
 const carbondioxide3d = fromDemo("carbondioxide3d", "carbondioxide3d", "carbon-dioxide", "chemistry");
 const methane3d = fromDemo("methane3d", "methane3d", "methane", "chemistry");
@@ -515,7 +516,7 @@ const dna3d = (): Scene => {
 };
 
 /** Built once so each scene's text keys are registered exactly once. */
-export const SCENES: Scene[] = [photosynthesis(), butterfly(), acids(), watercycle(), inventions(), solving(), circuits(), circuit3d(), plantcell3d(), animalcell3d(), heart3d(), lungs3d(), eye3d(), neuron3d(), kidney3d(), glucose3d(), carbondioxide3d(), methane3d(), ammonia3d(), oxygengas3d(), hydrogengas3d(), cube3d(), cuboid3d(), prism3d(), pyramid3d(), cylinder3d(), cone3d(), sphere3d(), jetengine3d(), earth3d(), atom3d(), water3d(), flower3d(), solar3d(), lever3d(), dna3d()];
+export const SCENES: Scene[] = [photosynthesis(), butterfly(), acids(), watercycle(), inventions(), solving(), circuits(), circuit3d(), plantcell3d(), animalcell3d(), heart3d(), lungs3d(), eye3d(), neuron3d(), kidney3d(), roots3d(), glucose3d(), carbondioxide3d(), methane3d(), ammonia3d(), oxygengas3d(), hydrogengas3d(), cube3d(), cuboid3d(), prism3d(), pyramid3d(), cylinder3d(), cone3d(), sphere3d(), jetengine3d(), earth3d(), atom3d(), water3d(), flower3d(), solar3d(), lever3d(), dna3d()];
 
 export function sceneById(id: string): Scene | undefined {
   return SCENES.find((s) => s.id === id) ?? dynamicScene(id);

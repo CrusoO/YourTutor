@@ -1,0 +1,29 @@
+# Formula claims for Class 12 physics, checked by sympy (python -m app.content.formulas), not by the book check.
+# Draft until the formula is confirmed to be in the 2026 chapter and a teacher has read it.
+chapter: moving_charges_and_magnetism
+status: draft
+formulas:
+  - id: phy12-moving-f01
+    topic: force_on_charge
+    claim: The magnetic force on a moving charge is q v B.
+    check: {kind: dimensions, lhs: F, rhs: q*v*B, vars: {B: tesla, F: newton, q: coulomb, v: meter/second}}
+  - id: phy12-moving-f02
+    topic: circular_path
+    claim: A charge moving at right angles to a magnetic field follows a circle of radius m v over q B.
+    check: {kind: dimensions, lhs: r, rhs: m*v/(q*B), vars: {B: tesla, m: kilogram, q: coulomb, r: meter, v: meter/second}}
+  - id: phy12-moving-f03
+    topic: circular_path
+    claim: Setting the magnetic force q v B equal to m v squared over r gives the radius m v over q B.
+    check: {conclusion: r = m*v/(q*B), eliminate: [], given: [q*v*B = m*v**2/r], kind: derived, nonzero: [v]}
+  - id: phy12-moving-f04
+    topic: solenoid
+    claim: The field inside a long solenoid is mu0 n I.
+    check: {kind: dimensions, lhs: B, rhs: mu0*n*I, vars: {B: tesla, I: ampere, mu0: newton/ampere**2, n: 1/meter}}
+  - id: phy12-moving-f05
+    topic: loop
+    claim: The field at the centre of a circular loop is mu0 I over 2 R.
+    check: {kind: dimensions, lhs: B, rhs: mu0*I/(2*R), vars: {B: tesla, I: ampere, R: meter, mu0: newton/ampere**2}}
+  - id: phy12-moving-f06
+    topic: torque
+    claim: The torque on a current loop is N I A B.
+    check: {kind: dimensions, lhs: tau, rhs: N_*I*A*B, vars: {A: meter**2, B: tesla, I: ampere, N_: '1', tau: newton*meter}}

@@ -1,0 +1,49 @@
+id: A.9.maths.propositions_and_their_converses.converses.03
+skill_ids:
+- SK.A.9.maths.converses
+difficulty: 0.6
+pool: practice
+role: apply
+stem:
+  en: 'The statement is: if a number is divisible by 4 then it is even. Which number shows that its converse is false?'
+hints:
+- level: 1
+  en: The converse starts with an even number.
+- level: 2
+  en: Look for an even number that is not divisible by 4.
+- level: 3
+  en: It must be even but fail the divisibility test.
+prediction_prompt:
+  en: Before you work it out, what do you think the answer will be, and why?
+status: draft
+provenance:
+  original: true
+  author: model-draft
+type: mcq
+options:
+- id: a
+  en: '5'
+- id: b
+  en: '8'
+- id: c
+  en: '12'
+- id: d
+  en: '6'
+answer:
+  sympy: d
+  accept: []
+misconception_rules:
+- id: MC.A.40E1E2ECEA23
+  when_answer_equals:
+  - b
+- id: MC.A.7BA5766B206E
+  when_answer_equals:
+  - c
+- id: MC.A.6E15C423A45C
+  when_answer_equals:
+  - a
+solution_steps:
+- en: The converse says every even number is divisible by 4.
+- en: The even number 6 is not divisible by 4, so the converse is false.
+- en: The correct option is d.
+tier: C

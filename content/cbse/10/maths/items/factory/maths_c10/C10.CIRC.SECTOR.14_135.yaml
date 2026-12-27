@@ -1,0 +1,133 @@
+id: C10.CIRC.SECTOR.14_135
+skill_ids:
+- MATH.MENS.CIRCLE.SECTOR_AREA
+difficulty: 0.41
+pool: practice
+role: procedure
+stem:
+  en: What is the area, in cm², of the sector with radius 14 cm and central angle
+    135°? Take π = 22/7.
+hints:
+- level: 1
+  en: Start with the area of the whole circle, then decide how much of it you need.
+- level: 2
+  en: Work out the whole circle's area from the radius, then multiply by the angle
+    over 360.
+- level: 3
+  en: 'Full method: area of the circle is π × radius × radius. Multiply it by the
+    angle divided by 360 to get the sector.'
+prediction_prompt:
+  en: Is the sector bigger or smaller than half the circle, and so is the answer more
+    or less than half the whole area?
+status: draft
+template_id: TPL.C10.CIRC.SECTOR
+generator_version: factory-2
+template_hash: 64444d3c2ddc5db301bcc7b266ca9cf15622a7c0e82e57f85dee7e18d26c9a9a
+provenance:
+  original: true
+  author: app.factory
+type: mcq
+options:
+- id: a
+  en: '616'
+- id: b
+  en: '462'
+- id: c
+  en: '231'
+- id: d
+  en: '33'
+answer:
+  sympy: c
+  accept: []
+misconception_rules:
+- id: MC.CIRC.SECTOR_FULL_CIRCLE
+  when_answer_equals:
+  - a
+- id: MC.CIRC.SECTOR_HALF_TURN_BASE
+  when_answer_equals:
+  - b
+- id: MC.CIRC.SECTOR_ARC_FORMULA
+  when_answer_equals:
+  - d
+solution_steps:
+- en: A sector is the fraction 135/360 of the whole circle, so its area is 135/360
+    × π r².
+- en: The whole circle has area 22/7 × 14 × 14 = 616 cm².
+- en: 'Multiply by the fraction: 135/360 × 616 = 231. The sector''s area is 231 cm².'
+- en: The correct option is c.
+tier: A
+verification:
+  schema: vrec/1
+  item_hash: 3e036528b3eeabebe393ad7d91ad5f2231c4a350ce7805a3100ee0694db53619
+  template_hash: 64444d3c2ddc5db301bcc7b266ca9cf15622a7c0e82e57f85dee7e18d26c9a9a
+  certificate_hash: 0e43d6dd2c31824625288eee3a4b5fed2c5d4b10e5b5e1df060e8513cc29b3ab
+  label: calculation-checked
+  tier: A
+  lane: maths_c10
+  chapter_ref: cbse.10.maths.ch12
+  methods_agreeing:
+  - kernel.algebra
+  - maths.circ_sector.closed
+  - maths.circ_sector.enumeration
+  - maths.circ_sector.sympy
+  checks:
+  - id: schema.strict
+    v: '1'
+    status: pass
+  - id: rights.gate
+    v: '1'
+    status: pass
+  - id: syllabus.scope
+    v: '1'
+    status: pass
+  - id: wellposed.predicates
+    v: '1'
+    status: pass
+  - id: units.dimension
+    v: '1'
+    status: skip
+  - id: verify.method_1
+    v: '1'
+    status: pass
+  - id: verify.methods_2n
+    v: '1'
+    status: pass
+  - id: syllabus.allowed_methods
+    v: '1'
+    status: pass
+  - id: answer.key_consistency
+    v: '1'
+    status: pass
+  - id: mcq.distractors
+    v: '1'
+    status: pass
+  - id: leak.hints
+    v: '1'
+    status: pass
+  - id: language.lint
+    v: '1'
+    status: pass
+  - id: facts.lookup
+    v: '1'
+    status: skip
+  - id: diagram.package
+    v: '1'
+    status: skip
+  - id: originality.gate
+    v: '1'
+    status: pass
+  - id: dedupe
+    v: '1'
+    status: pass
+  - id: stamp
+    v: '1'
+    status: pass
+  generated_by:
+    tool: app.factory
+    generator_version: factory-2
+    kernel_version: '1'
+    constants_hash: c1b7f8c872cdeec17ea4188c93b26fb2093931619bc686415385297491023531
+    git_sha: 099ccad5
+  llm_involved: false
+  stamped_at: '2026-12-26T16:18:21+00:00'
+  record_hash: 39f3d62d4d8a310239e2a888d842d58fb6ebd056200689a373b26eb2c2a4326d

@@ -1,0 +1,21 @@
+# Formula claims for Class 11 physics, checked by sympy (python -m app.content.formulas), not by the book check.
+# Draft until the formula is confirmed to be in the 2026 chapter and a teacher has read it.
+chapter: gravitation
+status: draft
+formulas:
+  - id: phy11-grav-f01
+    topic: law_of_gravitation
+    claim: The gravitational force between two masses is G m1 m2 over r squared.
+    check: {kind: dimensions, lhs: F, rhs: G*m1*m2/r**2, vars: {F: newton, G: meter**3/(kilogram*second**2), m1: kilogram, m2: kilogram, r: meter}}
+  - id: phy11-grav-f02
+    topic: surface_gravity
+    claim: A planet of mass 5.97 times ten to the 24 kilograms and radius 6.371 times ten to the 6 metres gives g close to 9.82 metres per second squared.
+    check: {equals: 9.82, expr: 6.674e-11*meter**3/(kilogram*second**2)*5.97e24*kilogram/(6.371e6*meter)**2, kind: value, to: meter/second**2, tol: 0.01}
+  - id: phy11-grav-f03
+    topic: escape_velocity
+    claim: Setting half m v squared equal to G M m over R gives an escape speed whose square is 2 G M over R.
+    check: {conclusion: v**2 = 2*G*M/R, eliminate: [], given: [m*v**2/2 = G*M*m/R], kind: derived, nonzero: [m]}
+  - id: phy11-grav-f04
+    topic: orbits
+    claim: For a circular orbit, G M m over r squared equals m v squared over r and v = 2 pi r over T, which gives T squared equal to 4 pi squared r cubed over G M.
+    check: {conclusion: T**2 = 4*pi**2*r**3/(G*M), eliminate: [v], given: [v = 2*pi*r/T, G*M*m/r**2 = m*v**2/r], kind: derived, nonzero: [m, T]}

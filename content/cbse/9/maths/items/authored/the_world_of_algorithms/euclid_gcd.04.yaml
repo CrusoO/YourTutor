@@ -1,0 +1,49 @@
+id: A.9.maths.the_world_of_algorithms.euclid_gcd.04
+skill_ids:
+- SK.A.9.maths.euclid_gcd
+difficulty: 0.6
+pool: practice
+role: apply
+stem:
+  en: Use Euclid's algorithm to find the GCD of 48 and 18.
+hints:
+- level: 1
+  en: Keep dividing until the remainder is zero.
+- level: 2
+  en: Replace the larger number by the smaller, and the smaller by the remainder.
+- level: 3
+  en: The GCD is the last non-zero remainder.
+prediction_prompt:
+  en: Before you work it out, what do you think the answer will be, and why?
+status: draft
+provenance:
+  original: true
+  author: model-draft
+type: mcq
+options:
+- id: a
+  en: '18'
+- id: b
+  en: '6'
+- id: c
+  en: '12'
+- id: d
+  en: '2'
+answer:
+  sympy: b
+  accept: []
+misconception_rules:
+- id: MC.A.8CA187208330
+  when_answer_equals:
+  - c
+- id: MC.A.B3FEBA97619F
+  when_answer_equals:
+  - a
+- id: MC.A.2A3F4CE1664B
+  when_answer_equals:
+  - d
+solution_steps:
+- en: Divide 48 by 18 for remainder 12, then 18 by 12 for remainder 6, then 12 by 6 for remainder 0.
+- en: The last non-zero remainder is the GCD.
+- en: The correct option is b.
+tier: C

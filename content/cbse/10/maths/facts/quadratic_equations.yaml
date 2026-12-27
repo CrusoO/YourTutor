@@ -1,0 +1,59 @@
+# Brownie's own fact layer for Class 10 maths, chapter "quadratic_equations".
+# One claim per entry, in our own words, never copied from a book. `status: draft` until the offline
+# book check has run and every flag is settled. Check with:
+#   python -m app.bookcheck claims --class 10 --subject maths
+chapter: quadratic_equations
+book_file: jemh104.pdf  # a pointer only; the text stays outside the repo
+status: draft
+facts:
+  - id: math10-quad-01
+    topic: standard_form_quadratic
+    claim: "A quadratic equation in x has the form ax squared + bx + c = 0, where a, b and c are real numbers and a is not zero."
+  - id: math10-quad-02
+    topic: standard_form_quadratic
+    claim: "A root of a quadratic equation is a value of x that satisfies it, and a quadratic equation has at most two roots."
+  - id: math10-quad-03
+    topic: standard_form_quadratic
+    claim: "The roots of the equation ax squared + bx + c = 0 are the same as the zeros of the polynomial ax squared + bx + c."
+  - id: math10-quad-04
+    topic: factorisation_method
+    claim: "In the factorisation method you split the middle term so that the quadratic breaks into two linear factors, and then set each factor to zero."
+  - id: math10-quad-05
+    topic: factorisation_method
+    claim: "If the product of two numbers is zero, at least one of them is zero, and this is why each factor is set equal to zero."
+  - id: math10-quad-06
+    topic: factorisation_method
+    claim: "The roots of x squared minus 3x minus 10 = 0 are 5 and minus 2."
+  - id: math10-quad-07
+    topic: quadratic_formula
+    claim: "The completing the square method rewrites a quadratic as a perfect square equal to a number, and then takes square roots."
+  - id: math10-quad-08
+    topic: quadratic_formula
+    claim: "The quadratic formula gives x as minus b plus or minus the square root of (b squared minus 4ac), all divided by 2a."
+  - id: math10-quad-09
+    topic: quadratic_formula
+    claim: "The quadratic formula is obtained by completing the square on the general quadratic equation."
+  - id: math10-quad-10
+    topic: quadratic_formula
+    claim: "The roots of 2x squared minus 7x + 3 = 0 are 3 and one half."
+  - id: math10-quad-11
+    topic: nature_of_roots
+    claim: "The expression b squared minus 4ac is called the discriminant of a quadratic equation."
+  - id: math10-quad-12
+    topic: nature_of_roots
+    claim: "If the discriminant is positive, the equation has two distinct real roots."
+  - id: math10-quad-13
+    topic: nature_of_roots
+    claim: "If the discriminant is zero, the equation has two equal real roots, equal to minus b over 2a."
+  - id: math10-quad-14
+    topic: nature_of_roots
+    claim: "If the discriminant is negative, the equation has no real roots."
+  - id: math10-quad-15
+    topic: nature_of_roots
+    claim: "The equation 2x squared minus 4x + 3 = 0 has no real roots because its discriminant is minus 8."
+  - id: math10-quad-16
+    topic: quadratic_word_problems
+    claim: "In word problems the unknown is taken as x, the conditions are turned into a quadratic equation, and roots that do not fit the situation, such as a negative length, are rejected."
+  - id: math10-quad-17
+    topic: quadratic_word_problems
+    claim: "Problems on consecutive integers, areas of rectangles and speed and time often lead to quadratic equations."

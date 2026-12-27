@@ -1,0 +1,190 @@
+# Brownie's own fact layer for Class 10 physics, chapter "Light: reflection and refraction".
+# One claim per entry, in our own words, never copied from a book. `status: draft` until the offline
+# book check has run and every flag is settled. Check with:
+#   python -m app.bookcheck claims --class 10 --subject physics
+# (the textbook text stays in a private folder outside the repository; only our ids and a verdict come back)
+chapter: reflection_and_refraction_of_light
+book_file: 09_jesc109.pdf  # a pointer only; the text stays outside the repo
+status: draft
+facts:
+  # --- reflection and plane mirrors
+  - id: phy10-light-reflect-angles
+    topic: reflection_laws_and_mirrors
+    claim: "Reflection obeys a first rule: the angle the incoming ray makes with the normal is the same as the angle the outgoing ray makes with it."
+  - id: phy10-light-reflect-plane
+    topic: reflection_laws_and_mirrors
+    claim: "Reflection obeys a second rule: the incoming ray, the outgoing ray and the normal at the point of contact are all in one flat plane."
+  - id: phy10-light-normal-angles
+    topic: reflection_laws_and_mirrors
+    claim: "Angles of incidence and reflection are measured from the normal, which is the line at right angles to the surface at the point where the ray lands, and not from the surface itself."
+  - id: phy10-light-plane-image
+    topic: reflection_laws_and_mirrors
+    claim: "A plane mirror forms an image that is virtual, upright and the same size as the object."
+  - id: phy10-light-plane-distance
+    topic: reflection_laws_and_mirrors
+    claim: "Behind a plane mirror the image appears at the same distance from the mirror as the object has in front of it."
+  - id: phy10-light-plane-lateral
+    topic: reflection_laws_and_mirrors
+    claim: "A plane mirror image is laterally inverted: the left side of the object appears as the right side of the image."
+  - id: phy10-light-virtual-screen
+    topic: reflection_laws_and_mirrors
+    claim: "A virtual image cannot be caught on a screen, while a real image can."
+  - id: phy10-light-regular-diffuse
+    topic: reflection_laws_and_mirrors
+    claim: "A rough surface scatters light in many directions, and each ray still obeys the law of reflection at its own tiny patch of surface."
+  # --- spherical mirrors: terms
+  - id: phy10-light-concave-converge
+    topic: spherical_mirror_images
+    claim: "A concave mirror curves inwards and brings parallel rays of light together at a point; a convex mirror curves outwards and spreads parallel rays apart."
+  - id: phy10-light-pole
+    topic: spherical_mirror_images
+    claim: "The pole of a spherical mirror is the centre of its reflecting surface."
+  - id: phy10-light-curvature-centre
+    topic: spherical_mirror_images
+    claim: "The centre of curvature of a mirror is the centre of the sphere of which the mirror is a part."
+  - id: phy10-light-principal-axis
+    topic: spherical_mirror_images
+    claim: "The principal axis of a spherical mirror is the straight line through its pole and its centre of curvature."
+  - id: phy10-light-focus-concave
+    topic: spherical_mirror_images
+    claim: "A beam of rays running parallel to the axis converges to one point, the principal focus, once a concave mirror reflects it."
+  - id: phy10-light-focus-convex
+    topic: spherical_mirror_images
+    claim: "After reflection from a convex mirror, rays that were parallel to the principal axis appear to come from a point behind the mirror, which is its principal focus."
+  - id: phy10-light-focal-radius
+    topic: spherical_mirror_images
+    claim: "For a spherical mirror, f = R/2: the focal length is exactly half of the radius of curvature."
+  - id: phy10-light-ray-focus
+    topic: spherical_mirror_images
+    claim: "In a ray diagram, a ray that travels towards the principal focus of a concave mirror is reflected parallel to the principal axis."
+  - id: phy10-light-ray-centre
+    topic: spherical_mirror_images
+    claim: "Any ray that is heading towards the centre of curvature meets the mirror square on, so it bounces straight back the way it came."
+  - id: phy10-light-ray-pole
+    topic: spherical_mirror_images
+    claim: "A ray that strikes the pole of a spherical mirror is reflected at the same angle on the other side of the principal axis."
+  # --- concave mirror images
+  - id: phy10-light-concave-beyond-c
+    topic: spherical_mirror_images
+    claim: "If an object is farther from a concave mirror than its centre of curvature, its image is real, upside down and shrunk, and sits somewhere between the focus and the centre of curvature."
+  - id: phy10-light-concave-at-c
+    topic: spherical_mirror_images
+    claim: "With the object sitting on the concave mirror's centre of curvature, the picture appears at that very place: the same size as the object, flipped over, and able to land on a screen."
+  - id: phy10-light-concave-between-c-f
+    topic: spherical_mirror_images
+    claim: "When an object is between the centre of curvature and the focus of a concave mirror, the image is real, inverted, larger than the object and formed beyond the centre of curvature."
+  - id: phy10-light-concave-at-f
+    topic: spherical_mirror_images
+    claim: "When an object is at the focus of a concave mirror, the reflected rays are parallel, so the image forms at infinity and is highly enlarged."
+  - id: phy10-light-concave-inside-f
+    topic: spherical_mirror_images
+    claim: "When an object is between the pole and the focus of a concave mirror, the image is virtual, upright, enlarged and behind the mirror."
+  - id: phy10-light-convex-image
+    topic: spherical_mirror_images
+    claim: "A convex mirror always gives an image that is virtual, upright and smaller than the object, formed behind the mirror between the pole and the focus."
+  - id: phy10-light-mirror-uses
+    topic: spherical_mirror_images
+    claim: "Convex mirrors are used as vehicle rear-view mirrors because they give an upright image and a wide field of view."
+  - id: phy10-light-concave-uses
+    topic: spherical_mirror_images
+    claim: "Concave mirrors are used as shaving mirrors and in torches and headlights, because an object close to a concave mirror gives an enlarged upright image and a lamp at its focus sends out a parallel beam."
+  # --- sign convention and mirror formula
+  - id: phy10-light-sign-origin
+    topic: mirror_formula
+    claim: "In the new Cartesian sign convention every distance is measured from the pole, and the object is drawn on the left of the mirror."
+  - id: phy10-light-sign-direction
+    topic: mirror_formula
+    claim: "Distances measured in the direction of the incident light are positive and distances measured against it are negative."
+  - id: phy10-light-sign-height
+    topic: mirror_formula
+    claim: "Heights measured upwards, above the principal axis, are positive, and heights measured downwards are negative."
+  - id: phy10-light-sign-focal
+    topic: mirror_formula
+    claim: "A concave mirror has a negative focal length and a convex mirror has a positive focal length."
+  - id: phy10-light-mirror-formula
+    topic: mirror_formula
+    claim: "For a spherical mirror, one divided by the image distance plus one divided by the object distance equals one divided by the focal length."
+  - id: phy10-light-magnification-mirror
+    topic: mirror_formula
+    claim: "The magnification of a mirror is the image height divided by the object height, which also equals minus the image distance divided by the object distance."
+  - id: phy10-light-magnification-sign
+    topic: mirror_formula
+    claim: "A negative magnification means the image is real and inverted, and a positive magnification means the image is virtual and upright."
+  # --- refraction
+  - id: phy10-light-refraction-def
+    topic: refraction_laws
+    claim: "Refraction is the change in direction of a ray of light when it passes from one transparent medium into another."
+  - id: phy10-light-refraction-speed
+    topic: refraction_laws
+    claim: "Light bends at the boundary between two media because its speed is different in each medium."
+  - id: phy10-light-refraction-denser
+    topic: refraction_laws
+    claim: "Entering glass from air, light slows and its path tilts towards the normal; leaving glass for air, it speeds up and tilts away from the normal."
+  - id: phy10-light-snell
+    topic: refraction_laws
+    claim: "Snell's law says that for light going from one given medium into another, the ratio of the sine of the angle of incidence to the sine of the angle of refraction is a constant."
+  - id: phy10-light-snell-plane
+    topic: refraction_laws
+    claim: "Refraction keeps the incoming ray, the bent ray and the normal at the point of contact together in a single plane."
+  - id: phy10-light-refractive-index
+    topic: refraction_laws
+    claim: "The refractive index of a medium is the speed of light in vacuum divided by the speed of light in that medium."
+  - id: phy10-light-refractive-index-water
+    topic: refraction_laws
+    claim: "Water has a refractive index of about 1.33 and ordinary glass about 1.5, so light travels more slowly in glass than in water."
+  - id: phy10-light-optical-density
+    topic: refraction_laws
+    claim: "A medium with a higher refractive index is called optically denser, and optical density is not the same thing as mass density."
+  - id: phy10-light-slab-lateral
+    topic: refraction_laws
+    claim: "A ray passing through a rectangular glass slab comes out parallel to its original direction but shifted sideways."
+  # --- lenses
+  - id: phy10-light-convex-lens
+    topic: lens_image_formation
+    claim: "A convex lens is thicker in the middle and brings parallel rays together at its principal focus; a concave lens is thinner in the middle and spreads parallel rays apart."
+  - id: phy10-light-lens-two-foci
+    topic: lens_image_formation
+    claim: "A lens has two principal foci, one on each side, and they are at equal distances from its optical centre."
+  - id: phy10-light-lens-ray-axis
+    topic: lens_image_formation
+    claim: "A ray of light parallel to the principal axis passes through the principal focus of a convex lens after refraction."
+  - id: phy10-light-lens-ray-centre
+    topic: lens_image_formation
+    claim: "A ray aimed at the optical centre of a lens carries on in a straight line with no change of direction."
+  - id: phy10-light-convex-beyond-2f
+    topic: lens_image_formation
+    claim: "When an object is beyond twice the focal length of a convex lens, the image is real, inverted, smaller than the object and lies between one and two focal lengths on the other side."
+  - id: phy10-light-convex-at-2f
+    topic: lens_image_formation
+    claim: "When an object is at twice the focal length of a convex lens, the image is real, inverted, the same size as the object and formed at twice the focal length on the other side."
+  - id: phy10-light-convex-between-f-2f
+    topic: lens_image_formation
+    claim: "When an object is between one and two focal lengths from a convex lens, the image is real, inverted, enlarged and formed beyond twice the focal length."
+  - id: phy10-light-convex-at-f
+    topic: lens_image_formation
+    claim: "When an object is at the focus of a convex lens, the refracted rays are parallel and the image forms at infinity."
+  - id: phy10-light-convex-inside-f
+    topic: lens_image_formation
+    claim: "Hold an object nearer to a convex lens than its focus and you see a bigger, upright, virtual image on the object's side, which is how a magnifying glass works."
+  - id: phy10-light-concave-lens-image
+    topic: lens_image_formation
+    claim: "Whatever the object distance, a concave lens gives a small, upright, virtual image that sits on the object's own side of the lens."
+  # --- lens formula and power
+  - id: phy10-light-lens-formula
+    topic: lens_formula_power
+    claim: "For a thin lens, one divided by the image distance minus one divided by the object distance equals one divided by the focal length."
+  - id: phy10-light-lens-focal-sign
+    topic: lens_formula_power
+    claim: "A convex lens has a positive focal length and a concave lens has a negative focal length."
+  - id: phy10-light-lens-magnification
+    topic: lens_formula_power
+    claim: "The magnification of a lens is the image height divided by the object height, which also equals the image distance divided by the object distance."
+  - id: phy10-light-power-def
+    topic: lens_formula_power
+    claim: "The power of a lens is one divided by its focal length when the focal length is in metres, and it is measured in dioptres."
+  - id: phy10-light-power-sign
+    topic: lens_formula_power
+    claim: "A convex lens has positive power and a concave lens has negative power."
+  - id: phy10-light-power-combined
+    topic: lens_formula_power
+    claim: "When thin lenses are placed in contact, the power of the combination is the sum of their individual powers."

@@ -1,0 +1,49 @@
+id: A.9.maths.propositions_and_their_converses.counterexamples.05
+skill_ids:
+- SK.A.9.maths.counterexamples
+difficulty: 0.9
+pool: practice
+role: transfer
+stem:
+  en: Ria tests the claim that n squared is greater than n for n = 2, 3 and 4 and says the claim is proved for all whole numbers. What is the right response?
+hints:
+- level: 1
+  en: Ask how many cases the claim covers.
+- level: 2
+  en: A finite list of checks is not a proof.
+- level: 3
+  en: Test the smallest whole numbers as well.
+prediction_prompt:
+  en: Before you work it out, what do you think the answer will be, and why?
+status: draft
+provenance:
+  original: true
+  author: model-draft
+type: mcq
+options:
+- id: a
+  en: The claim is false because 2, 3 and 4 are small
+- id: b
+  en: She has proved the claim, since three cases is enough
+- id: c
+  en: Three cases do not prove it, and n = 1 is a counterexample since 1 squared is not greater than 1
+- id: d
+  en: A claim about whole numbers cannot be tested
+answer:
+  sympy: c
+  accept: []
+misconception_rules:
+- id: MC.A.6D0DE0860438
+  when_answer_equals:
+  - b
+- id: MC.A.15F8FFBE3E13
+  when_answer_equals:
+  - a
+- id: MC.A.1941088C92D4
+  when_answer_equals:
+  - d
+solution_steps:
+- en: Checking a few cases does not cover all cases.
+- en: For n = 1 the square equals 1, which is not greater than 1, so one failing case disproves the claim.
+- en: The correct option is c.
+tier: C

@@ -1,0 +1,132 @@
+id: C10.PROB.DICE.0_11
+skill_ids:
+- MATH.PROB.CLASSICAL.SAMPLE_SPACE
+difficulty: 0.51
+pool: practice
+role: procedure
+stem:
+  en: Two dice are rolled once. Find the probability that the sum of the two numbers
+    is 11.
+hints:
+- level: 1
+  en: List the pairs that make the event happen, one die at the time.
+- level: 2
+  en: The total number of outcomes is 36. Count the pairs that match the event, then
+    write count over 36 in lowest terms.
+- level: 3
+  en: 'Full method: list every ordered pair (first die, second die) that fits the
+    event, count them, and divide by 36. The pair (1, 2) and the pair (2, 1) are different
+    outcomes.'
+prediction_prompt:
+  en: Is the event likely to happen more or less than once in every three throws?
+status: draft
+template_id: TPL.C10.PROB.DICE
+generator_version: factory-2
+template_hash: cc9a83152eb7e02618d9ad040a9c055b59123648499d04b7a7410a2d3040fa23
+provenance:
+  original: true
+  author: app.factory
+type: mcq
+options:
+- id: a
+  en: 1/18
+- id: b
+  en: 17/18
+- id: c
+  en: 1/11
+- id: d
+  en: 1/21
+answer:
+  sympy: a
+  accept: []
+misconception_rules:
+- id: MC.PROB.COMPLEMENT_GIVEN
+  when_answer_equals:
+  - b
+- id: MC.PROB.DICE_SUMS_AS_OUTCOMES
+  when_answer_equals:
+  - c
+- id: MC.PROB.DICE_UNORDERED_PAIRS
+  when_answer_equals:
+  - d
+solution_steps:
+- en: Two dice can fall in 6 × 6 = 36 equally likely ways, if the dice are told apart.
+- en: 'Count the pairs for which the sum of the two numbers is 11: there are 2.'
+- en: Probability = 2/36 = 1/18.
+- en: The correct option is a.
+tier: A
+verification:
+  schema: vrec/1
+  item_hash: dd8d4ccfdf97abfdca8c6c2abd30bf06d3849097549e5c237bad7eaf4d1c6708
+  template_hash: cc9a83152eb7e02618d9ad040a9c055b59123648499d04b7a7410a2d3040fa23
+  certificate_hash: d0e0d06a2ce1b381bd7b7981be9f26dc900a816f55a07d5d1903dc2bc75528b5
+  label: calculation-checked
+  tier: A
+  lane: maths_c10
+  chapter_ref: cbse.10.maths.ch15
+  methods_agreeing:
+  - kernel.algebra
+  - maths.prob_dice.closed
+  - maths.prob_dice.enumeration
+  - maths.prob_dice.sympy
+  checks:
+  - id: schema.strict
+    v: '1'
+    status: pass
+  - id: rights.gate
+    v: '1'
+    status: pass
+  - id: syllabus.scope
+    v: '1'
+    status: pass
+  - id: wellposed.predicates
+    v: '1'
+    status: pass
+  - id: units.dimension
+    v: '1'
+    status: skip
+  - id: verify.method_1
+    v: '1'
+    status: pass
+  - id: verify.methods_2n
+    v: '1'
+    status: pass
+  - id: syllabus.allowed_methods
+    v: '1'
+    status: pass
+  - id: answer.key_consistency
+    v: '1'
+    status: pass
+  - id: mcq.distractors
+    v: '1'
+    status: pass
+  - id: leak.hints
+    v: '1'
+    status: pass
+  - id: language.lint
+    v: '1'
+    status: pass
+  - id: facts.lookup
+    v: '1'
+    status: skip
+  - id: diagram.package
+    v: '1'
+    status: skip
+  - id: originality.gate
+    v: '1'
+    status: pass
+  - id: dedupe
+    v: '1'
+    status: pass
+  - id: stamp
+    v: '1'
+    status: pass
+  generated_by:
+    tool: app.factory
+    generator_version: factory-2
+    kernel_version: '1'
+    constants_hash: c1b7f8c872cdeec17ea4188c93b26fb2093931619bc686415385297491023531
+    git_sha: dd2b86d1
+  llm_involved: false
+  stamped_at: '2026-12-26T16:58:05+00:00'
+  record_hash: aea6e7e3ef406b7e91fa32c171e2731319d04498d5c1621005642874c7c0a53f

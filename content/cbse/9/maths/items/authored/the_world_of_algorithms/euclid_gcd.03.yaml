@@ -1,0 +1,49 @@
+id: A.9.maths.the_world_of_algorithms.euclid_gcd.03
+skill_ids:
+- SK.A.9.maths.euclid_gcd
+difficulty: 0.6
+pool: practice
+role: apply
+stem:
+  en: In Euclid's algorithm for 48 and 18, what is the first remainder when 48 is divided by 18?
+hints:
+- level: 1
+  en: Divide the larger number by the smaller.
+- level: 2
+  en: Ask how much is left after taking whole 18s out of 48.
+- level: 3
+  en: 2 times 18 is 36.
+prediction_prompt:
+  en: Before you work it out, what do you think the answer will be, and why?
+status: draft
+provenance:
+  original: true
+  author: model-draft
+type: mcq
+options:
+- id: a
+  en: '2'
+- id: b
+  en: '3'
+- id: c
+  en: '12'
+- id: d
+  en: '30'
+answer:
+  sympy: c
+  accept: []
+misconception_rules:
+- id: MC.A.98D023F1CC02
+  when_answer_equals:
+  - a
+- id: MC.A.C854D0AF57A9
+  when_answer_equals:
+  - b
+- id: MC.A.C4CD4693E65E
+  when_answer_equals:
+  - d
+solution_steps:
+- en: 48 divided by 18 gives quotient 2 and remainder 12, since 2 times 18 is 36.
+- en: The next step uses 18 and 12.
+- en: The correct option is c.
+tier: C

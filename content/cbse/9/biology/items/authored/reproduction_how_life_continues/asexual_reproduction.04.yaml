@@ -1,0 +1,49 @@
+id: A.9.biology.reproduction_how_life_continues.asexual_reproduction.04
+skill_ids:
+- SK.A.9.biology.asexual_reproduction
+difficulty: 0.6
+pool: practice
+role: explain
+stem:
+  en: Why do the plants grown from a potato tuber look like the parent plant?
+hints:
+- level: 1
+  en: Ask whether two gametes join.
+- level: 2
+  en: The new plant grows from part of an old one.
+- level: 3
+  en: One parent means identical offspring.
+prediction_prompt:
+  en: Before you work it out, what do you think the answer will be, and why?
+status: draft
+provenance:
+  original: true
+  author: model-draft
+type: mcq
+options:
+- id: a
+  en: They come from a single parent by vegetative propagation and are genetically identical to it
+- id: b
+  en: They come from spores made after fertilisation
+- id: c
+  en: They come from seeds that join two parents
+- id: d
+  en: They always change to match the soil
+answer:
+  sympy: a
+  accept: []
+misconception_rules:
+- id: MC.A.F3A3445CDF90
+  when_answer_equals:
+  - c
+- id: MC.A.3119F9274967
+  when_answer_equals:
+  - d
+- id: MC.A.E2BF38B6E215
+  when_answer_equals:
+  - b
+solution_steps:
+- en: Vegetative propagation grows a new plant from a part of the parent, such as a tuber, stem or leaf.
+- en: No gametes are involved, so the offspring are copies of the parent.
+- en: The correct option is a.
+tier: C

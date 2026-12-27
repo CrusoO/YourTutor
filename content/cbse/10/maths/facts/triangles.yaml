@@ -1,0 +1,59 @@
+# Brownie's own fact layer for Class 10 maths, chapter "triangles".
+# One claim per entry, in our own words, never copied from a book. `status: draft` until the offline
+# book check has run and every flag is settled. Check with:
+#   python -m app.bookcheck claims --class 10 --subject maths
+chapter: triangles
+book_file: jemh106.pdf  # a pointer only; the text stays outside the repo
+status: draft
+facts:
+  - id: math10-tri-01
+    topic: similar_triangles
+    claim: "Figures that have the same shape, whatever their sizes, are called similar figures."
+  - id: math10-tri-02
+    topic: similar_triangles
+    claim: "Polygons with an equal number of sides are similar when their matching angles are equal and their matching sides are proportional."
+  - id: math10-tri-03
+    topic: similar_triangles
+    claim: "All circles are similar, and all squares are similar, but not all rectangles are."
+  - id: math10-tri-04
+    topic: similarity_criteria
+    claim: "The basic proportionality theorem says that a line parallel to one side of a triangle and cutting the other two sides divides them in the same ratio."
+  - id: math10-tri-05
+    topic: similarity_criteria
+    claim: "When a line meets two sides of a triangle and divides them proportionally, it is parallel to the remaining side."
+  - id: math10-tri-06
+    topic: similarity_criteria
+    claim: "Two triangles are similar by the AA criterion if two angles of one triangle equal two angles of the other."
+  - id: math10-tri-07
+    topic: similarity_criteria
+    claim: "Two triangles are similar by the SSS criterion if their three pairs of corresponding sides are in the same ratio."
+  - id: math10-tri-08
+    topic: similarity_criteria
+    claim: "Two triangles are similar by the SAS criterion if one angle is equal and the sides including it are in the same ratio."
+  - id: math10-tri-09
+    topic: similarity_criteria
+    claim: "Triangles whose corresponding angles are equal are similar, so their matching sides are proportional."
+  - id: math10-tri-10
+    topic: area_ratio_similar
+    claim: "The ratio of the areas of two similar triangles equals the square of the ratio of their corresponding sides."
+  - id: math10-tri-11
+    topic: area_ratio_similar
+    claim: "If two similar triangles have sides in the ratio 2 to 3, their areas are in the ratio 4 to 9."
+  - id: math10-tri-12
+    topic: similar_triangles
+    claim: "If a perpendicular is drawn from the right-angle vertex of a right triangle to the hypotenuse, the triangles formed on each side are similar to the whole triangle and to each other."
+  - id: math10-tri-13
+    topic: pythagoras_theorem
+    claim: "For a right triangle, hypotenuse squared equals the sum of the squares of the two other sides."
+  - id: math10-tri-14
+    topic: pythagoras_theorem
+    claim: "If a squared side of a triangle is equal to the total of the squares on its other two sides, the angle facing that side measures 90 degrees."
+  - id: math10-tri-15
+    topic: pythagoras_theorem
+    claim: "A triangle with sides 3, 4 and 5 is a right triangle."
+  - id: math10-tri-16
+    topic: pythagoras_theorem
+    claim: "The diagonal of a rectangle with sides 6 and 8 is 10."
+  - id: math10-tri-17
+    topic: pythagoras_theorem
+    claim: "The hypotenuse is the longest side of a right triangle and is opposite the right angle."

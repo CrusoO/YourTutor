@@ -1,0 +1,65 @@
+# Brownie's own fact layer for Class 12 physics, chapter "alternating_current".
+# One claim per entry, in our own words, never copied from a book. `status: draft` until the offline
+# book check has run and every flag is settled. Check with:
+#   python -m app.bookcheck claims --class 12 --subject physics
+chapter: alternating_current
+book_file: 07_leph107.pdf  # a pointer only; the text stays outside the repo
+status: draft
+facts:
+  - id: phy12-ac-01
+    topic: rms
+    claim: "Alternating current changes its direction periodically and varies sinusoidally with time."
+  - id: phy12-ac-02
+    topic: rms
+    claim: "The rms value of an alternating current is its peak value divided by root 2."
+  - id: phy12-ac-03
+    topic: rms
+    claim: "The rms value of alternating current is the value of direct current that produces the same heating."
+  - id: phy12-ac-04
+    topic: resistor
+    claim: "Across a pure resistor the AC voltage and current rise and fall together with no phase difference."
+  - id: phy12-ac-05
+    topic: inductor
+    claim: "For an inductor in an AC circuit, the current is behind the voltage by pi by 2 in phase."
+  - id: phy12-ac-06
+    topic: inductor
+    claim: "The inductive reactance is omega L."
+  - id: phy12-ac-07
+    topic: capacitor
+    claim: "For a capacitor in an AC circuit, the current is ahead of the voltage by pi by 2 in phase."
+  - id: phy12-ac-08
+    topic: capacitor
+    claim: "The capacitive reactance is 1 over omega C."
+  - id: phy12-ac-09
+    topic: lcr
+    claim: "In a series LCR circuit the impedance is the root of R squared plus (X L minus X C) squared."
+  - id: phy12-ac-10
+    topic: lcr
+    claim: "Resonance in a series LCR circuit occurs when X L equals X C, and the current is greatest."
+  - id: phy12-ac-11
+    topic: lcr
+    claim: "The resonant frequency of a series LCR circuit is 1 over 2 pi root (L C)."
+  - id: phy12-ac-12
+    topic: lcr
+    claim: "The quality factor Q tells how sharp the resonance is."
+  - id: phy12-ac-13
+    topic: power
+    claim: "The average power in an AC circuit is V rms I rms cos phi, where cos phi is the power factor."
+  - id: phy12-ac-14
+    topic: power
+    claim: "No power is used on average by a pure inductor or a pure capacitor in an AC circuit."
+  - id: phy12-ac-15
+    topic: lc
+    claim: "In an LC circuit the energy shifts between the capacitor and the inductor, giving oscillations."
+  - id: phy12-ac-16
+    topic: transformer
+    claim: "A transformer changes an alternating voltage using mutual induction between two coils."
+  - id: phy12-ac-17
+    topic: transformer
+    claim: "In an ideal transformer, the ratio of output to input voltage equals the ratio of the number of turns."
+  - id: phy12-ac-18
+    topic: transformer
+    claim: "A step-up transformer has more turns in the secondary coil than in the primary."
+  - id: phy12-ac-19
+    topic: transformer
+    claim: "Energy losses in a transformer come from the resistance of the windings, eddy currents, hysteresis and flux leakage."

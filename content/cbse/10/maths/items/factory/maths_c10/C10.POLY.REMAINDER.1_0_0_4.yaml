@@ -1,0 +1,131 @@
+id: C10.POLY.REMAINDER.1_0_0_4
+skill_ids:
+- MATH.ALG.POLY.REMAINDER
+difficulty: 0.57
+pool: practice
+role: procedure
+stem:
+  en: What is the remainder on dividing x³ - x² + 4 by x - 1?
+hints:
+- level: 1
+  en: What happens to the divisor when you put in the right value of x?
+- level: 2
+  en: Put that number in place of x everywhere in the expression and simplify. Mind
+    its sign.
+- level: 3
+  en: 'Full method: find the number that makes the divisor zero, put it in for x,
+    and simplify. Take care with the sign.'
+prediction_prompt:
+  en: If the divisor goes in exactly, what would the remainder be?
+status: draft
+template_id: TPL.C10.POLY.REMAINDER
+generator_version: factory-2
+template_hash: 942cadd15fa6c8fe3311166cdfbf5e4ed95813281e1dfbb52847421829d1eb06
+provenance:
+  original: true
+  author: app.factory
+type: mcq
+options:
+- id: a
+  en: '3'
+- id: b
+  en: '4'
+- id: c
+  en: '2'
+- id: d
+  en: '5'
+answer:
+  sympy: b
+  accept: []
+misconception_rules:
+- id: MC.POLY.SLIP_DOWN
+  when_answer_equals:
+  - a
+- id: MC.POLY.REMAINDER_WRONG_SIGN_OF_ROOT
+  when_answer_equals:
+  - c
+- id: MC.POLY.REMAINDER_ADDS_ROOT
+  when_answer_equals:
+  - d
+solution_steps:
+- en: The divisor x - 1 is zero when x = 1. The remainder equals the value of the
+    polynomial at x = 1.
+- en: 'Substitute x = 1: (4)×(1)^0 + (-1)×(1)^2 + (1)×(1)^3 = 4.'
+- en: The remainder is 4.
+- en: The correct option is b.
+tier: A
+verification:
+  schema: vrec/1
+  item_hash: bb25561bcb819ef50745630ade26dafe69f45e633263cc350a15fb23175c736e
+  template_hash: 942cadd15fa6c8fe3311166cdfbf5e4ed95813281e1dfbb52847421829d1eb06
+  certificate_hash: 2d209941e642ad9cd5dfc457a3aef47f87ff79eff13aa1573c7b2c3cc1d54d5d
+  label: calculation-checked
+  tier: A
+  lane: maths_c10
+  chapter_ref: cbse.10.maths.ch02
+  methods_agreeing:
+  - kernel.algebra
+  - maths.poly_remainder.closed
+  - maths.poly_remainder.enumeration
+  - maths.poly_remainder.sympy
+  checks:
+  - id: schema.strict
+    v: '1'
+    status: pass
+  - id: rights.gate
+    v: '1'
+    status: pass
+  - id: syllabus.scope
+    v: '1'
+    status: pass
+  - id: wellposed.predicates
+    v: '1'
+    status: pass
+  - id: units.dimension
+    v: '1'
+    status: skip
+  - id: verify.method_1
+    v: '1'
+    status: pass
+  - id: verify.methods_2n
+    v: '1'
+    status: pass
+  - id: syllabus.allowed_methods
+    v: '1'
+    status: pass
+  - id: answer.key_consistency
+    v: '1'
+    status: pass
+  - id: mcq.distractors
+    v: '1'
+    status: pass
+  - id: leak.hints
+    v: '1'
+    status: pass
+  - id: language.lint
+    v: '1'
+    status: pass
+  - id: facts.lookup
+    v: '1'
+    status: skip
+  - id: diagram.package
+    v: '1'
+    status: skip
+  - id: originality.gate
+    v: '1'
+    status: pass
+  - id: dedupe
+    v: '1'
+    status: pass
+  - id: stamp
+    v: '1'
+    status: pass
+  generated_by:
+    tool: app.factory
+    generator_version: factory-2
+    kernel_version: '1'
+    constants_hash: c1b7f8c872cdeec17ea4188c93b26fb2093931619bc686415385297491023531
+    git_sha: 73d2806b
+  llm_involved: false
+  stamped_at: '2026-12-26T19:02:05+00:00'
+  record_hash: 71e1dcf5662b28ab28f7f066c9da34b6372cdc9a5f169b75a8b904d0b24ecfb4

@@ -1,0 +1,42 @@
+id: TPL2.BIO.CELL.OSMOSIS
+schema: factory-template/1
+lane: biology
+model: CELL.OSMOSIS
+skill_id: BIO.CELL.OSMOSIS
+box:
+  inside:
+    choices:
+    - '2'
+    - '3'
+    - '4'
+    - '5'
+    - '6'
+  pat:
+    choices:
+    - p1
+    - p2
+    - p3
+    - p4
+    - p5
+    - p6
+    - p7
+    - p8
+  ask:
+    choices:
+    - swell
+    - shrink
+    - same
+syllabus:
+  grade: 9
+  chapter_ref: cbse.9.biology.fundamental_unit_of_life
+  skill_id: BIO.CELL.OSMOSIS
+  allowed_methods:
+  - strength_comparison
+  - water_concentration_flow
+  forbidden_content:
+  - free_text
+  - assertion_reason
+  - fact_recall
+  - diagram
+  - calculus
+  - experiment_design

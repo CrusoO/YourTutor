@@ -1,0 +1,134 @@
+id: C10.CIRC.SECTOR.CP.35_216.cp
+skill_ids:
+- MATH.MENS.CIRCLE.SECTOR_AREA
+difficulty: 0.41
+pool: checkpoint
+role: procedure
+stem:
+  en: The blade of a fan sweeps out a sector of radius 35 cm and angle 216°. Find
+    the area it sweeps, in cm². (π = 22/7)
+hints:
+- level: 1
+  en: Think about what share of the whole circle the sector covers.
+- level: 2
+  en: Work out the whole circle's area from the radius, then multiply by the angle
+    over 360.
+- level: 3
+  en: 'Full method: area of the circle is π × radius × radius. Multiply it by the
+    angle divided by 360 to get the sector.'
+prediction_prompt:
+  en: Is the sector bigger or smaller than half the circle, and so is the answer more
+    or less than half the whole area?
+status: draft
+template_id: TPL.C10.CIRC.SECTOR.CP
+generator_version: factory-2
+template_hash: 26c33b21d781ff5f601efb088f7e25af1a1513a4ea435b8845bd1431af3695bd
+provenance:
+  original: true
+  author: app.factory
+type: mcq
+options:
+- id: a
+  en: '66'
+- id: b
+  en: '3850'
+- id: c
+  en: '2310'
+- id: d
+  en: '4620'
+answer:
+  sympy: c
+  accept: []
+misconception_rules:
+- id: MC.CIRC.SECTOR_RADIUS_NOT_SQUARED
+  when_answer_equals:
+  - a
+- id: MC.CIRC.SECTOR_FULL_CIRCLE
+  when_answer_equals:
+  - b
+- id: MC.CIRC.SECTOR_HALF_TURN_BASE
+  when_answer_equals:
+  - d
+solution_steps:
+- en: A sector is the fraction 216/360 of the whole circle, so its area is 216/360
+    × π r².
+- en: The whole circle has area 22/7 × 35 × 35 = 3850 cm².
+- en: 'Multiply by the fraction: 216/360 × 3850 = 2310. The sector''s area is 2310
+    cm².'
+- en: The correct option is c.
+tier: A
+verification:
+  schema: vrec/1
+  item_hash: 3c80571d3d7a16acaf1e9f49bc279031c21bf1c9617691b3440e345a47e4b005
+  template_hash: 26c33b21d781ff5f601efb088f7e25af1a1513a4ea435b8845bd1431af3695bd
+  certificate_hash: 29c7f822b62c2e21eebe1c4c8eb77a8b772ea9015f5e96ba4bc8b45840c97349
+  label: calculation-checked
+  tier: A
+  lane: maths_c10
+  chapter_ref: cbse.10.maths.ch12
+  methods_agreeing:
+  - kernel.algebra
+  - maths.circ_sector.closed
+  - maths.circ_sector.enumeration
+  - maths.circ_sector.sympy
+  checks:
+  - id: schema.strict
+    v: '1'
+    status: pass
+  - id: rights.gate
+    v: '1'
+    status: pass
+  - id: syllabus.scope
+    v: '1'
+    status: pass
+  - id: wellposed.predicates
+    v: '1'
+    status: pass
+  - id: units.dimension
+    v: '1'
+    status: skip
+  - id: verify.method_1
+    v: '1'
+    status: pass
+  - id: verify.methods_2n
+    v: '1'
+    status: pass
+  - id: syllabus.allowed_methods
+    v: '1'
+    status: pass
+  - id: answer.key_consistency
+    v: '1'
+    status: pass
+  - id: mcq.distractors
+    v: '1'
+    status: pass
+  - id: leak.hints
+    v: '1'
+    status: pass
+  - id: language.lint
+    v: '1'
+    status: pass
+  - id: facts.lookup
+    v: '1'
+    status: skip
+  - id: diagram.package
+    v: '1'
+    status: skip
+  - id: originality.gate
+    v: '1'
+    status: pass
+  - id: dedupe
+    v: '1'
+    status: pass
+  - id: stamp
+    v: '1'
+    status: pass
+  generated_by:
+    tool: app.factory
+    generator_version: factory-2
+    kernel_version: '1'
+    constants_hash: c1b7f8c872cdeec17ea4188c93b26fb2093931619bc686415385297491023531
+    git_sha: 099ccad5
+  llm_involved: false
+  stamped_at: '2026-12-26T16:22:43+00:00'
+  record_hash: 217611e9673d04b1853c5fa74d82a9b065fd6c63e6f5ec1a43fb0b78d663f7f5

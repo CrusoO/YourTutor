@@ -1,0 +1,49 @@
+id: A.9.biology.earth_as_a_system.water_and_carbon_cycles.02
+skill_ids:
+- SK.A.9.biology.water_and_carbon_cycles
+difficulty: 0.2
+pool: practice
+role: recall
+stem:
+  en: What happens when water vapour in the air cools and forms clouds?
+hints:
+- level: 1
+  en: Vapour turns back into liquid.
+- level: 2
+  en: Cooling is the cause.
+- level: 3
+  en: The opposite of evaporation.
+prediction_prompt:
+  en: Before you work it out, what do you think the answer will be, and why?
+status: draft
+provenance:
+  original: true
+  author: model-draft
+type: mcq
+options:
+- id: a
+  en: Transpiration
+- id: b
+  en: Photosynthesis
+- id: c
+  en: Condensation
+- id: d
+  en: Evaporation
+answer:
+  sympy: c
+  accept: []
+misconception_rules:
+- id: MC.A.6F5C549F3029
+  when_answer_equals:
+  - d
+- id: MC.A.5FD8ED230B0B
+  when_answer_equals:
+  - a
+- id: MC.A.88B4E0E3D35E
+  when_answer_equals:
+  - b
+solution_steps:
+- en: In the water cycle, water evaporates from oceans and land.
+- en: The vapour condenses into clouds and returns as rain or snow.
+- en: The correct option is c.
+tier: C

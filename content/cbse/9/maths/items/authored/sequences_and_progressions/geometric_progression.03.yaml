@@ -1,0 +1,49 @@
+id: A.9.maths.sequences_and_progressions.geometric_progression.03
+skill_ids:
+- SK.A.9.maths.geometric_progression
+difficulty: 0.6
+pool: practice
+role: apply
+stem:
+  en: A GP has first term 2 and common ratio 3. What is its 4th term?
+hints:
+- level: 1
+  en: The power on r is one less than n.
+- level: 2
+  en: Three multiplications by the ratio take you from term 1 to term 4.
+- level: 3
+  en: Compute 2 times 3 times 3 times 3.
+prediction_prompt:
+  en: Before you work it out, what do you think the answer will be, and why?
+status: draft
+provenance:
+  original: true
+  author: model-draft
+type: mcq
+options:
+- id: a
+  en: '14'
+- id: b
+  en: '24'
+- id: c
+  en: '54'
+- id: d
+  en: '162'
+answer:
+  sympy: c
+  accept: []
+misconception_rules:
+- id: MC.A.6B3243499F9A
+  when_answer_equals:
+  - b
+- id: MC.A.34A05A04436A
+  when_answer_equals:
+  - d
+- id: MC.A.CD65113B47A1
+  when_answer_equals:
+  - a
+solution_steps:
+- en: The nth term is a times r to the power (n minus 1).
+- en: Here that is 2 times 3 cubed.
+- en: The correct option is c.
+tier: C

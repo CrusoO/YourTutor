@@ -1,0 +1,49 @@
+id: A.9.maths.sequences_and_progressions.sequence_rules.02
+skill_ids:
+- SK.A.9.maths.sequence_rules
+difficulty: 0.2
+pool: practice
+role: recall
+stem:
+  en: A sequence has the explicit rule that the nth term is n squared. What is its 5th term?
+hints:
+- level: 1
+  en: Put the position number into the rule.
+- level: 2
+  en: Squaring means multiplying a number by itself.
+- level: 3
+  en: Multiply 5 by itself.
+prediction_prompt:
+  en: Before you work it out, what do you think the answer will be, and why?
+status: draft
+provenance:
+  original: true
+  author: model-draft
+type: mcq
+options:
+- id: a
+  en: '55'
+- id: b
+  en: '25'
+- id: c
+  en: '10'
+- id: d
+  en: '20'
+answer:
+  sympy: b
+  accept: []
+misconception_rules:
+- id: MC.A.7E407429A913
+  when_answer_equals:
+  - c
+- id: MC.A.8980E2BA1B55
+  when_answer_equals:
+  - d
+- id: MC.A.C6BBFFDCA7AF
+  when_answer_equals:
+  - a
+solution_steps:
+- en: An explicit rule gives each term directly from its position.
+- en: For the 5th term put n equal to 5, so the term is 5 times 5.
+- en: The correct option is b.
+tier: C

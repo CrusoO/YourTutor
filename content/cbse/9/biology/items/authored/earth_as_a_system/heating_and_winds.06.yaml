@@ -1,0 +1,49 @@
+id: A.9.biology.earth_as_a_system.heating_and_winds.06
+skill_ids:
+- SK.A.9.biology.heating_and_winds
+difficulty: 0.9
+pool: practice
+role: transfer
+stem:
+  en: Why does the wind direction in India change between seasons, as it does with the monsoon?
+hints:
+- level: 1
+  en: Think about a very large sea breeze.
+- level: 2
+  en: Land and sea heat at different rates.
+- level: 3
+  en: The pressure pattern changes with the season.
+prediction_prompt:
+  en: Before you work it out, what do you think the answer will be, and why?
+status: draft
+provenance:
+  original: true
+  author: model-draft
+type: mcq
+options:
+- id: a
+  en: The sea becomes land in summer
+- id: b
+  en: The Earth stops rotating for part of the year
+- id: c
+  en: Land and sea are heated differently in different seasons
+- id: d
+  en: The Moon changes the winds each month
+answer:
+  sympy: c
+  accept: []
+misconception_rules:
+- id: MC.A.9AAB1D9EC7A1
+  when_answer_equals:
+  - b
+- id: MC.A.3C2DA90B0928
+  when_answer_equals:
+  - d
+- id: MC.A.8B94C4097396
+  when_answer_equals:
+  - a
+solution_steps:
+- en: Monsoon winds change direction with the season because land and sea heat up and cool at different rates.
+- en: The pressure difference between them reverses.
+- en: The correct option is c.
+tier: C

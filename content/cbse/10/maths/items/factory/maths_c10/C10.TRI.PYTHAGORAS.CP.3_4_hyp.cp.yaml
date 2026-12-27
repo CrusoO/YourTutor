@@ -1,0 +1,132 @@
+id: C10.TRI.PYTHAGORAS.CP.3_4_hyp.cp
+skill_ids:
+- MATH.GEO.TRI.PYTHAGORAS
+difficulty: 0.39
+pool: checkpoint
+role: procedure
+stem:
+  en: A ladder leans against a wall. It reaches 96 m up the wall and its foot is 28
+    m from the wall. How long is the ladder?
+hints:
+- level: 1
+  en: There is one rule that links the three sides of any right-angled triangle.
+- level: 2
+  en: Square the sides you know. Add them if you are looking for the longest side,
+    and subtract them if you are looking for one of the shorter sides. Then take the
+    square root.
+- level: 3
+  en: 'Full method: hypotenuse² = side1² + side2². Rearrange for the side you want,
+    work out the number, then take its square root.'
+prediction_prompt:
+  en: Is the side you are finding longer or shorter than the sides you were given?
+status: draft
+template_id: TPL.C10.TRI.PYTHAGORAS.CP
+generator_version: factory-2
+template_hash: a7164797be567d3ab015e05f30e6101a1896e0c659875a78332e6f710f5039ab
+provenance:
+  original: true
+  author: app.factory
+type: mcq
+options:
+- id: a
+  en: '68'
+- id: b
+  en: '100'
+- id: c
+  en: '10000'
+- id: d
+  en: '124'
+answer:
+  sympy: b
+  accept: []
+misconception_rules:
+- id: MC.TRI.PYTH_DIFFERENCE
+  when_answer_equals:
+  - a
+- id: MC.TRI.PYTH_NO_ROOT
+  when_answer_equals:
+  - c
+- id: MC.TRI.PYTH_SUM_OF_SIDES
+  when_answer_equals:
+  - d
+solution_steps:
+- en: In a right-angled triangle, hypotenuse² = (one side)² + (other side)².
+- en: 28² + 96² = 784 + 9216 = 10000.
+- en: The hypotenuse is the square root of 10000, which is 100.
+- en: The correct option is b.
+tier: A
+verification:
+  schema: vrec/1
+  item_hash: 9edc32e72bb2d6bb51333b0e09587822fe727e96bfcaa5314df5b961b2f84d9b
+  template_hash: a7164797be567d3ab015e05f30e6101a1896e0c659875a78332e6f710f5039ab
+  certificate_hash: 336ecd15bd23007f4e2d6932541024a43c55e7f2cb8c6ea5c9699e2796d41899
+  label: calculation-checked
+  tier: A
+  lane: maths_c10
+  chapter_ref: cbse.10.maths.ch06
+  methods_agreeing:
+  - kernel.algebra
+  - maths.tri_pyth.closed
+  - maths.tri_pyth.enumeration
+  - maths.tri_pyth.sympy
+  checks:
+  - id: schema.strict
+    v: '1'
+    status: pass
+  - id: rights.gate
+    v: '1'
+    status: pass
+  - id: syllabus.scope
+    v: '1'
+    status: pass
+  - id: wellposed.predicates
+    v: '1'
+    status: pass
+  - id: units.dimension
+    v: '1'
+    status: skip
+  - id: verify.method_1
+    v: '1'
+    status: pass
+  - id: verify.methods_2n
+    v: '1'
+    status: pass
+  - id: syllabus.allowed_methods
+    v: '1'
+    status: pass
+  - id: answer.key_consistency
+    v: '1'
+    status: pass
+  - id: mcq.distractors
+    v: '1'
+    status: pass
+  - id: leak.hints
+    v: '1'
+    status: pass
+  - id: language.lint
+    v: '1'
+    status: pass
+  - id: facts.lookup
+    v: '1'
+    status: skip
+  - id: diagram.package
+    v: '1'
+    status: skip
+  - id: originality.gate
+    v: '1'
+    status: pass
+  - id: dedupe
+    v: '1'
+    status: pass
+  - id: stamp
+    v: '1'
+    status: pass
+  generated_by:
+    tool: app.factory
+    generator_version: factory-2
+    kernel_version: '1'
+    constants_hash: c1b7f8c872cdeec17ea4188c93b26fb2093931619bc686415385297491023531
+    git_sha: 73d2806b
+  llm_involved: false
+  stamped_at: '2026-12-26T19:05:37+00:00'
+  record_hash: dac8e908c20846d2f4eb3c3395f489a656eedfb31eec8262921230613d8e74af

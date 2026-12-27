@@ -1,0 +1,74 @@
+# Brownie's own fact layer for Class 11 maths, chapter "trigonometric_functions".
+# One claim per entry, in our own words, never copied from a book. `status: draft` until the offline
+# book check has run and every flag is settled. Check with:
+#   python -m app.bookcheck claims --class 11 --subject maths
+chapter: trigonometric_functions
+book_file: kemh103.pdf  # a pointer only; the text stays outside the repo
+status: draft
+facts:
+  - id: math11-trig-01
+    topic: angles
+    claim: "An angle is the amount of rotation from the initial side to the terminal side, and it is positive for anticlockwise rotation."
+  - id: math11-trig-02
+    topic: angles
+    claim: "The radian measure of an angle at the centre of a circle is the arc length divided by the radius."
+  - id: math11-trig-03
+    topic: angles
+    claim: "180 degrees equals pi radians."
+  - id: math11-trig-04
+    topic: angles
+    claim: "The length of an arc of a circle of radius r that subtends angle theta in radians is r times theta."
+  - id: math11-trig-05
+    topic: functions
+    claim: "For a point on the unit circle, cos x is the x-coordinate and sin x is the y-coordinate."
+  - id: math11-trig-06
+    topic: functions
+    claim: "The signs of the trigonometric functions depend on the quadrant of the angle: all are positive in the first quadrant, only sin in the second, only tan in the third and only cos in the fourth."
+  - id: math11-trig-07
+    topic: functions
+    claim: "The values of sin x and cos x lie between minus 1 and 1."
+  - id: math11-trig-08
+    topic: functions
+    claim: "The functions sin and cos repeat after 2 pi, and tan repeats after pi."
+  - id: math11-trig-09
+    topic: functions
+    claim: "The domain of tan x excludes the odd multiples of pi over 2."
+  - id: math11-trig-10
+    topic: functions
+    claim: "Sin is an odd function and cos is an even function."
+  - id: math11-trig-11
+    topic: identities
+    claim: "The identity sin squared x plus cos squared x equals 1 holds for every x."
+  - id: math11-trig-12
+    topic: identities
+    claim: "The sum formula is cos (x + y) equals cos x cos y minus sin x sin y."
+  - id: math11-trig-13
+    topic: identities
+    claim: "The sum formula is sin (x + y) equals sin x cos y plus cos x sin y."
+  - id: math11-trig-14
+    topic: identities
+    claim: "The difference formula is cos (x minus y) equals cos x cos y plus sin x sin y."
+  - id: math11-trig-15
+    topic: identities
+    claim: "The formula for tan of a sum is (tan x plus tan y) divided by (1 minus tan x tan y)."
+  - id: math11-trig-16
+    topic: identities
+    claim: "The double angle formula is sin 2x equals 2 sin x cos x."
+  - id: math11-trig-17
+    topic: identities
+    claim: "The double angle formula for cos is cos 2x equals cos squared x minus sin squared x, which equals 1 minus 2 sin squared x."
+  - id: math11-trig-18
+    topic: identities
+    claim: "The formula for tan 2x is 2 tan x divided by (1 minus tan squared x)."
+  - id: math11-trig-19
+    topic: identities
+    claim: "The sum of two sines can be written as a product: sin x plus sin y equals 2 sin of (x plus y) over 2 times cos of (x minus y) over 2."
+  - id: math11-trig-20
+    topic: equations
+    claim: "The general solution of sin x equals 0 is x equal to n pi, where n is an integer."
+  - id: math11-trig-21
+    topic: equations
+    claim: "The general solution of cos x equals 0 is x equal to (2n + 1) pi over 2."
+  - id: math11-trig-22
+    topic: equations
+    claim: "The general solution of tan x equals 0 is x equal to n pi."

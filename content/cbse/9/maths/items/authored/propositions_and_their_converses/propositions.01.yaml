@@ -1,0 +1,49 @@
+id: A.9.maths.propositions_and_their_converses.propositions.01
+skill_ids:
+- SK.A.9.maths.propositions
+difficulty: 0.2
+pool: practice
+role: recall
+stem:
+  en: Which of these sentences is a proposition, meaning it must be either true or false?
+hints:
+- level: 1
+  en: Ask whether you could say the sentence is true or false.
+- level: 2
+  en: Commands and questions cannot be true or false.
+- level: 3
+  en: Look for a plain statement of fact.
+prediction_prompt:
+  en: Before you work it out, what do you think the answer will be, and why?
+status: draft
+provenance:
+  original: true
+  author: model-draft
+type: mcq
+options:
+- id: a
+  en: The number 12 is divisible by 4
+- id: b
+  en: How lovely this garden is!
+- id: c
+  en: What is your name?
+- id: d
+  en: Please close the door
+answer:
+  sympy: a
+  accept: []
+misconception_rules:
+- id: MC.A.51788069225C
+  when_answer_equals:
+  - d
+- id: MC.A.83B0A544822A
+  when_answer_equals:
+  - c
+- id: MC.A.2BA26BE57D5D
+  when_answer_equals:
+  - b
+solution_steps:
+- en: A proposition is a sentence that is exactly one of true or false.
+- en: Requests, questions and exclamations are not.
+- en: The correct option is a.
+tier: C

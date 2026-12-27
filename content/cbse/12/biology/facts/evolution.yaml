@@ -1,0 +1,53 @@
+# Brownie's own fact layer for Class 12 biology, chapter "evolution".
+# One claim per entry, in our own words, never copied from a book. `status: draft` until the offline
+# book check has run and every flag is settled. Check with:
+#   python -m app.bookcheck claims --class 12 --subject biology
+chapter: evolution
+book_file: 06_lebo106.pdf  # a pointer only; the text stays outside the repo
+status: draft
+facts:
+  - id: bio12-evo-02
+    topic: origin
+    claim: "The Earth was formed about 4.5 billion years ago, and life appeared about 3.5 billion years ago."
+  - id: bio12-evo-03
+    topic: origin
+    claim: "Oparin and Haldane proposed that life arose from non-living organic molecules in the primitive earth."
+  - id: bio12-evo-04
+    topic: origin
+    claim: "The Miller-Urey experiment produced amino acids from methane, ammonia, hydrogen and water vapour under electric discharge."
+  - id: bio12-evo-05
+    topic: evidence
+    claim: "Fossils are remains of organisms that lived in the past, and they show that life forms have changed over time."
+  - id: bio12-evo-06
+    topic: evidence
+    claim: "Homologous organs have the same structure and different functions, which shows divergent evolution."
+  - id: bio12-evo-07
+    topic: evidence
+    claim: "Analogous organs have different structures and the same function, which shows convergent evolution."
+  - id: bio12-evo-08
+    topic: evidence
+    claim: "The wings of a butterfly and of a bird are analogous organs."
+  - id: bio12-evo-09
+    topic: evidence
+    claim: "Adaptive radiation is the evolution of different species from a common ancestor in a geographical area, as with Darwin's finches."
+  - id: bio12-evo-10
+    topic: evidence
+    claim: "The industrial melanism seen in peppered moths in England is an example of natural selection."
+  - id: bio12-evo-11
+    topic: theories
+    claim: "Lamarck proposed the inheritance of acquired characters, with the example of the giraffe's long neck."
+  - id: bio12-evo-12
+    topic: theories
+    claim: "Darwin proposed natural selection as the mechanism of evolution."
+  - id: bio12-evo-15
+    topic: hardy
+    claim: "Without evolutionary forces acting on it, a population keeps the same allele frequencies from generation to generation, as the Hardy-Weinberg principle states."
+  - id: bio12-evo-16
+    topic: hardy
+    claim: "The Hardy-Weinberg equation is p squared plus 2pq plus q squared equal to 1."
+  - id: bio12-evo-17
+    topic: hardy
+    claim: "Gene flow, genetic drift, mutation and natural selection can change the allele frequencies."
+  - id: bio12-evo-18
+    topic: human
+    claim: "Dryopithecus and Ramapithecus were primates that were more ape-like and Ramapithecus was more man-like."

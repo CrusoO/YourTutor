@@ -1,0 +1,44 @@
+# Brownie's own fact layer for Class 11 maths, chapter "permutations_and_combinations".
+# One claim per entry, in our own words, never copied from a book. `status: draft` until the offline
+# book check has run and every flag is settled. Check with:
+#   python -m app.bookcheck claims --class 11 --subject maths
+chapter: permutations_and_combinations
+book_file: kemh106.pdf  # a pointer only; the text stays outside the repo
+status: draft
+facts:
+  - id: math11-pc-01
+    topic: counting
+    claim: "The fundamental principle of multiplication says that if one task can be done in m ways and another in n ways, then both together can be done in m times n ways."
+  - id: math11-pc-02
+    topic: counting
+    claim: "The fundamental principle of addition says that if one of two tasks can be done in m ways or in n ways, but not both together, the total is m plus n ways."
+  - id: math11-pc-03
+    topic: permutations
+    claim: "A permutation is an arrangement of objects in a definite order."
+  - id: math11-pc-04
+    topic: permutations
+    claim: "Arranging r objects chosen from n different ones can be done in n factorial over (n minus r) factorial ways."
+  - id: math11-pc-05
+    topic: permutations
+    claim: "The number of arrangements of n different objects in a row is n factorial."
+  - id: math11-pc-06
+    topic: permutations
+    claim: "Zero factorial is defined to be 1."
+  - id: math11-pc-07
+    topic: permutations
+    claim: "The number of permutations of n objects of which p are alike of one kind and q are alike of another is n factorial divided by p factorial times q factorial."
+  - id: math11-pc-08
+    topic: permutations
+    claim: "When repeats are allowed, r places can be filled from n different objects in n to the power r ways."
+  - id: math11-pc-09
+    topic: combinations
+    claim: "A combination is a selection of objects in which order does not matter."
+  - id: math11-pc-10
+    topic: combinations
+    claim: "The number of combinations of n objects taken r at a time is n factorial divided by r factorial times (n minus r) factorial."
+  - id: math11-pc-11
+    topic: combinations
+    claim: "The number of combinations nCr equals nC(n minus r)."
+  - id: math11-pc-12
+    topic: combinations
+    claim: "The relation nPr equals nCr times r factorial links permutations and combinations."

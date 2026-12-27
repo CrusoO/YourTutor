@@ -1,0 +1,11 @@
+chapter: three_dimensional_geometry
+status: draft
+formulas:
+  - id: math12-3d-f01
+    topic: distance_from_a_plane
+    claim: "Moving from the point P0 against the normal n by (n dot P0 plus d) over (n dot n) lands exactly on the plane n dot r plus d equal to zero."
+    check: {kind: identity, lhs: "n1*(x0-n1*(n1*x0+n2*y0+n3*z0+d)/(n1**2+n2**2+n3**2))+n2*(y0-n2*(n1*x0+n2*y0+n3*z0+d)/(n1**2+n2**2+n3**2))+n3*(z0-n3*(n1*x0+n2*y0+n3*z0+d)/(n1**2+n2**2+n3**2))+d", rhs: "0"}
+  - id: math12-3d-f02
+    topic: direction_cosines
+    claim: "The direction cosines of a line, the cosines of its angles with the three axes, satisfy l squared plus m squared plus n squared equal to 1."
+    check: {kind: identity, lhs: "(a/sqrt(a**2+b**2+c**2))**2+(b/sqrt(a**2+b**2+c**2))**2+(c/sqrt(a**2+b**2+c**2))**2", rhs: "1", positive: [a, b, c]}

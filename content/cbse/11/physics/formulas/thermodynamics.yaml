@@ -1,0 +1,17 @@
+# Formula claims for Class 11 physics, checked by sympy (python -m app.content.formulas), not by the book check.
+# Draft until the formula is confirmed to be in the 2026 chapter and a teacher has read it.
+chapter: thermodynamics
+status: draft
+formulas:
+  - id: phy11-thermo-f01
+    topic: work_done
+    claim: Work done by a gas at constant pressure is pressure times the change in volume.
+    check: {kind: dimensions, lhs: W, rhs: P*dV, vars: {P: pascal, W: joule, dV: meter**3}}
+  - id: phy11-thermo-f02
+    topic: heat_engine
+    claim: The efficiency of a heat engine, work over heat taken in, equals 1 minus the heat rejected over the heat taken in.
+    check: {conclusion: eta = 1-Q2/Q1, eliminate: [W], given: [W = Q1-Q2, eta = W/Q1], kind: derived, nonzero: [Q1]}
+  - id: phy11-thermo-f03
+    topic: carnot
+    claim: A Carnot engine working between 500 kelvin and 300 kelvin has an efficiency of 0.4.
+    check: {kind: identity, lhs: 1-300/500, rhs: 2/5}

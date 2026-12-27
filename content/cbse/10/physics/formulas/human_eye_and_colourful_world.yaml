@@ -1,0 +1,9 @@
+# Formula claims for Class 10 physics, checked by sympy (python -m app.content.formulas), not by the book check.
+# Draft until the formula is confirmed to be in the 2026 chapter and a teacher has read it.
+chapter: human_eye_and_colourful_world
+status: draft
+formulas:
+  - id: phy10-eye-f01
+    topic: power_of_lens
+    claim: A corrective lens of focal length minus 2 metres has a power of minus 0.5 dioptre.
+    check: {kind: identity, lhs: 1/(-2), rhs: -1/2}

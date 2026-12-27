@@ -1,0 +1,86 @@
+# Brownie's own fact layer for Class 12 chemistry, chapter "solutions".
+# One claim per entry, in our own words, never copied from a book. `status: draft` until the offline
+# book check has run and every flag is settled. Check with:
+#   python -m app.bookcheck claims --class 12 --subject chemistry
+chapter: solutions
+book_file: 01_lech101.pdf  # a pointer only; the text stays outside the repo
+status: draft
+facts:
+  - id: chem12-sol-01
+    topic: types
+    claim: "Two or more substances mixed uniformly so that the mixture is homogeneous make a solution, in which the component present in smaller amount is the solute."
+  - id: chem12-sol-02
+    topic: types
+    claim: "Solutions can be solid, liquid or gaseous, depending on the solvent."
+  - id: chem12-sol-03
+    topic: conc
+    claim: "Mole fraction of a component is its number of moles divided by the total moles in the solution."
+  - id: chem12-sol-04
+    topic: conc
+    claim: "Molarity is the moles of solute per litre of solution and it changes with temperature."
+  - id: chem12-sol-05
+    topic: conc
+    claim: "Molality is the moles of solute per kilogram of solvent and it does not change with temperature."
+  - id: chem12-sol-06
+    topic: conc
+    claim: "Mass percentage is the mass of the component divided by the total mass of the solution, times 100."
+  - id: chem12-sol-07
+    topic: conc
+    claim: "Parts per million is used for very small concentrations of solute."
+  - id: chem12-sol-08
+    topic: solubility
+    claim: "How much of a solid dissolves in a liquid is set by the temperature and by the nature of both the solute and the solvent."
+  - id: chem12-sol-09
+    topic: solubility
+    claim: "A polar solute prefers a polar solvent and a non-polar solute prefers a non-polar one, as the saying like dissolves like puts it."
+  - id: chem12-sol-10
+    topic: solubility
+    claim: "The more pressure a gas exerts above a liquid, the more of it dissolves, in direct proportion, according to Henry's law."
+  - id: chem12-sol-11
+    topic: solubility
+    claim: "The solubility of gases in liquids falls when the temperature rises."
+  - id: chem12-sol-12
+    topic: vapour
+    claim: "For each volatile component, its partial vapour pressure in a solution is its mole fraction times the vapour pressure of the pure liquid, according to Raoult's law."
+  - id: chem12-sol-13
+    topic: vapour
+    claim: "For a solution of a non-volatile solute, the relative lowering of vapour pressure equals the mole fraction of the solute."
+  - id: chem12-sol-14
+    topic: vapour
+    claim: "An ideal solution obeys Raoult's law at all concentrations."
+  - id: chem12-sol-15
+    topic: vapour
+    claim: "Positive deviation from Raoult's law means the solution's vapour pressure comes out above the value Raoult's law predicts."
+  - id: chem12-sol-16
+    topic: vapour
+    claim: "An azeotrope is a mixture of liquids that boils at a constant temperature and cannot be separated by distillation."
+  - id: chem12-sol-17
+    topic: colligative
+    claim: "The number of dissolved particles, not their identity, is what a colligative property responds to."
+  - id: chem12-sol-18
+    topic: colligative
+    claim: "The colligative properties are lowering of vapour pressure, boiling point elevation, freezing point depression and osmotic pressure."
+  - id: chem12-sol-19
+    topic: colligative
+    claim: "The elevation of boiling point is proportional to the molality, delta T b equal to K b m."
+  - id: chem12-sol-20
+    topic: colligative
+    claim: "The depression of freezing point is proportional to the molality, delta T f equal to K f m."
+  - id: chem12-sol-21
+    topic: colligative
+    claim: "Osmosis is the flow of solvent through a semipermeable membrane from the dilute side to the concentrated side."
+  - id: chem12-sol-22
+    topic: colligative
+    claim: "Osmotic pressure is the pressure needed to stop osmosis, and it equals C R T."
+  - id: chem12-sol-23
+    topic: colligative
+    claim: "Reverse osmosis uses a pressure larger than the osmotic pressure to push the solvent in the opposite direction, as in water purification."
+  - id: chem12-sol-24
+    topic: vant_hoff
+    claim: "The van't Hoff factor i is the ratio of the observed colligative property to the normal value."
+  - id: chem12-sol-25
+    topic: vant_hoff
+    claim: "The van't Hoff factor is greater than 1 for dissociation, as in salt solutions, and less than 1 for association."
+  - id: chem12-sol-26
+    topic: vant_hoff
+    claim: "Isotonic solutions have the same osmotic pressure."

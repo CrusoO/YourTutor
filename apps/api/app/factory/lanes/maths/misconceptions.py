@@ -633,4 +633,527 @@ TEXT: dict[str, tuple[str, str]] = {
     ),
 }
 
+TEXT.update(
+    {
+        "MC.COORD.DIST_NO_ROOT": (
+            "Stops before taking the square root",
+            "You may have added the squares of the two gaps and stopped. The distance is the square root of that total.",
+        ),
+        "MC.COORD.DIST_ADD_LEGS": (
+            "Adds the two gaps instead of using the right-triangle rule",
+            "You may have added the horizontal and vertical gaps. The straight distance is shorter than that.",
+        ),
+        "MC.COORD.DIST_ONE_DIFFERENCE": (
+            "Uses only one gap",
+            "You may have used the larger of the two gaps and ignored the other direction.",
+        ),
+        "MC.COORD.DIST_SUM_OF_COORDS": (
+            "Adds the coordinates instead of subtracting",
+            "You may have added the two x values and the two y values. The gaps come from subtracting.",
+        ),
+        "MC.COORD.SEC_RATIO_SWAPPED": (
+            "Puts the ratio parts the wrong way round",
+            "You may have multiplied each end by its own part of the ratio. Each end goes with the other part.",
+        ),
+        "MC.COORD.SEC_MIDPOINT": (
+            "Uses the midpoint instead of the ratio",
+            "You may have taken the middle of the segment. The ratio puts the point somewhere else.",
+        ),
+        "MC.COORD.SEC_NOT_DIVIDED": (
+            "Forgets to divide by the total of the ratio",
+            "You may have worked out the top of the section formula and stopped before dividing by the number of parts.",
+        ),
+        "MC.COORD.SEC_OTHER_COORDINATE": (
+            "Gives the other coordinate",
+            "You may have worked out the other coordinate of the point. Check which one is asked.",
+        ),
+        "MC.COORD.SEC_ONE_PART": (
+            "Moves only one part along the segment",
+            "You may have moved one equal part from the start. The ratio says how many parts to move.",
+        ),
+        "MC.COORD.AREA_NO_HALF": (
+            "Forgets the half",
+            "You may have worked out the formula's total and not halved it.",
+        ),
+        "MC.COORD.AREA_SIGN_KEPT": (
+            "Keeps a negative sign on an area",
+            "You may have left the minus sign on. An area is never negative, so take the absolute value.",
+        ),
+        "MC.COORD.AREA_ONE_TERM_DROPPED": (
+            "Leaves out one of the three terms",
+            "You may have added only two of the three terms in the area formula.",
+        ),
+        "MC.COORD.AREA_COORDS_MIXED": (
+            "Mixes up the order of the differences",
+            "You may have subtracted the y values in the wrong order in one of the terms.",
+        ),
+    }
+)
+
+TEXT.update(
+    {
+        "MC.CIRC.SECTOR_FULL_CIRCLE": (
+            "Gives the whole circle's area",
+            "You may have worked out the area of the whole circle and not taken the sector's share of it.",
+        ),
+        "MC.CIRC.SECTOR_RADIUS_NOT_SQUARED": (
+            "Does not square the radius",
+            "You may have used the radius once. An area needs the radius multiplied by itself.",
+        ),
+        "MC.CIRC.SECTOR_HALF_TURN_BASE": (
+            "Divides the angle by 180 instead of 360",
+            "You may have used 180 as the full turn. A full turn is 360 degrees.",
+        ),
+        "MC.CIRC.SECTOR_ARC_FORMULA": (
+            "Uses the arc-length rule for an area",
+            "You may have used the rule with 2 × π × radius, which gives a length, not an area.",
+        ),
+        "MC.CIRC.SECTOR_DIAMETER_USED": (
+            "Puts the diameter in place of the radius",
+            "You may have used the diameter in the area rule. It needs the radius.",
+        ),
+        "MC.CIRC.ARC_AREA_FORMULA": (
+            "Uses the sector-area rule for a length",
+            "You may have squared the radius, which gives an area, not a length.",
+        ),
+        "MC.CIRC.ARC_FULL_CIRCUMFERENCE": (
+            "Gives the whole distance round the circle",
+            "You may have stopped at the whole circumference and not taken the arc's share of it.",
+        ),
+        "MC.CIRC.ARC_RADIUS_NOT_DOUBLED": (
+            "Leaves out the 2 in 2 π r",
+            "You may have used π × radius for the circumference. It is 2 × π × radius.",
+        ),
+        "MC.CIRC.ARC_HALF_TURN_BASE": (
+            "Divides the angle by 180 instead of 360",
+            "You may have used 180 as the full turn. A full turn is 360 degrees.",
+        ),
+        "MC.CIRC.ARC_DIAMETER_USED": (
+            "Doubles the radius twice",
+            "You may have used the diameter in the rule that already has a 2 in it.",
+        ),
+        "MC.CIRC.RING_DIFFERENCE_SQUARED": (
+            "Squares the width of the ring",
+            "You may have taken the difference of the radii and squared it. Square each radius first, then subtract.",
+        ),
+        "MC.CIRC.RING_OUTER_ONLY": (
+            "Gives only the big circle's area",
+            "You may have forgotten to take away the inner circle.",
+        ),
+        "MC.CIRC.RING_SUM_OF_SQUARES": (
+            "Adds the two circle areas",
+            "You may have added the areas. The ring is what is left after taking one away.",
+        ),
+        "MC.CIRC.RING_INNER_ONLY": (
+            "Gives only the small circle's area",
+            "You may have found the inner circle's area and stopped.",
+        ),
+        "MC.CIRC.RING_EDGE_LENGTH": (
+            "Uses a length rule for an area",
+            "You may have used 2 × π × width, which is a length, not an area.",
+        ),
+    }
+)
+
+TEXT.update(
+    {
+        "MC.SURF.COMBO_CONE_ONLY": (
+            "Gives only the cone's volume",
+            "You may have found the cone's volume and left out the hemisphere.",
+        ),
+        "MC.SURF.COMBO_HEMISPHERE_ONLY": (
+            "Gives only the hemisphere's volume",
+            "You may have found the hemisphere's volume and left out the cone.",
+        ),
+        "MC.SURF.COMBO_CYLINDER_FOR_CONE": (
+            "Uses the cylinder rule for the cone",
+            "You may have left out the one third that a cone needs.",
+        ),
+        "MC.SURF.COMBO_FULL_SPHERE": (
+            "Uses the whole ball instead of half",
+            "You may have used the volume of a full ball. The toy has only half of one.",
+        ),
+        "MC.SURF.COMBO_HEMISPHERE_WRONG_FRACTION": (
+            "Takes one third of the ball instead of two thirds",
+            "You may have used the wrong fraction for the half ball.",
+        ),
+        "MC.SURF.RECAST_CYLINDER_FOR_CONE": (
+            "Uses the cylinder rule for the cones",
+            "You may have left out the one third in the cone's volume.",
+        ),
+        "MC.SURF.RECAST_NO_SQUARE": (
+            "Does not square the radii",
+            "You may have used the radius once. Each volume needs the radius multiplied by itself.",
+        ),
+        "MC.SURF.RECAST_INVERTED": (
+            "Divides the small volume by the big one",
+            "You may have divided the wrong way round. The big solid goes on top.",
+        ),
+        "MC.SURF.RECAST_BASE_AREAS_ONLY": (
+            "Compares only the base areas",
+            "You may have ignored the heights and the one third.",
+        ),
+        "MC.SURF.RECAST_HEIGHT_RATIO": (
+            "Compares only the heights",
+            "You may have divided the heights and ignored the radii.",
+        ),
+        "MC.SURF.FRUSTUM_CYLINDER": (
+            "Treats the frustum as a cylinder",
+            "You may have used the bigger radius all the way up, which fills a cylinder.",
+        ),
+        "MC.SURF.FRUSTUM_NO_THIRD": (
+            "Forgets the one third",
+            "You may have worked out the bracket and the height but left out the one third.",
+        ),
+        "MC.SURF.FRUSTUM_SQUARE_OF_SUM": (
+            "Squares the sum of the radii",
+            "You may have used the sum of the radii squared in place of the three-term bracket.",
+        ),
+        "MC.SURF.FRUSTUM_NO_MIDDLE_TERM": (
+            "Leaves out the product of the two radii",
+            "You may have used only the two squares and dropped the middle term.",
+        ),
+        "MC.SURF.FRUSTUM_AVERAGE_RADIUS": (
+            "Uses the average radius in a cylinder",
+            "You may have treated the frustum as a cylinder with the middle radius.",
+        ),
+    }
+)
+
+TEXT.update(
+    {
+        "MC.STAT.MEAN_UNWEIGHTED": (
+            "Averages the class marks without the frequencies",
+            "You may have averaged the class marks and ignored how many observations each class has.",
+        ),
+        "MC.STAT.MEAN_DIVIDED_BY_CLASSES": (
+            "Divides by the number of classes",
+            "You may have divided by the number of classes. Divide by the total frequency instead.",
+        ),
+        "MC.STAT.MEAN_LOWER_LIMITS": (
+            "Uses lower limits instead of class marks",
+            "You may have used the lower limit of each class. A class is represented by its middle value.",
+        ),
+        "MC.STAT.MEAN_NOT_DIVIDED": (
+            "Stops before dividing",
+            "You may have found the total of frequency times class mark and stopped before dividing.",
+        ),
+        "MC.STAT.MEAN_UPPER_LIMITS": (
+            "Uses upper limits instead of class marks",
+            "You may have used the upper limit of each class. A class is represented by its middle value.",
+        ),
+        "MC.STAT.MEDIAN_LOWER_LIMIT": (
+            "Gives the lower limit of the median class",
+            "You may have named where the median class starts and not worked out where the median lies inside it.",
+        ),
+        "MC.STAT.MEDIAN_CLASS_MIDDLE": (
+            "Gives the middle of the median class",
+            "You may have taken the class mark of the median class. The formula puts the median inside it.",
+        ),
+        "MC.STAT.MEDIAN_NO_WIDTH": (
+            "Leaves out the class width",
+            "You may have forgotten to multiply by the class width.",
+        ),
+        "MC.STAT.MEDIAN_N_NOT_HALVED": (
+            "Uses n instead of n/2",
+            "You may have used the whole total frequency in place of half of it.",
+        ),
+        "MC.STAT.MEDIAN_UPPER_LIMIT": (
+            "Gives the upper limit of the median class",
+            "You may have named where the median class ends.",
+        ),
+        "MC.STAT.MODE_LOWER_LIMIT": (
+            "Gives the lower limit of the modal class",
+            "You may have named where the modal class starts and not worked out the mode inside it.",
+        ),
+        "MC.STAT.MODE_CLASS_MIDDLE": (
+            "Gives the middle of the modal class",
+            "You may have taken the class mark. The mode formula moves it towards the busier neighbour.",
+        ),
+        "MC.STAT.MODE_NEIGHBOURS_SWAPPED": (
+            "Swaps the neighbouring frequencies",
+            "You may have subtracted the frequency after the modal class where the one before it belongs.",
+        ),
+        "MC.STAT.MODE_WRONG_DENOMINATOR": (
+            "Adds the three frequencies at the bottom",
+            "You may have added the frequencies in the denominator. It is twice the modal frequency take away the two neighbours.",
+        ),
+        "MC.STAT.MODE_UPPER_LIMIT": (
+            "Gives the upper limit of the modal class",
+            "You may have named where the modal class ends.",
+        ),
+        "MC.STAT.CUM_CLASS_ONLY": (
+            "Gives the frequency of one class only",
+            "You may have read off the single class at the limit and not added the classes before or after it.",
+        ),
+        "MC.STAT.CUM_ONE_CLASS_SHORT": (
+            "Leaves out the class at the limit",
+            "You may have stopped one class too early and missed the class that ends or starts at the limit.",
+        ),
+        "MC.STAT.CUM_ONE_CLASS_EXTRA": (
+            "Adds one class too many",
+            "You may have carried on one class past the limit.",
+        ),
+        "MC.STAT.CUM_WRONG_DIRECTION": (
+            "Counts from the wrong end of the table",
+            "You may have added the classes on the other side of the limit, the less-than count where the more-than count was asked, or the other way round.",
+        ),
+        "MC.STAT.CUM_TOTAL": (
+            "Gives the total number of observations",
+            "You may have given the whole total and not the count on one side of the limit.",
+        ),
+    }
+)
+
+TEXT.update(
+    {
+        "MC.PROB.ODDS_FOR_PROBABILITY": (
+            "Gives favourable to unfavourable instead of favourable to all",
+            "You may have divided by the outcomes that do not fit the event. Divide by ALL the outcomes.",
+        ),
+        "MC.PROB.COMPLEMENT_GIVEN": (
+            "Gives the probability of the opposite event",
+            "You may have found the chance that the event does NOT happen. Check what is asked.",
+        ),
+        "MC.PROB.ONE_COLOUR_ONLY": (
+            "Counts only the first colour",
+            "You may have counted only one of the colours in the event.",
+        ),
+        "MC.PROB.COLOURS_EQUALLY_LIKELY": (
+            "Treats the colours as equally likely",
+            "You may have counted colours. The marbles, not the colours, are equally likely.",
+        ),
+        "MC.PROB.COUNT_NOT_DIVIDED": (
+            "Gives the count and forgets to divide",
+            "You may have stopped at the number of favourable outcomes. A probability is a fraction of all outcomes.",
+        ),
+        "MC.PROB.DICE_SUMS_AS_OUTCOMES": (
+            "Treats the sums as equally likely outcomes",
+            "You may have counted the possible sums. Some sums can happen in more ways than others.",
+        ),
+        "MC.PROB.DICE_UNORDERED_PAIRS": (
+            "Counts pairs without order",
+            "You may have counted 1 and 2 as the same outcome as 2 and 1. They are different outcomes.",
+        ),
+        "MC.PROB.TICKET_ONE_TOO_MANY": (
+            "Counts one ticket too many",
+            "You may have counted one ticket too many. Check the ends of the list.",
+        ),
+        "MC.PROB.TICKET_ONE_TOO_FEW": (
+            "Counts one ticket too few",
+            "You may have missed one ticket. Check the ends of the list.",
+        ),
+    }
+)
+
+TEXT.update(
+    {
+        "MC.NUM.EUCLID_LCM": (
+            "Gives the LCM instead of the HCF",
+            "You may have found the lowest common multiple. The HCF is the biggest number that divides both.",
+        ),
+        "MC.NUM.EUCLID_DIFFERENCE": (
+            "Gives the difference of the two numbers",
+            "You may have subtracted the numbers and stopped. The algorithm keeps going with remainders.",
+        ),
+        "MC.NUM.EUCLID_SMALLER_NUMBER": (
+            "Gives the smaller number",
+            "You may have taken the smaller number as the HCF. It only is when it divides the bigger one exactly.",
+        ),
+        "MC.NUM.EUCLID_FIRST_REMAINDER": (
+            "Stops after the first division",
+            "You may have given the first remainder. Keep dividing until the remainder is zero.",
+        ),
+        "MC.NUM.EUCLID_STOPPED_EARLY": (
+            "Gives the last remainder instead of the last divisor",
+            "You may have given the last non-zero remainder from one step too early. The HCF is the divisor when the remainder reaches zero.",
+        ),
+        "MC.NUM.LEMMA_QUOTIENT_GIVEN": (
+            "Gives the quotient instead of the remainder",
+            "You may have given how many times the divisor fits. The remainder is what is left over.",
+        ),
+        "MC.NUM.LEMMA_DIVISOR_MINUS_REMAINDER": (
+            "Takes the remainder away from the divisor",
+            "You may have worked out how much more would make the next multiple.",
+        ),
+        "MC.NUM.LEMMA_REMAINDER_TOO_BIG": (
+            "Gives a remainder bigger than the divisor",
+            "You may have added the divisor again. The remainder must be smaller than the divisor.",
+        ),
+        "MC.NUM.LEMMA_ROUNDED_UP_QUOTIENT_REMAINDER": (
+            "Rounds the quotient up",
+            "You may have used the next multiple of the divisor, which is past the number.",
+        ),
+        "MC.NUM.LEMMA_REMAINDER_GIVEN": (
+            "Gives the remainder instead of the quotient",
+            "You may have given what is left over. The quotient is how many times the divisor fits.",
+        ),
+        "MC.NUM.LEMMA_QUOTIENT_ROUNDED_UP": (
+            "Rounds the quotient up",
+            "You may have used the next multiple of the divisor, which is past the number.",
+        ),
+        "MC.NUM.LEMMA_DIVISOR_GIVEN": (
+            "Gives the divisor",
+            "You may have repeated the divisor from the question.",
+        ),
+        "MC.NUM.LEMMA_QUOTIENT_ONE_LESS": (
+            "Is one short on the quotient",
+            "You may have stopped one multiple too early.",
+        ),
+        "MC.NUM.FTA_OTHER_ONE": (
+            "Mixes up HCF and LCM",
+            "You may have found the other one of the two. Check which is asked.",
+        ),
+        "MC.NUM.FTA_PRODUCT": (
+            "Multiplies the two numbers",
+            "You may have multiplied the two numbers. The product is HCF times LCM, not either of them.",
+        ),
+        "MC.NUM.FTA_PRIMES_ONCE": (
+            "Uses each prime only once",
+            "You may have left out the powers. Each prime is taken with its right power.",
+        ),
+        "MC.NUM.FTA_LARGER_NUMBER": (
+            "Gives the larger number",
+            "You may have given one of the numbers instead of working out the answer.",
+        ),
+        "MC.NUM.FTA_SMALLER_NUMBER": (
+            "Gives the smaller number",
+            "You may have given one of the numbers instead of working out the answer.",
+        ),
+        "MC.NUM.DECIMAL_ADD_POWERS": (
+            "Adds the powers of 2 and 5",
+            "You may have added the two powers. Only the bigger one matters.",
+        ),
+        "MC.NUM.DECIMAL_SMALLER_POWER": (
+            "Takes the smaller power",
+            "You may have taken the smaller power. To make a power of ten you need to match the bigger one.",
+        ),
+        "MC.NUM.DECIMAL_POWER_OF_TWO_ONLY": (
+            "Uses the power of 2 only",
+            "You may have looked at the power of 2 and ignored the power of 5.",
+        ),
+        "MC.NUM.DECIMAL_POWER_OF_FIVE_ONLY": (
+            "Uses the power of 5 only",
+            "You may have looked at the power of 5 and ignored the power of 2.",
+        ),
+        "MC.NUM.DECIMAL_ONE_TOO_MANY": (
+            "Counts one place too many",
+            "You may have added one place. Match the bigger power exactly.",
+        ),
+        "MC.NUM.DECIMAL_ONE_TOO_FEW": (
+            "Counts one place too few",
+            "You may have taken one place away. Match the bigger power exactly.",
+        ),
+        "MC.NUM.DECIMAL_DOUBLE": (
+            "Doubles the number of places",
+            "You may have doubled the bigger power. It is used once.",
+        ),
+        "MC.NUM.DECIMAL_DIGITS_OF_DENOMINATOR": (
+            "Counts the digits of the denominator",
+            "You may have counted the digits of the denominator. Look at its prime factors instead.",
+        ),
+    }
+)
+
+TEXT.update(
+    {
+        "MC.POLY.SLIP_UP": (
+            "Is out by one, too high",
+            "You may have made a small slip in the arithmetic. Check each step again.",
+        ),
+        "MC.POLY.SLIP_DOWN": (
+            "Is out by one, too low",
+            "You may have made a small slip in the arithmetic. Check each step again.",
+        ),
+        "MC.POLY.ZEROS_SUM_PRODUCT_SWAPPED": (
+            "Gives the product when the sum is asked, or the other way round",
+            "You may have mixed up which of the two results is wanted.",
+        ),
+        "MC.POLY.ZEROS_SIGN_FLIPPED": (
+            "Gets the sign wrong",
+            "You may have lost the minus sign. The sum of the zeros is minus the middle coefficient over the leading one.",
+        ),
+        "MC.POLY.ZEROS_NOT_DIVIDED_BY_LEADING": (
+            "Forgets to divide by the leading coefficient",
+            "You may have used the coefficients without dividing by the number in front of x².",
+        ),
+        "MC.POLY.ZEROS_COEFFICIENT_GIVEN": (
+            "Gives a coefficient",
+            "You may have read a coefficient straight from the polynomial instead of using the rule.",
+        ),
+        "MC.POLY.ZEROS_OTHER_COEFFICIENT_GIVEN": (
+            "Gives the wrong coefficient",
+            "You may have read a coefficient from the polynomial and not divided it by the leading one.",
+        ),
+        "MC.POLY.REMAINDER_WRONG_SIGN_OF_ROOT": (
+            "Puts in the wrong value of x",
+            "You may have used the opposite sign for the value that makes the divisor zero.",
+        ),
+        "MC.POLY.REMAINDER_CONSTANT_TERM": (
+            "Gives the constant term",
+            "You may have taken the constant term as the remainder. It is the value at x = 0 only.",
+        ),
+        "MC.POLY.REMAINDER_QUOTIENT_CONSTANT": (
+            "Gives the constant term of the quotient",
+            "You may have given part of the quotient instead of the remainder.",
+        ),
+        "MC.POLY.REMAINDER_ADDS_ROOT": (
+            "Adds the divisor's number to the remainder",
+            "You may have mixed the remainder with the number in the divisor.",
+        ),
+        "MC.POLY.REMAINDER_LEADING_COEFFICIENT": (
+            "Gives a coefficient",
+            "You may have read a coefficient from the polynomial instead of substituting.",
+        ),
+        "MC.TRI.PYTH_NO_ROOT": (
+            "Stops before taking the square root",
+            "You may have found the square of the side and stopped.",
+        ),
+        "MC.TRI.PYTH_SUM_OF_SIDES": (
+            "Adds the two sides",
+            "You may have added the two sides. The longest side is shorter than their sum.",
+        ),
+        "MC.TRI.PYTH_DIFFERENCE": (
+            "Subtracts the two sides",
+            "You may have subtracted the two sides instead of using the squares.",
+        ),
+        "MC.TRI.PYTH_LONGER_LEG": (
+            "Gives the longer of the two sides",
+            "You may have given one of the sides from the question.",
+        ),
+        "MC.TRI.PYTH_ADDS_INSTEAD": (
+            "Adds the squares when one side is missing",
+            "You may have added the squares. When a short side is missing, subtract.",
+        ),
+        "MC.TRI.PYTH_SIDES_SUBTRACTED": (
+            "Subtracts the sides without squaring",
+            "You may have subtracted the lengths. Square them first.",
+        ),
+        "MC.TRI.PYTH_HYPOTENUSE_GIVEN": (
+            "Gives the longest side from the question",
+            "You may have repeated the longest side.",
+        ),
+        "MC.TRI.AREA_RATIO_NOT_SQUARED": (
+            "Uses the side ratio for the areas",
+            "You may have used the ratio of the sides without squaring it.",
+        ),
+        "MC.TRI.AREA_RATIO_INVERTED": (
+            "Turns the ratio upside down",
+            "You may have scaled the area the wrong way.",
+        ),
+        "MC.TRI.AREA_ADDS_DIFFERENCE": (
+            "Adds instead of scaling",
+            "You may have added a difference instead of multiplying by the area ratio.",
+        ),
+        "MC.TRI.AREA_SAME_AS_FIRST": (
+            "Gives the first area",
+            "You may have repeated the area from the question.",
+        ),
+        "MC.TRI.AREA_SIDE_FACTOR_ONLY": (
+            "Scales by one side factor only",
+            "You may have multiplied by the side number but not by the square.",
+        ),
+    }
+)
+
 TEXT.update(PAIR_TEXT)

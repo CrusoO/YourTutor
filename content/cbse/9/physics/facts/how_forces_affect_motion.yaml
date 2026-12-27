@@ -1,0 +1,83 @@
+# Brownie's own fact layer for Class 9 physics, chapter "how_forces_affect_motion".
+# One claim per entry, in our own words, never copied from a book. `status: draft` until the offline
+# book check has run and every flag is settled. Check with:
+#   python -m app.bookcheck claims --class 9 --subject physics
+chapter: how_forces_affect_motion
+book_file: 06_iesc106.pdf  # a pointer only; the text stays outside the repo
+status: draft
+facts:
+  - id: phy9-force-01
+    topic: force_concept
+    claim: "A force is a push or a pull, and it can change the speed, direction or shape of an object."
+  - id: phy9-force-02
+    topic: force_concept
+    claim: "Force is measured in newtons in the SI system."
+  - id: phy9-force-03
+    topic: force_concept
+    claim: "Force is a vector, so both its size and its direction matter."
+  - id: phy9-force-04
+    topic: balanced_unbalanced
+    claim: "Balanced forces acting on an object cancel out and do not change its state of motion."
+  - id: phy9-force-05
+    topic: balanced_unbalanced
+    claim: "An unbalanced force changes the speed or direction of an object, or both."
+  - id: phy9-force-06
+    topic: balanced_unbalanced
+    claim: "The net force on an object is the vector sum of all the forces acting on it."
+  - id: phy9-force-07
+    topic: friction
+    claim: "Friction is a force that opposes the relative motion, or attempted motion, between two surfaces in contact."
+  - id: phy9-force-08
+    topic: friction
+    claim: "Static friction acts when an object is at rest and being pushed, and it adjusts up to a maximum value."
+  - id: phy9-force-09
+    topic: friction
+    claim: "Kinetic friction acts between surfaces that are sliding and is usually less than the maximum static friction."
+  - id: phy9-force-10
+    topic: friction
+    claim: "Rolling friction is generally much smaller than sliding friction, which is why wheels and ball bearings reduce friction."
+  - id: phy9-force-11
+    topic: friction
+    claim: "Friction depends on how rough the surfaces are and how hard they are pressed together, and not on the area of contact in simple cases."
+  - id: phy9-force-12
+    topic: friction
+    claim: "Lubricants such as oil reduce friction by putting a thin film between the surfaces."
+  - id: phy9-force-13
+    topic: newton_first_law
+    claim: "Newton's first law says an object stays at rest, or moves at constant velocity in a straight line, unless an unbalanced force acts on it."
+  - id: phy9-force-14
+    topic: newton_first_law
+    claim: "Inertia is the tendency of an object to resist any change in its state of rest or of motion."
+  - id: phy9-force-15
+    topic: newton_first_law
+    claim: "The mass of an object is a measure of its inertia, so a heavier object is harder to start or stop."
+  - id: phy9-force-17
+    topic: newton_second_law
+    claim: "The momentum of an object is its mass times its velocity, and its SI unit is kilogram metre per second."
+  - id: phy9-force-18
+    topic: newton_second_law
+    claim: "Newton's second law says the rate of change of momentum is proportional to the unbalanced force applied."
+  - id: phy9-force-19
+    topic: newton_second_law
+    claim: "For constant mass, the second law is written F = m a."
+  - id: phy9-force-20
+    topic: newton_second_law
+    claim: "One newton is the force that gives a mass of one kilogram an acceleration of one metre per second squared."
+  - id: phy9-force-21
+    topic: newton_second_law
+    claim: "For the same force, a larger mass gets a smaller acceleration."
+  - id: phy9-force-22
+    topic: newton_third_law
+    claim: "If A pushes on B, then B pushes back on A with a force of equal size in the opposite direction, which is Newton's third law."
+  - id: phy9-force-23
+    topic: newton_third_law
+    claim: "Action and reaction forces act on two different objects, so they do not cancel each other."
+  - id: phy9-force-24
+    topic: newton_third_law
+    claim: "A rocket moves forward because it pushes hot gases backwards and the gases push it forward."
+  - id: phy9-force-25
+    topic: newton_third_law
+    claim: "A gun recoils backwards when it fires a bullet forward, because their momenta change in opposite directions by equal amounts."
+  - id: phy9-force-27
+    topic: system_of_objects
+    claim: "In a collision between two objects, the total momentum before equals the total momentum after if no external force acts."

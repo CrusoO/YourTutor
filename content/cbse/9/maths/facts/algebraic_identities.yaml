@@ -1,0 +1,53 @@
+# Brownie's own fact layer for Class 9 maths, chapter "algebraic_identities".
+# One claim per entry, in our own words, never copied from a book. `status: draft` until the offline
+# book check has run and every flag is settled. Check with:
+#   python -m app.bookcheck claims --class 9 --subject maths
+chapter: algebraic_identities
+book_file: iemh104.pdf  # a pointer only; the text stays outside the repo
+status: draft
+facts:
+  - id: math9-ident-01
+    topic: identities
+    claim: "Whatever numbers you substitute for the variables, an algebraic identity stays true."
+  - id: math9-ident-02
+    topic: identities
+    claim: "The square of a sum is given by (a + b) squared = a squared + 2ab + b squared."
+  - id: math9-ident-03
+    topic: identities
+    claim: "The square of a difference is given by (a minus b) squared = a squared minus 2ab + b squared."
+  - id: math9-ident-04
+    topic: identities
+    claim: "The difference of two squares is given by a squared minus b squared = (a + b)(a minus b)."
+  - id: math9-ident-05
+    topic: identities
+    claim: "The product (x + a)(x + b) equals x squared + (a + b) x + ab."
+  - id: math9-ident-06
+    topic: identities
+    claim: "The identities for squares can be shown by splitting a square into smaller rectangles and squares and adding their areas."
+  - id: math9-ident-07
+    topic: identities
+    claim: "Algebra tiles are models in which x squared, x and 1 are shown as tiles that can be arranged to show an identity."
+  - id: math9-ident-08
+    topic: factorisation
+    claim: "Factorising an expression means writing it as a product of simpler expressions."
+  - id: math9-ident-09
+    topic: factorisation
+    claim: "The expression x squared + 5x + 6 factorises as (x + 2)(x + 3)."
+  - id: math9-ident-10
+    topic: factorisation
+    claim: "A trinomial x squared + bx + c can be factorised by finding two numbers that add to b and multiply to c."
+  - id: math9-ident-11
+    topic: factorisation
+    claim: "The expression a squared + 2ab + b squared is a perfect square and equals (a + b) squared."
+  - id: math9-ident-12
+    topic: more_identities
+    claim: "The cube of a sum is (a + b) cubed = a cubed + 3a squared b + 3ab squared + b cubed."
+  - id: math9-ident-13
+    topic: more_identities
+    claim: "The sum of two cubes is a cubed + b cubed = (a + b)(a squared minus ab + b squared)."
+  - id: math9-ident-15
+    topic: rational_expressions
+    claim: "A rational expression is a fraction whose numerator and denominator are polynomials."
+  - id: math9-ident-16
+    topic: rational_expressions
+    claim: "A rational expression is simplified by factorising the numerator and the denominator and cancelling the common factors."

@@ -1,0 +1,49 @@
+id: A.9.biology.reproduction_how_life_continues.human_reproduction.01
+skill_ids:
+- SK.A.9.biology.human_reproduction
+difficulty: 0.2
+pool: practice
+role: recall
+stem:
+  en: In which organs are sperm made?
+hints:
+- level: 1
+  en: These are male reproductive organs.
+- level: 2
+  en: The female organs that make eggs have another name.
+- level: 3
+  en: Sperm are made in a pair of organs.
+prediction_prompt:
+  en: Before you work it out, what do you think the answer will be, and why?
+status: draft
+provenance:
+  original: true
+  author: model-draft
+type: mcq
+options:
+- id: a
+  en: Uterus
+- id: b
+  en: Testes
+- id: c
+  en: Ovaries
+- id: d
+  en: Oviducts
+answer:
+  sympy: b
+  accept: []
+misconception_rules:
+- id: MC.A.42C5DD5A62E1
+  when_answer_equals:
+  - c
+- id: MC.A.DBA355621672
+  when_answer_equals:
+  - a
+- id: MC.A.12FDF2FE6397
+  when_answer_equals:
+  - d
+solution_steps:
+- en: The male reproductive organs make sperm in the testes.
+- en: The ovaries make eggs.
+- en: The correct option is b.
+tier: C

@@ -1,0 +1,40 @@
+id: TPL.C10.REAL.LEMMA.DX
+short: C10.REAL.LEMMA.DX
+schema: factory-template/1
+lane: maths_c10
+family: real_lemma
+family_version: '1'
+skill_id: MATH.NUM.REAL.DIVISION_LEMMA
+box:
+  ask:
+    choices:
+    - r
+    - q
+  b:
+    choices:
+    - 4
+    - 10
+    - 15
+  q:
+    choices:
+    - 3
+    - 11
+    - 20
+  r:
+    choices:
+    - 0
+    - 7
+    - 14
+form:
+  marks: 1
+  kind: short_answer_as_mcq
+syllabus:
+  grade: 10
+  chapter_ref: cbse.10.maths.ch01
+  skill_id: MATH.NUM.REAL.DIVISION_LEMMA
+  allowed_methods:
+  - division_lemma
+  forbidden_content:
+  - irrationality_proofs
+  - calculator_use
+variant: diagnostic

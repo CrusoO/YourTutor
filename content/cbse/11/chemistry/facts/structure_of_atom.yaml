@@ -1,0 +1,95 @@
+# Brownie's own fact layer for Class 11 chemistry, chapter "structure_of_atom".
+# One claim per entry, in our own words, never copied from a book. `status: draft` until the offline
+# book check has run and every flag is settled. Check with:
+#   python -m app.bookcheck claims --class 11 --subject chemistry
+chapter: structure_of_atom
+book_file: 02_kech102.pdf  # a pointer only; the text stays outside the repo
+status: draft
+facts:
+  - id: chem11-atom-01
+    topic: subatomic
+    claim: "An atom consists of electrons, protons and neutrons."
+  - id: chem11-atom-02
+    topic: subatomic
+    claim: "J J Thomson discovered the electron using cathode rays and measured its charge to mass ratio."
+  - id: chem11-atom-03
+    topic: subatomic
+    claim: "Millikan's oil drop experiment measured the charge of the electron."
+  - id: chem11-atom-04
+    topic: subatomic
+    claim: "Rutherford's alpha-particle scattering experiment led to the nuclear model, with a tiny dense positive nucleus and electrons around it."
+  - id: chem11-atom-05
+    topic: subatomic
+    claim: "Chadwick discovered the neutron."
+  - id: chem11-atom-06
+    topic: subatomic
+    claim: "The atomic number is the number of protons in the nucleus, and the mass number is the sum of protons and neutrons."
+  - id: chem11-atom-07
+    topic: subatomic
+    claim: "Isotopes have the same atomic number and different mass numbers."
+  - id: chem11-atom-08
+    topic: light
+    claim: "Electromagnetic radiation travels as waves at the speed of light, and the speed equals frequency times wavelength."
+  - id: chem11-atom-09
+    topic: light
+    claim: "Planck proposed that energy is emitted or absorbed in discrete packets called quanta, with energy E equal to h times frequency."
+  - id: chem11-atom-10
+    topic: light
+    claim: "In the photoelectric effect, electrons are ejected from a metal only when the light has a frequency above a threshold value."
+  - id: chem11-atom-11
+    topic: light
+    claim: "The photoelectric effect shows that light has a particle nature, as photons."
+  - id: chem11-atom-12
+    topic: spectra
+    claim: "An atom emits a line spectrum, with discrete wavelengths, and a hot solid emits a continuous spectrum."
+  - id: chem11-atom-13
+    topic: spectra
+    claim: "The hydrogen spectrum contains series of lines named Lyman, Balmer, Paschen, Brackett and Pfund."
+  - id: chem11-atom-14
+    topic: bohr
+    claim: "Bohr's model says electrons move in fixed circular orbits with quantised angular momentum, and they do not radiate energy while in an orbit."
+  - id: chem11-atom-15
+    topic: bohr
+    claim: "An atom emits or absorbs radiation when an electron jumps between orbits, with energy equal to the difference between the levels."
+  - id: chem11-atom-16
+    topic: bohr
+    claim: "The energy of the electron in the nth orbit of hydrogen is minus 13.6 electron volts divided by n squared."
+  - id: chem11-atom-17
+    topic: bohr
+    claim: "Bohr's model works for hydrogen-like species but fails for atoms with more than one electron."
+  - id: chem11-atom-18
+    topic: quantum
+    claim: "de Broglie proposed that moving particles show wave behaviour, with wavelength h divided by momentum."
+  - id: chem11-atom-19
+    topic: quantum
+    claim: "Heisenberg's uncertainty principle says that the position and momentum of a particle cannot both be known exactly at the same time."
+  - id: chem11-atom-20
+    topic: quantum
+    claim: "The Schrodinger equation describes the electron as a wave, and the square of the wavefunction gives the probability density."
+  - id: chem11-atom-21
+    topic: orbitals
+    claim: "An orbital is a region of space around the nucleus where the probability of finding an electron is high."
+  - id: chem11-atom-22
+    topic: orbitals
+    claim: "The principal quantum number n gives the size and energy of the shell."
+  - id: chem11-atom-23
+    topic: orbitals
+    claim: "The azimuthal quantum number l gives the shape of the orbital, with l equal to 0, 1, 2 and 3 for s, p, d and f."
+  - id: chem11-atom-24
+    topic: orbitals
+    claim: "The magnetic quantum number gives the orientation of the orbital, and the spin quantum number gives the spin of the electron."
+  - id: chem11-atom-25
+    topic: orbitals
+    claim: "An s orbital is spherical, and a p orbital has two lobes and is dumb-bell shaped."
+  - id: chem11-atom-26
+    topic: filling
+    claim: "The Aufbau principle says electrons fill orbitals in order of increasing energy."
+  - id: chem11-atom-27
+    topic: filling
+    claim: "Pauli stated that two electrons in the same atom cannot have identical values of all four quantum numbers."
+  - id: chem11-atom-28
+    topic: filling
+    claim: "Hund's rule says that electrons fill degenerate orbitals singly before pairing up."
+  - id: chem11-atom-29
+    topic: filling
+    claim: "Chromium and copper have exceptional configurations because half-filled and fully filled d subshells are extra stable."

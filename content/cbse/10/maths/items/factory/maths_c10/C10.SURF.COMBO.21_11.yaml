@@ -1,0 +1,131 @@
+id: C10.SURF.COMBO.21_11
+skill_ids:
+- MATH.MENS.SOLIDS.COMBINED_VOLUME
+difficulty: 0.71
+pool: practice
+role: procedure
+stem:
+  en: A toy is made of a cone placed on top of a hemisphere. Both have radius 21 cm
+    and the cone is 11 cm tall. Find the volume of the toy in cm³. (Use π = 22/7.)
+hints:
+- level: 1
+  en: Ask what two solids make up the toy, and which formula goes with each.
+- level: 2
+  en: One part needs one third of base times height. The other is half of the volume
+    of the full ball with the same radius. Add the two volumes.
+- level: 3
+  en: 'Full method: cone volume is 1/3 × π × radius² × height. Hemisphere volume is
+    2/3 × π × radius³. Add the two. Do not use the full ball.'
+prediction_prompt:
+  en: Which part of the toy do you expect to hold more, the cone or the hemisphere?
+status: draft
+template_id: TPL.C10.SURF.COMBO
+generator_version: factory-2
+template_hash: e246afd94f691660299624407f93f31f0bbffca9a9272161d3729a6fa1083bee
+provenance:
+  original: true
+  author: app.factory
+type: mcq
+options:
+- id: a
+  en: '24486'
+- id: b
+  en: '19404'
+- id: c
+  en: '34650'
+- id: d
+  en: '5082'
+answer:
+  sympy: a
+  accept: []
+misconception_rules:
+- id: MC.SURF.COMBO_HEMISPHERE_ONLY
+  when_answer_equals:
+  - b
+- id: MC.SURF.COMBO_CYLINDER_FOR_CONE
+  when_answer_equals:
+  - c
+- id: MC.SURF.COMBO_CONE_ONLY
+  when_answer_equals:
+  - d
+solution_steps:
+- en: The volume of the toy is the volume of the cone plus the volume of the hemisphere.
+- en: 'Cone: 1/3 × 22/7 × 21² × 11 = 5082. Hemisphere: 2/3 × 22/7 × 21³ = 19404.'
+- en: 'Add them: 5082 + 19404 = 24486. The volume is 24486 cm³.'
+- en: The correct option is a.
+tier: A
+verification:
+  schema: vrec/1
+  item_hash: d3010178ffc17c608927166c82907105393e4ac69ed713a77b20d740f2afbea9
+  template_hash: e246afd94f691660299624407f93f31f0bbffca9a9272161d3729a6fa1083bee
+  certificate_hash: 3b46c5357873743056c7d3c8153cccab06e1217e4a33c6b670013a21a8a48b36
+  label: calculation-checked
+  tier: A
+  lane: maths_c10
+  chapter_ref: cbse.10.maths.ch13
+  methods_agreeing:
+  - kernel.algebra
+  - maths.surf_combo.closed
+  - maths.surf_combo.enumeration
+  - maths.surf_combo.sympy
+  checks:
+  - id: schema.strict
+    v: '1'
+    status: pass
+  - id: rights.gate
+    v: '1'
+    status: pass
+  - id: syllabus.scope
+    v: '1'
+    status: pass
+  - id: wellposed.predicates
+    v: '1'
+    status: pass
+  - id: units.dimension
+    v: '1'
+    status: skip
+  - id: verify.method_1
+    v: '1'
+    status: pass
+  - id: verify.methods_2n
+    v: '1'
+    status: pass
+  - id: syllabus.allowed_methods
+    v: '1'
+    status: pass
+  - id: answer.key_consistency
+    v: '1'
+    status: pass
+  - id: mcq.distractors
+    v: '1'
+    status: pass
+  - id: leak.hints
+    v: '1'
+    status: pass
+  - id: language.lint
+    v: '1'
+    status: pass
+  - id: facts.lookup
+    v: '1'
+    status: skip
+  - id: diagram.package
+    v: '1'
+    status: skip
+  - id: originality.gate
+    v: '1'
+    status: pass
+  - id: dedupe
+    v: '1'
+    status: pass
+  - id: stamp
+    v: '1'
+    status: pass
+  generated_by:
+    tool: app.factory
+    generator_version: factory-2
+    kernel_version: '1'
+    constants_hash: c1b7f8c872cdeec17ea4188c93b26fb2093931619bc686415385297491023531
+    git_sha: 099ccad5
+  llm_involved: false
+  stamped_at: '2026-12-26T16:19:16+00:00'
+  record_hash: 3335454ffe23de5eae891e2e3240d9f2f1d863f853fbc2cd88fdc1ceead9be3a

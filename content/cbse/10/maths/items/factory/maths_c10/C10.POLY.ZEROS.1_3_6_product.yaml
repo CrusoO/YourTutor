@@ -1,0 +1,133 @@
+id: C10.POLY.ZEROS.1_3_6_product
+skill_ids:
+- MATH.ALG.POLY.ZEROS_COEFFICIENTS
+difficulty: 0.39
+pool: practice
+role: procedure
+stem:
+  en: The quadratic polynomial x² - 9x + 18 has two zeros. What is the product of
+    its zeros?
+hints:
+- level: 1
+  en: There is one quick rule that links the zeros to the coefficients, so you need
+    not find the zeros.
+- level: 2
+  en: Divide by the leading coefficient, and watch the sign for the sum of the zeros.
+- level: 3
+  en: 'Full method: the sum of the zeros is the opposite of the x coefficient, divided
+    by the x² coefficient. The product of the zeros is the constant term divided by
+    the x² coefficient.'
+prediction_prompt:
+  en: If both zeros are positive, what sign should their sum and product have?
+status: draft
+template_id: TPL.C10.POLY.ZEROS
+generator_version: factory-2
+template_hash: ef29c7924970a38f2d8434789469900f60557fb6f531b63ae606ad6b863271c1
+provenance:
+  original: true
+  author: app.factory
+type: mcq
+options:
+- id: a
+  en: '9'
+- id: b
+  en: '18'
+- id: c
+  en: '19'
+- id: d
+  en: '17'
+answer:
+  sympy: b
+  accept: []
+misconception_rules:
+- id: MC.POLY.ZEROS_SUM_PRODUCT_SWAPPED
+  when_answer_equals:
+  - a
+- id: MC.POLY.SLIP_UP
+  when_answer_equals:
+  - c
+- id: MC.POLY.SLIP_DOWN
+  when_answer_equals:
+  - d
+solution_steps:
+- en: For a x² + b x + c, the sum of the zeros is −b/a and the product is c/a. Here
+    a = 1, b = -9, c = 18.
+- en: Sum = −(-9)/1 = 9. Product = 18/1 = 18.
+- en: The product of the zeros is 18.
+- en: The correct option is b.
+tier: A
+verification:
+  schema: vrec/1
+  item_hash: 46ab44fc4d0bf54d091628cdb84c608a646eef16590ae1befd2e41682c115a88
+  template_hash: ef29c7924970a38f2d8434789469900f60557fb6f531b63ae606ad6b863271c1
+  certificate_hash: e3b8d26be1ce0e959d60cf42d4ea6299bfef6313692cd691da8f4a996561dc92
+  label: calculation-checked
+  tier: A
+  lane: maths_c10
+  chapter_ref: cbse.10.maths.ch02
+  methods_agreeing:
+  - kernel.algebra
+  - maths.poly_zeros.closed
+  - maths.poly_zeros.enumeration
+  - maths.poly_zeros.sympy
+  checks:
+  - id: schema.strict
+    v: '1'
+    status: pass
+  - id: rights.gate
+    v: '1'
+    status: pass
+  - id: syllabus.scope
+    v: '1'
+    status: pass
+  - id: wellposed.predicates
+    v: '1'
+    status: pass
+  - id: units.dimension
+    v: '1'
+    status: skip
+  - id: verify.method_1
+    v: '1'
+    status: pass
+  - id: verify.methods_2n
+    v: '1'
+    status: pass
+  - id: syllabus.allowed_methods
+    v: '1'
+    status: pass
+  - id: answer.key_consistency
+    v: '1'
+    status: pass
+  - id: mcq.distractors
+    v: '1'
+    status: pass
+  - id: leak.hints
+    v: '1'
+    status: pass
+  - id: language.lint
+    v: '1'
+    status: pass
+  - id: facts.lookup
+    v: '1'
+    status: skip
+  - id: diagram.package
+    v: '1'
+    status: skip
+  - id: originality.gate
+    v: '1'
+    status: pass
+  - id: dedupe
+    v: '1'
+    status: pass
+  - id: stamp
+    v: '1'
+    status: pass
+  generated_by:
+    tool: app.factory
+    generator_version: factory-2
+    kernel_version: '1'
+    constants_hash: c1b7f8c872cdeec17ea4188c93b26fb2093931619bc686415385297491023531
+    git_sha: 73d2806b
+  llm_involved: false
+  stamped_at: '2026-12-26T19:01:51+00:00'
+  record_hash: c8c66d95cae56dccb0a5bdd977638e9888f4957ee47f1255ead5d73c159a8265

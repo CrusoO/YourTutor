@@ -1,0 +1,13 @@
+# Formula claims for Class 12 chemistry, checked by sympy (python -m app.content.formulas), not by the book check.
+# Draft until the formula is confirmed to be in the 2026 chapter and a teacher has read it.
+chapter: aldehydes_ketones_and_carboxylic_acids
+status: draft
+formulas:
+  - id: chem12-carbonyl-f01
+    topic: reactions
+    claim: Ethanal is oxidised to ethanoic acid.
+    check: {kind: balanced, reaction: 2CH3CHO + O2 -> 2CH3COOH}
+  - id: chem12-carbonyl-f02
+    topic: molar_mass
+    claim: The molar mass of propanone is about 58 grams per mole.
+    check: {equals: 58.08, formula: CH3COCH3, kind: molar_mass}

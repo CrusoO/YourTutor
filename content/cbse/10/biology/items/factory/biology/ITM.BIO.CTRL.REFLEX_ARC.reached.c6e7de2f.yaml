@@ -1,0 +1,134 @@
+id: ITM.BIO.CTRL.REFLEX_ARC.reached.c6e7de2f
+skill_ids:
+- BIO.CTRL.REFLEX_ARC
+difficulty: 0.5
+pool: practice
+role: apply
+stem:
+  en: 'A person hears a knock and decides to open the door. The signal follows the
+    pathway of a voluntary action: receptor, sensory neuron, brain, motor neuron,
+    effector, in that order. Only the brain is damaged, so it cannot pass the signal
+    on. How many of the five parts receive the signal, counting the damaged part?'
+hints:
+- level: 1
+  en: Begin by separating what is given from what is asked. Think about the signal
+    as a message passed from one part to the next, always in the printed order.
+- level: 2
+  en: Find the damaged part in the list and number the parts from the start of the
+    path.
+- level: 3
+  en: The signal cannot skip over a damaged part. Count only the parts the question
+    asks about.
+prediction_prompt:
+  en: Will the signal reach more than half of the five parts, or fewer?
+status: draft
+template_id: TPL2.BIO.CTRL.REFLEX_ARC
+generator_version: factory-2
+template_hash: 980d3308ebe219516c7d0895ccab63f4c82f5776d4e02754d881a93ce00570f2
+provenance:
+  original: true
+  author: app.factory
+type: mcq
+options:
+- id: a
+  en: 2 parts
+- id: b
+  en: 4 parts
+- id: c
+  en: 3 parts
+- id: d
+  en: 5 parts
+answer:
+  sympy: c
+  accept: []
+misconception_rules:
+- id: BIO.MC.CTRL.LEAVES_OUT_DAMAGED_PART
+  when_answer_equals:
+  - a
+- id: BIO.MC.CTRL.COUNTS_PAST_DAMAGE
+  when_answer_equals:
+  - b
+- id: BIO.MC.CTRL.WHOLE_PATH
+  when_answer_equals:
+  - d
+solution_steps:
+- en: The parts in order are receptor, sensory neuron, brain, motor neuron, effector.
+- en: The signal moves along them until it meets the damaged brain, which is part
+    number 3.
+- en: It reaches parts 1 to 3, so 3 parts receive the signal.
+- en: The correct option is c.
+tier: A
+verification:
+  schema: vrec/1
+  item_hash: b968dfd1c9056eaeea5f3ee26f3732cf092b64935cc84a27b59d08ec0b3a789e
+  template_hash: 980d3308ebe219516c7d0895ccab63f4c82f5776d4e02754d881a93ce00570f2
+  certificate_hash: 90d28db5023ac8a2bace5fd7fa860b04f0e92566b807a47e906c0964020bacb3
+  label: calculation-checked
+  tier: A
+  lane: biology
+  chapter_ref: cbse.10.biology.control_and_coordination
+  methods_agreeing:
+  - kernel.algebra
+  - bio.path_closed_form
+  - bio.path_walk
+  checks:
+  - id: schema.strict
+    v: '1'
+    status: pass
+  - id: rights.gate
+    v: '1'
+    status: pass
+  - id: syllabus.scope
+    v: '1'
+    status: pass
+  - id: wellposed.predicates
+    v: '1'
+    status: pass
+  - id: units.dimension
+    v: '1'
+    status: skip
+  - id: verify.method_1
+    v: '1'
+    status: pass
+  - id: verify.methods_2n
+    v: '1'
+    status: pass
+  - id: syllabus.allowed_methods
+    v: '1'
+    status: pass
+  - id: answer.key_consistency
+    v: '1'
+    status: pass
+  - id: mcq.distractors
+    v: '1'
+    status: pass
+  - id: leak.hints
+    v: '1'
+    status: pass
+  - id: language.lint
+    v: '1'
+    status: pass
+  - id: facts.lookup
+    v: '1'
+    status: skip
+  - id: diagram.package
+    v: '1'
+    status: skip
+  - id: originality.gate
+    v: '1'
+    status: pass
+  - id: dedupe
+    v: '1'
+    status: pass
+  - id: stamp
+    v: '1'
+    status: pass
+  generated_by:
+    tool: app.factory
+    generator_version: factory-2
+    kernel_version: '1'
+    constants_hash: c1b7f8c872cdeec17ea4188c93b26fb2093931619bc686415385297491023531
+    git_sha: a0e7efe1
+  llm_involved: false
+  stamped_at: '2026-12-27T03:33:09+00:00'
+  record_hash: f95914cbcd3be39320dc409e6e662598229baf5527ae2522bdf75abf74093729

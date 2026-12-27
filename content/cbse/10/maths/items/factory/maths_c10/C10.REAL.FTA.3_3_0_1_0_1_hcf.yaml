@@ -1,0 +1,132 @@
+id: C10.REAL.FTA.3_3_0_1_0_1_hcf
+skill_ids:
+- MATH.NUM.REAL.HCF_LCM_PRIMES
+difficulty: 0.54
+pool: practice
+role: procedure
+stem:
+  en: Find the HCF of 216 and 10 by writing each as a product of primes.
+hints:
+- level: 1
+  en: Write both numbers as products of prime powers before comparing them.
+- level: 2
+  en: Compare the powers of each prime in the two numbers, then decide which power
+    to keep for this question.
+- level: 3
+  en: 'Full method: HCF takes each common prime with its smaller power. LCM takes
+    each prime that appears with its bigger power. Multiply the chosen powers.'
+prediction_prompt:
+  en: Should the answer be smaller than both numbers, between them, or bigger than
+    both?
+status: draft
+template_id: TPL.C10.REAL.FTA
+generator_version: factory-2
+template_hash: 42a63e64776bd018207d6829fa925275e065e323c3ed3fcff354c1ad7c31386a
+provenance:
+  original: true
+  author: app.factory
+type: mcq
+options:
+- id: a
+  en: '2'
+- id: b
+  en: '216'
+- id: c
+  en: '1080'
+- id: d
+  en: '2160'
+answer:
+  sympy: a
+  accept: []
+misconception_rules:
+- id: MC.NUM.FTA_LARGER_NUMBER
+  when_answer_equals:
+  - b
+- id: MC.NUM.FTA_OTHER_ONE
+  when_answer_equals:
+  - c
+- id: MC.NUM.FTA_PRODUCT
+  when_answer_equals:
+  - d
+solution_steps:
+- en: 'Prime factorisation: 216 = 2^3 × 3^3 and 10 = 2 × 5.'
+- en: For the HCF, take each prime with the smaller of its two powers (only primes
+    in both numbers).
+- en: 'Multiply them: the HCF is 2.'
+- en: The correct option is a.
+tier: A
+verification:
+  schema: vrec/1
+  item_hash: 05e2aaa90eb0a38b39742e8fa53b780b6ef48eb077ec1c007aea45472c258bbe
+  template_hash: 42a63e64776bd018207d6829fa925275e065e323c3ed3fcff354c1ad7c31386a
+  certificate_hash: 3c1dc32afcf77098e063cfc035507277d28688c130bf9454bad1445cfec4f206
+  label: calculation-checked
+  tier: A
+  lane: maths_c10
+  chapter_ref: cbse.10.maths.ch01
+  methods_agreeing:
+  - kernel.algebra
+  - maths.real_fta.closed
+  - maths.real_fta.enumeration
+  - maths.real_fta.sympy
+  checks:
+  - id: schema.strict
+    v: '1'
+    status: pass
+  - id: rights.gate
+    v: '1'
+    status: pass
+  - id: syllabus.scope
+    v: '1'
+    status: pass
+  - id: wellposed.predicates
+    v: '1'
+    status: pass
+  - id: units.dimension
+    v: '1'
+    status: skip
+  - id: verify.method_1
+    v: '1'
+    status: pass
+  - id: verify.methods_2n
+    v: '1'
+    status: pass
+  - id: syllabus.allowed_methods
+    v: '1'
+    status: pass
+  - id: answer.key_consistency
+    v: '1'
+    status: pass
+  - id: mcq.distractors
+    v: '1'
+    status: pass
+  - id: leak.hints
+    v: '1'
+    status: pass
+  - id: language.lint
+    v: '1'
+    status: pass
+  - id: facts.lookup
+    v: '1'
+    status: skip
+  - id: diagram.package
+    v: '1'
+    status: skip
+  - id: originality.gate
+    v: '1'
+    status: pass
+  - id: dedupe
+    v: '1'
+    status: pass
+  - id: stamp
+    v: '1'
+    status: pass
+  generated_by:
+    tool: app.factory
+    generator_version: factory-2
+    kernel_version: '1'
+    constants_hash: c1b7f8c872cdeec17ea4188c93b26fb2093931619bc686415385297491023531
+    git_sha: adb13395
+  llm_involved: false
+  stamped_at: '2026-12-26T18:39:13+00:00'
+  record_hash: e44c4fa66fd23388284f3395f87de9bc08f4e4e24e5e7d44bbb18eabc90667d2

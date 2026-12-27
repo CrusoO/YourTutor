@@ -1,0 +1,17 @@
+# Formula claims for Class 12 chemistry, checked by sympy (python -m app.content.formulas), not by the book check.
+# Draft until the formula is confirmed to be in the 2026 chapter and a teacher has read it.
+chapter: electrochemistry
+status: draft
+formulas:
+  - id: chem12-echem-f01
+    topic: nernst
+    claim: At 298 kelvin the factor 2.303 R T over F is about 0.0591 volt.
+    check: {equals: 0.05914, expr: 2.303*8.314*joule/(mole*kelvin)*298*kelvin/(96485*coulomb/mole), kind: value, to: volt, tol: 0.002}
+  - id: chem12-echem-f02
+    topic: free_energy
+    claim: A cell with two electrons transferred and a potential of 1.1 volt has a free energy change of about minus 212 kilojoules per mole.
+    check: {equals: 212267, expr: 2*96485*coulomb/mole*1.1*volt, kind: value, to: joule/mole, tol: 0.001}
+  - id: chem12-echem-f03
+    topic: faraday
+    claim: The mass deposited is the molar mass times current times time over (electrons times the Faraday constant).
+    check: {kind: dimensions, lhs: m, rhs: M*I*t/(n*F), vars: {F: coulomb/mole, I: ampere, M: kilogram/mole, m: kilogram, n: '1', t: second}}

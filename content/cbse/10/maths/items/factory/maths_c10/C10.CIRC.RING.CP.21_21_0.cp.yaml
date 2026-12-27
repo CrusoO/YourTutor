@@ -1,0 +1,134 @@
+id: C10.CIRC.RING.CP.21_21_0.cp
+skill_ids:
+- MATH.MENS.CIRCLE.RING_AREA
+difficulty: 0.53
+pool: checkpoint
+role: procedure
+stem:
+  en: A circular park has radius 42 m. A path 21 m wide runs round the inside edge,
+    so the grass in the middle has radius 21 m. Find the area of the path, in m².
+    (π = 22/7)
+hints:
+- level: 1
+  en: The shaded region is what is left over when the inner circle is removed.
+- level: 2
+  en: Subtract the two circle areas. You can use the same π for both, so take it outside
+    the brackets.
+- level: 3
+  en: 'Full method: area of the ring is π × (outer radius squared − inner radius squared).
+    Square each radius first, subtract, and then multiply by π.'
+prediction_prompt:
+  en: Is the ring's area bigger or smaller than the inner circle's area, and by roughly
+    how much?
+status: draft
+template_id: TPL.C10.CIRC.RING.CP
+generator_version: factory-2
+template_hash: 192cfc638df09853c2df8ed80fb48e0a061ffd74042cb9b7bbabe99719fe1aaf
+provenance:
+  original: true
+  author: app.factory
+type: mcq
+options:
+- id: a
+  en: '1386'
+- id: b
+  en: '5544'
+- id: c
+  en: '4158'
+- id: d
+  en: '6930'
+answer:
+  sympy: c
+  accept: []
+misconception_rules:
+- id: MC.CIRC.RING_DIFFERENCE_SQUARED
+  when_answer_equals:
+  - a
+- id: MC.CIRC.RING_OUTER_ONLY
+  when_answer_equals:
+  - b
+- id: MC.CIRC.RING_SUM_OF_SQUARES
+  when_answer_equals:
+  - d
+solution_steps:
+- en: 'The ring is the big circle with the small circle taken away: area = π × (42²
+    − 21²).'
+- en: 'Work out the squares: 42² = 1764 and 21² = 441, so the difference is 1323.'
+- en: 'Multiply by 22/7: 22/7 × 1323 = 4158. The ring''s area is 4158.'
+- en: The correct option is c.
+tier: A
+verification:
+  schema: vrec/1
+  item_hash: 2dd31dee4ff72dbf9a315b7ed843d7b74a85baaf653d7f58371d710bfb9b0299
+  template_hash: 192cfc638df09853c2df8ed80fb48e0a061ffd74042cb9b7bbabe99719fe1aaf
+  certificate_hash: db0ddee805322e931ce34bdf3e430d07462b575eb4d258a207b61359a3dee492
+  label: calculation-checked
+  tier: A
+  lane: maths_c10
+  chapter_ref: cbse.10.maths.ch12
+  methods_agreeing:
+  - kernel.algebra
+  - maths.circ_ring.closed
+  - maths.circ_ring.enumeration
+  - maths.circ_ring.sympy
+  checks:
+  - id: schema.strict
+    v: '1'
+    status: pass
+  - id: rights.gate
+    v: '1'
+    status: pass
+  - id: syllabus.scope
+    v: '1'
+    status: pass
+  - id: wellposed.predicates
+    v: '1'
+    status: pass
+  - id: units.dimension
+    v: '1'
+    status: skip
+  - id: verify.method_1
+    v: '1'
+    status: pass
+  - id: verify.methods_2n
+    v: '1'
+    status: pass
+  - id: syllabus.allowed_methods
+    v: '1'
+    status: pass
+  - id: answer.key_consistency
+    v: '1'
+    status: pass
+  - id: mcq.distractors
+    v: '1'
+    status: pass
+  - id: leak.hints
+    v: '1'
+    status: pass
+  - id: language.lint
+    v: '1'
+    status: pass
+  - id: facts.lookup
+    v: '1'
+    status: skip
+  - id: diagram.package
+    v: '1'
+    status: skip
+  - id: originality.gate
+    v: '1'
+    status: pass
+  - id: dedupe
+    v: '1'
+    status: pass
+  - id: stamp
+    v: '1'
+    status: pass
+  generated_by:
+    tool: app.factory
+    generator_version: factory-2
+    kernel_version: '1'
+    constants_hash: c1b7f8c872cdeec17ea4188c93b26fb2093931619bc686415385297491023531
+    git_sha: 099ccad5
+  llm_involved: false
+  stamped_at: '2026-12-26T16:22:24+00:00'
+  record_hash: 59d2d9b56e31d361f09411b99b6e83db647be746e44ad65f75181695fe4146d6

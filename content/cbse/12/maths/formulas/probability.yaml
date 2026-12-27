@@ -1,0 +1,15 @@
+chapter: probability
+status: draft
+formulas:
+  - id: math12-prob-f01
+    topic: binomial_distribution
+    claim: "The probabilities of 0, 1, up to n successes in n trials, each with success chance p, add up to 1."
+    check: {kind: sum, term: "binomial(n,k)*p**k*(1-p)**(n-k)", index: k, lower: "0", upper: "n", equals: "1", count: n}
+  - id: math12-prob-f02
+    topic: binomial_distribution
+    claim: "The mean number of successes in n trials with success chance p is n times p."
+    check: {kind: sum, term: "k*binomial(n,k)*p**k*(1-p)**(n-k)", index: k, lower: "0", upper: "n", equals: "n*p", count: n}
+  - id: math12-prob-f03
+    topic: variance
+    claim: "The variance of a quantity equals the mean of its squares minus the square of its mean; for three values this is the same as the average squared distance from their mean."
+    check: {kind: identity, lhs: "((a-(a+b+c)/3)**2+(b-(a+b+c)/3)**2+(c-(a+b+c)/3)**2)/3", rhs: "(a**2+b**2+c**2)/3-((a+b+c)/3)**2"}

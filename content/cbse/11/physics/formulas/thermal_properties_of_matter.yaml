@@ -1,0 +1,17 @@
+# Formula claims for Class 11 physics, checked by sympy (python -m app.content.formulas), not by the book check.
+# Draft until the formula is confirmed to be in the 2026 chapter and a teacher has read it.
+chapter: thermal_properties_of_matter
+status: draft
+formulas:
+  - id: phy11-thermal-f01
+    topic: heat
+    claim: The heat needed to warm a body is mass times specific heat times the temperature rise.
+    check: {kind: dimensions, lhs: Q, rhs: m*c*dT, vars: {Q: joule, c: joule/(kilogram*kelvin), dT: kelvin, m: kilogram}}
+  - id: phy11-thermal-f02
+    topic: expansion
+    claim: The change in length on heating is the original length times the coefficient of linear expansion times the temperature rise.
+    check: {kind: dimensions, lhs: dl, rhs: l*alpha*dT, vars: {alpha: 1/kelvin, dT: kelvin, dl: meter, l: meter}}
+  - id: phy11-thermal-f03
+    topic: calorimetry
+    claim: When two bodies reach a common temperature, the heat lost by the hotter one equals the heat gained by the colder one, which gives a final temperature of (m1 c1 T1 plus m2 c2 T2) over (m1 c1 plus m2 c2).
+    check: {conclusion: Tf = (m1*c1*T1+m2*c2*T2)/(m1*c1+m2*c2), eliminate: [], given: [m1*c1*(T1-Tf) = m2*c2*(Tf-T2)], kind: derived}

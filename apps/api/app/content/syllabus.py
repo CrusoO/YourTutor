@@ -27,6 +27,11 @@ class MapChapter(BaseModel):
     key: str = Field(min_length=1)
     title: str
     confidence: Literal["high", "medium", "low"] = "high"
+    # False when the 2026 textbooks no longer have this chapter: the files stay and the chapter
+    # just leaves the board path (nothing is deleted or renamed).
+    board_path: bool = True
+    # The 2026 textbook chapter this one is now called or merged into (key of its facts file).
+    book_2026: str | None = None
     topics: list[MapTopic] = Field(min_length=1)
 
 

@@ -1,0 +1,70 @@
+{
+ "certificate": {
+  "box": {
+   "axes": [
+    "k",
+    "m",
+    "n"
+   ],
+   "box_hash": "f1df8221aeafdcd7f6700f0055ede25dffcb0ef86a9e7418de9889d0ffc55136",
+   "kind": "exhaustive",
+   "seed": null,
+   "size": "432",
+   "tested": "432"
+  },
+  "checker_versions": {
+   "answer.key_consistency": "1",
+   "dedupe": "1",
+   "diagram.package": "1",
+   "facts.lookup": "1",
+   "language.lint": "1",
+   "leak.hints": "1",
+   "mcq.distractors": "1",
+   "originality.gate": "1",
+   "rights.gate": "1",
+   "schema.strict": "1",
+   "stamp": "1",
+   "syllabus.allowed_methods": "1",
+   "syllabus.scope": "1",
+   "units.dimension": "1",
+   "verify.method_1": "1",
+   "verify.methods_2n": "1",
+   "wellposed.predicates": "1"
+  },
+  "error_bound": {
+   "confidence": "19/20",
+   "kind": "exhaustive_zero",
+   "target": "1/10000",
+   "upper": "0"
+  },
+  "fault_injection_report_id": null,
+  "kernel": {
+   "checker_versions": {
+    "algebra": "1",
+    "genetics": "1",
+    "kinematics": "1",
+    "stoichiometry": "1"
+   },
+   "constants_hash": "c1b7f8c872cdeec17ea4188c93b26fb2093931619bc686415385297491023531",
+   "constants_version": "2026-11-14.1",
+   "version": "1"
+  },
+  "kind": "template",
+  "outcomes": {
+   "failures": "0",
+   "ok": "254",
+   "skip_reasons": {
+    "fewer_than_three_distinct_wrong_options": "10",
+    "ratio_must_be_in_lowest_terms_and_not_one_to_one": "168"
+   },
+   "skipped_ill_posed": "178"
+  },
+  "schema": "cert/1",
+  "subject": {
+   "template_hash": "caef65e4df6e762d2676b1ae04a57fa9d42adc4f1f64b76c18fc51ff4d8af26e",
+   "template_id": "TPL.C10.TRI.AREA_RATIO"
+  },
+  "verdict": "accept"
+ },
+ "hash": "d1458fc4e5b2242d766b938890dd2908dee6a34a4e1f9807b5452f17ad5599eb"
+}

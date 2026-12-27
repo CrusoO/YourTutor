@@ -1,0 +1,59 @@
+# Brownie's own fact layer for Class 10 maths, chapter "statistics".
+# One claim per entry, in our own words, never copied from a book. `status: draft` until the offline
+# book check has run and every flag is settled. Check with:
+#   python -m app.bookcheck claims --class 10 --subject maths
+chapter: statistics
+book_file: jemh113.pdf  # a pointer only; the text stays outside the repo
+status: draft
+facts:
+  - id: math10-stat-01
+    topic: mean_grouped_data
+    claim: "The mean of a set of observations is their sum divided by how many there are."
+  - id: math10-stat-02
+    topic: mean_grouped_data
+    claim: "For grouped data, the mean by the direct method is the sum of f times x divided by the sum of f, where x is the class mark."
+  - id: math10-stat-03
+    topic: mean_grouped_data
+    claim: "The class mark of a class interval is the average of its lower and upper limits."
+  - id: math10-stat-04
+    topic: mean_grouped_data
+    claim: "The assumed mean method simplifies the mean calculation by working with the deviations of class marks from a chosen value."
+  - id: math10-stat-05
+    topic: mean_grouped_data
+    claim: "In the step deviation method, the deviations are also divided by the class size to make the numbers smaller."
+  - id: math10-stat-06
+    topic: mode_grouped_data
+    claim: "The mode is the value that occurs most often, and for grouped data it lies in the modal class, the class with the highest frequency."
+  - id: math10-stat-07
+    topic: mode_grouped_data
+    claim: "The mode of grouped data is l + ((f1 minus f0) over (2 f1 minus f0 minus f2)) times h."
+  - id: math10-stat-08
+    topic: mode_grouped_data
+    claim: "In the mode formula, l is the lower limit of the modal class, h its size, f1 its frequency, and f0 and f2 the frequencies of the classes before and after it."
+  - id: math10-stat-09
+    topic: median_grouped_data
+    claim: "The median is the middle value of data arranged in order, and it divides the data into two equal halves."
+  - id: math10-stat-10
+    topic: median_grouped_data
+    claim: "For grouped data, the median class is the class whose cumulative frequency is just greater than n over 2."
+  - id: math10-stat-11
+    topic: median_grouped_data
+    claim: "The median of grouped data is l + ((n over 2 minus cf) over f) times h."
+  - id: math10-stat-12
+    topic: median_grouped_data
+    claim: "In the median formula, l is the lower limit of the median class, cf the cumulative frequency before it, f its frequency and h its size."
+  - id: math10-stat-13
+    topic: median_grouped_data
+    claim: "The three measures of central tendency are related by the empirical relation mode equals 3 times median minus 2 times mean."
+  - id: math10-stat-14
+    topic: cumulative_frequency
+    claim: "To get the cumulative frequency of a class, add its own frequency to the frequencies of all earlier classes."
+  - id: math10-stat-15
+    topic: cumulative_frequency
+    claim: "A less than ogive is drawn by plotting the upper limits of classes against their cumulative frequencies."
+  - id: math10-stat-16
+    topic: cumulative_frequency
+    claim: "A more than ogive is drawn by plotting the lower limits of classes against their cumulative frequencies."
+  - id: math10-stat-17
+    topic: cumulative_frequency
+    claim: "The point where the less than and more than ogives meet gives the median."

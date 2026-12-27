@@ -1,0 +1,50 @@
+# Brownie's own fact layer for Class 11 maths, chapter "sequences_and_series".
+# One claim per entry, in our own words, never copied from a book. `status: draft` until the offline
+# book check has run and every flag is settled. Check with:
+#   python -m app.bookcheck claims --class 11 --subject maths
+chapter: sequences_and_series
+book_file: kemh108.pdf  # a pointer only; the text stays outside the repo
+status: draft
+facts:
+  - id: math11-seq-01
+    topic: sequence
+    claim: "A sequence is a function from the natural numbers, and adding up its terms gives a series."
+  - id: math11-seq-02
+    topic: ap
+    claim: "An arithmetic progression has a constant difference d between consecutive terms."
+  - id: math11-seq-03
+    topic: ap
+    claim: "The nth term of an AP is a plus (n minus 1) d."
+  - id: math11-seq-04
+    topic: ap
+    claim: "The sum of the first n terms of an AP is n over 2 times (2a plus (n minus 1) d)."
+  - id: math11-seq-05
+    topic: ap
+    claim: "The arithmetic mean of two numbers a and b is (a plus b) over 2."
+  - id: math11-seq-06
+    topic: gp
+    claim: "A geometric progression has a constant ratio r between consecutive terms."
+  - id: math11-seq-07
+    topic: gp
+    claim: "The nth term of a GP is a times r to the power (n minus 1)."
+  - id: math11-seq-08
+    topic: gp
+    claim: "The sum of the first n terms of a GP is a times (r to the power n minus 1) divided by (r minus 1) for r not equal to 1."
+  - id: math11-seq-09
+    topic: gp
+    claim: "The sum to infinity of a GP with the absolute value of r less than 1 is a divided by (1 minus r)."
+  - id: math11-seq-10
+    topic: gp
+    claim: "For positive a and b, the geometric mean is the square root of their product."
+  - id: math11-seq-11
+    topic: relation
+    claim: "For two positive numbers, the arithmetic mean is at least the geometric mean."
+  - id: math11-seq-12
+    topic: special
+    claim: "The sum of the first n natural numbers is n(n + 1) over 2."
+  - id: math11-seq-13
+    topic: special
+    claim: "The sum of the squares of the first n natural numbers is n(n + 1)(2n + 1) over 6."
+  - id: math11-seq-14
+    topic: special
+    claim: "The sum of the cubes of the first n natural numbers is the square of n(n + 1) over 2."

@@ -1,0 +1,65 @@
+# Brownie's own fact layer for Class 11 physics, chapter "laws_of_motion".
+# One claim per entry, in our own words, never copied from a book. `status: draft` until the offline
+# book check has run and every flag is settled. Check with:
+#   python -m app.bookcheck claims --class 11 --subject physics
+chapter: laws_of_motion
+book_file: 04_keph104.pdf  # a pointer only; the text stays outside the repo
+status: draft
+facts:
+  - id: phy11-laws-01
+    topic: first_law
+    claim: "Aristotle thought that a force is needed to keep a body moving, but Galileo showed that motion with constant velocity needs no force."
+  - id: phy11-laws-02
+    topic: first_law
+    claim: "Newton's first law says that a body stays at rest or in uniform motion in a straight line unless an external force acts on it."
+  - id: phy11-laws-03
+    topic: first_law
+    claim: "Inertia is the property of a body to resist changes in its state of rest or motion."
+  - id: phy11-laws-04
+    topic: second_law
+    claim: "Momentum is mass times velocity, and Newton's second law says the force equals the rate of change of momentum."
+  - id: phy11-laws-05
+    topic: second_law
+    claim: "For a body of constant mass the second law gives F equals m a."
+  - id: phy11-laws-06
+    topic: second_law
+    claim: "One newton is the force that gives a mass of one kilogram an acceleration of one metre per second squared."
+  - id: phy11-laws-07
+    topic: second_law
+    claim: "Impulse is force times the time for which it acts, and it equals the change in momentum."
+  - id: phy11-laws-08
+    topic: third_law
+    claim: "Newton's third law says that to every action there is an equal and opposite reaction."
+  - id: phy11-laws-09
+    topic: third_law
+    claim: "Action and reaction act on different bodies, so they never cancel each other."
+  - id: phy11-laws-10
+    topic: conservation
+    claim: "When no external force acts on a system, its total momentum stays constant."
+  - id: phy11-laws-12
+    topic: equilibrium
+    claim: "A particle is in equilibrium when the net force on it is zero."
+  - id: phy11-laws-13
+    topic: equilibrium
+    claim: "For a body in equilibrium under three forces, any one force is equal and opposite to the resultant of the other two."
+  - id: phy11-laws-14
+    topic: friction
+    claim: "Static friction acts when two surfaces in contact are at rest relative to each other, and its maximum value is mu s times the normal force."
+  - id: phy11-laws-15
+    topic: friction
+    claim: "Kinetic friction acts when surfaces slide and equals mu k times the normal force."
+  - id: phy11-laws-16
+    topic: friction
+    claim: "The coefficient of kinetic friction is generally less than the coefficient of static friction."
+  - id: phy11-laws-17
+    topic: friction
+    claim: "The angle of friction is the angle whose tangent is the coefficient of friction."
+  - id: phy11-laws-18
+    topic: circular_dynamics
+    claim: "A body in circular motion needs a net force pointing towards the centre, called the centripetal force, equal to m v squared over r."
+  - id: phy11-laws-19
+    topic: circular_dynamics
+    claim: "The maximum safe speed of a car on a flat circular road is the square root of mu s r g."
+  - id: phy11-laws-20
+    topic: circular_dynamics
+    claim: "Roads are banked so that part of the normal force provides the centripetal force and the dependence on friction is reduced."

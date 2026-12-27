@@ -1,0 +1,43 @@
+chapter: trigonometric_functions
+status: draft
+formulas:
+  - id: math11-trig-f01
+    topic: identities
+    claim: "For any angle, sine squared plus cosine squared equals 1."
+    check: {kind: identity, lhs: "sin(x)**2+cos(x)**2", rhs: "1", range: [0.1, 6.0]}
+  - id: math11-trig-f02
+    topic: compound_angles
+    claim: "The sine of x plus y is sine x cosine y plus cosine x sine y."
+    check: {kind: identity, lhs: "sin(x+y)", rhs: "sin(x)*cos(y)+cos(x)*sin(y)", range: [0.1, 3.0]}
+  - id: math11-trig-f03
+    topic: compound_angles
+    claim: "The cosine of x plus y is cosine x cosine y minus sine x sine y."
+    check: {kind: identity, lhs: "cos(x+y)", rhs: "cos(x)*cos(y)-sin(x)*sin(y)", range: [0.1, 3.0]}
+  - id: math11-trig-f04
+    topic: compound_angles
+    claim: "The tangent of x plus y is (tan x plus tan y) divided by (1 minus tan x tan y)."
+    check: {kind: identity, lhs: "tan(x+y)", rhs: "(tan(x)+tan(y))/(1-tan(x)*tan(y))", range: [0.1, 0.7]}
+  - id: math11-trig-f05
+    topic: multiple_angles
+    claim: "The sine of 2 x is 2 sine x cosine x."
+    check: {kind: identity, lhs: "sin(2*x)", rhs: "2*sin(x)*cos(x)", range: [0.1, 3.0]}
+  - id: math11-trig-f06
+    topic: multiple_angles
+    claim: "The cosine of 2 x can be written as 1 minus 2 sine squared x."
+    check: {kind: identity, lhs: "cos(2*x)", rhs: "1-2*sin(x)**2", range: [0.1, 3.0]}
+  - id: math11-trig-f07
+    topic: multiple_angles
+    claim: "The sine of 3 x is 3 sine x minus 4 sine cubed x."
+    check: {kind: identity, lhs: "sin(3*x)", rhs: "3*sin(x)-4*sin(x)**3", range: [0.1, 3.0]}
+  - id: math11-trig-f08
+    topic: multiple_angles
+    claim: "The cosine of 3 x is 4 cosine cubed x minus 3 cosine x."
+    check: {kind: identity, lhs: "cos(3*x)", rhs: "4*cos(x)**3-3*cos(x)", range: [0.1, 3.0]}
+  - id: math11-trig-f09
+    topic: sums_to_products
+    claim: "Sine x plus sine y equals 2 times sine of half the sum times cosine of half the difference."
+    check: {kind: identity, lhs: "sin(x)+sin(y)", rhs: "2*sin((x+y)/2)*cos((x-y)/2)", range: [0.1, 3.0]}
+  - id: math11-trig-f10
+    topic: sums_to_products
+    claim: "Cosine x plus cosine y equals 2 times cosine of half the sum times cosine of half the difference."
+    check: {kind: identity, lhs: "cos(x)+cos(y)", rhs: "2*cos((x+y)/2)*cos((x-y)/2)", range: [0.1, 3.0]}

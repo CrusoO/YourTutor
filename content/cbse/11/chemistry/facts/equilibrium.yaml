@@ -1,0 +1,98 @@
+# Brownie's own fact layer for Class 11 chemistry, chapter "equilibrium".
+# One claim per entry, in our own words, never copied from a book. `status: draft` until the offline
+# book check has run and every flag is settled. Check with:
+#   python -m app.bookcheck claims --class 11 --subject chemistry
+chapter: equilibrium
+book_file: 06_kech106.pdf  # a pointer only; the text stays outside the repo
+status: draft
+facts:
+  - id: chem11-equil-01
+    topic: dynamic
+    claim: "At equilibrium the rates of the forward and backward reactions are equal and the concentrations stay constant."
+  - id: chem11-equil-02
+    topic: dynamic
+    claim: "Equilibrium is dynamic: the reactions continue but there is no net change."
+  - id: chem11-equil-03
+    topic: dynamic
+    claim: "Equilibrium can be reached from either direction."
+  - id: chem11-equil-04
+    topic: dynamic
+    claim: "A catalyst speeds up the approach to equilibrium but does not change the equilibrium composition."
+  - id: chem11-equil-05
+    topic: constant
+    claim: "For a reaction aA + bB giving cC + dD, the equilibrium constant Kc is the concentrations of products raised to their coefficients divided by those of the reactants."
+  - id: chem11-equil-06
+    topic: constant
+    claim: "The equilibrium constant depends on temperature, and it does not depend on the starting concentrations."
+  - id: chem11-equil-07
+    topic: constant
+    claim: "A large value of K means the reaction goes nearly to completion, and a small value means it hardly goes forward."
+  - id: chem11-equil-08
+    topic: constant
+    claim: "The reaction quotient Q has the same form as K but uses the concentrations at any moment, and comparing Q with K tells the direction of the reaction."
+  - id: chem11-equil-09
+    topic: constant
+    claim: "Concentrations of pure solids and pure liquids are left out of the equilibrium constant expression."
+  - id: chem11-equil-10
+    topic: constant
+    claim: "Kp is the equilibrium constant in terms of partial pressures, and it is related to Kc by the change in moles of gas."
+  - id: chem11-equil-11
+    topic: le_chatelier
+    claim: "Le Chatelier's principle says that if a stress is put on a system at equilibrium, the system shifts to reduce the effect of the stress."
+  - id: chem11-equil-12
+    topic: le_chatelier
+    claim: "Raising the concentration of a reactant shifts the equilibrium towards the products."
+  - id: chem11-equil-13
+    topic: le_chatelier
+    claim: "Raising the pressure shifts the equilibrium towards the side with fewer moles of gas."
+  - id: chem11-equil-14
+    topic: le_chatelier
+    claim: "Raising the temperature favours the endothermic direction."
+  - id: chem11-equil-15
+    topic: ionic
+    claim: "Strong electrolytes ionise completely in water and weak electrolytes ionise only partly."
+  - id: chem11-equil-16
+    topic: ionic
+    claim: "The Arrhenius theory defines an acid as a substance that gives hydrogen ions in water, and a base as one that gives hydroxide ions."
+  - id: chem11-equil-17
+    topic: ionic
+    claim: "By the Bronsted-Lowry idea, an acid donates a proton and a base accepts one."
+  - id: chem11-equil-18
+    topic: ionic
+    claim: "A conjugate acid-base pair differs by one proton."
+  - id: chem11-equil-19
+    topic: ionic
+    claim: "A Lewis acid accepts an electron pair and a Lewis base donates an electron pair."
+  - id: chem11-equil-20
+    topic: ph
+    claim: "The ionic product of water, Kw, is 1 times 10 to the power minus 14 at 298 kelvin."
+  - id: chem11-equil-21
+    topic: ph
+    claim: "pH is the negative logarithm of the hydrogen ion concentration."
+  - id: chem11-equil-22
+    topic: ph
+    claim: "The pH of a neutral solution at 298 kelvin is 7, and pH plus pOH equals 14."
+  - id: chem11-equil-23
+    topic: ph
+    claim: "A strong acid is almost completely ionised, and the stronger the acid the weaker its conjugate base."
+  - id: chem11-equil-24
+    topic: ph
+    claim: "The acid dissociation constant Ka measures the strength of a weak acid, and a larger Ka means a stronger acid."
+  - id: chem11-equil-25
+    topic: buffers
+    claim: "The common ion effect lowers the ionisation of a weak electrolyte when a salt with an ion in common is added."
+  - id: chem11-equil-26
+    topic: buffers
+    claim: "A buffer solution resists changes in pH when small amounts of acid or base are added."
+  - id: chem11-equil-27
+    topic: buffers
+    claim: "An acidic buffer is made from a weak acid and its salt with a strong base."
+  - id: chem11-equil-28
+    topic: buffers
+    claim: "Hydrolysis of a salt is the reaction of its ions with water."
+  - id: chem11-equil-29
+    topic: solubility
+    claim: "The solubility product Ksp is the product of the ion concentrations in a saturated solution of a sparingly soluble salt."
+  - id: chem11-equil-30
+    topic: solubility
+    claim: "A salt precipitates when the ion product exceeds its solubility product."

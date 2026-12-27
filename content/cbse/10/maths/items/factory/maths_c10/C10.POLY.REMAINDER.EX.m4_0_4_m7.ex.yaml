@@ -1,0 +1,132 @@
+id: C10.POLY.REMAINDER.EX.m4_0_4_m7.ex
+skill_ids:
+- MATH.ALG.POLY.REMAINDER
+difficulty: 0.57
+pool: practice
+role: explain
+stem:
+  en: Find the remainder when x³ + 4x² + 4x + 9 is divided by x + 4. A classmate says
+    the answer is 153. Work it out yourself and choose the correct answer.
+hints:
+- level: 1
+  en: Think about which value of x makes the divisor equal to zero.
+- level: 2
+  en: Put that number in place of x everywhere in the expression and simplify. Mind
+    its sign.
+- level: 3
+  en: 'Full method: find the number that makes the divisor zero, put it in for x,
+    and simplify. Take care with the sign.'
+prediction_prompt:
+  en: If the divisor goes in exactly, what would the remainder be?
+status: draft
+template_id: TPL.C10.POLY.REMAINDER.EX
+generator_version: factory-2
+template_hash: 3643a5064fb62cd54dbc8b408ccdd8ed21177d6db0c2e6d8ac5aca7911f87eed
+provenance:
+  original: true
+  author: app.factory
+type: mcq
+options:
+- id: a
+  en: '4'
+- id: b
+  en: '-7'
+- id: c
+  en: '153'
+- id: d
+  en: '9'
+answer:
+  sympy: b
+  accept: []
+misconception_rules:
+- id: MC.POLY.REMAINDER_QUOTIENT_CONSTANT
+  when_answer_equals:
+  - a
+- id: MC.POLY.REMAINDER_WRONG_SIGN_OF_ROOT
+  when_answer_equals:
+  - c
+- id: MC.POLY.REMAINDER_CONSTANT_TERM
+  when_answer_equals:
+  - d
+solution_steps:
+- en: The divisor x + 4 is zero when x = -4. The remainder equals the value of the
+    polynomial at x = -4.
+- en: 'Substitute x = -4: (9)×(-4)^0 + (4)×(-4)^1 + (4)×(-4)^2 + (1)×(-4)^3 = -7.'
+- en: The remainder is -7.
+- en: The correct option is b.
+tier: A
+verification:
+  schema: vrec/1
+  item_hash: be361b8e8995b0a094cc6596c0f7be5542213b222fa8e7b6a24857f1b792b2a1
+  template_hash: 3643a5064fb62cd54dbc8b408ccdd8ed21177d6db0c2e6d8ac5aca7911f87eed
+  certificate_hash: f7f51fcf178c5a9b3696e9b05c4eee438ad60de87d1b8c3c1e17d85be46fe4e0
+  label: calculation-checked
+  tier: A
+  lane: maths_c10
+  chapter_ref: cbse.10.maths.ch02
+  methods_agreeing:
+  - kernel.algebra
+  - maths.poly_remainder.closed
+  - maths.poly_remainder.enumeration
+  - maths.poly_remainder.sympy
+  checks:
+  - id: schema.strict
+    v: '1'
+    status: pass
+  - id: rights.gate
+    v: '1'
+    status: pass
+  - id: syllabus.scope
+    v: '1'
+    status: pass
+  - id: wellposed.predicates
+    v: '1'
+    status: pass
+  - id: units.dimension
+    v: '1'
+    status: skip
+  - id: verify.method_1
+    v: '1'
+    status: pass
+  - id: verify.methods_2n
+    v: '1'
+    status: pass
+  - id: syllabus.allowed_methods
+    v: '1'
+    status: pass
+  - id: answer.key_consistency
+    v: '1'
+    status: pass
+  - id: mcq.distractors
+    v: '1'
+    status: pass
+  - id: leak.hints
+    v: '1'
+    status: pass
+  - id: language.lint
+    v: '1'
+    status: pass
+  - id: facts.lookup
+    v: '1'
+    status: skip
+  - id: diagram.package
+    v: '1'
+    status: skip
+  - id: originality.gate
+    v: '1'
+    status: pass
+  - id: dedupe
+    v: '1'
+    status: pass
+  - id: stamp
+    v: '1'
+    status: pass
+  generated_by:
+    tool: app.factory
+    generator_version: factory-2
+    kernel_version: '1'
+    constants_hash: c1b7f8c872cdeec17ea4188c93b26fb2093931619bc686415385297491023531
+    git_sha: 73d2806b
+  llm_involved: false
+  stamped_at: '2026-12-26T19:03:20+00:00'
+  record_hash: 218e738c65c9cbffdce50d209fe74d7c046d6da89a08f7efa3b3fbb8421ab7a5

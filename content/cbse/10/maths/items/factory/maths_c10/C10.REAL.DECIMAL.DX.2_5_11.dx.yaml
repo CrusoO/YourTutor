@@ -1,0 +1,136 @@
+id: C10.REAL.DECIMAL.DX.2_5_11.dx
+skill_ids:
+- MATH.NUM.REAL.DECIMAL_EXPANSION
+difficulty: 0.44
+pool: diagnostic
+role: procedure
+stem:
+  en: The decimal expansion of 11/12500 terminates. After how many places of decimals
+    does it end?
+hints:
+- level: 1
+  en: Decimals end when the denominator can be turned into ten, one hundred, one thousand
+    and so on.
+- level: 2
+  en: Look at the powers of two and of five in the denominator. To get ten, one hundred
+    or one thousand you need as many twos as fives.
+- level: 3
+  en: 'Full method: write the denominator as a power of two times a power of five.
+    Multiply top and bottom so that both powers match the larger one. The number of
+    decimal places is that larger power.'
+prediction_prompt:
+  en: Will a bigger power of 2 or 5 in the denominator mean more decimal places or
+    fewer?
+status: draft
+template_id: TPL.C10.REAL.DECIMAL.DX
+generator_version: factory-2
+template_hash: 9dbe6fd5b725d876f222dbeacda3351629bf7cbc158e51e50a2ec2dc6dfc811e
+provenance:
+  original: true
+  author: app.factory
+type: mcq
+options:
+- id: a
+  en: '6'
+- id: b
+  en: '2'
+- id: c
+  en: '5'
+- id: d
+  en: '7'
+answer:
+  sympy: c
+  accept: []
+misconception_rules:
+- id: MC.NUM.DECIMAL_ONE_TOO_MANY
+  when_answer_equals:
+  - a
+- id: MC.NUM.DECIMAL_SMALLER_POWER
+  when_answer_equals:
+  - b
+- id: MC.NUM.DECIMAL_ADD_POWERS
+  when_answer_equals:
+  - d
+solution_steps:
+- en: 'Write the denominator in prime factors: 12500 = 2^2 × 5^5.'
+- en: To turn the denominator into a power of 10, make both powers equal to the bigger
+    one.
+- en: The bigger power is 5, so the denominator becomes 10^5 and the decimal ends
+    after 5 places.
+- en: The correct option is c.
+tier: A
+verification:
+  schema: vrec/1
+  item_hash: 4ea2769b784c0c91da2180082e2e44cc24121df8640abe22000a21cfb4963c74
+  template_hash: 9dbe6fd5b725d876f222dbeacda3351629bf7cbc158e51e50a2ec2dc6dfc811e
+  certificate_hash: f2180169785e6cde709692833e152be598efb02a9ebc798bcfe3ec0299112075
+  label: calculation-checked
+  tier: A
+  lane: maths_c10
+  chapter_ref: cbse.10.maths.ch01
+  methods_agreeing:
+  - kernel.algebra
+  - maths.real_decimal.closed
+  - maths.real_decimal.enumeration
+  - maths.real_decimal.sympy
+  checks:
+  - id: schema.strict
+    v: '1'
+    status: pass
+  - id: rights.gate
+    v: '1'
+    status: pass
+  - id: syllabus.scope
+    v: '1'
+    status: pass
+  - id: wellposed.predicates
+    v: '1'
+    status: pass
+  - id: units.dimension
+    v: '1'
+    status: skip
+  - id: verify.method_1
+    v: '1'
+    status: pass
+  - id: verify.methods_2n
+    v: '1'
+    status: pass
+  - id: syllabus.allowed_methods
+    v: '1'
+    status: pass
+  - id: answer.key_consistency
+    v: '1'
+    status: pass
+  - id: mcq.distractors
+    v: '1'
+    status: pass
+  - id: leak.hints
+    v: '1'
+    status: pass
+  - id: language.lint
+    v: '1'
+    status: pass
+  - id: facts.lookup
+    v: '1'
+    status: skip
+  - id: diagram.package
+    v: '1'
+    status: skip
+  - id: originality.gate
+    v: '1'
+    status: pass
+  - id: dedupe
+    v: '1'
+    status: pass
+  - id: stamp
+    v: '1'
+    status: pass
+  generated_by:
+    tool: app.factory
+    generator_version: factory-2
+    kernel_version: '1'
+    constants_hash: c1b7f8c872cdeec17ea4188c93b26fb2093931619bc686415385297491023531
+    git_sha: adb13395
+  llm_involved: false
+  stamped_at: '2026-12-26T18:40:09+00:00'
+  record_hash: 797cd916eb5674fe1d1508c250e4d252cbf28a79d898c9d9ee8d52ca1ee315a3

@@ -1,0 +1,49 @@
+id: A.9.biology.earth_as_a_system.human_impact_on_earth.03
+skill_ids:
+- SK.A.9.biology.human_impact_on_earth
+difficulty: 0.6
+pool: practice
+role: apply
+stem:
+  en: Which is a result of deforestation, other than less carbon dioxide being absorbed?
+hints:
+- level: 1
+  en: Roots hold soil together.
+- level: 2
+  en: Forests are homes for many animals.
+- level: 3
+  en: Think about what happens when trees are removed.
+prediction_prompt:
+  en: Before you work it out, what do you think the answer will be, and why?
+status: draft
+provenance:
+  original: true
+  author: model-draft
+type: mcq
+options:
+- id: a
+  en: More oxygen is always made
+- id: b
+  en: Soil erosion and loss of habitat
+- id: c
+  en: More rain always falls on the same place
+- id: d
+  en: The soil becomes more fertile everywhere
+answer:
+  sympy: b
+  accept: []
+misconception_rules:
+- id: MC.A.3588B8D6C374
+  when_answer_equals:
+  - c
+- id: MC.A.D1C617E58C29
+  when_answer_equals:
+  - d
+- id: MC.A.08CFDE0D58C9
+  when_answer_equals:
+  - a
+solution_steps:
+- en: Without trees, soil is not held by roots and is washed away.
+- en: Animals that lived in the forest also lose their homes.
+- en: The correct option is b.
+tier: C

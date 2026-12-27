@@ -1,0 +1,53 @@
+# Brownie's own fact layer for Class 11 chemistry, chapter "organic_chemistry_basic_principles_and_techniques".
+# One claim per entry, in our own words, never copied from a book. `status: draft` until the offline
+# book check has run and every flag is settled. Check with:
+#   python -m app.bookcheck claims --class 11 --subject chemistry
+chapter: organic_chemistry_basic_principles_and_techniques
+book_file: 02_kech202.pdf  # a pointer only; the text stays outside the repo
+status: draft
+facts:
+  - id: chem11-org-01
+    topic: general
+    claim: "Organic chemistry is the study of carbon compounds, mainly hydrocarbons and their derivatives."
+  - id: chem11-org-03
+    topic: general
+    claim: "Carbon atoms can be sp3, sp2 or sp hybridised, giving single, double and triple bonds."
+  - id: chem11-org-04
+    topic: classification
+    claim: "A functional group is the atom or group of atoms that decides the chemical properties of an organic compound."
+  - id: chem11-org-05
+    topic: classification
+    claim: "Organic compounds are classed as open chain or closed chain, and the closed chain ones are alicyclic or aromatic."
+  - id: chem11-org-06
+    topic: nomenclature
+    claim: "The IUPAC name of an organic compound is built from the parent chain, the prefixes for substituents and a suffix for the functional group."
+  - id: chem11-org-07
+    topic: nomenclature
+    claim: "The longest chain containing the functional group is chosen as the parent chain, and it is numbered so that the functional group gets the lowest number."
+  - id: chem11-org-08
+    topic: isomerism
+    claim: "Structural isomers have the same molecular formula but different arrangements of atoms."
+  - id: chem11-org-09
+    topic: isomerism
+    claim: "Chain isomers differ in the carbon skeleton, and position isomers differ in the position of a group."
+  - id: chem11-org-11
+    topic: isomerism
+    claim: "Tautomerism and metamerism are other kinds of structural isomerism."
+  - id: chem11-org-12
+    topic: reaction_mechanism
+    claim: "A covalent bond can break by homolytic fission, giving free radicals, or by heterolytic fission, giving ions."
+  - id: chem11-org-13
+    topic: reaction_mechanism
+    claim: "A free radical is a species with an unpaired electron."
+  - id: chem11-org-19
+    topic: reaction_types
+    claim: "The main types of organic reactions are substitution, addition, elimination and rearrangement."
+  - id: chem11-org-20
+    topic: purification
+    claim: "Crystallisation, sublimation, distillation and chromatography are used to purify organic compounds."
+  - id: chem11-org-22
+    topic: analysis
+    claim: "The Lassaigne test is used to detect nitrogen, sulphur and halogens in an organic compound."
+  - id: chem11-org-23
+    topic: analysis
+    claim: "The Duma method and the Kjeldahl method estimate nitrogen in an organic compound."

@@ -1,0 +1,132 @@
+id: C10.PROB.BAG.DX.6_1_1_1_3.dx
+skill_ids:
+- MATH.PROB.CLASSICAL.EQUALLY_LIKELY
+difficulty: 0.34
+pool: diagnostic
+role: procedure
+stem:
+  en: A bag holds 6 red, 1 blue, 1 green, 1 white marbles. One marble is taken out
+    at random. What is the probability that it is neither red nor blue?
+hints:
+- level: 1
+  en: Which marbles count as success for this event?
+- level: 2
+  en: Count the marbles that match the event, then divide by the total number of marbles.
+    Write the fraction in lowest terms.
+- level: 3
+  en: 'Full method: probability = number of favourable outcomes ÷ total number of
+    outcomes. A probability is always between 0 and 1.'
+prediction_prompt:
+  en: Is the event more likely than not, and so is the probability above or below
+    one half?
+status: draft
+template_id: TPL.C10.PROB.BAG.DX
+generator_version: factory-2
+template_hash: 12a763e4ad55fbb31fbdace90f0cf83f30d920dcb268ac4fdde7ec1811f528c4
+provenance:
+  original: true
+  author: app.factory
+type: mcq
+options:
+- id: a
+  en: 2/7
+- id: b
+  en: 2/9
+- id: c
+  en: 1/9
+- id: d
+  en: 7/9
+answer:
+  sympy: b
+  accept: []
+misconception_rules:
+- id: MC.PROB.ODDS_FOR_PROBABILITY
+  when_answer_equals:
+  - a
+- id: MC.PROB.ONE_COLOUR_ONLY
+  when_answer_equals:
+  - c
+- id: MC.PROB.COMPLEMENT_GIVEN
+  when_answer_equals:
+  - d
+solution_steps:
+- en: There are 9 marbles in the bag, so there are 9 equally likely outcomes.
+- en: The outcomes that match the event (neither red nor blue) number 2.
+- en: Probability = favourable outcomes ÷ all outcomes = 2/9 = 2/9.
+- en: The correct option is b.
+tier: A
+verification:
+  schema: vrec/1
+  item_hash: a141420b249bd4ff8cd8925fd9b5e1f16260db4c9b46d9d8a456f38b90d29d67
+  template_hash: 12a763e4ad55fbb31fbdace90f0cf83f30d920dcb268ac4fdde7ec1811f528c4
+  certificate_hash: 19b71816f5a2a9d095f9d9ca0bf377aed83447ad219ace75148bb3d7d950d6ab
+  label: calculation-checked
+  tier: A
+  lane: maths_c10
+  chapter_ref: cbse.10.maths.ch15
+  methods_agreeing:
+  - kernel.algebra
+  - maths.prob_bag.closed
+  - maths.prob_bag.enumeration
+  - maths.prob_bag.sympy
+  checks:
+  - id: schema.strict
+    v: '1'
+    status: pass
+  - id: rights.gate
+    v: '1'
+    status: pass
+  - id: syllabus.scope
+    v: '1'
+    status: pass
+  - id: wellposed.predicates
+    v: '1'
+    status: pass
+  - id: units.dimension
+    v: '1'
+    status: skip
+  - id: verify.method_1
+    v: '1'
+    status: pass
+  - id: verify.methods_2n
+    v: '1'
+    status: pass
+  - id: syllabus.allowed_methods
+    v: '1'
+    status: pass
+  - id: answer.key_consistency
+    v: '1'
+    status: pass
+  - id: mcq.distractors
+    v: '1'
+    status: pass
+  - id: leak.hints
+    v: '1'
+    status: pass
+  - id: language.lint
+    v: '1'
+    status: pass
+  - id: facts.lookup
+    v: '1'
+    status: skip
+  - id: diagram.package
+    v: '1'
+    status: skip
+  - id: originality.gate
+    v: '1'
+    status: pass
+  - id: dedupe
+    v: '1'
+    status: pass
+  - id: stamp
+    v: '1'
+    status: pass
+  generated_by:
+    tool: app.factory
+    generator_version: factory-2
+    kernel_version: '1'
+    constants_hash: c1b7f8c872cdeec17ea4188c93b26fb2093931619bc686415385297491023531
+    git_sha: dd2b86d1
+  llm_involved: false
+  stamped_at: '2026-12-26T16:59:05+00:00'
+  record_hash: f57332436f1b153f1855742e8516b03f81bbe48cf4036a89a8a2727c664f75f1

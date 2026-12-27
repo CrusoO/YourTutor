@@ -1,0 +1,71 @@
+# Brownie's own fact layer for Class 11 physics, chapter "thermal_properties_of_matter".
+# One claim per entry, in our own words, never copied from a book. `status: draft` until the offline
+# book check has run and every flag is settled. Check with:
+#   python -m app.bookcheck claims --class 11 --subject physics
+chapter: thermal_properties_of_matter
+book_file: 03_keph203.pdf  # a pointer only; the text stays outside the repo
+status: draft
+facts:
+  - id: phy11-thermal-01
+    topic: temperature_heat
+    claim: "Temperature measures how hot or cold a body is, and heat is the energy transferred because of a temperature difference."
+  - id: phy11-thermal-02
+    topic: temperature_heat
+    claim: "The Celsius and Fahrenheit scales are related by F equals 9 over 5 C plus 32."
+  - id: phy11-thermal-03
+    topic: temperature_heat
+    claim: "The kelvin temperature equals the Celsius temperature plus 273.15."
+  - id: phy11-thermal-04
+    topic: thermal_expansion
+    claim: "Most solids and liquids expand when heated."
+  - id: phy11-thermal-05
+    topic: thermal_expansion
+    claim: "The coefficient of linear expansion is the fractional change in length per degree rise in temperature."
+  - id: phy11-thermal-06
+    topic: thermal_expansion
+    claim: "The volume coefficient of expansion is three times the linear coefficient for an isotropic solid."
+  - id: phy11-thermal-07
+    topic: thermal_expansion
+    claim: "Water contracts on heating from 0 to 4 degrees Celsius, and it has its greatest density at 4 degrees Celsius."
+  - id: phy11-thermal-08
+    topic: specific_heat
+    claim: "Specific heat capacity is the heat needed to raise the temperature of one kilogram of a substance by one kelvin."
+  - id: phy11-thermal-09
+    topic: specific_heat
+    claim: "The heat absorbed is Q equals m s times the change in temperature."
+  - id: phy11-thermal-10
+    topic: specific_heat
+    claim: "Water has a high specific heat capacity, and this is why it is used as a coolant."
+  - id: phy11-thermal-11
+    topic: calorimetry
+    claim: "Calorimetry is based on the principle that the heat lost by the hot bodies equals the heat gained by the cold bodies."
+  - id: phy11-thermal-12
+    topic: change_of_state
+    claim: "Latent heat is the heat absorbed or released in a change of state at constant temperature."
+  - id: phy11-thermal-13
+    topic: change_of_state
+    claim: "The latent heat of fusion is for solid to liquid, and the latent heat of vaporisation is for liquid to gas."
+  - id: phy11-thermal-14
+    topic: change_of_state
+    claim: "The triple point of water is the unique temperature and pressure at which ice, water and water vapour coexist."
+  - id: phy11-thermal-15
+    topic: heat_transfer
+    claim: "Conduction is the transfer of heat through a material without movement of the material itself."
+  - id: phy11-thermal-16
+    topic: heat_transfer
+    claim: "Convection is the transfer of heat by the actual movement of a fluid."
+  - id: phy11-thermal-17
+    topic: heat_transfer
+    claim: "Radiation is the transfer of heat as electromagnetic waves, and it needs no medium."
+  - id: phy11-thermal-18
+    topic: heat_transfer
+    claim: "The rate of heat conduction through a slab is K A times the temperature difference divided by the thickness."
+  - id: phy11-thermal-19
+    topic: heat_transfer
+    claim: "The faster a body is hotter than its surroundings, the faster it cools, and the cooling rate is directly proportional to that temperature excess, which is Newton's law of cooling."
+  - id: phy11-thermal-20
+    topic: heat_transfer
+    claim: "Stefan's law says the energy radiated per second by a black body is proportional to the fourth power of its absolute temperature."
+  - id: phy11-thermal-21
+    topic: heat_transfer
+    claim: "Wien's law says the wavelength of maximum emission of a black body is inversely proportional to its absolute temperature."

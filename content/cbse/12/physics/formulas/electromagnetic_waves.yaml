@@ -1,0 +1,13 @@
+# Formula claims for Class 12 physics, checked by sympy (python -m app.content.formulas), not by the book check.
+# Draft until the formula is confirmed to be in the 2026 chapter and a teacher has read it.
+chapter: electromagnetic_waves
+status: draft
+formulas:
+  - id: phy12-emw-f01
+    topic: speed
+    claim: The speed of electromagnetic waves is one over the square root of mu0 epsilon0, close to 3 times ten to the 8 metres per second.
+    check: {equals: 299800000.0, expr: 1/sqrt(4*pi*1e-7*newton/ampere**2*8.854e-12*coulomb**2/(newton*meter**2)), kind: value, to: meter/second, tol: 0.001}
+  - id: phy12-emw-f02
+    topic: speed
+    claim: The speed c equals frequency times wavelength.
+    check: {kind: dimensions, lhs: c, rhs: f*l, vars: {c: meter/second, f: hertz, l: meter}}

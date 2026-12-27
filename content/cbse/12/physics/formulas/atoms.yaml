@@ -1,0 +1,13 @@
+# Formula claims for Class 12 physics, checked by sympy (python -m app.content.formulas), not by the book check.
+# Draft until the formula is confirmed to be in the 2026 chapter and a teacher has read it.
+chapter: atoms
+status: draft
+formulas:
+  - id: phy12-atoms-f01
+    topic: hydrogen_spectrum
+    claim: The Balmer line with n from 3 to 2 has wavelength about 656 nanometres when the Rydberg constant is 1.097 times ten to the 7 per metre.
+    check: {equals: 6.563e-07, expr: '1/(1.097e7/meter*(Rational(1,4)-Rational(1,9)))', kind: value, to: meter, tol: 0.002}
+  - id: phy12-atoms-f02
+    topic: bohr_model
+    claim: The energy of a transition from n equal to 3 to 2 in hydrogen is 13.6 times (1 over 4 minus 1 over 9) electron volts, which is 17 over 9 electron volts.
+    check: {kind: identity, lhs: 'Rational(68,5)*(Rational(1,4)-Rational(1,9))', rhs: 'Rational(17,9)'}

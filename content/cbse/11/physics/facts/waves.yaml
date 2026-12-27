@@ -1,0 +1,80 @@
+# Brownie's own fact layer for Class 11 physics, chapter "waves".
+# One claim per entry, in our own words, never copied from a book. `status: draft` until the offline
+# book check has run and every flag is settled. Check with:
+#   python -m app.bookcheck claims --class 11 --subject physics
+chapter: waves
+book_file: 07_keph207.pdf  # a pointer only; the text stays outside the repo
+status: draft
+facts:
+  - id: phy11-wave-01
+    topic: types
+    claim: "A mechanical wave needs a medium and transfers energy without transferring matter."
+  - id: phy11-wave-02
+    topic: types
+    claim: "In a transverse wave the particles of the medium move at right angles to the direction of the wave."
+  - id: phy11-wave-03
+    topic: types
+    claim: "In a longitudinal wave the particles move back and forth along the direction of the wave."
+  - id: phy11-wave-04
+    topic: progressive
+    claim: "A progressive wave can be written as y equal to a sin of (k x minus omega t)."
+  - id: phy11-wave-05
+    topic: progressive
+    claim: "The wavelength is the distance between two successive points in the same phase."
+  - id: phy11-wave-06
+    topic: progressive
+    claim: "The wave speed equals frequency times wavelength."
+  - id: phy11-wave-07
+    topic: progressive
+    claim: "The wave number k equals 2 pi divided by the wavelength."
+  - id: phy11-wave-08
+    topic: speed
+    claim: "For a string under tension T with mass per unit length mu, a transverse wave travels at the root of T over mu."
+  - id: phy11-wave-09
+    topic: speed
+    claim: "The speed of a longitudinal wave in a fluid is the square root of bulk modulus divided by density."
+  - id: phy11-wave-10
+    topic: speed
+    claim: "The Newton-Laplace formula gives the speed of sound in a gas as the root of gamma P over rho."
+  - id: phy11-wave-11
+    topic: speed
+    claim: "Newton used the isothermal assumption, and Laplace corrected it by using the adiabatic assumption."
+  - id: phy11-wave-12
+    topic: superposition
+    claim: "When waves overlap, the resultant displacement at any point is found by adding the individual displacements."
+  - id: phy11-wave-13
+    topic: superposition
+    claim: "Waves that meet in the same phase interfere constructively and in opposite phase interfere destructively."
+  - id: phy11-wave-14
+    topic: reflection
+    claim: "A pulse reflected at a rigid boundary comes back inverted, while one reflected at an open boundary comes back without inversion."
+  - id: phy11-wave-15
+    topic: standing
+    claim: "A standing wave forms when two identical waves travel in opposite directions."
+  - id: phy11-wave-16
+    topic: standing
+    claim: "Nodes in a standing wave are points that never move, and antinodes are points of maximum amplitude."
+  - id: phy11-wave-17
+    topic: standing
+    claim: "The distance between two consecutive nodes in a standing wave is half a wavelength."
+  - id: phy11-wave-18
+    topic: standing
+    claim: "A string fixed at both ends vibrates with frequencies n times v divided by 2 L, where n is a whole number."
+  - id: phy11-wave-19
+    topic: standing
+    claim: "The lowest of these frequencies is called the fundamental, and the others are harmonics."
+  - id: phy11-wave-20
+    topic: standing
+    claim: "A pipe open at both ends has all harmonics, and a pipe closed at one end has only odd harmonics."
+  - id: phy11-wave-21
+    topic: beats
+    claim: "Beats are the periodic rise and fall in loudness when two sounds of slightly different frequencies are heard together."
+  - id: phy11-wave-22
+    topic: beats
+    claim: "The beat frequency equals the difference between the two frequencies."
+  - id: phy11-wave-23
+    topic: doppler
+    claim: "The Doppler effect is the change in the observed frequency when the source and the observer move relative to each other."
+  - id: phy11-wave-24
+    topic: doppler
+    claim: "A source moving towards a listener makes the pitch seem higher, and a source moving away makes it seem lower."

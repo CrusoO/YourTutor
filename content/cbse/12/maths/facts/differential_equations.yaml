@@ -1,0 +1,41 @@
+# Brownie's own fact layer for Class 12 maths, chapter "differential_equations".
+# One claim per entry, in our own words, never copied from a book. `status: draft` until the offline
+# book check has run and every flag is settled. Check with:
+#   python -m app.bookcheck claims --class 12 --subject maths
+chapter: differential_equations
+book_file: lemh203.pdf  # a pointer only; the text stays outside the repo
+status: draft
+facts:
+  - id: math12-de-01
+    topic: basics
+    claim: "A differential equation is an equation that has derivatives of an unknown function."
+  - id: math12-de-02
+    topic: basics
+    claim: "The highest derivative that occurs in a differential equation fixes its order."
+  - id: math12-de-03
+    topic: basics
+    claim: "The degree of a differential equation is the power of the highest order derivative when the equation is a polynomial in the derivatives."
+  - id: math12-de-04
+    topic: solutions
+    claim: "The general solution of a differential equation has as many arbitrary constants as its order."
+  - id: math12-de-05
+    topic: solutions
+    claim: "A particular solution is got from the general solution by giving values to the arbitrary constants."
+  - id: math12-de-06
+    topic: variable
+    claim: "In the variable separable method, the variables are separated to be on opposite sides and then both sides are integrated."
+  - id: math12-de-07
+    topic: homogeneous
+    claim: "A differential equation is homogeneous if it can be written as dy by dx equal to a function of y over x."
+  - id: math12-de-08
+    topic: homogeneous
+    claim: "A homogeneous equation is solved with the substitution y equal to v x."
+  - id: math12-de-09
+    topic: linear
+    claim: "A first order linear differential equation has the form dy by dx plus P y equal to Q."
+  - id: math12-de-10
+    topic: linear
+    claim: "The integrating factor of dy by dx plus P y equal to Q is e to the power of the integral of P dx."
+  - id: math12-de-11
+    topic: linear
+    claim: "The solution of the linear equation is y times the integrating factor equal to the integral of Q times the integrating factor, plus a constant."

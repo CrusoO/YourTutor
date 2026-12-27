@@ -1,0 +1,25 @@
+# Formula claims for Class 10 physics, checked by sympy (python -m app.content.formulas), not by the book check.
+# Draft until the formula is confirmed to be in the 2026 chapter and a teacher has read it.
+chapter: reflection_and_refraction_of_light
+status: draft
+formulas:
+  - id: phy10-light-f01
+    topic: mirror_formula
+    claim: For a concave mirror of focal length minus 10 centimetres and an object at minus 30 centimetres, the mirror formula puts the image at minus 15 centimetres.
+    check: {equation: 1/v+1/(-30)-1/(-10), kind: solutions, roots: ['-15'], wrt: v}
+  - id: phy10-light-f02
+    topic: lens_formula
+    claim: For a convex lens of focal length 10 centimetres and an object at minus 30 centimetres, the lens formula puts the image at plus 15 centimetres.
+    check: {equation: 1/v-1/(-30)-1/10, kind: solutions, roots: ['15'], wrt: v}
+  - id: phy10-light-f03
+    topic: magnification
+    claim: A mirror with object distance minus 30 and image distance minus 15 has magnification minus one half.
+    check: {kind: identity, lhs: -(-15)/(-30), rhs: -1/2}
+  - id: phy10-light-f04
+    topic: refractive_index
+    claim: Light travelling at 3 times ten to the 8 metres per second in vacuum and 2 times ten to the 8 in glass gives a refractive index of 1.5.
+    check: {kind: identity, lhs: 3e8/2e8, rhs: '1.5'}
+  - id: phy10-light-f05
+    topic: power_of_lens
+    claim: A lens of focal length 0.5 metre has a power of 2 dioptres, where a dioptre is one per metre.
+    check: {equals: 2, expr: 1/(0.5*meter), kind: value, to: 1/meter, tol: 0.001}

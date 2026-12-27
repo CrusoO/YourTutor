@@ -1,0 +1,23 @@
+chapter: inverse_trigonometric_functions
+status: draft
+formulas:
+  - id: math12-invtrig-f01
+    topic: relations
+    claim: "The inverse sine of x plus the inverse cosine of x is pi over 2, for x between minus 1 and 1."
+    check: {kind: identity, lhs: "asin(x)+acos(x)", rhs: "pi/2"}
+  - id: math12-invtrig-f02
+    topic: relations
+    claim: "Adding the inverse tangents of x and y gives the inverse tangent of (x plus y) over (1 minus x y), when x y is less than 1."
+    check: {kind: identity, lhs: "atan(x)+atan(y)", rhs: "atan((x+y)/(1-x*y))", range: [0.05, 0.9]}
+  - id: math12-invtrig-f03
+    topic: relations
+    claim: "Twice the inverse tangent of x is the inverse tangent of 2 x over (1 minus x squared), for x between 0 and 1."
+    check: {kind: identity, lhs: "2*atan(x)", rhs: "atan(2*x/(1-x**2))", range: [0.05, 0.9]}
+  - id: math12-invtrig-f04
+    topic: relations
+    claim: "Twice the inverse sine of x is the inverse sine of 2 x times the square root of (1 minus x squared), for x between 0 and one over root 2."
+    check: {kind: identity, lhs: "2*asin(x)", rhs: "asin(2*x*sqrt(1-x**2))", range: [0.05, 0.7]}
+  - id: math12-invtrig-f05
+    topic: relations
+    claim: "The inverse tangent of x and the inverse tangent of 1 over x add up to pi over 2, for positive x."
+    check: {kind: identity, lhs: "atan(x)+atan(1/x)", rhs: "pi/2", range: [0.1, 5.0]}

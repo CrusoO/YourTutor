@@ -1,0 +1,38 @@
+id: TPL2.BIO.CTRL.REFLEX_ARC
+schema: factory-template/1
+lane: biology
+model: CTRL.REFLEX_ARC
+skill_id: BIO.CTRL.REFLEX_ARC
+box:
+  q:
+    choices:
+    - reflex:pan
+    - reflex:thorn
+    - reflex:flame
+    - voluntary:page
+    - voluntary:pencil
+    - voluntary:door
+  cut:
+    choices:
+    - '2'
+    - '3'
+    - '4'
+  ask:
+    choices:
+    - reached
+    - blocked
+    - passed_on
+syllabus:
+  grade: 10
+  chapter_ref: cbse.10.biology.control_and_coordination
+  skill_id: BIO.CTRL.REFLEX_ARC
+  allowed_methods:
+  - path_position_closed_form
+  - signal_walk
+  forbidden_content:
+  - free_text
+  - assertion_reason
+  - fact_recall
+  - diagram
+  - calculus
+  - experiment_design

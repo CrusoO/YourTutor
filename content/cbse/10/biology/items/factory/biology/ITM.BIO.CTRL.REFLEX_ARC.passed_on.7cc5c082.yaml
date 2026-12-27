@@ -1,0 +1,136 @@
+id: ITM.BIO.CTRL.REFLEX_ARC.passed_on.7cc5c082
+skill_ids:
+- BIO.CTRL.REFLEX_ARC
+difficulty: 0.55
+pool: practice
+role: apply
+stem:
+  en: 'A person brushes a candle flame and jerks the finger back at once. The signal
+    follows the reflex arc: receptor, sensory neuron, spinal cord, motor neuron, effector,
+    in that order. Only the motor neuron is damaged, so it cannot pass the signal
+    on. How many parts pass the signal on to the next part?'
+hints:
+- level: 1
+  en: Before you start, name what the question tells you and what you must find. Think
+    about the signal as a message passed from one part to the next, always in the
+    printed order.
+- level: 2
+  en: Find the damaged part in the list and number the parts from the start of the
+    path.
+- level: 3
+  en: The signal cannot skip over a damaged part. Count only the parts the question
+    asks about.
+prediction_prompt:
+  en: Does the damaged part itself pass the signal on?
+status: draft
+template_id: TPL2.BIO.CTRL.REFLEX_ARC
+generator_version: factory-2
+template_hash: 980d3308ebe219516c7d0895ccab63f4c82f5776d4e02754d881a93ce00570f2
+provenance:
+  original: true
+  author: app.factory
+type: mcq
+options:
+- id: a
+  en: 1 part
+- id: b
+  en: 2 parts
+- id: c
+  en: 3 parts
+- id: d
+  en: 4 parts
+answer:
+  sympy: c
+  accept: []
+misconception_rules:
+- id: BIO.MC.CTRL.OTHER_SIDE_OF_DAMAGE
+  when_answer_equals:
+  - a
+- id: BIO.MC.CTRL.LEAVES_OUT_DAMAGED_PART
+  when_answer_equals:
+  - b
+- id: BIO.MC.CTRL.COUNTS_PAST_DAMAGE
+  when_answer_equals:
+  - d
+solution_steps:
+- en: The parts in order are receptor, sensory neuron, spinal cord, motor neuron,
+    effector.
+- en: Only the parts before the damaged motor neuron can pass the signal on, because
+    the damaged part is number 4.
+- en: That is parts 1 to 3, so 3 parts pass the signal on.
+- en: The correct option is c.
+tier: A
+verification:
+  schema: vrec/1
+  item_hash: 0eec243562edfa9f919581069b67352a3edfcc9b9de8ccfd1effd735cc435b65
+  template_hash: 980d3308ebe219516c7d0895ccab63f4c82f5776d4e02754d881a93ce00570f2
+  certificate_hash: 17c6502e5599031dbd8b8a3519d3a1fc2bde10ffe80d3b46140885a624e9a69b
+  label: calculation-checked
+  tier: A
+  lane: biology
+  chapter_ref: cbse.10.biology.control_and_coordination
+  methods_agreeing:
+  - kernel.algebra
+  - bio.path_closed_form
+  - bio.path_walk
+  checks:
+  - id: schema.strict
+    v: '1'
+    status: pass
+  - id: rights.gate
+    v: '1'
+    status: pass
+  - id: syllabus.scope
+    v: '1'
+    status: pass
+  - id: wellposed.predicates
+    v: '1'
+    status: pass
+  - id: units.dimension
+    v: '1'
+    status: skip
+  - id: verify.method_1
+    v: '1'
+    status: pass
+  - id: verify.methods_2n
+    v: '1'
+    status: pass
+  - id: syllabus.allowed_methods
+    v: '1'
+    status: pass
+  - id: answer.key_consistency
+    v: '1'
+    status: pass
+  - id: mcq.distractors
+    v: '1'
+    status: pass
+  - id: leak.hints
+    v: '1'
+    status: pass
+  - id: language.lint
+    v: '1'
+    status: pass
+  - id: facts.lookup
+    v: '1'
+    status: skip
+  - id: diagram.package
+    v: '1'
+    status: skip
+  - id: originality.gate
+    v: '1'
+    status: pass
+  - id: dedupe
+    v: '1'
+    status: pass
+  - id: stamp
+    v: '1'
+    status: pass
+  generated_by:
+    tool: app.factory
+    generator_version: factory-2
+    kernel_version: '1'
+    constants_hash: c1b7f8c872cdeec17ea4188c93b26fb2093931619bc686415385297491023531
+    git_sha: a0e7efe1
+  llm_involved: false
+  stamped_at: '2026-12-27T03:33:09+00:00'
+  record_hash: 049f26724d6a887758603a270d648af65d24ac29e7e571fc4db6da3a75ca546b

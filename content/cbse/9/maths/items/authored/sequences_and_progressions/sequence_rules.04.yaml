@@ -1,0 +1,49 @@
+id: A.9.maths.sequences_and_progressions.sequence_rules.04
+skill_ids:
+- SK.A.9.maths.sequence_rules
+difficulty: 0.9
+pool: practice
+role: apply
+stem:
+  en: A sequence starts 1, 1 and each later term is the sum of the two terms just before it. What is the 7th term?
+hints:
+- level: 1
+  en: Write the terms one after another.
+- level: 2
+  en: Each new term adds the last two terms.
+- level: 3
+  en: Add the 5th and 6th terms.
+prediction_prompt:
+  en: Before you work it out, what do you think the answer will be, and why?
+status: draft
+provenance:
+  original: true
+  author: model-draft
+type: mcq
+options:
+- id: a
+  en: '16'
+- id: b
+  en: '21'
+- id: c
+  en: '11'
+- id: d
+  en: '13'
+answer:
+  sympy: d
+  accept: []
+misconception_rules:
+- id: MC.A.F38E61B3285D
+  when_answer_equals:
+  - a
+- id: MC.A.EE2D2F8FBEDE
+  when_answer_equals:
+  - b
+- id: MC.A.F3095F0AC512
+  when_answer_equals:
+  - c
+solution_steps:
+- en: The terms run 1, 1, 2, 3, 5, 8 and then the next one.
+- en: The 7th term is the sum of the 5th and 6th terms.
+- en: The correct option is d.
+tier: C

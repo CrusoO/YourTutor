@@ -1,0 +1,49 @@
+id: A.9.maths.sequences_and_progressions.arithmetic_progression.04
+skill_ids:
+- SK.A.9.maths.arithmetic_progression
+difficulty: 0.6
+pool: practice
+role: explain
+stem:
+  en: In an AP the terms are 6, 10 and 14 in a row. Why is the middle term 10 the average of its two neighbours?
+hints:
+- level: 1
+  en: Compare the gap from 6 to 10 with the gap from 10 to 14.
+- level: 2
+  en: Equal gaps put a term in the middle.
+- level: 3
+  en: This only works when the common difference is fixed.
+prediction_prompt:
+  en: Before you work it out, what do you think the answer will be, and why?
+status: draft
+provenance:
+  original: true
+  author: model-draft
+type: mcq
+options:
+- id: a
+  en: Because every sequence has this property
+- id: b
+  en: Because the gaps on both sides are equal, so 10 sits halfway between 6 and 14
+- id: c
+  en: Because 10 is bigger than 6
+- id: d
+  en: Because 10 is half of 20
+answer:
+  sympy: b
+  accept: []
+misconception_rules:
+- id: MC.A.DEA466BA2A9E
+  when_answer_equals:
+  - c
+- id: MC.A.B7C3DB2D3ECD
+  when_answer_equals:
+  - d
+- id: MC.A.3233494DD1CB
+  when_answer_equals:
+  - a
+solution_steps:
+- en: In an AP the gap before a term equals the gap after it.
+- en: So each term lies exactly halfway between the term before and the term after.
+- en: The correct option is b.
+tier: C

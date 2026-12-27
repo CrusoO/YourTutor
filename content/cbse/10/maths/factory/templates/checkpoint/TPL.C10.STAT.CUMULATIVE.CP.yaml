@@ -1,0 +1,46 @@
+id: TPL.C10.STAT.CUMULATIVE.CP
+short: C10.STAT.CUMULATIVE.CP
+schema: factory-template/1
+lane: maths_c10
+family: stat_cumulative
+family_version: '1'
+skill_id: MATH.STAT.GROUPED.CUMULATIVE
+box:
+  dir:
+    choices:
+    - less
+    - more
+  j:
+    choices:
+    - 0
+    - 3
+  k:
+    choices:
+    - 4
+    - 5
+  row:
+    choices:
+    - 0
+    - 93
+  s:
+    choices:
+    - 0
+    - 20
+  w:
+    choices:
+    - 5
+    - 20
+form:
+  marks: 2
+  kind: worked_problem_as_mcq
+syllabus:
+  grade: 10
+  chapter_ref: cbse.10.maths.ch14
+  skill_id: MATH.STAT.GROUPED.CUMULATIVE
+  allowed_methods:
+  - cumulative_frequency
+  forbidden_content:
+  - ogive_drawing
+  - step_deviation_only
+  - standard_deviation
+variant: checkpoint

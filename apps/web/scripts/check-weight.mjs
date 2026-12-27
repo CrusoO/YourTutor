@@ -45,6 +45,31 @@ function resolve(relativePath) {
   return join(DIST, cleaned);
 }
 
+// ── per-route report: `node scripts/check-weight.mjs --routes` lists the gzip JS of every app route, report only (no budget) ──
+
+if (process.argv.includes("--routes")) {
+  const manifest = JSON.parse(await readFile(join(DIST, "app-build-manifest.json"), "utf8"));
+  const shared = new Set((manifest.pages?.["/layout"] ?? []).filter((f) => f.endsWith(".js")));
+  const rows = [];
+  for (const [route, chunks] of Object.entries(manifest.pages ?? {})) {
+    if (!route.endsWith("/page")) continue;
+    let own = 0;
+    let all = 0;
+    for (const f of chunks.filter((c) => c.endsWith(".js"))) {
+      const file = resolve(f);
+      if (!existsSync(file)) continue;
+      const gz = await gzipSize(file);
+      all += gz;
+      if (!shared.has(f)) own += gz;
+    }
+    rows.push({ route: route.replace(/\/page$/, "") || "/", all, own });
+  }
+  rows.sort((a, b) => b.all - a.all);
+  console.log("\n=== JS per route (gzip, KB): total = everything the route loads, own = not in the shared layout ===");
+  for (const r of rows) console.log(`${(r.all / 1024).toFixed(1).padStart(8)}  ${(r.own / 1024).toFixed(1).padStart(8)}  ${r.route}`);
+  process.exit(0);
+}
+
 // ── find chunks for the homepage route ────────────────────────────────────────
 
 let jsFiles = [];

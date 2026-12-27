@@ -1,0 +1,29 @@
+id: TPL.C10.PROB.DICE
+short: C10.PROB.DICE
+schema: factory-template/1
+lane: maths_c10
+family: prob_dice
+family_version: '1'
+skill_id: MATH.PROB.CLASSICAL.SAMPLE_SPACE
+box:
+  kind:
+    choices:
+    - 0
+    - 1
+    - 2
+  n:
+    min: 2
+    max: 12
+form:
+  marks: 3
+  kind: worked_problem_as_mcq
+syllabus:
+  grade: 10
+  chapter_ref: cbse.10.maths.ch15
+  skill_id: MATH.PROB.CLASSICAL.SAMPLE_SPACE
+  allowed_methods:
+  - sample_space_listing
+  forbidden_content:
+  - conditional_probability
+  - permutations
+  - bayes_rule

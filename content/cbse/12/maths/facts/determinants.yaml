@@ -1,0 +1,59 @@
+# Brownie's own fact layer for Class 12 maths, chapter "determinants".
+# One claim per entry, in our own words, never copied from a book. `status: draft` until the offline
+# book check has run and every flag is settled. Check with:
+#   python -m app.bookcheck claims --class 12 --subject maths
+chapter: determinants
+book_file: lemh104.pdf  # a pointer only; the text stays outside the repo
+status: draft
+facts:
+  - id: math12-det-01
+    topic: basics
+    claim: "The determinant is a number associated with a square matrix."
+  - id: math12-det-02
+    topic: basics
+    claim: "The determinant of a 2 by 2 matrix with entries a, b, c, d is a d minus b c."
+  - id: math12-det-03
+    topic: basics
+    claim: "The determinant of a matrix and of its transpose are equal."
+  - id: math12-det-04
+    topic: properties
+    claim: "Interchanging two rows of a determinant changes its sign."
+  - id: math12-det-05
+    topic: properties
+    claim: "If two rows of a determinant are identical, the determinant is zero."
+  - id: math12-det-06
+    topic: properties
+    claim: "Multiplying one row of a determinant by a number k multiplies the determinant by k."
+  - id: math12-det-07
+    topic: properties
+    claim: "Adding a multiple of one row to another row does not change the determinant."
+  - id: math12-det-08
+    topic: area
+    claim: "Half the modulus of a three by three determinant built from the vertex coordinates gives the area of a triangle."
+  - id: math12-det-09
+    topic: area
+    claim: "Three points are collinear if the determinant that gives the area of the triangle is zero."
+  - id: math12-det-10
+    topic: minors
+    claim: "The minor of an entry is the determinant left when the row and column of that entry are removed."
+  - id: math12-det-12
+    topic: minors
+    claim: "A determinant can be expanded along any row or column using the entries and their cofactors."
+  - id: math12-det-13
+    topic: adjoint
+    claim: "The adjoint of a matrix is the transpose of the matrix of cofactors."
+  - id: math12-det-14
+    topic: adjoint
+    claim: "A square matrix is singular if its determinant is zero, and non-singular otherwise."
+  - id: math12-det-15
+    topic: adjoint
+    claim: "A square matrix has an inverse if and only if it is non-singular."
+  - id: math12-det-16
+    topic: adjoint
+    claim: "The inverse of A equals the adjoint of A divided by the determinant of A."
+  - id: math12-det-17
+    topic: systems
+    claim: "A system of linear equations can be solved with the inverse of the coefficient matrix when its determinant is not zero."
+  - id: math12-det-18
+    topic: systems
+    claim: "A system with a non-zero determinant of the coefficient matrix has a unique solution."

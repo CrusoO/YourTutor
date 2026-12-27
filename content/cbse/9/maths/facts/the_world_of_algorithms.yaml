@@ -1,0 +1,26 @@
+# Brownie's own fact layer for Class 9 maths, chapter "the_world_of_algorithms".
+# One claim per entry, in our own words, never copied from a book. `status: draft` until the offline
+# book check has run and every flag is settled. Check with:
+#   python -m app.bookcheck claims --class 9 --subject maths
+chapter: the_world_of_algorithms
+book_file: iemh203.pdf  # a pointer only; the text stays outside the repo
+status: draft
+facts:
+  - id: math9-algo-01
+    topic: adding
+    claim: "An algorithm is a step-by-step procedure that solves a problem and ends after a finite number of steps."
+  - id: math9-algo-02
+    topic: adding
+    claim: "The method of adding numbers column by column with carrying is an algorithm."
+  - id: math9-algo-03
+    topic: gcd
+    claim: "The greatest common divisor of two numbers is the largest number that divides both of them."
+  - id: math9-algo-04
+    topic: gcd
+    claim: "Euclid's algorithm finds the greatest common divisor by replacing the larger number with its remainder on division by the smaller, until the remainder is zero."
+  - id: math9-algo-06
+    topic: data_structures
+    claim: "A data structure is a way of organising data so that an algorithm can use it efficiently."
+  - id: math9-algo-07
+    topic: data_structures
+    claim: "A list stores items in order, and a stack lets items be added or removed only from one end."

@@ -410,6 +410,26 @@ export const DEMO_OBJECTS: DemoObject[] = [
     ],
   },
   {
+    match: /(?<!square |cube )\broots\b(?! of (an? |the )?(equation|quadratic|polynomial|number))|taproot|root system|root hairs?/i,
+    example: "roots",
+    // a plant's root system grown by the branching kit (see scene/roots3d.ts, scene/kit/tree.ts)
+    object: "roots",
+    title: "How roots drink",
+    parts: {
+      "primary-root": ["Main root", "The thick root that grows straight down and holds the plant in place."],
+      "lateral-roots": ["Side roots", "Branches that spread out from the main root and reach more soil."],
+      "root-hairs": ["Root hairs", "Tiny threads on the side roots that soak up water and minerals."],
+      "root-cap": ["Root cap", "A hood over the tip that protects it as it pushes through soil."],
+    },
+    beats: [
+      ["A plant's roots hold it in the ground and drink for it. Here are the roots of one plant, drawn from the soil line down.", ["primary-root"], [{ kind: "glow", part: "primary-root", tone: "warning" }]],
+      ["The main root grows straight down. Smaller side roots branch off it, and then branch again, so the roots reach a lot of soil.", ["lateral-roots"], [{ kind: "glow", part: "lateral-roots", tone: "info" }]],
+      ["On the tips of the side roots are tiny root hairs. They are what soak up water and minerals from the soil.", ["root-hairs"], [{ kind: "glow", part: "root-hairs", tone: "teal" }, { kind: "pulse", part: "root-hairs" }]],
+      ["At the very tip is the root cap. It protects the growing tip as it pushes down through the soil.", ["root-cap"], [{ kind: "glow", part: "root-cap", tone: "danger" }]],
+      ["The water and minerals travel from the root hairs, up through the main root, to the rest of the plant.", [], [{ kind: "flow", via: ["root-hairs", "lateral-roots", "primary-root"], tone: "info" }]],
+    ],
+  },
+  {
     match: /rocket|spaceship|launch/i,
     example: "rocket",
     title: "How a rocket lifts off",

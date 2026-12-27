@@ -1,5 +1,6 @@
 import type { BeatChip, ExploreGoal, FigureSpec, Lesson, LessonStep, ParsedProblem, RevealBeat } from "../types";
 import { SK_FORMULA, SK_RAY, SK_SIZE, SK_WHERE } from "../diagnosis/optics";
+import { jarvisConfrontEnabled } from "@/lib/flags";
 import { DRAG_MAX, dragMinFor } from "./figure";
 import { FOCUS_TOL, TWO_F_TOL, imageFor } from "./math";
 import { RAY_CHOICES, ZONE_IDS, NOTHING_ID } from "./regions";
@@ -138,7 +139,27 @@ export function buildLesson(problem: ParsedProblem): Lesson {
       skill: SK_RAY,
     });
   }
-  steps.push({ kind: "reveal", id: "reveal", beats: revealBeats(ctx) });
+  const confront = !reverse && ctx.variant === "mirror_conv" && jarvisConfrontEnabled();
+  if (confront) {
+    // a wrong guess is shown on the picture, the real rays are followed to show neither reaches it, and only then comes the true picture
+    for (const [zone, mis] of [["behind", "JV.MIRROR.IMAGE_BEHIND"], ["pf", "JV.MIRROR.IMAGE_NEAR_POLE"]] as const) {
+      steps.push({
+        kind: "reveal",
+        id: `confront.${zone}`,
+        onlyFor: [mis],
+        beats: [
+          { say: say(`optics.confront.guess.${zone}`), seededSay: say(`optics.confront.seeded.${zone}`), cues: [`guess_${zone}`], chips: [{ say: say("optics.chip.your_guess") }], holdMs: 3200 },
+          {
+            say: say("optics.confront.rays"),
+            cues: ["ray1_in", "ray1_out", "ray3_in", "ray3_out"],
+            chips: [{ say: say("optics.chip.parallel_ray") }, { say: say("optics.chip.pole") }],
+            holdMs: 3600,
+          },
+        ],
+      });
+    }
+  }
+  steps.push({ kind: "reveal", id: "reveal", beats: revealBeats(ctx), ...(confront ? { clear: ["guess_behind", "guess_pf"] } : {}) });
   steps.push({ kind: "explore", id: "explore", goal: exploreGoal(ctx, lo, hi) });
   steps.push({
     kind: "recap",

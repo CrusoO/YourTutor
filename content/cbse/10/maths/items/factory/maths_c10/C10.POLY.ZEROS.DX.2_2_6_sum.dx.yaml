@@ -1,0 +1,133 @@
+id: C10.POLY.ZEROS.DX.2_2_6_sum.dx
+skill_ids:
+- MATH.ALG.POLY.ZEROS_COEFFICIENTS
+difficulty: 0.39
+pool: diagnostic
+role: procedure
+stem:
+  en: The quadratic polynomial 2x² - 16x + 24 has two zeros. What is the sum of its
+    zeros?
+hints:
+- level: 1
+  en: Look at the three coefficients of the polynomial and think about how they connect
+    to the zeros.
+- level: 2
+  en: Divide by the leading coefficient, and watch the sign for the sum of the zeros.
+- level: 3
+  en: 'Full method: the sum of the zeros is the opposite of the x coefficient, divided
+    by the x² coefficient. The product of the zeros is the constant term divided by
+    the x² coefficient.'
+prediction_prompt:
+  en: If both zeros are positive, what sign should their sum and product have?
+status: draft
+template_id: TPL.C10.POLY.ZEROS.DX
+generator_version: factory-2
+template_hash: 88566285742bd491dd478fda33da20e51f34530dad273668545bd12aa3e3b758
+provenance:
+  original: true
+  author: app.factory
+type: mcq
+options:
+- id: a
+  en: '12'
+- id: b
+  en: '8'
+- id: c
+  en: '24'
+- id: d
+  en: '16'
+answer:
+  sympy: b
+  accept: []
+misconception_rules:
+- id: MC.POLY.ZEROS_SUM_PRODUCT_SWAPPED
+  when_answer_equals:
+  - a
+- id: MC.POLY.ZEROS_OTHER_COEFFICIENT_GIVEN
+  when_answer_equals:
+  - c
+- id: MC.POLY.ZEROS_NOT_DIVIDED_BY_LEADING
+  when_answer_equals:
+  - d
+solution_steps:
+- en: For a x² + b x + c, the sum of the zeros is −b/a and the product is c/a. Here
+    a = 2, b = -16, c = 24.
+- en: Sum = −(-16)/2 = 8. Product = 24/2 = 12.
+- en: The sum of the zeros is 8.
+- en: The correct option is b.
+tier: A
+verification:
+  schema: vrec/1
+  item_hash: cdd417e541955c2ccb9a8df63183c24bb4a4572b78e78422c43f9e6676484553
+  template_hash: 88566285742bd491dd478fda33da20e51f34530dad273668545bd12aa3e3b758
+  certificate_hash: 544fad990d2218f566ac4b5bc68aefb480a036db6d5657c63f6317d4bda0cec8
+  label: calculation-checked
+  tier: A
+  lane: maths_c10
+  chapter_ref: cbse.10.maths.ch02
+  methods_agreeing:
+  - kernel.algebra
+  - maths.poly_zeros.closed
+  - maths.poly_zeros.enumeration
+  - maths.poly_zeros.sympy
+  checks:
+  - id: schema.strict
+    v: '1'
+    status: pass
+  - id: rights.gate
+    v: '1'
+    status: pass
+  - id: syllabus.scope
+    v: '1'
+    status: pass
+  - id: wellposed.predicates
+    v: '1'
+    status: pass
+  - id: units.dimension
+    v: '1'
+    status: skip
+  - id: verify.method_1
+    v: '1'
+    status: pass
+  - id: verify.methods_2n
+    v: '1'
+    status: pass
+  - id: syllabus.allowed_methods
+    v: '1'
+    status: pass
+  - id: answer.key_consistency
+    v: '1'
+    status: pass
+  - id: mcq.distractors
+    v: '1'
+    status: pass
+  - id: leak.hints
+    v: '1'
+    status: pass
+  - id: language.lint
+    v: '1'
+    status: pass
+  - id: facts.lookup
+    v: '1'
+    status: skip
+  - id: diagram.package
+    v: '1'
+    status: skip
+  - id: originality.gate
+    v: '1'
+    status: pass
+  - id: dedupe
+    v: '1'
+    status: pass
+  - id: stamp
+    v: '1'
+    status: pass
+  generated_by:
+    tool: app.factory
+    generator_version: factory-2
+    kernel_version: '1'
+    constants_hash: c1b7f8c872cdeec17ea4188c93b26fb2093931619bc686415385297491023531
+    git_sha: 73d2806b
+  llm_involved: false
+  stamped_at: '2026-12-26T19:03:05+00:00'
+  record_hash: a602b9b74a08e05cb341d095e50758068acc0f1cd78253653e7cdc4457587f64

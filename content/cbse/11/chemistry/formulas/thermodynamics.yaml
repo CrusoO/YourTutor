@@ -1,0 +1,25 @@
+# Formula claims for Class 11 chemistry, checked by sympy (python -m app.content.formulas), not by the book check.
+# Draft until the formula is confirmed to be in the 2026 chapter and a teacher has read it.
+chapter: thermodynamics
+status: draft
+formulas:
+  - id: chem11-thermo-f01
+    topic: spontaneity
+    claim: A change with enthalpy change dH and entropy change dS stops being favoured at the temperature where dH minus T dS is zero, T equal to dH over dS.
+    check: {equation: dH-T*dS, kind: solutions, roots: [dH/dS], wrt: T}
+  - id: chem11-thermo-f02
+    topic: equilibrium
+    claim: From dG equal to minus R T ln K, the equilibrium constant is the exponential of minus dG over R T.
+    check: {equation: dG+R*T*log(K), kind: solutions, positive: [R, T, K], roots: [exp(-dG/(R*T))], wrt: K}
+  - id: chem11-thermo-f03
+    topic: units
+    claim: R T has the same dimensions as dG per mole.
+    check: {kind: dimensions, lhs: dG, rhs: R*T, vars: {R: joule/(mole*kelvin), T: kelvin, dG: joule/mole}}
+  - id: chem11-thermo-f04
+    topic: heat
+    claim: The heat needed to warm a substance is mass times specific heat times the temperature rise.
+    check: {kind: dimensions, lhs: q, rhs: m*c*dT, vars: {c: joule/(kilogram*kelvin), dT: kelvin, m: kilogram, q: joule}}
+  - id: chem11-thermo-f05
+    topic: work
+    claim: The work done by a gas expanding against constant pressure is pressure times the volume change.
+    check: {kind: dimensions, lhs: w, rhs: P*dV, vars: {P: pascal, dV: meter**3, w: joule}}

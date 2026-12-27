@@ -1,0 +1,49 @@
+id: A.9.maths.the_world_of_algorithms.data_structures.02
+skill_ids:
+- SK.A.9.maths.data_structures
+difficulty: 0.2
+pool: practice
+role: recall
+stem:
+  en: In which structure can items be added or removed only at one end?
+hints:
+- level: 1
+  en: Think of a pile of plates.
+- level: 2
+  en: Only the top one is reachable.
+- level: 3
+  en: One end is used for both adding and removing.
+prediction_prompt:
+  en: Before you work it out, what do you think the answer will be, and why?
+status: draft
+provenance:
+  original: true
+  author: model-draft
+type: mcq
+options:
+- id: a
+  en: A stack
+- id: b
+  en: A list
+- id: c
+  en: A number line
+- id: d
+  en: A table of values
+answer:
+  sympy: a
+  accept: []
+misconception_rules:
+- id: MC.A.4C819EAE7B49
+  when_answer_equals:
+  - b
+- id: MC.A.4E07E68C7E11
+  when_answer_equals:
+  - d
+- id: MC.A.0DAF9A828FDF
+  when_answer_equals:
+  - c
+solution_steps:
+- en: A stack allows items to be added or removed only from one end.
+- en: The item added last is the first to come out.
+- en: The correct option is a.
+tier: C

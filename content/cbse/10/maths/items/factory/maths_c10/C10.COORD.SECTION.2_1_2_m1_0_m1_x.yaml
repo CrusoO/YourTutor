@@ -1,0 +1,136 @@
+id: C10.COORD.SECTION.2_1_2_m1_0_m1_x
+skill_ids:
+- MATH.GEO.COORD.SECTION_FORMULA
+difficulty: 0.44
+pool: practice
+role: procedure
+stem:
+  en: 'A(0, -1) and B(6, -4) are two points. A point P on AB satisfies AP : PB = 2
+    : 1. What is the x-coordinate of P?'
+hints:
+- level: 1
+  en: Imagine walking from the first end to the second end in equal steps. How many
+    steps are there in all?
+- level: 2
+  en: The first number of the ratio goes with the far end of the segment. Multiply
+    each end by the other part of the ratio, add, and divide by the total number of
+    parts.
+- level: 3
+  en: 'Full method: use the section formula for the asked coordinate, multiplying
+    the second end by the first part and the first end by the second part, then divide
+    by the sum of the parts. Check that your answer lies between the two ends.'
+prediction_prompt:
+  en: Is P nearer to A or to B, and so is the answer nearer to the first value or
+    the second?
+status: draft
+template_id: TPL.C10.COORD.SECTION
+generator_version: factory-2
+template_hash: e5f50acde205f3dbea695996dc6f69b389e5baca409d3b6713e03c554834566b
+provenance:
+  original: true
+  author: app.factory
+type: mcq
+options:
+- id: a
+  en: '3'
+- id: b
+  en: '12'
+- id: c
+  en: '2'
+- id: d
+  en: '4'
+answer:
+  sympy: d
+  accept: []
+misconception_rules:
+- id: MC.COORD.SEC_MIDPOINT
+  when_answer_equals:
+  - a
+- id: MC.COORD.SEC_NOT_DIVIDED
+  when_answer_equals:
+  - b
+- id: MC.COORD.SEC_RATIO_SWAPPED
+  when_answer_equals:
+  - c
+solution_steps:
+- en: 'For a point that divides AB in the ratio 2 : 1, multiply each end by the OTHER
+    part of the ratio: P has x = (2 × 6 + 1 × 0) / (2 + 1).'
+- en: 'Work out the top: 2 × 6 + 1 × 0 = 12. The bottom is 3.'
+- en: 'Divide: 12 / 3 = 4. The x-coordinate of P is 4.'
+- en: The correct option is d.
+tier: A
+verification:
+  schema: vrec/1
+  item_hash: 34635fe4ecb689279f70d61e0bccd521db59afe723509436b38ee83a91ad32cd
+  template_hash: e5f50acde205f3dbea695996dc6f69b389e5baca409d3b6713e03c554834566b
+  certificate_hash: 9b4aeb0ba9a0e3bcae102a64dbfca21ecbe398f6413d6504920a0dd5cb39369a
+  label: calculation-checked
+  tier: A
+  lane: maths_c10
+  chapter_ref: cbse.10.maths.ch07
+  methods_agreeing:
+  - kernel.algebra
+  - maths.coord_section.closed
+  - maths.coord_section.enumeration
+  - maths.coord_section.sympy
+  checks:
+  - id: schema.strict
+    v: '1'
+    status: pass
+  - id: rights.gate
+    v: '1'
+    status: pass
+  - id: syllabus.scope
+    v: '1'
+    status: pass
+  - id: wellposed.predicates
+    v: '1'
+    status: pass
+  - id: units.dimension
+    v: '1'
+    status: skip
+  - id: verify.method_1
+    v: '1'
+    status: pass
+  - id: verify.methods_2n
+    v: '1'
+    status: pass
+  - id: syllabus.allowed_methods
+    v: '1'
+    status: pass
+  - id: answer.key_consistency
+    v: '1'
+    status: pass
+  - id: mcq.distractors
+    v: '1'
+    status: pass
+  - id: leak.hints
+    v: '1'
+    status: pass
+  - id: language.lint
+    v: '1'
+    status: pass
+  - id: facts.lookup
+    v: '1'
+    status: skip
+  - id: diagram.package
+    v: '1'
+    status: skip
+  - id: originality.gate
+    v: '1'
+    status: pass
+  - id: dedupe
+    v: '1'
+    status: pass
+  - id: stamp
+    v: '1'
+    status: pass
+  generated_by:
+    tool: app.factory
+    generator_version: factory-2
+    kernel_version: '1'
+    constants_hash: c1b7f8c872cdeec17ea4188c93b26fb2093931619bc686415385297491023531
+    git_sha: eb77f9bc
+  llm_involved: false
+  stamped_at: '2026-12-26T15:23:57+00:00'
+  record_hash: 727513d86d1d115e0b70f008b29f410b6324c2e6566ecd6fe1fbd7b5c091b1b6

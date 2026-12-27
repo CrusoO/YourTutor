@@ -1,0 +1,56 @@
+# Brownie's own fact layer for Class 9 maths, chapter "perimeter_and_area".
+# One claim per entry, in our own words, never copied from a book. `status: draft` until the offline
+# book check has run and every flag is settled. Check with:
+#   python -m app.bookcheck claims --class 9 --subject maths
+chapter: perimeter_and_area
+book_file: iemh106.pdf  # a pointer only; the text stays outside the repo
+status: draft
+facts:
+  - id: math9-area-01
+    topic: perimeter
+    claim: "The perimeter of a shape is the total length of its boundary."
+  - id: math9-area-02
+    topic: perimeter
+    claim: "The perimeter of a rectangle with sides l and b is 2(l + b)."
+  - id: math9-area-03
+    topic: circle_perimeter
+    claim: "The ratio of the circumference of any circle to its diameter is the same for every circle, and it is called pi."
+  - id: math9-area-04
+    topic: circle_perimeter
+    claim: "The circumference of a circle of radius r is 2 pi r."
+  - id: math9-area-05
+    topic: circle_perimeter
+    claim: "The value of pi is about 3.14, or 22 over 7, and it is an irrational number."
+  - id: math9-area-06
+    topic: arc_length
+    claim: "The length of an arc that subtends an angle theta degrees at the centre is theta over 360 times 2 pi r."
+  - id: math9-area-07
+    topic: rectangle_area
+    claim: "The area of a rectangle with sides l and b is l times b."
+  - id: math9-area-08
+    topic: rectangle_area
+    claim: "The area of a square of side a is a squared."
+  - id: math9-area-09
+    topic: parallelogram_area
+    claim: "The area of a parallelogram is its base times its height, where the height is the perpendicular distance between the parallel sides."
+  - id: math9-area-10
+    topic: parallelogram_area
+    claim: "Parallelograms on the same base and between the same parallel lines have equal areas."
+  - id: math9-area-11
+    topic: triangle_area
+    claim: "The area of a triangle is half of its base times its height."
+  - id: math9-area-12
+    topic: triangle_area
+    claim: "Triangles on the same base and between the same parallel lines have equal areas."
+  - id: math9-area-13
+    topic: triangle_area
+    claim: "Each median splits its triangle into two smaller triangles with the same area."
+  - id: math9-area-14
+    topic: heron
+    claim: "Heron's formula gives the area of a triangle with sides a, b and c as the square root of s(s minus a)(s minus b)(s minus c), where s is half the perimeter."
+  - id: math9-area-15
+    topic: circle_area
+    claim: "Radius r gives a circle whose area is pi times r times r."
+  - id: math9-area-16
+    topic: circle_area
+    claim: "The area of a circle can be understood by cutting it into thin sectors and rearranging them into a shape close to a rectangle."

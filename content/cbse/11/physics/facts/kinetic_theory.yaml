@@ -1,0 +1,53 @@
+# Brownie's own fact layer for Class 11 physics, chapter "kinetic_theory".
+# One claim per entry, in our own words, never copied from a book. `status: draft` until the offline
+# book check has run and every flag is settled. Check with:
+#   python -m app.bookcheck claims --class 11 --subject physics
+chapter: kinetic_theory
+book_file: 05_keph205.pdf  # a pointer only; the text stays outside the repo
+status: draft
+facts:
+  - id: phy11-kin-01
+    topic: ideal_gas
+    claim: "The ideal gas equation is P V equals n R T."
+  - id: phy11-kin-02
+    topic: ideal_gas
+    claim: "Boyle's law says that at constant temperature the pressure of a given mass of gas is inversely proportional to its volume."
+  - id: phy11-kin-03
+    topic: ideal_gas
+    claim: "If pressure is kept fixed, the volume of a fixed amount of gas grows in proportion to its temperature on the kelvin scale."
+  - id: phy11-kin-04
+    topic: ideal_gas
+    claim: "Real gases behave like ideal gases at low pressure and high temperature."
+  - id: phy11-kin-05
+    topic: kinetic_theory
+    claim: "The kinetic theory treats a gas as a large number of tiny molecules in random motion, with negligible volume and no forces except during collisions."
+  - id: phy11-kin-06
+    topic: kinetic_theory
+    claim: "The pressure of a gas arises from molecular collisions with the walls of the container."
+  - id: phy11-kin-07
+    topic: kinetic_theory
+    claim: "The pressure of a gas is one third times density times the mean of the squared speed of molecules."
+  - id: phy11-kin-08
+    topic: kinetic_theory
+    claim: "The average kinetic energy of a molecule of an ideal gas is three halves k T."
+  - id: phy11-kin-09
+    topic: kinetic_theory
+    claim: "The temperature of a gas tells us the mean translational kinetic energy of its molecules."
+  - id: phy11-kin-10
+    topic: kinetic_theory
+    claim: "The root mean square speed of molecules is the square root of 3 k T divided by m."
+  - id: phy11-kin-11
+    topic: degrees_of_freedom
+    claim: "Degrees of freedom are the independent ways in which a molecule can store energy."
+  - id: phy11-kin-12
+    topic: degrees_of_freedom
+    claim: "The law of equipartition says each degree of freedom contributes one half k T to the average energy per molecule."
+  - id: phy11-kin-13
+    topic: degrees_of_freedom
+    claim: "A monatomic gas has three degrees of freedom and a rigid diatomic gas has five at ordinary temperatures."
+  - id: phy11-kin-14
+    topic: mean_free_path
+    claim: "The mean free path is the average distance a molecule travels between two successive collisions."
+  - id: phy11-kin-15
+    topic: mean_free_path
+    claim: "The mean free path is inversely proportional to the number density of molecules and to the square of their diameter."

@@ -1,0 +1,17 @@
+# Formula claims for Class 12 physics, checked by sympy (python -m app.content.formulas), not by the book check.
+# Draft until the formula is confirmed to be in the 2026 chapter and a teacher has read it.
+chapter: electric_charges_and_fields
+status: draft
+formulas:
+  - id: phy12-charge-f01
+    topic: coulombs_law
+    claim: The force between two charges is k q1 q2 over r squared.
+    check: {kind: dimensions, lhs: F, rhs: k*q1*q2/r**2, vars: {F: newton, k: newton*meter**2/coulomb**2, q1: coulomb, q2: coulomb, r: meter}}
+  - id: phy12-charge-f02
+    topic: electric_field
+    claim: The electric field of a point charge is k q over r squared, in newtons per coulomb or volts per metre.
+    check: {kind: dimensions, lhs: E, rhs: k*q/r**2, vars: {E: volt/meter, k: newton*meter**2/coulomb**2, q: coulomb, r: meter}}
+  - id: phy12-charge-f03
+    topic: coulombs_law
+    claim: Two charges of 1 microcoulomb that are 1 metre apart repel with about 0.009 newton.
+    check: {equals: 0.00899, expr: 8.99e9*newton*meter**2/coulomb**2*(1e-6*coulomb)**2/(1*meter)**2, kind: value, to: newton, tol: 0.002}

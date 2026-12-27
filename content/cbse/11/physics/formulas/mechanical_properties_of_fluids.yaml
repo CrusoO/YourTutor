@@ -1,0 +1,21 @@
+# Formula claims for Class 11 physics, checked by sympy (python -m app.content.formulas), not by the book check.
+# Draft until the formula is confirmed to be in the 2026 chapter and a teacher has read it.
+chapter: mechanical_properties_of_fluids
+status: draft
+formulas:
+  - id: phy11-fluids-f01
+    topic: pressure
+    claim: Pressure at depth h in a fluid of density rho is h rho g.
+    check: {kind: dimensions, lhs: P, rhs: h*rho*g, vars: {P: pascal, g: meter/second**2, h: meter, rho: kilogram/meter**3}}
+  - id: phy11-fluids-f02
+    topic: continuity
+    claim: For steady flow of an incompressible fluid A1 v1 equals A2 v2, so the speed in a pipe of half the area is doubled.
+    check: {conclusion: v2 = 2*v1, eliminate: [A2], given: [A1*v1 = A2*v2, A2 = A1/2], kind: derived, nonzero: [A1]}
+  - id: phy11-fluids-f03
+    topic: bernoulli
+    claim: Each term of Bernoulli's equation, pressure, half rho v squared and rho g h, has the dimensions of pressure.
+    check: {kind: dimensions, lhs: P, rhs: rho*v**2/2, vars: {P: pascal, rho: kilogram/meter**3, v: meter/second}}
+  - id: phy11-fluids-f04
+    topic: viscosity
+    claim: Stokes' drag force on a small sphere is 6 pi eta r v.
+    check: {kind: dimensions, lhs: F, rhs: 6*pi*eta*r*v, vars: {F: newton, eta: pascal*second, r: meter, v: meter/second}}

@@ -1,0 +1,49 @@
+id: A.9.biology.reproduction_how_life_continues.sexual_reproduction_in_plants.05
+skill_ids:
+- SK.A.9.biology.sexual_reproduction_in_plants
+difficulty: 0.9
+pool: practice
+role: explain
+stem:
+  en: Why does sexual reproduction help a species survive when the environment changes?
+hints:
+- level: 1
+  en: Think about differences among offspring.
+- level: 2
+  en: Variation can help when conditions change.
+- level: 3
+  en: Identical offspring would all be affected alike.
+prediction_prompt:
+  en: Before you work it out, what do you think the answer will be, and why?
+status: draft
+provenance:
+  original: true
+  author: model-draft
+type: mcq
+options:
+- id: a
+  en: It needs only one parent so it is faster
+- id: b
+  en: It gives identical offspring that all cope the same way
+- id: c
+  en: It stops the environment from changing
+- id: d
+  en: It gives variation, so some offspring may be better suited to the change
+answer:
+  sympy: d
+  accept: []
+misconception_rules:
+- id: MC.A.2C70AFEC370F
+  when_answer_equals:
+  - b
+- id: MC.A.A0A5FD03A6F3
+  when_answer_equals:
+  - a
+- id: MC.A.7D98ACFB6672
+  when_answer_equals:
+  - c
+solution_steps:
+- en: Offspring from sexual reproduction differ from their parents and from each other.
+- en: If conditions change, some of these varied individuals may survive.
+- en: The correct option is d.
+tier: C

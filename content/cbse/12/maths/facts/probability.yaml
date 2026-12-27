@@ -1,0 +1,50 @@
+# Brownie's own fact layer for Class 12 maths, chapter "probability".
+# One claim per entry, in our own words, never copied from a book. `status: draft` until the offline
+# book check has run and every flag is settled. Check with:
+#   python -m app.bookcheck claims --class 12 --subject maths
+chapter: probability
+book_file: lemh207.pdf  # a pointer only; the text stays outside the repo
+status: draft
+facts:
+  - id: math12-prob-01
+    topic: conditional
+    claim: "The conditional probability of E given F is the probability of E and F divided by the probability of F."
+  - id: math12-prob-02
+    topic: conditional
+    claim: "The conditional probability of E given F is defined only when the probability of F is not zero."
+  - id: math12-prob-03
+    topic: multiplication
+    claim: "The multiplication rule says the probability of both E and F is P(E) times P(F given E)."
+  - id: math12-prob-04
+    topic: independent
+    claim: "Two events are independent if the probability of both equals the product of their probabilities."
+  - id: math12-prob-05
+    topic: independent
+    claim: "Mutually exclusive events with non-zero probabilities cannot be independent."
+  - id: math12-prob-06
+    topic: total
+    claim: "The theorem of total probability says P(A) equals the sum over i of P(Ei) times P(A given Ei), for a partition E1 to En."
+  - id: math12-prob-07
+    topic: bayes
+    claim: "Bayes' theorem gives the probability of Ei given A as P(Ei) P(A given Ei) divided by the sum of such terms over all i."
+  - id: math12-prob-08
+    topic: random
+    claim: "A random variable is a function from the sample space to the real numbers."
+  - id: math12-prob-09
+    topic: distribution
+    claim: "The probability distribution of a random variable lists its values with their probabilities, which add up to 1."
+  - id: math12-prob-10
+    topic: mean
+    claim: "The mean of a random variable is the sum of each value times its probability."
+  - id: math12-prob-11
+    topic: mean
+    claim: "The variance of a random variable is the mean of the squares minus the square of the mean."
+  - id: math12-prob-12
+    topic: bernoulli
+    claim: "Bernoulli trials are independent trials with two outcomes, success and failure, in which the probability of success is the same each time."
+  - id: math12-prob-13
+    topic: binomial
+    claim: "In a binomial distribution with n trials, the probability of exactly k successes is nCk times p to the power k times q to the power (n minus k)."
+  - id: math12-prob-14
+    topic: binomial
+    claim: "The mean of a binomial distribution is n p and its variance is n p q."

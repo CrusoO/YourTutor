@@ -1,0 +1,21 @@
+# Formula claims for Class 12 physics, checked by sympy (python -m app.content.formulas), not by the book check.
+# Draft until the formula is confirmed to be in the 2026 chapter and a teacher has read it.
+chapter: alternating_current
+status: draft
+formulas:
+  - id: phy12-ac-f01
+    topic: rms
+    claim: Averaged over a full cycle, sine squared is one half, so the rms value is the peak value over root 2.
+    check: {equals: 1/2, integrand: sin(x)**2/(2*pi), kind: definite, lower: '0', upper: 2*pi, wrt: x}
+  - id: phy12-ac-f02
+    topic: reactance
+    claim: Capacitive reactance one over omega C is measured in ohms.
+    check: {kind: dimensions, lhs: X, rhs: 1/(w*C), vars: {C: farad, X: ohm, w: 1/second}}
+  - id: phy12-ac-f03
+    topic: reactance
+    claim: Inductive reactance omega L is measured in ohms.
+    check: {kind: dimensions, lhs: X, rhs: w*L, vars: {L: henry, X: ohm, w: 1/second}}
+  - id: phy12-ac-f04
+    topic: resonance
+    claim: Setting omega L equal to one over omega C gives a resonant omega squared equal to one over L C.
+    check: {conclusion: w**2 = 1/(L*C), eliminate: [], given: [w*L = 1/(w*C)], kind: derived}

@@ -38,14 +38,18 @@ def _run(root: Path, *argv: str) -> tuple[int, str]:
     return code, buf.getvalue()
 
 
-def _selected(only: list[str]) -> list[str]:
-    return [m for m in ALL_MODELS if not only or m in only]
+def _selected(only: list[str], grade: int = 10) -> list[str]:
+    return [
+        m
+        for m, model in ALL_MODELS.items()
+        if (not only or m in only) and int(model.chapter.split(".")[1]) == grade
+    ]
 
 
-def cmd_certify_all(root: Path, only: list[str]) -> int:
+def cmd_certify_all(root: Path, only: list[str], grade: int = 10) -> int:
     bad = 0
     templates = all_templates()
-    for mid in _selected(only):
+    for mid in _selected(only, grade):
         path = template_path(root, templates[mid]["id"])
         code, out = _run(root, "certify", str(path), "--no-reference-index")
         first = next((ln for ln in out.splitlines() if ln.startswith("TPL2")), out[-120:])
@@ -54,10 +58,10 @@ def cmd_certify_all(root: Path, only: list[str]) -> int:
     return bad
 
 
-def cmd_stamp_all(root: Path, only: list[str], count: int, seed: int) -> int:
+def cmd_stamp_all(root: Path, only: list[str], count: int, seed: int, grade: int = 10) -> int:
     bad = 0
     templates = all_templates()
-    for mid in _selected(only):
+    for mid in _selected(only, grade):
         path = template_path(root, templates[mid]["id"])
         code, out = _run(
             root,
@@ -123,6 +127,7 @@ def main(argv: list[str] | None = None) -> int:
         p = sub.add_parser(name)
         p.add_argument("--root", type=Path, required=True)
         p.add_argument("--only", nargs="*", default=[])
+        p.add_argument("--grade", type=int, default=10)
         p.add_argument("--count", type=int, default=25)
         p.add_argument("--seed", type=int, default=0)
         p.add_argument("--sample", type=int, default=30)
@@ -130,12 +135,12 @@ def main(argv: list[str] | None = None) -> int:
     f.add_argument("--per-model", type=int, default=3)
     args = parser.parse_args(argv)
     if args.cmd == "write-content":
-        print(json.dumps(write_content(args.root)))
+        print(json.dumps(write_content(args.root, args.grade)))
         return 0
     if args.cmd == "certify-all":
-        return cmd_certify_all(args.root, args.only)
+        return cmd_certify_all(args.root, args.only, args.grade)
     if args.cmd == "stamp-all":
-        return cmd_stamp_all(args.root, args.only, args.count, args.seed)
+        return cmd_stamp_all(args.root, args.only, args.count, args.seed, args.grade)
     if args.cmd == "report":
         cmd_report(args.root, args.sample, args.seed)
         return 0

@@ -5,6 +5,7 @@ import { NEURON_PARTS, buildNeuron } from "./neuron3d";
 import { ANIMAL_CELL_PARTS, buildAnimalCell, buildPlantCell, PLANT_CELL_PARTS } from "./cells3d";
 import { buildHeart, HEART_PARTS } from "./heart3d";
 import { buildLungs, LUNG_PARTS } from "./lungs3d";
+import { ROOT_PARTS, buildRoots } from "./roots3d";
 import { MOLECULES, buildMolecule, partsOf } from "./molecules";
 import { SOLIDS, buildSolid, solidParts } from "./solids";
 import type { BuiltObject, Palette } from "./three-build";
@@ -25,6 +26,7 @@ export interface ProceduralDef {
 export const PROCEDURAL: ProceduralDef[] = [
   { id: "heart", parts: HEART_PARTS, view: [-14, 6], build: buildHeart },
   { id: "lungs", parts: LUNG_PARTS, view: [-10, 4], build: buildLungs },
+  { id: "roots", parts: ROOT_PARTS, view: [-12, 6], build: buildRoots },
   { id: "neuron", parts: NEURON_PARTS, view: [-20, 12], build: buildNeuron },
   { id: "kidney", parts: KIDNEY_PARTS, view: [-25, 10], build: buildKidney },
   { id: "eye", parts: EYE_PARTS, view: [-42, 12], build: buildEye },

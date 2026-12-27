@@ -1,0 +1,49 @@
+id: A.9.biology.earth_as_a_system.heating_and_winds.01
+skill_ids:
+- SK.A.9.biology.heating_and_winds
+difficulty: 0.2
+pool: practice
+role: recall
+stem:
+  en: Why do the Sun's rays heat the equator more than the poles?
+hints:
+- level: 1
+  en: Think about the angle at which the rays hit the surface.
+- level: 2
+  en: The shape of the Earth matters.
+- level: 3
+  en: Direct rays heat more strongly than slanting rays.
+prediction_prompt:
+  en: Before you work it out, what do you think the answer will be, and why?
+status: draft
+provenance:
+  original: true
+  author: model-draft
+type: mcq
+options:
+- id: a
+  en: The rays are stronger at the equator because it has more water
+- id: b
+  en: The equator is closer to the Moon
+- id: c
+  en: The rays fall more directly at the equator because the Earth is curved
+- id: d
+  en: The poles face away from the Sun all year
+answer:
+  sympy: c
+  accept: []
+misconception_rules:
+- id: MC.A.21DFEECBA06C
+  when_answer_equals:
+  - b
+- id: MC.A.791165A5833B
+  when_answer_equals:
+  - d
+- id: MC.A.3DD34C664089
+  when_answer_equals:
+  - a
+solution_steps:
+- en: The Earth is curved, so the Sun's rays fall more directly near the equator and more slantingly near the poles.
+- en: This makes the heating uneven.
+- en: The correct option is c.
+tier: C

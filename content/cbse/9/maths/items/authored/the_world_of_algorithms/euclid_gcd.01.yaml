@@ -1,0 +1,48 @@
+id: A.9.maths.the_world_of_algorithms.euclid_gcd.01
+skill_ids:
+- SK.A.9.maths.euclid_gcd
+difficulty: 0.2
+pool: practice
+role: recall
+stem:
+  en: What is the greatest common divisor of two numbers?
+hints:
+- level: 1
+  en: It divides both numbers.
+- level: 2
+  en: It is the largest such number.
+- level: 3
+  en: It is not a sum or product.
+prediction_prompt:
+  en: Before you work it out, what do you think the answer will be, and why?
+status: draft
+provenance:
+  original: true
+  author: model-draft
+type: mcq
+options:
+- id: a
+  en: The product of the two numbers
+- id: b
+  en: The smallest number that divides both
+- id: c
+  en: The sum of the two numbers
+- id: d
+  en: The largest number that divides both of them
+answer:
+  sympy: d
+  accept: []
+misconception_rules:
+- id: MC.A.5FD48C60CE52
+  when_answer_equals:
+  - b
+- id: MC.A.C66AD5E3FD94
+  when_answer_equals:
+  - c
+- id: MC.A.36C8C96A2775
+  when_answer_equals:
+  - a
+solution_steps:
+- en: The greatest common divisor, or GCD, is the largest number that divides both numbers exactly.
+- en: The correct option is d.
+tier: C

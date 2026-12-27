@@ -1,0 +1,13 @@
+# Formula claims for Class 9 physics, checked by sympy (python -m app.content.formulas), not by the book check.
+# Draft until the formula is confirmed to be in the 2026 chapter and a teacher has read it.
+chapter: sound_waves
+status: draft
+formulas:
+  - id: phy9-sound-f01
+    topic: wave_speed
+    claim: The speed of a wave is its frequency times its wavelength.
+    check: {kind: dimensions, lhs: v, rhs: f*l, vars: {f: hertz, l: meter, v: meter/second}}
+  - id: phy9-sound-f02
+    topic: wave_speed
+    claim: A wave with frequency 500 hertz and wavelength 0.68 metres travels at 340 metres per second.
+    check: {equals: 340, expr: 500*hertz*0.68*meter, kind: value, to: meter/second, tol: 0.001}

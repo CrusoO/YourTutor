@@ -1,0 +1,39 @@
+id: TPL.C10.TRI.PYTHAGORAS.EX
+short: C10.TRI.PYTHAGORAS.EX
+schema: factory-template/1
+lane: maths_c10
+family: tri_pyth
+family_version: '1'
+skill_id: MATH.GEO.TRI.PYTHAGORAS
+box:
+  ask:
+    choices:
+    - hyp
+    - leg
+  m:
+    choices:
+    - 1
+    - 2
+    - 3
+    - 4
+    - 5
+  tri:
+    choices:
+    - 0
+    - 2
+    - 3
+    - 4
+    - 6
+form:
+  marks: 2
+  kind: short_answer_as_mcq
+syllabus:
+  grade: 10
+  chapter_ref: cbse.10.maths.ch06
+  skill_id: MATH.GEO.TRI.PYTHAGORAS
+  allowed_methods:
+  - pythagoras_theorem
+  forbidden_content:
+  - proofs_of_theorems
+  - calculator_use
+variant: explain

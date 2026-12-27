@@ -1,0 +1,32 @@
+# Brownie's own fact layer for Class 9 maths, chapter "propositions_and_their_converses".
+# One claim per entry, in our own words, never copied from a book. `status: draft` until the offline
+# book check has run and every flag is settled. Check with:
+#   python -m app.bookcheck claims --class 9 --subject maths
+chapter: propositions_and_their_converses
+book_file: iemh201.pdf  # a pointer only; the text stays outside the repo
+status: draft
+facts:
+  - id: math9-prop-01
+    topic: propositions
+    claim: "A proposition is a sentence that has to be one of true or false and cannot be both."
+  - id: math9-prop-02
+    topic: propositions
+    claim: "A statement of the form if P then Q is called a conditional statement, with P as the hypothesis and Q as the conclusion."
+  - id: math9-prop-03
+    topic: converses
+    claim: "The converse of if P then Q is the statement if Q then P."
+  - id: math9-prop-04
+    topic: converses
+    claim: "A statement can be true while its converse is false."
+  - id: math9-prop-05
+    topic: converses
+    claim: "Every multiple of 4 is even, so if a number is divisible by 4 then it is even, but an even number such as 6 is not divisible by 4, so the converse fails."
+  - id: math9-prop-06
+    topic: counterexample
+    claim: "A counterexample is a single case that shows a general statement is false."
+  - id: math9-prop-07
+    topic: counterexample
+    claim: "One counterexample is enough to disprove a statement, but no number of examples can prove it."
+  - id: math9-prop-08
+    topic: converses
+    claim: "When a statement and its converse are both true, we say P if and only if Q."

@@ -1,0 +1,19 @@
+id: BIO.CTRL.REFLEX_ARC
+title:
+  en: Follow a signal along a printed pathway and count the parts it reaches
+grade_band:
+- 10
+subject: biology
+prerequisites:
+- BIO.PREREQ.ORDERED_PATH
+misconceptions:
+- BIO.MC.CTRL.COUNTS_PAST_DAMAGE
+- BIO.MC.CTRL.LEAVES_OUT_DAMAGED_PART
+- BIO.MC.CTRL.OTHER_SIDE_OF_DAMAGE
+- BIO.MC.CTRL.WHOLE_PATH
+bkt:
+  p_init: 0.3
+  p_learn: 0.15
+  p_slip: 0.1
+  p_guess: 0.25
+status: draft

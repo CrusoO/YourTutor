@@ -1,0 +1,53 @@
+# Brownie's own fact layer for Class 9 maths, chapter "two_variables_one_line".
+# One claim per entry, in our own words, never copied from a book. `status: draft` until the offline
+# book check has run and every flag is settled. Check with:
+#   python -m app.bookcheck claims --class 9 --subject maths
+chapter: two_variables_one_line
+book_file: iemh205.pdf  # a pointer only; the text stays outside the repo
+status: draft
+facts:
+  - id: math9-twovar-01
+    topic: linear_two_var
+    claim: "Any equation that can be put as ax + by + c = 0, with a and b not both 0, is linear in two variables."
+  - id: math9-twovar-02
+    topic: linear_two_var
+    claim: "A pair of numbers for x and y that satisfies a linear equation in two variables is called its solution."
+  - id: math9-twovar-03
+    topic: linear_two_var
+    claim: "An equation of this type is satisfied by endlessly many pairs of values."
+  - id: math9-twovar-04
+    topic: solutions
+    claim: "Points on the line of such an equation and solutions of the equation are the same thing: each point gives a solution and each solution gives a point."
+  - id: math9-twovar-05
+    topic: solutions
+    claim: "Drawing the solutions of such an equation always gives a straight line."
+  - id: math9-twovar-06
+    topic: solutions
+    claim: "Two points are enough to draw the graph of a linear equation."
+  - id: math9-twovar-07
+    topic: slope_intercept
+    claim: "The slope-intercept form of a line is y = mx + c, where m is the slope and c is the y-intercept."
+  - id: math9-twovar-08
+    topic: slope_intercept
+    claim: "The slope of a line is the change in y divided by the change in x between any two points on it."
+  - id: math9-twovar-09
+    topic: slope_intercept
+    claim: "Parallel lines have the same slope."
+  - id: math9-twovar-10
+    topic: pair
+    claim: "When we consider two linear equations in the same two variables at the same time, we call them a pair of linear equations."
+  - id: math9-twovar-11
+    topic: pair
+    claim: "A pair of linear equations can have exactly one solution, no solution or infinitely many solutions."
+  - id: math9-twovar-12
+    topic: pair
+    claim: "If the lines for a pair of equations cross at one point, the coordinates of that point are the solution."
+  - id: math9-twovar-13
+    topic: pair
+    claim: "If the lines are parallel, the pair has no solution."
+  - id: math9-twovar-14
+    topic: pair
+    claim: "If the two lines coincide, the pair has infinitely many solutions."
+  - id: math9-twovar-15
+    topic: graphical
+    claim: "In the graphical method, both equations are drawn on the same axes and the point where the lines meet is read off."

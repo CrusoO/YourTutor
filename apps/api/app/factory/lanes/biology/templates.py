@@ -26,7 +26,7 @@ def make_template(model_id: str) -> dict[str, Any]:
         "skill_id": model.skill,
         "box": {name: {"choices": list(values)} for name, values in model.box.items()},
         "syllabus": {
-            "grade": 10,
+            "grade": int(model.chapter.split(".")[1]),
             "chapter_ref": model.chapter,
             "skill_id": model.skill,
             "allowed_methods": [model.technique, model.technique_b],

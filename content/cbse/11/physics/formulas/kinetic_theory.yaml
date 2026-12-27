@@ -1,0 +1,21 @@
+# Formula claims for Class 11 physics, checked by sympy (python -m app.content.formulas), not by the book check.
+# Draft until the formula is confirmed to be in the 2026 chapter and a teacher has read it.
+chapter: kinetic_theory
+status: draft
+formulas:
+  - id: phy11-kinetic-f01
+    topic: ideal_gas
+    claim: One mole of an ideal gas at 273.15 kelvin and 101325 pascals occupies about 22.4 litres.
+    check: {equals: 22.41, expr: 1*mole*8.314*joule/(mole*kelvin)*273.15*kelvin/(101325*pascal), kind: value, to: liter, tol: 0.002}
+  - id: phy11-kinetic-f02
+    topic: gas_laws
+    claim: 'Boyle''s law: at fixed temperature and amount, pressure times volume stays constant, which follows from P V equal to n R T.'
+    check: {conclusion: P1*V1 = P2*V2, eliminate: [T], given: [P1*V1 = n*R*T, P2*V2 = n*R*T], kind: derived, nonzero: [n, R]}
+  - id: phy11-kinetic-f03
+    topic: gas_laws
+    claim: 'Charles''s law: at fixed pressure and amount, volume divided by temperature stays constant.'
+    check: {conclusion: V1*T2 = V2*T1, eliminate: [P], given: [P*V1 = n*R*T1, P*V2 = n*R*T2], kind: derived, nonzero: [n, R]}
+  - id: phy11-kinetic-f04
+    topic: kinetic_energy
+    claim: The average kinetic energy of a gas molecule is three halves of k T, which has the dimensions of energy.
+    check: {kind: dimensions, lhs: E, rhs: 3*k*T/2, vars: {E: joule, T: kelvin, k: joule/kelvin}}

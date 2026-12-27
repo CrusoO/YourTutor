@@ -1,0 +1,71 @@
+# Brownie's own fact layer for Class 10 maths, chapter "real_numbers".
+# One claim per entry, in our own words, never copied from a book. `status: draft` until the offline
+# book check has run and every flag is settled. Check with:
+#   python -m app.bookcheck claims --class 10 --subject maths
+chapter: real_numbers
+book_file: jemh101.pdf  # a pointer only; the text stays outside the repo
+status: draft
+facts:
+  - id: math10-real-01
+    topic: euclid_division_lemma
+    claim: "Given positive integers a and b, there are unique whole numbers q and r such that a = bq + r with 0 at most r and r less than b, which is Euclid's division lemma."
+  - id: math10-real-02
+    topic: euclid_division_lemma
+    claim: "Euclid's division algorithm finds the HCF of two numbers by dividing repeatedly and using each remainder as the next divisor until the remainder is zero."
+  - id: math10-real-03
+    topic: euclid_division_lemma
+    claim: "In Euclid's algorithm, the last divisor, the one that leaves remainder zero, is the HCF of the two numbers."
+  - id: math10-real-05
+    topic: euclid_division_lemma
+    claim: "Every positive odd integer can be written in the form 2q + 1, and every positive even integer in the form 2q."
+  - id: math10-real-06
+    topic: fundamental_theorem_arithmetic
+    claim: "Any composite number is a product of primes, and the set of primes in that product is the same however you factorise it apart from order, which is the fundamental theorem of arithmetic."
+  - id: math10-real-07
+    topic: fundamental_theorem_arithmetic
+    claim: "The number 32760 can be written as 2 cubed times 3 squared times 5 times 7 times 13."
+  - id: math10-real-08
+    topic: fundamental_theorem_arithmetic
+    claim: "To find the HCF using prime factorisation, take each common prime factor with its smallest power."
+  - id: math10-real-09
+    topic: fundamental_theorem_arithmetic
+    claim: "To find the LCM using prime factorisation, take every prime factor that appears, each with its greatest power."
+  - id: math10-real-10
+    topic: fundamental_theorem_arithmetic
+    claim: "The product of two positive integers is the product of their HCF and their LCM."
+  - id: math10-real-11
+    topic: fundamental_theorem_arithmetic
+    claim: "If a prime number p divides a squared, then p also divides a."
+  - id: math10-real-12
+    topic: fundamental_theorem_arithmetic
+    claim: "A number of the form 4 to the power n cannot end in the digit zero, because its only prime factor is 2 and not 5."
+  - id: math10-real-13
+    topic: irrationality_proofs
+    claim: "A number that can be put in the form p over q, with integers p and q and q not zero, is rational."
+  - id: math10-real-14
+    topic: irrationality_proofs
+    claim: "An irrational number cannot be written as p over q, and its decimal expansion neither ends nor repeats."
+  - id: math10-real-15
+    topic: irrationality_proofs
+    claim: "Root 2 cannot be written as p over q with integers p and q, so it is an irrational number."
+  - id: math10-real-16
+    topic: irrationality_proofs
+    claim: "The square roots of 3 and 5 are also irrational, and so is the square root of any prime number."
+  - id: math10-real-17
+    topic: irrationality_proofs
+    claim: "Adding or subtracting a rational and an irrational number always gives an irrational number."
+  - id: math10-real-18
+    topic: irrationality_proofs
+    claim: "Multiplying an irrational number by a non-zero rational number always gives an irrational number."
+  - id: math10-real-19
+    topic: decimal_expansions
+    claim: "The decimal expansion of a rational number either ends after a finite number of digits or repeats a block of digits forever."
+  - id: math10-real-20
+    topic: decimal_expansions
+    claim: "If the denominator of a rational number in lowest terms has only 2 and 5 as prime factors, its decimal expansion terminates."
+  - id: math10-real-21
+    topic: decimal_expansions
+    claim: "If the denominator of a rational number in lowest terms has any prime factor other than 2 or 5, its decimal expansion is non-terminating and repeating."
+  - id: math10-real-23
+    topic: decimal_expansions
+    claim: "The number 17 over 8 has a terminating decimal because 8 is 2 cubed."

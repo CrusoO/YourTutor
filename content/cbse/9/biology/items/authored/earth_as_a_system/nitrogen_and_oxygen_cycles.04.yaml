@@ -1,0 +1,49 @@
+id: A.9.biology.earth_as_a_system.nitrogen_and_oxygen_cycles.04
+skill_ids:
+- SK.A.9.biology.nitrogen_and_oxygen_cycles
+difficulty: 0.6
+pool: practice
+role: apply
+stem:
+  en: Which bacteria return nitrogen gas to the air?
+hints:
+- level: 1
+  en: The name begins with the opposite of nitrifying.
+- level: 2
+  en: They complete the cycle.
+- level: 3
+  en: They act on compounds in the soil.
+prediction_prompt:
+  en: Before you work it out, what do you think the answer will be, and why?
+status: draft
+provenance:
+  original: true
+  author: model-draft
+type: mcq
+options:
+- id: a
+  en: Denitrifying bacteria
+- id: b
+  en: Nitrogen-fixing bacteria
+- id: c
+  en: Bacteria in yoghurt
+- id: d
+  en: Bacteria in the human gut
+answer:
+  sympy: a
+  accept: []
+misconception_rules:
+- id: MC.A.7C5AF1FCC3F0
+  when_answer_equals:
+  - b
+- id: MC.A.885921CA392B
+  when_answer_equals:
+  - c
+- id: MC.A.464E07007EA8
+  when_answer_equals:
+  - d
+solution_steps:
+- en: Denitrifying bacteria change nitrogen compounds in the soil back into nitrogen gas.
+- en: This returns nitrogen to the air.
+- en: The correct option is a.
+tier: C

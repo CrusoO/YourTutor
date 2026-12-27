@@ -1,0 +1,21 @@
+# Formula claims for Class 11 physics, checked by sympy (python -m app.content.formulas), not by the book check.
+# Draft until the formula is confirmed to be in the 2026 chapter and a teacher has read it.
+chapter: systems_of_particles_and_rotational_motion
+status: draft
+formulas:
+  - id: phy11-rot-f01
+    topic: torque
+    claim: Torque equals moment of inertia times angular acceleration, since the tangential force is m r alpha and the torque is that force times r.
+    check: {conclusion: tau = I*al, eliminate: [F, a], given: [F = m*a, a = r*al, tau = F*r, I = m*r**2], kind: derived}
+  - id: phy11-rot-f02
+    topic: torque
+    claim: Torque has the same dimensions as energy, newton metre.
+    check: {kind: dimensions, lhs: tau, rhs: I*al, vars: {I: kilogram*meter**2, al: 1/second**2, tau: newton*meter}}
+  - id: phy11-rot-f03
+    topic: angular_momentum
+    claim: Angular momentum is moment of inertia times angular velocity.
+    check: {kind: dimensions, lhs: L, rhs: I*w, vars: {I: kilogram*meter**2, L: kilogram*meter**2/second, w: 1/second}}
+  - id: phy11-rot-f04
+    topic: moment_of_inertia
+    claim: The parallel-axis theorem I = I_cm plus M d squared adds terms of the same dimension.
+    check: {kind: dimensions, lhs: I1, rhs: M*d**2, vars: {I1: kilogram*meter**2, M: kilogram, d: meter}}

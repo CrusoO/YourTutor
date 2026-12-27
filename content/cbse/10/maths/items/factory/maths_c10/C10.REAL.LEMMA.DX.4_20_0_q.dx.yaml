@@ -1,0 +1,131 @@
+id: C10.REAL.LEMMA.DX.4_20_0_q.dx
+skill_ids:
+- MATH.NUM.REAL.DIVISION_LEMMA
+difficulty: 0.29
+pool: diagnostic
+role: procedure
+stem:
+  en: By Euclid's division lemma, 80 = 4 × q + r with 0 ≤ r < 4. What is the quotient?
+hints:
+- level: 1
+  en: How many whole times does the divisor fit into the number?
+- level: 2
+  en: Find the biggest multiple of the divisor that does not go past the number. The
+    gap left over is the remainder.
+- level: 3
+  en: 'Full method: divide, keep the whole-number quotient, multiply it back by the
+    divisor, and subtract from the number to get the remainder. Check that 0 ≤ remainder
+    < divisor.'
+prediction_prompt:
+  en: Should the remainder be bigger or smaller than the divisor?
+status: draft
+template_id: TPL.C10.REAL.LEMMA.DX
+generator_version: factory-2
+template_hash: 48d79be72c9ed7d4ee1249ac674529cfb8663911fa085d36992f53294a44a639
+provenance:
+  original: true
+  author: app.factory
+type: mcq
+options:
+- id: a
+  en: '4'
+- id: b
+  en: '19'
+- id: c
+  en: '21'
+- id: d
+  en: '20'
+answer:
+  sympy: d
+  accept: []
+misconception_rules:
+- id: MC.NUM.LEMMA_DIVISOR_GIVEN
+  when_answer_equals:
+  - a
+- id: MC.NUM.LEMMA_QUOTIENT_ONE_LESS
+  when_answer_equals:
+  - b
+- id: MC.NUM.LEMMA_QUOTIENT_ROUNDED_UP
+  when_answer_equals:
+  - c
+solution_steps:
+- en: Euclid's lemma says a = b × q + r with 0 ≤ r < b. Here a = 80 and b = 4.
+- en: 4 goes into 80 exactly 20 times, since 4 × 20 = 80, and 80 − 80 = 0.
+- en: So q = 20 and r = 0. The quotient is 20.
+- en: The correct option is d.
+tier: A
+verification:
+  schema: vrec/1
+  item_hash: 200c3d965b6116ebd46020f26b2c9ec46bc9a53527b24c769fe89d8545b03ef7
+  template_hash: 48d79be72c9ed7d4ee1249ac674529cfb8663911fa085d36992f53294a44a639
+  certificate_hash: 22f2a158b437b8f1ea93091854df84d02eebac44acb72b0701386222640922c8
+  label: calculation-checked
+  tier: A
+  lane: maths_c10
+  chapter_ref: cbse.10.maths.ch01
+  methods_agreeing:
+  - kernel.algebra
+  - maths.real_lemma.closed
+  - maths.real_lemma.enumeration
+  - maths.real_lemma.sympy
+  checks:
+  - id: schema.strict
+    v: '1'
+    status: pass
+  - id: rights.gate
+    v: '1'
+    status: pass
+  - id: syllabus.scope
+    v: '1'
+    status: pass
+  - id: wellposed.predicates
+    v: '1'
+    status: pass
+  - id: units.dimension
+    v: '1'
+    status: skip
+  - id: verify.method_1
+    v: '1'
+    status: pass
+  - id: verify.methods_2n
+    v: '1'
+    status: pass
+  - id: syllabus.allowed_methods
+    v: '1'
+    status: pass
+  - id: answer.key_consistency
+    v: '1'
+    status: pass
+  - id: mcq.distractors
+    v: '1'
+    status: pass
+  - id: leak.hints
+    v: '1'
+    status: pass
+  - id: language.lint
+    v: '1'
+    status: pass
+  - id: facts.lookup
+    v: '1'
+    status: skip
+  - id: diagram.package
+    v: '1'
+    status: skip
+  - id: originality.gate
+    v: '1'
+    status: pass
+  - id: dedupe
+    v: '1'
+    status: pass
+  - id: stamp
+    v: '1'
+    status: pass
+  generated_by:
+    tool: app.factory
+    generator_version: factory-2
+    kernel_version: '1'
+    constants_hash: c1b7f8c872cdeec17ea4188c93b26fb2093931619bc686415385297491023531
+    git_sha: adb13395
+  llm_involved: false
+  stamped_at: '2026-12-26T18:40:40+00:00'
+  record_hash: 48e09cc0111a77356d6868d58a28fc572dd581aeea48358fb3d6e95510cfd7ae

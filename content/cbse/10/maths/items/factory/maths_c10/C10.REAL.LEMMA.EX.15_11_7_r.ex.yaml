@@ -1,0 +1,133 @@
+id: C10.REAL.LEMMA.EX.15_11_7_r.ex
+skill_ids:
+- MATH.NUM.REAL.DIVISION_LEMMA
+difficulty: 0.31
+pool: practice
+role: explain
+stem:
+  en: By Euclid's division lemma, 172 = 15 × q + r with 0 ≤ r < 15. What is the remainder?
+    A classmate says the answer is 11. Work it out yourself and choose the correct
+    answer.
+hints:
+- level: 1
+  en: How many whole times does the divisor fit into the number?
+- level: 2
+  en: Find the biggest multiple of the divisor that does not go past the number. The
+    gap left over is the remainder.
+- level: 3
+  en: 'Full method: divide, keep the whole-number quotient, multiply it back by the
+    divisor, and subtract from the number to get the remainder. Check that 0 ≤ remainder
+    < divisor.'
+prediction_prompt:
+  en: Should the remainder be bigger or smaller than the divisor?
+status: draft
+template_id: TPL.C10.REAL.LEMMA.EX
+generator_version: factory-2
+template_hash: cd5491b63f78c439dfe37ec857569cc1c0adaf88bf23e2cc47188f6a6d29642d
+provenance:
+  original: true
+  author: app.factory
+type: mcq
+options:
+- id: a
+  en: '11'
+- id: b
+  en: '22'
+- id: c
+  en: '7'
+- id: d
+  en: '8'
+answer:
+  sympy: c
+  accept: []
+misconception_rules:
+- id: MC.NUM.LEMMA_QUOTIENT_GIVEN
+  when_answer_equals:
+  - a
+- id: MC.NUM.LEMMA_REMAINDER_TOO_BIG
+  when_answer_equals:
+  - b
+- id: MC.NUM.LEMMA_DIVISOR_MINUS_REMAINDER
+  when_answer_equals:
+  - d
+solution_steps:
+- en: Euclid's lemma says a = b × q + r with 0 ≤ r < b. Here a = 172 and b = 15.
+- en: 15 goes into 172 exactly 11 times, since 15 × 11 = 165, and 172 − 165 = 7.
+- en: So q = 11 and r = 7. The remainder is 7.
+- en: The correct option is c.
+tier: A
+verification:
+  schema: vrec/1
+  item_hash: 4f1b7609686093b39127e5dc41001a5aeb58ad8bc44490b81126e690b586c3bc
+  template_hash: cd5491b63f78c439dfe37ec857569cc1c0adaf88bf23e2cc47188f6a6d29642d
+  certificate_hash: 961f99e3c01533d9cb3d172cfbfbc5721baf568d372f6d53ef60c7145d397157
+  label: calculation-checked
+  tier: A
+  lane: maths_c10
+  chapter_ref: cbse.10.maths.ch01
+  methods_agreeing:
+  - kernel.algebra
+  - maths.real_lemma.closed
+  - maths.real_lemma.enumeration
+  - maths.real_lemma.sympy
+  checks:
+  - id: schema.strict
+    v: '1'
+    status: pass
+  - id: rights.gate
+    v: '1'
+    status: pass
+  - id: syllabus.scope
+    v: '1'
+    status: pass
+  - id: wellposed.predicates
+    v: '1'
+    status: pass
+  - id: units.dimension
+    v: '1'
+    status: skip
+  - id: verify.method_1
+    v: '1'
+    status: pass
+  - id: verify.methods_2n
+    v: '1'
+    status: pass
+  - id: syllabus.allowed_methods
+    v: '1'
+    status: pass
+  - id: answer.key_consistency
+    v: '1'
+    status: pass
+  - id: mcq.distractors
+    v: '1'
+    status: pass
+  - id: leak.hints
+    v: '1'
+    status: pass
+  - id: language.lint
+    v: '1'
+    status: pass
+  - id: facts.lookup
+    v: '1'
+    status: skip
+  - id: diagram.package
+    v: '1'
+    status: skip
+  - id: originality.gate
+    v: '1'
+    status: pass
+  - id: dedupe
+    v: '1'
+    status: pass
+  - id: stamp
+    v: '1'
+    status: pass
+  generated_by:
+    tool: app.factory
+    generator_version: factory-2
+    kernel_version: '1'
+    constants_hash: c1b7f8c872cdeec17ea4188c93b26fb2093931619bc686415385297491023531
+    git_sha: adb13395
+  llm_involved: false
+  stamped_at: '2026-12-26T18:42:24+00:00'
+  record_hash: a2c0225e1e56ca9ec66f78840131add28614af91c20ba2ecf4da38c3b938dbeb

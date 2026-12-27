@@ -74,16 +74,17 @@ function showBeat(s: Session, k: number): StepResult {
   const step = s.lesson.steps[s.stepIndex];
   if (step?.kind !== "reveal") return { session: s, effects: [] };
   const beat = step.beats[k];
+  const line = s.seeded && beat.seededSay ? beat.seededSay : beat.say;
   const next: Session = {
     ...s,
     phase: "reveal",
     beatIndex: k,
-    line: beat.say,
+    line,
     chips: beat.chips,
     actions: [],
     figureState: withCues(s.figureState, beat.cues),
   };
-  return { session: next, effects: [speak(beat.say), { t: "wait", ms: beat.holdMs ?? HOLD_DEFAULT_MS, then: { t: "beat_done" } }] };
+  return { session: next, effects: [speak(line), { t: "wait", ms: beat.holdMs ?? HOLD_DEFAULT_MS, then: { t: "beat_done" } }] };
 }
 
 /** Move to step `index`. `preface` is said first (feedback from the step just graded). */
@@ -95,11 +96,12 @@ function enter(s0: Session, index: number, preface: Say[] = []): StepResult {
   if (!step) {
     // The lesson ends in "all done" only when there was no wrong turn. After one, Brownie asks for a check with new numbers instead:
     // being shown the answer is not the same as understanding it (the check itself lives on the screen, see ui.check.*).
-    const understood = s.mistakes.length === 0 && !s.wrongOnPredict && !s.helped;
+    const understood = s.mistakes.length === 0 && !s.wrongOnPredict && !s.helped && !s.seeded;
     const closing = say(understood ? "session.done" : "session.done.check");
     const done: Session = { ...s, phase: "done", line: closing, stepIndex: s.lesson.steps.length, understood };
     return { session: done, effects: [...preface.map(speak), speak(closing), { t: "log", entry: understood ? "lesson_done" : "lesson_done_check" }] };
   }
+  if (step.kind === "reveal" && step.onlyFor && !step.onlyFor.some((m) => s.mistakes.includes(m) || s.seeded === m)) return enter(s0, index + 1, preface); // not this learner's mistake
   switch (step.kind) {
     case "predict": {
       const all = [...step.choices, ...(step.nothingChoice ? [step.nothingChoice] : [])];
@@ -128,6 +130,7 @@ function enter(s0: Session, index: number, preface: Say[] = []): StepResult {
     }
     case "reveal": {
       effects.push({ t: "log", entry: `step:${step.id}` });
+      if (step.clear?.length) s.figureState = { params: s.figureState.params, cues: s.figureState.cues.filter((c) => !step.clear!.includes(c)) };
       if (preface.length > 0) {
         const intro = preface[preface.length - 1];
         const next: Session = { ...s, phase, beatIndex: -1, line: intro };
@@ -154,7 +157,8 @@ function enter(s0: Session, index: number, preface: Say[] = []): StepResult {
   }
 }
 
-export function startSession(lesson: Lesson): StepResult {
+/** `seed` is a misconception id from a note kept on the device: when the lesson has a confront step for it, the lesson starts there instead of at the guess. */
+export function startSession(lesson: Lesson, seed?: string): StepResult {
   const base: Session = {
     lesson,
     stepIndex: -1,
@@ -173,6 +177,8 @@ export function startSession(lesson: Lesson): StepResult {
     attemptSpec: null,
     mistakes: [],
   };
+  const at = seed ? lesson.steps.findIndex((st) => st.kind === "reveal" && st.onlyFor?.includes(seed)) : -1;
+  if (at >= 0) return enter({ ...base, seeded: seed }, at);
   return enter(base, 0);
 }
 
@@ -276,8 +282,8 @@ function finishReveal(s: Session, step: Extract<LessonStep, { kind: "reveal" }>)
     line: last?.say ?? s.line,
     chips: last?.chips ?? [],
     figureState: withCues(s.figureState, cues),
-    // "Now you try" only when something to try follows; an explainer simply continues to its recap
-    actions: [act("next", say(s.lesson.steps[s.stepIndex + 1]?.kind === "recap" ? "session.continue" : "session.next"), "primary", { t: "next" })],
+    // "Now you try" only when something to try follows; an explainer continues to its recap, and a confront step continues to the true picture
+    actions: [act("next", say(["recap", "reveal"].includes(s.lesson.steps[s.stepIndex + 1]?.kind ?? "") ? "session.continue" : "session.next"), "primary", { t: "next" })],
   };
 }
 

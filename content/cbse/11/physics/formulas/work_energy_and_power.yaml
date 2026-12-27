@@ -1,0 +1,17 @@
+# Formula claims for Class 11 physics, checked by sympy (python -m app.content.formulas), not by the book check.
+# Draft until the formula is confirmed to be in the 2026 chapter and a teacher has read it.
+chapter: work_energy_and_power
+status: draft
+formulas:
+  - id: phy11-work-f01
+    topic: spring_energy
+    claim: The energy stored in a spring is half the spring constant times the extension squared.
+    check: {kind: dimensions, lhs: U, rhs: k*x**2/2, vars: {U: joule, k: newton/meter, x: meter}}
+  - id: phy11-work-f02
+    topic: power
+    claim: Power equals force times velocity.
+    check: {kind: dimensions, lhs: P, rhs: F*v, vars: {F: newton, P: watt, v: meter/second}}
+  - id: phy11-work-f03
+    topic: work_energy_theorem
+    claim: The work done on a body equals the change in its kinetic energy, half m (v squared minus u squared).
+    check: {conclusion: W = m*(v**2-u**2)/2, eliminate: [F, a], given: [F = m*a, W = F*s, v**2 = u**2+2*a*s], kind: derived, nonzero: [m]}

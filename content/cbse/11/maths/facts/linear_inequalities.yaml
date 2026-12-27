@@ -1,0 +1,35 @@
+# Brownie's own fact layer for Class 11 maths, chapter "linear_inequalities".
+# One claim per entry, in our own words, never copied from a book. `status: draft` until the offline
+# book check has run and every flag is settled. Check with:
+#   python -m app.bookcheck claims --class 11 --subject maths
+chapter: linear_inequalities
+book_file: kemh105.pdf  # a pointer only; the text stays outside the repo
+status: draft
+facts:
+  - id: math11-ineq-01
+    topic: rules
+    claim: "Adding the same number to both sides of an inequality keeps its direction."
+  - id: math11-ineq-02
+    topic: rules
+    claim: "Multiplying or dividing both sides of an inequality by a positive number keeps its direction."
+  - id: math11-ineq-03
+    topic: rules
+    claim: "A negative multiplier or divisor turns an inequality the other way round, for example 2 less than 5 becomes minus 4 greater than minus 10 after multiplying by minus 2."
+  - id: math11-ineq-04
+    topic: rules
+    claim: "A linear inequality in one variable has the form a x plus b less than c, or the same with other inequality signs."
+  - id: math11-ineq-05
+    topic: solutions
+    claim: "The solution of a linear inequality in one variable is usually an interval of real numbers."
+  - id: math11-ineq-06
+    topic: solutions
+    claim: "The solution of an inequality can be shown on the number line using a filled dot for an included end and an open dot for an excluded end."
+  - id: math11-ineq-07
+    topic: two_variables
+    claim: "The solution of a linear inequality in two variables is a region of the plane on one side of a line."
+  - id: math11-ineq-09
+    topic: two_variables
+    claim: "A test point not on the line decides which side of the line is the solution region."
+  - id: math11-ineq-10
+    topic: two_variables
+    claim: "The solution of a system of linear inequalities is the region common to all the inequalities."

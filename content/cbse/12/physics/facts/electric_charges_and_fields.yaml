@@ -1,0 +1,77 @@
+# Brownie's own fact layer for Class 12 physics, chapter "electric_charges_and_fields".
+# One claim per entry, in our own words, never copied from a book. `status: draft` until the offline
+# book check has run and every flag is settled. Check with:
+#   python -m app.bookcheck claims --class 12 --subject physics
+chapter: electric_charges_and_fields
+book_file: 01_leph101.pdf  # a pointer only; the text stays outside the repo
+status: draft
+facts:
+  - id: phy12-charge-01
+    topic: charge
+    claim: "Rubbing two different materials together can transfer charge, leaving one positive and the other negative."
+  - id: phy12-charge-02
+    topic: charge
+    claim: "Like charges repel each other and unlike charges attract."
+  - id: phy12-charge-03
+    topic: charge
+    claim: "Charge is conserved: the total charge of an isolated system never changes."
+  - id: phy12-charge-04
+    topic: charge
+    claim: "Charge is quantised, so every charge is a whole-number multiple of the electron charge e, about 1.6 times 10 to the power minus 19 coulomb."
+  - id: phy12-charge-05
+    topic: charge
+    claim: "Conductors let charge move freely through them, while insulators do not."
+  - id: phy12-charge-06
+    topic: coulomb
+    claim: "Coulomb's law gives the force between two point charges as k q1 q2 divided by r squared."
+  - id: phy12-charge-07
+    topic: coulomb
+    claim: "The force between two point charges lies along the line joining them."
+  - id: phy12-charge-09
+    topic: coulomb
+    claim: "The force on a charge due to several charges is the vector sum of the forces from each, which is the superposition principle."
+  - id: phy12-charge-10
+    topic: field
+    claim: "The electric field at a point is the force per unit positive test charge placed there."
+  - id: phy12-charge-11
+    topic: field
+    claim: "The electric field of a point charge q at distance r has magnitude k q over r squared."
+  - id: phy12-charge-12
+    topic: field
+    claim: "Electric field lines start on positive charges and end on negative charges."
+  - id: phy12-charge-13
+    topic: field
+    claim: "Electric field lines never cross each other."
+  - id: phy12-charge-14
+    topic: field
+    claim: "Where field lines are closer together the field is stronger."
+  - id: phy12-charge-15
+    topic: dipole
+    claim: "Two equal charges of opposite sign set a small distance apart make an electric dipole."
+  - id: phy12-charge-16
+    topic: dipole
+    claim: "The dipole moment is the charge times the separation, and it points from the negative to the positive charge."
+  - id: phy12-charge-17
+    topic: dipole
+    claim: "The torque on a dipole in a uniform field is p E sin theta, and the net force on it is zero."
+  - id: phy12-charge-18
+    topic: flux
+    claim: "Electric flux through a surface measures how much field passes through it, and it is E A cos theta for a flat surface."
+  - id: phy12-charge-19
+    topic: gauss
+    claim: "Gauss's law says the total flux through a closed surface equals the enclosed charge divided by epsilon zero."
+  - id: phy12-charge-20
+    topic: gauss
+    claim: "Gauss's law makes it easy to find the field of symmetric charge distributions."
+  - id: phy12-charge-21
+    topic: gauss
+    claim: "The field of an infinite line of charge is lambda divided by 2 pi epsilon zero r."
+  - id: phy12-charge-22
+    topic: gauss
+    claim: "The field of an infinite plane sheet of charge is sigma divided by 2 epsilon zero, and it does not depend on the distance."
+  - id: phy12-charge-23
+    topic: gauss
+    claim: "Inside a uniformly charged thin spherical shell the electric field is zero."
+  - id: phy12-charge-24
+    topic: gauss
+    claim: "Outside a uniformly charged spherical shell the field is the same as if all the charge were at the centre."

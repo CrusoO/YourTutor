@@ -1,0 +1,49 @@
+id: A.9.biology.reproduction_how_life_continues.asexual_reproduction.02
+skill_ids:
+- SK.A.9.biology.asexual_reproduction
+difficulty: 0.2
+pool: practice
+role: apply
+stem:
+  en: Amoeba divides into two equal cells. Which method of reproduction is this?
+hints:
+- level: 1
+  en: Look at the size of the two new cells.
+- level: 2
+  en: Two equal parts come from one cell.
+- level: 3
+  en: The name has the word fission, meaning splitting.
+prediction_prompt:
+  en: Before you work it out, what do you think the answer will be, and why?
+status: draft
+provenance:
+  original: true
+  author: model-draft
+type: mcq
+options:
+- id: a
+  en: Budding
+- id: b
+  en: Fragmentation
+- id: c
+  en: Spore formation
+- id: d
+  en: Binary fission
+answer:
+  sympy: d
+  accept: []
+misconception_rules:
+- id: MC.A.0F955B7D1F3F
+  when_answer_equals:
+  - a
+- id: MC.A.58A14B61A6FB
+  when_answer_equals:
+  - b
+- id: MC.A.A586D96A8799
+  when_answer_equals:
+  - c
+solution_steps:
+- en: In binary fission one cell splits into two equal daughter cells.
+- en: Bacteria and Amoeba reproduce this way.
+- en: The correct option is d.
+tier: C

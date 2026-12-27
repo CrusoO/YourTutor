@@ -1,0 +1,32 @@
+# Brownie's own fact layer for Class 11 biology, chapter "structural_organisation_in_animals".
+# One claim per entry, in our own words, never copied from a book. `status: draft` until the offline
+# book check has run and every flag is settled. Check with:
+#   python -m app.bookcheck claims --class 11 --subject biology
+chapter: structural_organisation_in_animals
+book_file: 07_kebo107.pdf  # a pointer only; the text stays outside the repo
+status: draft
+facts:
+  - id: bio11-struct-01
+    topic: tissue
+    claim: "Animal tissues are of four kinds: epithelial, connective, muscular and neural."
+  - id: bio11-struct-02
+    topic: tissue
+    claim: "Epithelium rests on a basement membrane, with its other face open to the outside or to a fluid inside the body."
+  - id: bio11-struct-03
+    topic: tissue
+    claim: "Simple epithelium has a single layer of cells and compound epithelium has two or more layers."
+  - id: bio11-struct-04
+    topic: tissue
+    claim: "Cell junctions such as tight junctions, adhering junctions and gap junctions connect the cells of tissues."
+  - id: bio11-struct-05
+    topic: tissue
+    claim: "Connective tissue joins and supports other tissues, and it includes blood, bone and cartilage."
+  - id: bio11-struct-11
+    topic: cockroach
+    claim: "The cockroach has an open circulatory system with a heart and haemolymph."
+  - id: bio11-struct-12
+    topic: frog
+    claim: "The frog is an amphibian with a moist skin, and its heart has three chambers."
+  - id: bio11-struct-13
+    topic: frog
+    claim: "The frog breathes through its skin, buccal cavity and lungs, and it is a poikilotherm."

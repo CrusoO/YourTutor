@@ -1,0 +1,95 @@
+# Brownie's own fact layer for Class 11 chemistry, chapter "chemical_bonding_and_molecular_structure".
+# One claim per entry, in our own words, never copied from a book. `status: draft` until the offline
+# book check has run and every flag is settled. Check with:
+#   python -m app.bookcheck claims --class 11 --subject chemistry
+chapter: chemical_bonding_and_molecular_structure
+book_file: 04_kech104.pdf  # a pointer only; the text stays outside the repo
+status: draft
+facts:
+  - id: chem11-bond-01
+    topic: kossel_lewis
+    claim: "Atoms combine to achieve a stable electron arrangement, usually a full outer shell, according to the octet rule."
+  - id: chem11-bond-02
+    topic: kossel_lewis
+    claim: "The octet rule has exceptions, such as molecules with fewer or more than eight electrons around the central atom."
+  - id: chem11-bond-03
+    topic: kossel_lewis
+    claim: "A Lewis structure shows the valence electrons of atoms as dots and the bonds as shared pairs."
+  - id: chem11-bond-04
+    topic: ionic
+    claim: "An ionic bond forms by the transfer of electrons from one atom to another, giving oppositely charged ions."
+  - id: chem11-bond-05
+    topic: ionic
+    claim: "The lattice enthalpy is the energy released when one mole of an ionic solid forms from its gaseous ions."
+  - id: chem11-bond-06
+    topic: ionic
+    claim: "A larger lattice enthalpy gives a more stable ionic compound."
+  - id: chem11-bond-07
+    topic: covalent
+    claim: "A covalent bond forms by the sharing of electron pairs between two atoms."
+  - id: chem11-bond-08
+    topic: covalent
+    claim: "A double bond involves two shared pairs and a triple bond involves three shared pairs."
+  - id: chem11-bond-09
+    topic: covalent
+    claim: "Formal charge helps decide the most likely Lewis structure and equals valence electrons minus non-bonding electrons minus half the bonding electrons."
+  - id: chem11-bond-10
+    topic: covalent
+    claim: "Resonance describes a molecule whose structure cannot be written as a single Lewis structure, and the real structure is a hybrid of the contributing forms."
+  - id: chem11-bond-11
+    topic: polarity
+    claim: "A polar covalent bond forms between atoms of different electronegativity, and the shared electrons are pulled towards the more electronegative atom."
+  - id: chem11-bond-12
+    topic: polarity
+    claim: "The dipole moment of a bond is the size of the charge multiplied by the separation between the charges, measured in debye."
+  - id: chem11-bond-13
+    topic: polarity
+    claim: "Fajans' rules say that covalent character in an ionic bond increases with the polarising power of the cation and the polarisability of the anion."
+  - id: chem11-bond-14
+    topic: vsepr
+    claim: "VSEPR theory says that the shape of a molecule depends on the repulsion between electron pairs around the central atom."
+  - id: chem11-bond-15
+    topic: vsepr
+    claim: "Lone pair repulsion is greater than bond pair repulsion, which is why the bond angle in water is less than the tetrahedral angle."
+  - id: chem11-bond-16
+    topic: vsepr
+    claim: "Methane is tetrahedral with a bond angle of 109.5 degrees, and ammonia is pyramidal."
+  - id: chem11-bond-17
+    topic: vsepr
+    claim: "Water is bent, and carbon dioxide is linear."
+  - id: chem11-bond-18
+    topic: vb_theory
+    claim: "Valence bond theory says a covalent bond forms by the overlap of atomic orbitals."
+  - id: chem11-bond-19
+    topic: vb_theory
+    claim: "A sigma bond forms by head-on overlap of orbitals, and a pi bond forms by sideways overlap."
+  - id: chem11-bond-20
+    topic: hybridisation
+    claim: "Hybridisation is the mixing of atomic orbitals of similar energy to give new orbitals of equal energy."
+  - id: chem11-bond-21
+    topic: hybridisation
+    claim: "In sp3 hybridisation, one s and three p orbitals combine to give four orbitals pointing to the corners of a tetrahedron."
+  - id: chem11-bond-22
+    topic: hybridisation
+    claim: "An sp2 hybridised atom has three orbitals in one plane, and an sp hybridised atom has two orbitals pointing in opposite directions."
+  - id: chem11-bond-23
+    topic: hybridisation
+    claim: "Carbon in ethene is sp2 hybridised and carbon in ethyne is sp hybridised."
+  - id: chem11-bond-24
+    topic: mo_theory
+    claim: "Molecular orbital theory says that atomic orbitals combine to form bonding and antibonding molecular orbitals."
+  - id: chem11-bond-25
+    topic: mo_theory
+    claim: "To get the bond order, subtract the antibonding electrons from the bonding electrons and halve the result."
+  - id: chem11-bond-26
+    topic: mo_theory
+    claim: "A higher bond order means a shorter and stronger bond."
+  - id: chem11-bond-27
+    topic: mo_theory
+    claim: "Oxygen is paramagnetic because it has two unpaired electrons in antibonding molecular orbitals."
+  - id: chem11-bond-28
+    topic: hydrogen_bond
+    claim: "A hydrogen bond is the attraction between a hydrogen atom bonded to a very electronegative atom and a lone pair on another electronegative atom."
+  - id: chem11-bond-29
+    topic: hydrogen_bond
+    claim: "Hydrogen bonding gives water a high boiling point compared with similar hydrides."

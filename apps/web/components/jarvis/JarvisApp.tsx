@@ -8,7 +8,7 @@ import SignoffBadge from "./SignoffBadge";
 import { opticsUnitOf } from "@/lib/jarvis/signoff/optics-unit";
 import { unitOf } from "@/lib/jarvis/signoff/unit";
 import { useImproveSend } from "./useImproveSend";
-import { jarvisConverseEnabled, jarvisDemoEnabled, jarvisDoorsEnabled, jarvisListenEnabled, jarvisModelEnabled, jarvisNeuralVoiceEnabled, jarvisVoiceEnabled } from "@/lib/flags";
+import { jarvisConverseEnabled, jarvisDemoEnabled, jarvisDoorsEnabled, jarvisHindiEnabled, jarvisListenEnabled, jarvisModelEnabled, jarvisNeuralVoiceEnabled, jarvisRecheckEnabled, jarvisVoiceEnabled } from "@/lib/flags";
 import { currentLocale } from "@/lib/locale";
 import { JARVIS_CSS } from "@/lib/jarvis/ui/css";
 import BrownieHang from "./BrownieHang";
@@ -30,6 +30,7 @@ import { pauseBeat } from "@/lib/jarvis/ui/endpoint";
 import { FILLER_DELAY_MS, pickFiller, wantsFiller } from "@/lib/jarvis/ui/fillers";
 import { hintWords, isEcho, isEchoLoose, isInterrupt } from "@/lib/jarvis/ui/speech-pick";
 import { guestFetch } from "@/lib/jarvis/ui/session";
+import { hindiOn, readHindi, setHindi, writeHindi } from "@/lib/jarvis/language";
 import { startVoiceDebug, vlog } from "@/lib/jarvis/ui/voice-debug";
 import { isAskable, partSay } from "@/lib/jarvis/parts";
 import { sceneProblem } from "@/lib/jarvis/scene/family";
@@ -60,6 +61,8 @@ import HomeCards from "./HomeCards";
 import { helpIntent } from "@/lib/jarvis/ui/help-intent";
 import { QUESTIONS, gapOf, gapsFound, summary, type ProbeQuestion } from "@/lib/jarvis/probe/light10";
 import { ALL_GAPS as GAPS, twinForAny as twinFor } from "@/lib/jarvis/probe/registry";
+import { opticsGapsFor } from "@/lib/jarvis/probe/optics-gaps";
+import { seedFor } from "@/lib/jarvis/optics/seed";
 import { gapOfAttempt, levelGaps, levelQuestion, nextRung, practiceFor, startRung, type Attempt } from "@/lib/jarvis/probe/level";
 import type { Rung } from "@/lib/jarvis/probe/level-eq";
 import { activeNotes, addNotes, forget, forgetAll, readNotes, recordCheck, type Note } from "@/lib/jarvis/probe/notebook";
@@ -204,6 +207,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
   const [pickedPart, setPickedPart] = useState<string | null>(null);
   const [showWords, setShowWords] = useState(false); // the steps and the profile appear only when asked for
   const [showLearner, setShowLearner] = useState(false);
+  const [hindi, setHindiState] = useState(false);
 
   const screenRef = useRef<ScreenFn | null>(null);
   const typedRef = useRef(""); // the last typed message, in memory only; it goes nowhere unless the learner taps "Ask Brownie"
@@ -272,8 +276,14 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
     return () => clearInterval(id);
   }, []);
 
+  useEffect(() => () => setHindi(false), []); // the language is the learner's, not the page's: nothing leaks past this screen
+
   useEffect(() => {
     alive.current = true;
+    if (jarvisHindiEnabled() && readHindi(window.localStorage)) {
+      setHindi(true);
+      setHindiState(true);
+    }
     setOn(readFlag(TUTOR_ON_KEY, true));
     setConverseYes(readChoice(CONVERSE_KEY) === true);
     setMicLang(readChoice(MIC_LANG_KEY) === true ? "hi" : currentLocale() === "hi" && readChoice(MIC_LANG_KEY) === null ? "hi" : "en");
@@ -506,6 +516,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
   /** Speaks a line when voice replies are on. A line that arrives while the mic is open closes the mic first, so Brownie never hears itself. */
   function speakLine(text: string, lines?: { lines: string[]; onLine: (i: number) => void }) {
     if (!speaker.enabled) return;
+    if (hindiOn()) return; // no Hindi voice yet: silent in Hindi, never English sounds over Hindi words
     recentSaid.current = [...recentSaid.current, text].slice(-6); // what her voice may bring back into the mic
     if (listenerRef.current?.active) {
       listenerRef.current.abort();
@@ -657,9 +668,16 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
     lastProblemRef.current = problem;
     setAskPic(false);
     setPickedPart(null);
+    // A note kept on this device (never sent) can open a concave-mirror lesson on the idea the learner held last time; off unless both flags are on.
+    let seed: string | null = null;
+    try {
+      seed = seedFor(built, readNotes(window.localStorage), new Date());
+    } catch {
+      /* storage blocked: no seed */
+    }
     const runner = new LessonRunner({
       lesson: built,
-      start: deps.startSession,
+      start: (l) => deps.startSession(l, seed ?? undefined),
       step: deps.step,
       diagnose: deps.diagnose,
       onChange: setSession,
@@ -1631,6 +1649,21 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
       /* storage blocked: no notebook */
     }
   }, []);
+  // When a lesson ends after the concave-mirror mistakes, note them on this device (never sent), so a quick check with new numbers can follow on a later day.
+  const keptRef = useRef<Session | null>(null);
+  useEffect(() => {
+    if (!jarvisRecheckEnabled() || !session || session.phase !== "done" || keptRef.current === session) return;
+    keptRef.current = session;
+    const gaps = opticsGapsFor(session.mistakes);
+    if (!gaps.length) return;
+    try {
+      refreshNotes(addNotes(store(), gaps, new Date()));
+      tell(say("ui.remember.saved"));
+    } catch {
+      /* storage blocked: no note */
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [session]);
   function keepNotes(gaps: string[]) {
     refreshNotes(addNotes(store(), gaps, new Date()));
     setStage({ k: "idle" });
@@ -2090,6 +2123,14 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
       onWords={setShowWords}
       learner={{ on: showLearner }}
       onLearner={setShowLearner}
+      hindi={jarvisHindiEnabled() ? { on: hindi } : null}
+      onHindi={(next) => {
+        setHindi(next);
+        setHindiState(next);
+        writeHindi(window.localStorage, next);
+        speaker.stop();
+        reset(); // a new conversation, so every line is in one language
+      }}
     />
   );
   // With the tutor switched off the page shows this small header; with it on, the header is the top of the conversation (ChatTop).

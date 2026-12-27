@@ -1,0 +1,38 @@
+# Brownie's own fact layer for Class 10 maths, chapter "applications_of_trigonometry".
+# One claim per entry, in our own words, never copied from a book. `status: draft` until the offline
+# book check has run and every flag is settled. Check with:
+#   python -m app.bookcheck claims --class 10 --subject maths
+chapter: applications_of_trigonometry
+book_file: jemh109.pdf  # a pointer only; the text stays outside the repo
+status: draft
+facts:
+  - id: math10-app-01
+    topic: heights_and_distances
+    claim: "The line of sight runs from the observer's eye straight to the object that is being looked at."
+  - id: math10-app-02
+    topic: heights_and_distances
+    claim: "The angle of elevation is the angle between the horizontal line and the line of sight when looking up at an object."
+  - id: math10-app-03
+    topic: heights_and_distances
+    claim: "The angle of depression is the angle between the horizontal line and the line of sight when looking down at an object."
+  - id: math10-app-04
+    topic: heights_and_distances
+    claim: "The angle of depression from a point equals the angle of elevation from the object back to that point, because they are alternate angles."
+  - id: math10-app-05
+    topic: heights_and_distances
+    claim: "To find the height of a tower, measure the angle of elevation of its top from a point at a known distance and use the tangent ratio."
+  - id: math10-app-06
+    topic: heights_and_distances
+    claim: "A tower seen at 30 degrees of elevation from 30 m away has height 30 times tan 30 degrees, which is 10 root 3 m."
+  - id: math10-app-07
+    topic: heights_and_distances
+    claim: "A tower standing straight on level ground makes a right angle with the ground, and this lets us model it as a right triangle."
+  - id: math10-app-08
+    topic: multi_step_trig_problems
+    claim: "Some problems need two right triangles, for example when the angle of elevation is measured from two different points on the same line."
+  - id: math10-app-09
+    topic: multi_step_trig_problems
+    claim: "In such problems you write the unknown height in terms of the distance in each triangle and then solve the two equations together."
+  - id: math10-app-10
+    topic: multi_step_trig_problems
+    claim: "The height of an object is found by drawing a diagram, marking the angles and picking the ratio that links the known and unknown sides."

@@ -1,0 +1,49 @@
+id: A.9.biology.reproduction_how_life_continues.sexual_reproduction_in_plants.06
+skill_ids:
+- SK.A.9.biology.sexual_reproduction_in_plants
+difficulty: 0.9
+pool: practice
+role: transfer
+stem:
+  en: A flower has its stigma covered so that no pollen can reach it, and no fruit forms. Which step has been blocked?
+hints:
+- level: 1
+  en: Think about what must reach the stigma first.
+- level: 2
+  en: Fruit forms after fertilisation.
+- level: 3
+  en: Fertilisation depends on the step before it.
+prediction_prompt:
+  en: Before you work it out, what do you think the answer will be, and why?
+status: draft
+provenance:
+  original: true
+  author: model-draft
+type: mcq
+options:
+- id: a
+  en: Pollination, so fertilisation cannot happen
+- id: b
+  en: Formation of spores
+- id: c
+  en: Germination of the seed
+- id: d
+  en: Binary fission of the ovule
+answer:
+  sympy: a
+  accept: []
+misconception_rules:
+- id: MC.A.F0BC350BE844
+  when_answer_equals:
+  - c
+- id: MC.A.CBD9B3BC0B24
+  when_answer_equals:
+  - d
+- id: MC.A.10046488D596
+  when_answer_equals:
+  - b
+solution_steps:
+- en: Without pollen on the stigma there is no pollination, so no gametes fuse.
+- en: Without fertilisation the ovule cannot become a seed and the ovary cannot ripen into a fruit.
+- en: The correct option is a.
+tier: C

@@ -1,0 +1,49 @@
+id: A.9.maths.the_world_of_algorithms.what_is_an_algorithm.02
+skill_ids:
+- SK.A.9.maths.what_is_an_algorithm
+difficulty: 0.2
+pool: practice
+role: apply
+stem:
+  en: Which of these is an algorithm?
+hints:
+- level: 1
+  en: Look for a series of steps.
+- level: 2
+  en: It should work for many inputs.
+- level: 3
+  en: It must end after the last column.
+prediction_prompt:
+  en: Before you work it out, what do you think the answer will be, and why?
+status: draft
+provenance:
+  original: true
+  author: model-draft
+type: mcq
+options:
+- id: a
+  en: The word addition
+- id: b
+  en: Adding two numbers column by column and carrying when needed
+- id: c
+  en: The sum of 3 and 4 is 7
+- id: d
+  en: The number 247
+answer:
+  sympy: b
+  accept: []
+misconception_rules:
+- id: MC.A.7966A6C2F6C9
+  when_answer_equals:
+  - d
+- id: MC.A.8135D90513BA
+  when_answer_equals:
+  - a
+- id: MC.A.C4CCCB42FAA0
+  when_answer_equals:
+  - c
+solution_steps:
+- en: Column addition is a fixed set of steps that works for any two numbers and ends.
+- en: A single number or a single fact is not a procedure.
+- en: The correct option is b.
+tier: C

@@ -1,0 +1,62 @@
+# Brownie's own fact layer for Class 11 maths, chapter "sets".
+# One claim per entry, in our own words, never copied from a book. `status: draft` until the offline
+# book check has run and every flag is settled. Check with:
+#   python -m app.bookcheck claims --class 11 --subject maths
+chapter: sets
+book_file: kemh101.pdf  # a pointer only; the text stays outside the repo
+status: draft
+facts:
+  - id: math11-sets-01
+    topic: basics
+    claim: "A collection of objects whose membership is clearly defined is a set, and the objects in it are its members."
+  - id: math11-sets-02
+    topic: basics
+    claim: "Sets are usually written with curly brackets, and a set can be given by listing its elements or by a rule."
+  - id: math11-sets-03
+    topic: basics
+    claim: "The empty set has no elements and is written with the symbol phi."
+  - id: math11-sets-04
+    topic: basics
+    claim: "A set is finite if it has a limited number of elements and infinite otherwise."
+  - id: math11-sets-05
+    topic: basics
+    claim: "Sets that contain precisely the same members are equal."
+  - id: math11-sets-06
+    topic: subsets
+    claim: "If each element of A is found in B as well, we say A is a subset of B."
+  - id: math11-sets-07
+    topic: subsets
+    claim: "The empty set is a subset of every set, and every set is a subset of itself."
+  - id: math11-sets-08
+    topic: subsets
+    claim: "A set with n elements has 2 to the power n subsets."
+  - id: math11-sets-09
+    topic: subsets
+    claim: "The power set of A is the set of all subsets of A."
+  - id: math11-sets-10
+    topic: intervals
+    claim: "An open interval (a, b) contains the real numbers strictly between a and b."
+  - id: math11-sets-11
+    topic: intervals
+    claim: "A closed interval [a, b] contains a and b as well as the numbers between them."
+  - id: math11-sets-12
+    topic: venn
+    claim: "A Venn diagram shows sets as regions inside a rectangle that stands for the universal set."
+  - id: math11-sets-13
+    topic: operations
+    claim: "Take everything that lies in A, in B or in both to form the union of A and B."
+  - id: math11-sets-14
+    topic: operations
+    claim: "The intersection of A and B is the set of elements that are in both."
+  - id: math11-sets-15
+    topic: operations
+    claim: "Two sets are disjoint if their intersection is empty."
+  - id: math11-sets-16
+    topic: operations
+    claim: "The difference A minus B is the set of elements in A that are not in B."
+  - id: math11-sets-17
+    topic: operations
+    claim: "Everything in the universal set but outside A makes up the complement of A."
+  - id: math11-sets-18
+    topic: laws
+    claim: "De Morgan's laws say that the complement of a union is the intersection of the complements, and the complement of an intersection is the union of the complements."

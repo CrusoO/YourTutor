@@ -1,0 +1,65 @@
+# Brownie's own fact layer for Class 12 chemistry, chapter "coordination_compounds".
+# One claim per entry, in our own words, never copied from a book. `status: draft` until the offline
+# book check has run and every flag is settled. Check with:
+#   python -m app.bookcheck claims --class 12 --subject chemistry
+chapter: coordination_compounds
+book_file: 05_lech105.pdf  # a pointer only; the text stays outside the repo
+status: draft
+facts:
+  - id: chem12-coord-01
+    topic: basics
+    claim: "A coordination compound has a central metal atom or ion bound to a number of ligands."
+  - id: chem12-coord-02
+    topic: basics
+    claim: "A ligand is an ion or molecule that donates a pair of electrons to the central metal."
+  - id: chem12-coord-03
+    topic: basics
+    claim: "The coordination number is the number of ligand donor atoms attached to the central metal."
+  - id: chem12-coord-04
+    topic: basics
+    claim: "Ligands may be monodentate, bidentate or polydentate, depending on how many donor atoms they have."
+  - id: chem12-coord-05
+    topic: basics
+    claim: "EDTA is a hexadentate ligand."
+  - id: chem12-coord-06
+    topic: werner
+    claim: "Werner's theory says a metal has a primary valence, which is the oxidation state, and a secondary valence, which is the coordination number."
+  - id: chem12-coord-07
+    topic: nomenclature
+    claim: "In naming a coordination compound the ligands are named first in alphabetical order, then the metal with its oxidation state in brackets."
+  - id: chem12-coord-08
+    topic: nomenclature
+    claim: "The suffix ate is used for the metal when the complex ion is a negative ion."
+  - id: chem12-coord-09
+    topic: isomerism
+    claim: "Coordination compounds show structural isomerism and stereoisomerism."
+  - id: chem12-coord-10
+    topic: isomerism
+    claim: "Geometrical isomers in the cis and trans forms are possible in square planar and octahedral complexes."
+  - id: chem12-coord-11
+    topic: isomerism
+    claim: "Optical isomerism occurs when a complex and its mirror image cannot be superposed."
+  - id: chem12-coord-12
+    topic: isomerism
+    claim: "Linkage isomers arise when a ligand can bind through different donor atoms."
+  - id: chem12-coord-13
+    topic: bonding
+    claim: "Valence bond theory explains the shape and magnetism of complexes through hybridisation of the metal orbitals."
+  - id: chem12-coord-14
+    topic: bonding
+    claim: "Octahedral complexes have d2sp3 or sp3d2 hybridisation, and tetrahedral complexes have sp3."
+  - id: chem12-coord-15
+    topic: bonding
+    claim: "Crystal field theory says the d orbitals split in energy in the field of the ligands."
+  - id: chem12-coord-16
+    topic: bonding
+    claim: "The colour of a complex arises from the absorption of light for d-d transitions."
+  - id: chem12-coord-17
+    topic: bonding
+    claim: "Strong field ligands give low spin complexes, and weak field ligands give high spin complexes."
+  - id: chem12-coord-18
+    topic: importance
+    claim: "Chlorophyll is a coordination compound of magnesium and haemoglobin is a coordination compound of iron."
+  - id: chem12-coord-19
+    topic: importance
+    claim: "Coordination compounds are used in metallurgy, in analysis and in medicine, as with cisplatin for cancer."

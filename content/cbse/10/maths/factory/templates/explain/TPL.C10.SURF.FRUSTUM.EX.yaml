@@ -1,0 +1,40 @@
+id: TPL.C10.SURF.FRUSTUM.EX
+short: C10.SURF.FRUSTUM.EX
+schema: factory-template/1
+lane: maths_c10
+family: surf_frustum
+family_version: '1'
+skill_id: MATH.MENS.SOLIDS.FRUSTUM_VOLUME
+box:
+  R:
+    choices:
+    - 3
+    - 7
+    - 10
+    - 14
+  h:
+    choices:
+    - 3
+    - 9
+    - 15
+    - 21
+  r:
+    choices:
+    - 1
+    - 5
+    - 9
+    - 13
+form:
+  marks: 3
+  kind: worked_problem_as_mcq
+syllabus:
+  grade: 10
+  chapter_ref: cbse.10.maths.ch13
+  skill_id: MATH.MENS.SOLIDS.FRUSTUM_VOLUME
+  allowed_methods:
+  - frustum_volume
+  forbidden_content:
+  - frustum_surface_area
+  - irrational_pi
+  - calculator_use
+variant: explain

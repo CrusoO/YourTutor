@@ -1,0 +1,133 @@
+id: C10.REAL.EUCLID.17_2_5
+skill_ids:
+- MATH.NUM.REAL.EUCLID_HCF
+difficulty: 0.44
+pool: practice
+role: procedure
+stem:
+  en: Use Euclid's division algorithm to find the HCF of 119 and 34.
+hints:
+- level: 1
+  en: Euclid's method keeps replacing the pair of numbers by the smaller number and
+    the remainder.
+- level: 2
+  en: Repeat the division with the old divisor and the remainder until the remainder
+    is zero. The HCF is the divisor of the last step.
+- level: 3
+  en: 'Full method: write each step as dividend = divisor × quotient + remainder,
+    then use the divisor and remainder as the next pair. Stop when the remainder is
+    0. The last divisor is the HCF.'
+prediction_prompt:
+  en: Is the HCF bigger or smaller than the smaller of the two numbers?
+status: draft
+template_id: TPL.C10.REAL.EUCLID
+generator_version: factory-2
+template_hash: e2179a5ea4a11fd0f651ab0b08b1cb791a04139d8e8a061c5ae961787016ee5a
+provenance:
+  original: true
+  author: app.factory
+type: mcq
+options:
+- id: a
+  en: '238'
+- id: b
+  en: '34'
+- id: c
+  en: '17'
+- id: d
+  en: '85'
+answer:
+  sympy: c
+  accept: []
+misconception_rules:
+- id: MC.NUM.EUCLID_LCM
+  when_answer_equals:
+  - a
+- id: MC.NUM.EUCLID_SMALLER_NUMBER
+  when_answer_equals:
+  - b
+- id: MC.NUM.EUCLID_DIFFERENCE
+  when_answer_equals:
+  - d
+solution_steps:
+- en: 'Divide the bigger number by the smaller one and keep dividing the divisor by
+    the remainder: 119 = 34 × 3 + 17; 34 = 17 × 2 + 0.'
+- en: The last divisor before the remainder becomes zero is the HCF.
+- en: So the HCF of 119 and 34 is 17.
+- en: The correct option is c.
+tier: A
+verification:
+  schema: vrec/1
+  item_hash: 89e00854e6204417763f83f8a47e0e87d08a8b3cb9c931995ccbc60b934b6901
+  template_hash: e2179a5ea4a11fd0f651ab0b08b1cb791a04139d8e8a061c5ae961787016ee5a
+  certificate_hash: ac8102fcd6c36d4f8f0b42f1620603bd2dff29f58934d2d9290df25344b2739a
+  label: calculation-checked
+  tier: A
+  lane: maths_c10
+  chapter_ref: cbse.10.maths.ch01
+  methods_agreeing:
+  - kernel.algebra
+  - maths.real_euclid.closed
+  - maths.real_euclid.enumeration
+  - maths.real_euclid.sympy
+  checks:
+  - id: schema.strict
+    v: '1'
+    status: pass
+  - id: rights.gate
+    v: '1'
+    status: pass
+  - id: syllabus.scope
+    v: '1'
+    status: pass
+  - id: wellposed.predicates
+    v: '1'
+    status: pass
+  - id: units.dimension
+    v: '1'
+    status: skip
+  - id: verify.method_1
+    v: '1'
+    status: pass
+  - id: verify.methods_2n
+    v: '1'
+    status: pass
+  - id: syllabus.allowed_methods
+    v: '1'
+    status: pass
+  - id: answer.key_consistency
+    v: '1'
+    status: pass
+  - id: mcq.distractors
+    v: '1'
+    status: pass
+  - id: leak.hints
+    v: '1'
+    status: pass
+  - id: language.lint
+    v: '1'
+    status: pass
+  - id: facts.lookup
+    v: '1'
+    status: skip
+  - id: diagram.package
+    v: '1'
+    status: skip
+  - id: originality.gate
+    v: '1'
+    status: pass
+  - id: dedupe
+    v: '1'
+    status: pass
+  - id: stamp
+    v: '1'
+    status: pass
+  generated_by:
+    tool: app.factory
+    generator_version: factory-2
+    kernel_version: '1'
+    constants_hash: c1b7f8c872cdeec17ea4188c93b26fb2093931619bc686415385297491023531
+    git_sha: adb13395
+  llm_involved: false
+  stamped_at: '2026-12-26T18:38:17+00:00'
+  record_hash: 6110564c665c2b5088991cbe13814761b5a81a6c6192be8119e6e0ef371583c6

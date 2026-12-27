@@ -1,0 +1,56 @@
+# Brownie's own fact layer for Class 12 physics, chapter "wave_optics".
+# One claim per entry, in our own words, never copied from a book. `status: draft` until the offline
+# book check has run and every flag is settled. Check with:
+#   python -m app.bookcheck claims --class 12 --subject physics
+chapter: wave_optics
+book_file: 02_leph202.pdf  # a pointer only; the text stays outside the repo
+status: draft
+facts:
+  - id: phy12-wave-01
+    topic: huygens
+    claim: "By Huygens' principle each point on a wavefront acts as a source of secondary wavelets, and the envelope of these wavelets gives the later wavefront."
+  - id: phy12-wave-02
+    topic: huygens
+    claim: "A wavefront is the surface of constant phase."
+  - id: phy12-wave-03
+    topic: huygens
+    claim: "The laws of reflection and refraction can be derived from Huygens' principle."
+  - id: phy12-wave-04
+    topic: huygens
+    claim: "The speed of light is lower in a denser medium than in a rarer medium."
+  - id: phy12-wave-05
+    topic: interference
+    claim: "Two sources are coherent if they have a constant phase difference."
+  - id: phy12-wave-06
+    topic: interference
+    claim: "Constructive interference occurs where the path difference is a whole number of wavelengths."
+  - id: phy12-wave-07
+    topic: interference
+    claim: "Destructive interference occurs where the path difference is an odd multiple of half a wavelength."
+  - id: phy12-wave-08
+    topic: interference
+    claim: "In Young's double slit experiment, the fringe width is lambda D divided by d."
+  - id: phy12-wave-09
+    topic: interference
+    claim: "The fringes in Young's experiment are equally spaced and have equal width."
+  - id: phy12-wave-10
+    topic: interference
+    claim: "The intensity at a point in interference depends on the phase difference of the waves meeting there."
+  - id: phy12-wave-11
+    topic: diffraction
+    claim: "Diffraction is the bending of waves around obstacles and the spreading of waves passing through an opening."
+  - id: phy12-wave-12
+    topic: diffraction
+    claim: "In single slit diffraction the central maximum is the widest and brightest."
+  - id: phy12-wave-14
+    topic: diffraction
+    claim: "The central maximum of single slit diffraction is twice as wide as the other maxima."
+  - id: phy12-wave-15
+    topic: polarisation
+    claim: "Polarisation shows that light is a transverse wave."
+  - id: phy12-wave-16
+    topic: polarisation
+    claim: "Unpolarised light has electric field vibrations in all directions perpendicular to its travel."
+  - id: phy12-wave-17
+    topic: polarisation
+    claim: "Malus' law says that the intensity of light passing through an analyser is I zero cos squared theta."

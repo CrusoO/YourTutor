@@ -18,8 +18,14 @@ export function copyTables(): Record<string, string> {
   return EN;
 }
 
-export function copy(say: Say, table: Record<string, string> = EN): string {
-  const raw = table[say.key] ?? (table === EN ? dynamicCopy[say.key] : undefined); // a model-drawn scene's words are looked up last
+/** The table `copy()` reads when none is passed: English unless a language has been switched on (see language.ts). */
+let active: Record<string, string> = EN;
+export function setActiveTable(table: Record<string, string> | null): void {
+  active = table ?? EN;
+}
+
+export function copy(say: Say, table: Record<string, string> = active): string {
+  const raw = table[say.key] ?? (table === active ? dynamicCopy[say.key] : undefined); // a model-drawn scene's words are looked up last
   if (raw === undefined) return say.key;
   const params = say.params ?? {};
   return raw.replace(/\{(\w+)\}/g, (_m, name: string) => (name in params ? String(params[name]) : `{${name}}`));

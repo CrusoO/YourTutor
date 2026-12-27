@@ -1,0 +1,132 @@
+id: C10.REAL.FTA.1_3_2_3_1_1_hcf
+skill_ids:
+- MATH.NUM.REAL.HCF_LCM_PRIMES
+difficulty: 0.54
+pool: practice
+role: procedure
+stem:
+  en: Find the HCF of 1350 and 120 by writing each as a product of primes.
+hints:
+- level: 1
+  en: Which primes appear in both numbers, and how many times in each?
+- level: 2
+  en: Compare the powers of each prime in the two numbers, then decide which power
+    to keep for this question.
+- level: 3
+  en: 'Full method: HCF takes each common prime with its smaller power. LCM takes
+    each prime that appears with its bigger power. Multiply the chosen powers.'
+prediction_prompt:
+  en: Should the answer be smaller than both numbers, between them, or bigger than
+    both?
+status: draft
+template_id: TPL.C10.REAL.FTA
+generator_version: factory-2
+template_hash: 42a63e64776bd018207d6829fa925275e065e323c3ed3fcff354c1ad7c31386a
+provenance:
+  original: true
+  author: app.factory
+type: mcq
+options:
+- id: a
+  en: '1350'
+- id: b
+  en: '162000'
+- id: c
+  en: '30'
+- id: d
+  en: '5400'
+answer:
+  sympy: c
+  accept: []
+misconception_rules:
+- id: MC.NUM.FTA_LARGER_NUMBER
+  when_answer_equals:
+  - a
+- id: MC.NUM.FTA_PRODUCT
+  when_answer_equals:
+  - b
+- id: MC.NUM.FTA_OTHER_ONE
+  when_answer_equals:
+  - d
+solution_steps:
+- en: 'Prime factorisation: 1350 = 2 × 3^3 × 5^2 and 120 = 2^3 × 3 × 5.'
+- en: For the HCF, take each prime with the smaller of its two powers (only primes
+    in both numbers).
+- en: 'Multiply them: the HCF is 30.'
+- en: The correct option is c.
+tier: A
+verification:
+  schema: vrec/1
+  item_hash: a5dfc89e12e152873021a3d999dfd54b4b144747e9851b33a4e0755ab19bc5f4
+  template_hash: 42a63e64776bd018207d6829fa925275e065e323c3ed3fcff354c1ad7c31386a
+  certificate_hash: b6fd540021edb04a39765ea75288d96da9af85abb5bbfef754a1318704b9af97
+  label: calculation-checked
+  tier: A
+  lane: maths_c10
+  chapter_ref: cbse.10.maths.ch01
+  methods_agreeing:
+  - kernel.algebra
+  - maths.real_fta.closed
+  - maths.real_fta.enumeration
+  - maths.real_fta.sympy
+  checks:
+  - id: schema.strict
+    v: '1'
+    status: pass
+  - id: rights.gate
+    v: '1'
+    status: pass
+  - id: syllabus.scope
+    v: '1'
+    status: pass
+  - id: wellposed.predicates
+    v: '1'
+    status: pass
+  - id: units.dimension
+    v: '1'
+    status: skip
+  - id: verify.method_1
+    v: '1'
+    status: pass
+  - id: verify.methods_2n
+    v: '1'
+    status: pass
+  - id: syllabus.allowed_methods
+    v: '1'
+    status: pass
+  - id: answer.key_consistency
+    v: '1'
+    status: pass
+  - id: mcq.distractors
+    v: '1'
+    status: pass
+  - id: leak.hints
+    v: '1'
+    status: pass
+  - id: language.lint
+    v: '1'
+    status: pass
+  - id: facts.lookup
+    v: '1'
+    status: skip
+  - id: diagram.package
+    v: '1'
+    status: skip
+  - id: originality.gate
+    v: '1'
+    status: pass
+  - id: dedupe
+    v: '1'
+    status: pass
+  - id: stamp
+    v: '1'
+    status: pass
+  generated_by:
+    tool: app.factory
+    generator_version: factory-2
+    kernel_version: '1'
+    constants_hash: c1b7f8c872cdeec17ea4188c93b26fb2093931619bc686415385297491023531
+    git_sha: adb13395
+  llm_involved: false
+  stamped_at: '2026-12-26T18:39:14+00:00'
+  record_hash: 5648e043e456b4953c6912b3e64013f20ecef5cc9fdb772f707112eb30dfe0f9

@@ -24,6 +24,9 @@ CHAPTERS = {
     "ENV": "cbse.10.biology.environment",
     "REPRO": "cbse.10.biology.reproduction",
     "LIFE": "cbse.10.biology.life_processes",
+    "CTRL": "cbse.10.biology.control_and_coordination",
+    "CELL": "cbse.9.biology.fundamental_unit_of_life",
+    "DIV": "cbse.9.biology.biodiversity_and_classification",
 }
 AREA_OF_CHAPTER = {v: k for k, v in CHAPTERS.items()}
 NO_BOARD_WORDS = ("cbse", "ncert", "board", "textbook", "publisher", "syllabus", "exam")
@@ -64,7 +67,7 @@ _SINGULAR = {
     "molecules": "molecule", "hours": "hour", "minutes": "minute", "cells": "cell",
     "rounds": "round", "chromosomes": "chromosome", "organisms": "organism", "hydras": "hydra",
     "cuts": "cut", "beats": "beat", "breaths": "breath", "bubbles": "bubble", "types": "type",
-    "boxes": "box", "kinds": "kind",
+    "boxes": "box", "kinds": "kind", "parts": "part",
 }  # fmt: skip
 
 

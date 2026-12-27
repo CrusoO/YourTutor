@@ -1,0 +1,9 @@
+# Formula claims for Class 12 physics, checked by sympy (python -m app.content.formulas), not by the book check.
+# Draft until the formula is confirmed to be in the 2026 chapter and a teacher has read it.
+chapter: semiconductor_electronics
+status: draft
+formulas:
+  - id: phy12-semi-f01
+    topic: transistor
+    claim: In a transistor the emitter current is the base current times (1 plus the current gain beta).
+    check: {conclusion: IE = IB*(1+beta), eliminate: [IC], given: [IE = IB+IC, beta = IC/IB], kind: derived, nonzero: [IB]}

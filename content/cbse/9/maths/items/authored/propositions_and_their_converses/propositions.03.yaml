@@ -1,0 +1,49 @@
+id: A.9.maths.propositions_and_their_converses.propositions.03
+skill_ids:
+- SK.A.9.maths.propositions
+difficulty: 0.6
+pool: practice
+role: apply
+stem:
+  en: 'In the statement: if a shape has three sides then it is a triangle, which part is the conclusion?'
+hints:
+- level: 1
+  en: Find the word then.
+- level: 2
+  en: The conclusion is what follows it.
+- level: 3
+  en: It is the claim about the kind of shape.
+prediction_prompt:
+  en: Before you work it out, what do you think the answer will be, and why?
+status: draft
+provenance:
+  original: true
+  author: model-draft
+type: mcq
+options:
+- id: a
+  en: It is a triangle
+- id: b
+  en: If a shape has three sides
+- id: c
+  en: Three sides and a triangle together
+- id: d
+  en: A shape has three sides
+answer:
+  sympy: a
+  accept: []
+misconception_rules:
+- id: MC.A.5E94428670F3
+  when_answer_equals:
+  - d
+- id: MC.A.8FFE9377E273
+  when_answer_equals:
+  - b
+- id: MC.A.295675884607
+  when_answer_equals:
+  - c
+solution_steps:
+- en: The conclusion follows the word then.
+- en: The hypothesis is the part after if.
+- en: The correct option is a.
+tier: C

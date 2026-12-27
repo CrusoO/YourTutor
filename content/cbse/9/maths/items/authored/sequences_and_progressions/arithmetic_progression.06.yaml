@@ -1,0 +1,49 @@
+id: A.9.maths.sequences_and_progressions.arithmetic_progression.06
+skill_ids:
+- SK.A.9.maths.arithmetic_progression
+difficulty: 0.9
+pool: practice
+role: transfer
+stem:
+  en: Find the sum of the natural numbers from 1 up to 10 using the rule n times (n + 1) divided by 2.
+hints:
+- level: 1
+  en: Put 10 where n is.
+- level: 2
+  en: Multiply before you divide.
+- level: 3
+  en: Compute 10 times 11, then halve it.
+prediction_prompt:
+  en: Before you work it out, what do you think the answer will be, and why?
+status: draft
+provenance:
+  original: true
+  author: model-draft
+type: mcq
+options:
+- id: a
+  en: '100'
+- id: b
+  en: '110'
+- id: c
+  en: '45'
+- id: d
+  en: '55'
+answer:
+  sympy: d
+  accept: []
+misconception_rules:
+- id: MC.A.D2418138C110
+  when_answer_equals:
+  - b
+- id: MC.A.9FF1B50A8E93
+  when_answer_equals:
+  - c
+- id: MC.A.2BF1037DDF9E
+  when_answer_equals:
+  - a
+solution_steps:
+- en: Use n = 10 in the rule, so the sum is 10 times 11 divided by 2.
+- en: This is the sum of an AP with first term 1 and common difference 1.
+- en: The correct option is d.
+tier: C

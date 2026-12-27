@@ -1,0 +1,42 @@
+id: TPL.C10.PROB.TICKETS.CP
+short: C10.PROB.TICKETS.CP
+schema: factory-template/1
+lane: maths_c10
+family: prob_tickets
+family_version: '1'
+skill_id: MATH.PROB.CLASSICAL.COMPLEMENT
+box:
+  N:
+    choices:
+    - 20
+    - 30
+    - 40
+    - 50
+    - 60
+  k:
+    choices:
+    - 2
+    - 4
+    - 6
+    - 7
+    - 9
+  kind:
+    choices:
+    - multiple
+    - not_multiple
+    - prime
+    - square
+form:
+  marks: 3
+  kind: worked_problem_as_mcq
+syllabus:
+  grade: 10
+  chapter_ref: cbse.10.maths.ch15
+  skill_id: MATH.PROB.CLASSICAL.COMPLEMENT
+  allowed_methods:
+  - complement_rule
+  forbidden_content:
+  - conditional_probability
+  - permutations
+  - bayes_rule
+variant: checkpoint

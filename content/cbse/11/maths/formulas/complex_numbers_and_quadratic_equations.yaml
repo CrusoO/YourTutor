@@ -1,0 +1,27 @@
+# Formula claims for Class 11 maths, checked by sympy, not by the book check.
+# Run: cd apps/api && PYTHONPATH=. python -m app.content.formulas
+# Each entry: a plain-words claim in our own words and a machine check. Draft until the formula is
+# confirmed to be in the 2026 chapter and a maths teacher has read it.
+chapter: complex_numbers_and_quadratic_equations
+status: draft
+formulas:
+  - id: math11-complex-f01
+    topic: quadratic_formula
+    claim: "The two roots of a x squared plus b x plus c equal to zero are minus b plus or minus the square root of b squared minus 4 a c, all over 2 a."
+    check: {kind: solutions, equation: "a*x**2+b*x+c", wrt: x, roots: ["(-b+sqrt(b**2-4*a*c))/(2*a)", "(-b-sqrt(b**2-4*a*c))/(2*a)"]}
+  - id: math11-complex-f02
+    topic: quadratic_formula
+    claim: "The two roots of a quadratic add up to minus b over a."
+    check: {kind: identity, lhs: "(-b+sqrt(b**2-4*a*c))/(2*a)+(-b-sqrt(b**2-4*a*c))/(2*a)", rhs: "-b/a"}
+  - id: math11-complex-f03
+    topic: quadratic_formula
+    claim: "The two roots of a quadratic multiply to c over a."
+    check: {kind: identity, lhs: "((-b+sqrt(b**2-4*a*c))/(2*a))*((-b-sqrt(b**2-4*a*c))/(2*a))", rhs: "c/a"}
+  - id: math11-complex-f04
+    topic: modulus
+    claim: "A complex number x plus i y multiplied by its conjugate x minus i y gives x squared plus y squared, which is the square of its modulus."
+    check: {kind: identity, lhs: "expand((x+sqrt(-1)*y)*(x-sqrt(-1)*y))", rhs: "x**2+y**2"}
+  - id: math11-complex-f05
+    topic: modulus
+    claim: "The modulus of a product of two complex numbers is the product of their moduli."
+    check: {kind: identity, lhs: "expand((a*c-b*d)**2+(a*d+b*c)**2)", rhs: "expand((a**2+b**2)*(c**2+d**2))"}

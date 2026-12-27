@@ -1,0 +1,29 @@
+# Brownie's own fact layer for Class 11 maths, chapter "binomial_theorem".
+# One claim per entry, in our own words, never copied from a book. `status: draft` until the offline
+# book check has run and every flag is settled. Check with:
+#   python -m app.bookcheck claims --class 11 --subject maths
+chapter: binomial_theorem
+book_file: kemh107.pdf  # a pointer only; the text stays outside the repo
+status: draft
+facts:
+  - id: math11-binom-01
+    topic: theorem
+    claim: "The binomial theorem gives (a + b) to the power n as the sum of nCr times a to the power (n minus r) times b to the power r, for r from 0 to n."
+  - id: math11-binom-02
+    topic: theorem
+    claim: "The expansion of (a + b) to the power n has n plus 1 terms."
+  - id: math11-binom-03
+    topic: theorem
+    claim: "The coefficients nC0, nC1 up to nCn are called binomial coefficients."
+  - id: math11-binom-04
+    topic: theorem
+    claim: "The sum of the binomial coefficients in the expansion of (1 + x) to the power n is 2 to the power n."
+  - id: math11-binom-05
+    topic: pascal
+    claim: "Pascal's triangle gives the binomial coefficients, with each number being the sum of the two above it."
+  - id: math11-binom-06
+    topic: terms
+    claim: "The term in position r + 1 of the expansion is nCr a to the power (n minus r) b to the power r."
+  - id: math11-binom-07
+    topic: terms
+    claim: "The middle term is found by taking r equal to n over 2 when n is even."
