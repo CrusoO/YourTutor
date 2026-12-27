@@ -5,6 +5,7 @@ Squares and cubes of a letter, ion charges and "a quarter turn" are not claims a
 
 from __future__ import annotations
 
+import re
 from typing import Any
 
 import pytest
@@ -71,7 +72,7 @@ QUESTION = "A force of 10 N acts on a mass of 5 kg. Find the acceleration."
 STEP = {"say": "Divide.", "calc": "10 N / 5 kg", "value_slot": "v1", "unit": "m/s^2"}
 
 
-def _says(say: str) -> list[str]:
+def _says(say: str, question: str = QUESTION) -> list[str]:
     spec = AnswerSpec.model_validate(
         {
             "nudge": "What law links force, mass and acceleration?",
@@ -79,14 +80,35 @@ def _says(say: str) -> list[str]:
             "steps": [STEP, {"say": say}],
         }
     )
-    checked = check_spec(spec, QUESTION)
+    checked = check_spec(spec, question)
     assert checked is not None
     return [s.say for s in checked.steps[1:]]
 
 
-@pytest.mark.parametrize("sentence", KEPT)
+_POWER_SIGNS = re.compile(r"\^|[\u00b2\u00b3]")
+
+
+@pytest.mark.parametrize("sentence", [s for s in KEPT if not _POWER_SIGNS.search(s)])
 def test_ordinary_teaching_text_is_kept_in_the_answer_lane(sentence: str) -> None:
     assert _says(sentence) == [sentence]
+
+
+# Round 4, finding 1 changed this on purpose: round 3 kept a letter's square or cube everywhere,
+# which let a WRONG index-law answer (`x^2` for `x^3 * x^4`) through the answer lane. There a power
+# stays only when the question wrote the same base and exponent (an ion's charge stays always).
+@pytest.mark.parametrize("sentence", [s for s in KEPT if _POWER_SIGNS.search(s)])
+def test_a_power_is_kept_in_the_answer_lane_when_the_question_wrote_it(sentence: str) -> None:
+    assert _says(sentence, f"{QUESTION} {sentence}") == [sentence]
+
+
+_ION = re.compile(r"[A-Z][a-z]?\^\d\+|\u207a|\u207b")
+
+
+@pytest.mark.parametrize(
+    "sentence", [s for s in KEPT if _POWER_SIGNS.search(s) and not _ION.search(s)]
+)
+def test_a_power_the_question_did_not_write_is_dropped_in_the_answer_lane(sentence: str) -> None:
+    assert _says(sentence) == []
 
 
 @pytest.mark.parametrize("sentence", DROPPED)

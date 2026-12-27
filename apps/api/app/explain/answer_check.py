@@ -497,18 +497,30 @@ def _word_numbers(text: str, small_words: bool, loose: bool = False) -> list[str
 _CHARGE_SIGN = "\u207a\u207b+-\u2212"
 
 
-def _harmless_exponent(plain: str, power: re.Match[str]) -> bool:
-    """A square or cube of a letter or of a bracketed expression with a letter in it (a^2, v\u00b2,
-    (x + 1)^3), and the charge of an ion (Fe^3\u207a, SO4^2-): not a claim about a value."""
+def _is_ion(plain: str, power: re.Match[str]) -> bool:
+    """The charge of an ion (Fe^3+, SO4^2-, Cu^2⁺): a chemical symbol (a capital letter and an
+    optional lower-case one) or a masked formula, then a charge of 1 to 7 and its sign."""
     exponent, end = power.group(2), power.end(2)
     after = plain[end : end + 1]
-    if after in tuple(_CHARGE_SIGN) and not plain[end + 1 : end + 2].isalnum():
-        base = power.group(1)
-        if not exponent.startswith(("-", "\u2212")) and (
-            not base or re.fullmatch(r"[A-Z][a-z]?", base)
-        ):
-            return True  # an ion: a chemical symbol or a masked formula, then a charge
-    if exponent not in ("2", "3"):
+    if after not in tuple(_CHARGE_SIGN) or plain[end + 1 : end + 2].isalnum():
+        return False
+    base = power.group(1)
+    return (
+        not exponent.startswith(("-", "\u2212"))
+        and exponent in "1234567"
+        and (not base or re.fullmatch(r"[A-Z][a-z]?", base) is not None)
+    )
+
+
+def _harmless_exponent(plain: str, power: re.Match[str]) -> bool:
+    """PROSE ONLY. A square or cube of a letter or of a bracketed expression with a letter in it
+    (a^2, v\u00b2, (x + 1)^3), and the charge of an ion: not a claim about a value. The answer lane
+    does not use the square or cube exemption (round 4, finding 1): there `x^2` for `x^3 * x^4` is a
+    wrong answer, so only an ion charge is exempt and every other power is checked against the
+    question."""
+    if _is_ion(plain, power):
+        return True
+    if power.group(2) not in ("2", "3"):
         return False
     if power.group(1):  # a letter base: a^2, mc^2
         return True
@@ -538,7 +550,9 @@ def _loose_values(text: str) -> list[str]:
     return [format_value(v) for v in values]
 
 
-def _numbers_in(text: str, small_words: bool = True, loose: bool = False) -> list[str]:
+def _numbers_in(
+    text: str, small_words: bool = True, loose: bool = False, lane: bool = False
+) -> list[str]:
     """The numbers written in `text`: digits (Devanagari too), vulgar fractions, and spelled-out
     English numbers from zero up ("two", "forty-eight"; "one" only before a unit). Also exponents
     (x^12, 10^48; not a unit's m^2), fraction and scale words ("a half", "a lakh") and odd digit
@@ -548,7 +562,56 @@ def _numbers_in(text: str, small_words: bool = True, loose: bool = False) -> lis
     `loose=True` also reads what ordinary teaching text holds (a^2, an ion's charge, "a quarter
     turn"): for the numbers a learner typed and for the values held back.
 
+    `lane=True` is the answer lane (round 4, finding 1): the square-or-cube exemption of a letter's
+    power is off, so every exponent but an ion's charge counts as a number (and `powers_in` lists
+    the base and exponent of each, to check against the question).
+
     TODO: Hindi and Nepali number words (needs a reviewed word list from a native speaker)."""
+    return _scan(text, small_words, loose, lane)[0]
+
+
+def powers_in(text: str) -> set[tuple[str, str]]:
+    """The (base, exponent) of each power written in `text`, as the answer lane reads them: unit
+    powers (m^2), ion charges and powers inside a number (3 x 10^-5) are left out."""
+    return {(b, e) for b, e in _scan(text, True, False, True)[1]}
+
+
+_RAISED_BRACKET = re.compile(
+    r"\([^()]*\)\s*(?:\^|\*\*|[\u00b2\u00b3\u2070-\u2079])\s*\(?\s*[-\u2212]?\d*"
+)
+
+
+def asked_powers_of(question: str) -> frozenset[tuple[str, str]]:
+    """The powers the learner wrote. One inside a bracket that is itself raised ((a^2)^4) does not
+    count on its own: `a^2` is not the answer to `(a^2)^4`."""
+    full = powers_in(question)
+    inner: set[tuple[str, str]] = set()
+    for group in _RAISED_BRACKET.finditer(question):
+        inner |= powers_in(group.group(0)[: group.group(0).rindex(")")])
+    return frozenset(full - (inner - powers_in(_RAISED_BRACKET.sub(" ", question))))
+
+
+def _base_of(plain: str, power: re.Match[str]) -> str:
+    """The base of a power: its letters, its digits or the bracketed expression before the sign."""
+    if power.group(1):
+        return power.group(1)
+    before = plain[: power.start()].rstrip()
+    if before.endswith(")"):
+        depth, i = 0, len(before) - 1
+        while i > 0:
+            depth += (before[i] == ")") - (before[i] == "(")
+            if depth == 0:
+                break
+            i -= 1
+        return re.sub(r"\s+", "", before[i:])
+    digits = re.search(r"\d+(?:\.\d+)?$", before)
+    return digits.group(0) if digits else ""
+
+
+def _scan(
+    text: str, small_words: bool, loose: bool, lane: bool
+) -> tuple[list[str], list[tuple[str, str]]]:
+    powers: list[tuple[str, str]] = []
     text = _SUPER_RUN.sub(
         lambda m: "^" + m.group(1).replace("⁻", "-") + m.group(2).translate(_SUPERSCRIPT), text
     )
@@ -563,8 +626,14 @@ def _numbers_in(text: str, small_words: bool = True, loose: bool = False) -> lis
         if unit_power and len(power.group(2).lstrip("-\u2212")) >= 2:
             found.append(power.group(2))  # m^48: no unit has a power like that
         elif not inside and not unit_power:
-            if loose or not _harmless_exponent(plain, power):
+            if (
+                loose
+                or (lane and not _is_ion(plain, power))
+                or not _harmless_exponent(plain, power)
+            ):
                 found.append(power.group(2))
+                if lane and not _is_ion(plain, power):
+                    powers.append((_base_of(plain, power), power.group(2).replace("\u2212", "-")))
     spelled = words_to_digits(_ONE_UNIT.sub("uno", plain))
     if spelled != plain:
         for m in _NUMBER.finditer(spelled):
@@ -574,7 +643,7 @@ def _numbers_in(text: str, small_words: bool = True, loose: bool = False) -> lis
             if not small_words and number.lstrip("-").isdigit() and abs(int(number)) <= 10:
                 continue
             found.append(number)
-    return found + _word_numbers(plain, small_words, loose)
+    return found + _word_numbers(plain, small_words, loose), powers
 
 
 def _canon(number: str) -> str:
@@ -1067,11 +1136,15 @@ def _words(text: str) -> list[str]:
     return [w for w in _TOKEN_BREAK.split(text.lower()) if w]
 
 
-def _bad_before(before: str) -> bool:
-    """Does what stands before a slot (already stripped of the bracket around it) change it?"""
+def _bad_before(before: str, whole_number: bool = False) -> bool:
+    """Does what stands before a slot (already stripped of the bracket around it) change it?
+    `whole_number`: the slot holds a bare whole number (no unit, sign or scale), so it may be the
+    exponent of a letter or a bracket (`x^{v1}`; round 4, finding 1)."""
     if not before:
         return False
     direct = before[-1]
+    if direct == "^" and whole_number:
+        return not (len(before) > 1 and (before[-2].isalpha() or before[-2] in ")]"))
     if not direct.isspace():
         if direct == ":":  # "Answer: {v1}", but not "20:{v1}"
             return len(before) > 1 and (before[-2].isdigit() or before[-2] == _MARK)
@@ -1189,7 +1262,12 @@ def _slot_misread(
         value = (shown or {}).get(name)
         unit = _VALUE_UNIT.match(value) if value else None
         unit_text = unit.group(1).strip() if unit else ""
-        if _bad_before(text[:low]) or _bad_after(text[high:], bool(unit_text), name in percent):
+        whole = (
+            value is not None and re.fullmatch(r"\d+", value) is not None and name not in percent
+        )
+        if _bad_before(text[:low], whole) or _bad_after(
+            text[high:], bool(unit_text), name in percent
+        ):
             return True
     return False
 
@@ -1201,12 +1279,17 @@ def _clean_text(
     free: re.Pattern[str] | None = None,
     percent: frozenset[str] = frozenset(),
     own_values: bool = False,
+    asked_powers: frozenset[tuple[str, str]] = frozenset(),
+    own_exponents: frozenset[str] = frozenset(),
 ) -> tuple[str, bool, bool]:
     """The sentences of `text` whose slots all have values and whose numbers are all accounted
     for, with the slots filled. Returns (text, a sentence needed a value we do not have, a sentence
     held a number nobody computed). Both kinds of sentence are removed. `free` is a phrase whose
     number is not a claim ("one mole", when the question is about a mole). With `own_values` a
-    sentence may also repeat the value of a slot it holds."""
+    sentence may also repeat the value of a slot it holds. `own_exponents` are the exponents of a
+    step's own calculation (its `say` may write the formula it ran: `pi r^2`). A power (x^2, x²)
+    stays only when the same base and exponent are in `asked_powers`, the question's own (round 4,
+    finding 1)."""
     kept: list[str] = []
     missing_any = False
     stray_any = False
@@ -1217,10 +1300,16 @@ def _clean_text(
         said = trimmed if trimmed is not None else sentence
         scanned = free.sub(" ", said) if free else said
         numbers = {_canon(n) for n in _numbers_in_unfilled(scanned, shown)}
+        unasked = any(
+            power not in asked_powers and power[1] not in own_exponents
+            for power in powers_in(SLOT.sub(" ", scanned))
+        )
         ok = allowed
         if own_values:
             ok = allowed.union(*(_value_numbers(shown.get(n)) for n in SLOT.findall(sentence)))
-        stray = trimmed is None or not numbers <= ok or _slot_misread(said, shown, percent)
+        stray = (
+            trimmed is None or unasked or not numbers <= ok or _slot_misread(said, shown, percent)
+        )
         if missing or stray:
             missing_any = missing_any or missing
             stray_any = stray_any or stray
@@ -1248,6 +1337,7 @@ def _clean_nudge(
     answer: str,
     question: str,
     held: set[str] | None = None,
+    asked_powers: frozenset[tuple[str, str]] = frozenset(),
 ) -> str:
     """The nudge asks; it must not tell. Slots are never filled here, and a sentence is removed when
     it holds a slot, a number nobody computed, a computed value, or two or more of the answer's key
@@ -1258,8 +1348,10 @@ def _clean_nudge(
     for sentence in _sentences(text):
         if SLOT.search(sentence):
             continue
-        numbers = {_canon(n) for n in _numbers_in(sentence)}
+        numbers = {_canon(n) for n in _numbers_in(sentence, lane=True)}
         if numbers & computed or any(n not in allowed for n in numbers):
+            continue
+        if not powers_in(sentence) <= asked_powers:
             continue
         if len(_key_words(sentence, question) & answer_words) >= 2:
             continue
@@ -1269,7 +1361,7 @@ def _clean_nudge(
 
 def _numbers_in_unfilled(sentence: str, shown: dict[str, str]) -> list[str]:
     """The numbers the model wrote itself: slots are taken out first (their values are ours)."""
-    return _numbers_in(SLOT.sub(" ", sentence))
+    return _numbers_in(SLOT.sub(" ", sentence), lane=True)
 
 
 def _restates(calc: str, result: Quantity, slots: dict[str, Quantity]) -> bool:
@@ -1439,6 +1531,7 @@ def check_spec(
         _canon(n) for n in (fact_numbers or set())
     }
     allowed_exact = {_exact(n) for n in allowed} - {None}
+    asked_powers = asked_powers_of(question)
 
     def is_given(number: str) -> bool:
         return _canon(number) in allowed or _exact(number) in allowed_exact
@@ -1463,7 +1556,9 @@ def check_spec(
     calcs = [SLOT.sub(r"\1", step.calc or "").strip() for step in spec.steps]
     # per step kept: its words, value, read-back, the slots' values then, the numbers its words may
     # use beyond the question's, and the slots that are percentages
-    worked: list[tuple[str, str | None, str | None, dict[str, str], set[str], frozenset[str]]] = []
+    worked: list[
+        tuple[str, str | None, str | None, dict[str, str], set[str], frozenset[str], frozenset[str]]
+    ] = []
     percent: set[str] = set()  # slots whose calc multiplied by 100
     valued: set[int] = set()  # steps whose calc gave a value
     failed_numbers = False
@@ -1474,6 +1569,7 @@ def check_spec(
         setup: str | None = None
         grounded = False
         own: set[str] = set()
+        exponents: frozenset[str] = frozenset()
         if written_calc:
             try:
                 # Every number in a calc is the learner's, a fact card's, a pure number from one
@@ -1564,6 +1660,7 @@ def check_spec(
             if _writes_down(calc, given, text):
                 written_down.add(index)
             setup = _readback(written_calc, shown, text)
+            exponents = frozenset(m.group(2).replace("\u2212", "-") for m in _POWER.finditer(calc))
             own = {_canon(n) for n in lits} | _value_numbers(text)
             own |= {str(NAMED_COUNTS[n][0]) for n in constants_used(calc) if n in NAMED_COUNTS}
             own = own.union(*(_value_numbers(shown.get(n)) for n in slots_used(calc)))
@@ -1586,10 +1683,18 @@ def check_spec(
                     angle_slots.add(step.value_slot)
                 else:
                     angle_slots.discard(step.value_slot)
-        worked.append((step.say, value, setup, dict(shown), own, frozenset(percent)))
+        worked.append((step.say, value, setup, dict(shown), own, frozenset(percent), exponents))
     steps: list[CheckedStep] = []
-    for say_text, value, setup, shown_then, own, percent_then in worked:
-        say, missing, stray = _clean_text(say_text, shown_then, allowed | own, free, percent_then)
+    for say_text, value, setup, shown_then, own, percent_then, exponents_then in worked:
+        say, missing, stray = _clean_text(
+            say_text,
+            shown_then,
+            allowed | own,
+            free,
+            percent_then,
+            asked_powers=asked_powers,
+            own_exponents=exponents_then,
+        )
         failed_numbers = failed_numbers or missing or stray
         steps_stray = steps_stray or stray
         if say:
@@ -1597,19 +1702,26 @@ def check_spec(
     percents = frozenset(percent)
     # the answer line is the claim: the question's numbers and the values of the slots it holds
     answer, answer_missing, answer_stray = _clean_text(
-        spec.answer, shown, allowed, free, percents, own_values=True
+        spec.answer, shown, allowed, free, percents, own_values=True, asked_powers=asked_powers
     )
     if not _carries_result(spec, calcs, valued, slots, written_down):
         answer_missing = True
     used = [slots[name] for name in SLOT.findall(spec.answer) if name in slots]
     if answer_contradicts_table(question, used):
         answer_missing = True  # the sum may be right but it is not the quantity our table gives
-    nudge = _clean_nudge(spec.nudge, shown, allowed, answer, question, held)
-    question_line, _, _ = _clean_text(spec.check_question or "", shown, allowed, free, percents)
+    nudge = _clean_nudge(spec.nudge, shown, allowed, answer, question, held, asked_powers)
+    question_line, _, _ = _clean_text(
+        spec.check_question or "", shown, allowed, free, percents, asked_powers=asked_powers
+    )
     follow_ups = [
-        t for t in (_clean_text(f, shown, allowed, free, percents)[0] for f in spec.follow_ups) if t
+        t
+        for t in (
+            _clean_text(f, shown, allowed, free, percents, asked_powers=asked_powers)[0]
+            for f in spec.follow_ups
+        )
+        if t
     ]
-    topic = _clean_text(spec.topic_guess or "", {}, allowed)
+    topic = _clean_text(spec.topic_guess or "", {}, allowed, asked_powers=asked_powers)
     topic_guess = topic[0] if topic[0] and not topic[1] and not topic[2] else None
     if answer_missing or answer_stray or (failed_numbers and not answer):
         # the answer needs, or held, a number we could not check: set-up only, no answer line
