@@ -69,7 +69,12 @@ from app.explain.answer_formulas import (
     step_confuses_layout,
 )
 from app.explain.answer_spec import SLOT, AnswerSpec
-from app.explain.number_words import hindi_numbers, romanised_hindi_numbers, words_to_digits
+from app.explain.number_words import (
+    hindi_numbers,
+    hindi_words_to_digits,
+    romanised_hindi_numbers,
+    words_to_digits,
+)
 from app.factory.kernel.constants import atomic_mass, constant
 from app.factory.kernel.exact import Reject
 
@@ -372,7 +377,6 @@ def _part_of(word: str) -> int:
 # Every fraction word, in any wording ("half the time", "one-half", "a third", "two thirds"): what
 # a held-back value may be said as.
 _FRACTION_ANY = re.compile(rf"\b(?:({_COUNT_WORD})[\s-]+)?({_PART})\b", re.IGNORECASE)
-_A_OVER_B = re.compile(r"(?<![\d./])(\d+(?:\.\d+)?)\s*/\s*(\d+(?:\.\d+)?)(?![\d/])")
 _PERCENT_OF = re.compile(
     r"(\d+(?:\.\d+)?)\s*(?:%|per\s*cent|percent|\u092a\u094d\u0930\u0924\u093f\u0936\u0924)",
     re.IGNORECASE,
@@ -481,11 +485,11 @@ def _word_numbers(text: str, small_words: bool, loose: bool = False) -> list[str
     ]
     for m in _ROMAN.finditer(text):
         roman = _roman_value(m.group(1))
-        if roman > 10 and m.group(1) not in _NOT_ROMAN:
-            found.append(str(roman))
+        if (roman > 10 or loose) and m.group(1) not in _NOT_ROMAN:
+            found.append(str(roman))  # loose (a held value): III is 3, too
     for value in [
         *hindi_numbers(text),
-        *romanised_hindi_numbers(text),
+        *romanised_hindi_numbers(text, english_too=loose),
     ]:  # prose reads only the larger ones, as for English words
         if small_words or loose or (value == int(value) and value > 10):
             found.append(format_value(value))
@@ -536,17 +540,35 @@ def _harmless_exponent(plain: str, power: re.Match[str]) -> bool:
     return False
 
 
+_OPERAND = r"(\d+(?:\.\d+)?)"
+# "3 out of 8", "3 in 8", "3 over 8", "3 by 8", "3:8", "3 ÷ 8", "3 / 8", "3⁄8", "3 बटा 8"
+_RATIO = re.compile(
+    rf"(?<![\d./]){_OPERAND}\s*(?:out\s+of|in|over|by|:|÷|/|⁄|बटा)\s*{_OPERAND}(?![\d/]|\.\d)",
+    re.IGNORECASE,
+)
+_RATIO_REVERSED = re.compile(rf"{_OPERAND}\s*में\s*से\s*{_OPERAND}")  # "8 में से 3" is 3 of 8
+_LATEX_FRAC = re.compile(rf"\\d?frac\s*\{{\s*{_OPERAND}\s*\}}\s*\{{\s*{_OPERAND}\s*\}}")
+
+
 def _loose_values(text: str) -> list[str]:
-    """Numbers said as a fraction word in any wording, as a/b, as a percent or as a Hindi word,
-    each written as `format_value` writes a value (so they compare with a held value)."""
+    """Numbers said as a fraction word in any wording, as a/b (also "3 out of 8", "3 in 8", "3:8",
+    a LaTeX fraction, "आठ में से तीन"), as a percent or as a Hindi word, spelled out or in digits,
+    each written as `format_value` writes a value (so they compare with a held value). A ratio is
+    read as the fraction and as its percent."""
     values: list[float] = []
+    plain = hindi_words_to_digits(words_to_digits(text))
+    pairs = [
+        (float(m.group(1)), float(m.group(2)))
+        for pattern in (_RATIO, _LATEX_FRAC)
+        for m in pattern.finditer(plain)
+    ] + [(float(m.group(2)), float(m.group(1))) for m in _RATIO_REVERSED.finditer(plain)]
+    for top, bottom in pairs:
+        if bottom:
+            values += [top / bottom, 100 * top / bottom]
+    values += [float(m.group(1)) / 100 for m in _PERCENT_OF.finditer(plain)]
     for m in _FRACTION_ANY.finditer(text):
         count = _NUMBER_WORD_VALUE.get((m.group(1) or "a").lower(), 1)
         values.append(count / _part_of(m.group(2)))
-    for m in _A_OVER_B.finditer(text):
-        if float(m.group(2)):
-            values.append(float(m.group(1)) / float(m.group(2)))
-    values += [float(m.group(1)) / 100 for m in _PERCENT_OF.finditer(text)]
     return [format_value(v) for v in values]
 
 
@@ -1763,7 +1785,7 @@ def check_spec(
 
         return CheckedAnswer(
             answer="",
-            steps=_setup_steps(steps),
+            steps=[s for s in _setup_steps(steps) if safe(s.say)],
             nudge=nudge if safe(nudge) else "",
             check_question=None,
             follow_ups=[t for t in follow_ups if safe(t)],
