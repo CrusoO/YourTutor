@@ -19,7 +19,7 @@ from app.explain import usage
 from app.explain.mathtext import plain_math
 from app.explain.text_numbers import numbers_of, scrub_text
 from app.llm import anthropic_client
-from app.llm.prompt import STUDENT_TAG, Prompt
+from app.llm.prompt import Prompt, student_block
 from app.llm.provider import ProviderError, ProviderResult, claude_model_name
 from app.llm.rules import default_rules
 from app.safety import detection_from_verdict, distress_reply
@@ -135,8 +135,7 @@ def build_prompt(text: str, language: str, restricted: bool = False) -> Prompt:
             ),
         )
     )
-    cleaned = STUDENT_TAG.sub("", text)
-    user = f"<student_text>\n{cleaned}\n</student_text>\n\nExplain this idea in depth."
+    user = f"{student_block(text)}\n\nExplain this idea in depth."
     return Prompt(system=system, user=user, version=PROMPT_VERSION, max_words=650)
 
 

@@ -26,7 +26,7 @@ from app.explain.service import Completer, ExplainProvider, Gate, precheck, unav
 from app.explain.shape_check import declared_parts, validate_shape
 from app.explain.story import extract_json
 from app.explain.text_numbers import numbers_of, strings_with_stray
-from app.llm.prompt import Prompt, strip_student_tags
+from app.llm.prompt import Prompt, student_block
 from app.llm.provider import ProviderError
 from app.llm.rules import default_rules
 
@@ -494,9 +494,8 @@ def build_prompt(
 ) -> Prompt:
     scope = SYLLABUS_SCOPE if restricted else OPEN_SCOPE
     system = PROMPT_FILE.read_text(encoding="utf-8").strip().replace("{scope_rule}", scope)
-    cleaned = strip_student_tags(question)
     lang_note = "Write all words in Hindi (Devanagari). " if language == "hi" else ""
-    user = f"<student_text>\n{cleaned}\n</student_text>\n\n{lang_note}Output the JSON object now."
+    user = f"{student_block(question)}\n\n{lang_note}Output the JSON object now."
     if reasons:
         user = f"{user}\n\n{_feedback(reasons)}"
     return Prompt(system=system, user=user, version=PROMPT_VERSION, max_words=900)

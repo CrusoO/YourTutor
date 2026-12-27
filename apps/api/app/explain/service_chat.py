@@ -20,7 +20,7 @@ from app.explain import usage
 from app.explain.service import REQUEST_TIMEOUT_S, Gate, unavailable
 from app.explain.text_numbers import numbers_of, scrub_text
 from app.llm import anthropic_client
-from app.llm.prompt import STUDENT_TAG
+from app.llm.prompt import student_block
 from app.llm.provider import ProviderError, claude_model_name
 from app.safety import detection_from_verdict, distress_reply
 
@@ -208,11 +208,8 @@ def prepare_chat(
     if not chosen or not api_key:
         return unavailable("no_key")
 
-    text_in = STUDENT_TAG.sub("", cleaned.text)
     lang_note = "Reply in Hindi (Devanagari script). " if language == "hi" else ""
-    user_msg = f"<student_text>\n{text_in}\n</student_text>" + (
-        f"\n\n{lang_note}" if lang_note else ""
-    )
+    user_msg = student_block(cleaned.text) + (f"\n\n{lang_note}" if lang_note else "")
     return ChatCall(
         system=_build_system(restricted, register, extra_rule, prompt_file, scope_text),
         history=_trim_history(history),

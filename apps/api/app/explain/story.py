@@ -26,7 +26,7 @@ from app.explain.text_numbers import (
     scrub_text,
     text_fields_with_stray,
 )
-from app.llm.prompt import STUDENT_TAG, Prompt
+from app.llm.prompt import Prompt, student_block
 from app.llm.provider import ProviderError
 from app.llm.rules import default_rules
 
@@ -296,8 +296,7 @@ def plan_prompt(question: str, restricted: bool, style: str = "animated") -> Pro
     plan_file, _, tag = _files()
     base = plan_file.read_text(encoding="utf-8").strip()
     system = (preamble + "\n\n" + base if preamble else base) + "\n\n" + scope
-    cleaned = STUDENT_TAG.sub("", question)
-    user = f"<student_text>\n{cleaned}\n</student_text>\n\nPlan the video."
+    user = f"{student_block(question)}\n\nPlan the video."
     return Prompt(
         system=system,
         user=user,
@@ -316,9 +315,8 @@ def scenes_prompt(
     _, scenes_file, tag = _files()
     base = scenes_file.read_text(encoding="utf-8").strip()
     system = (preamble + "\n\n" + base) if preamble else base
-    cleaned = STUDENT_TAG.sub("", question)
     lines = [
-        f"<student_text>\n{cleaned}\n</student_text>",
+        student_block(question),
         "",
         f"Title: {plan['title']}",
     ]
@@ -621,7 +619,7 @@ def repair_prompt(
     issue_list = "\n".join(f"  {j + 1}. {iss}" for j, iss in enumerate(issues))
     scenes_json = json.dumps({"scenes": scenes}, ensure_ascii=False)
     user = (
-        f"<student_text>\n{STUDENT_TAG.sub('', question)}\n</student_text>\n\n"
+        f"{student_block(question)}\n\n"
         f"The scenes below have these QA problems:\n{issue_list}\n\n"
         "Fix ONLY the listed problems. Do not change scenes or sentences that are not affected. "
         "Reply with the corrected JSON object only.\n\n"

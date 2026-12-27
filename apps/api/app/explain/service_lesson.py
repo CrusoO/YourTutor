@@ -20,7 +20,7 @@ from app.explain.lesson_numbers import allowed_numbers, scrub_blocks
 from app.explain.quiz_verify import verify_choice
 from app.explain.service import Completer, ExplainProvider, Gate, precheck, unavailable
 from app.explain.story import extract_json
-from app.llm.prompt import STUDENT_TAG, Prompt
+from app.llm.prompt import Prompt, student_block
 from app.llm.provider import ProviderError
 from app.llm.rules import default_rules
 
@@ -583,7 +583,6 @@ def build_prompt(
     """`part`: "full", "opening" (a hook and a prediction) or "rest" (follows an opening)."""
     scope = SYLLABUS_SCOPE if restricted else OPEN_SCOPE
     system = PROMPT_FILE.read_text(encoding="utf-8").strip().replace("{scope_rule}", scope)
-    cleaned = STUDENT_TAG.sub("", question)
     lang_note = "Reply in Hindi (Devanagari). " if language == "hi" else ""
     if part == "opening":
         task = (
@@ -601,7 +600,7 @@ def build_prompt(
         )
     else:
         task = "Build the interactive lesson now. Output the JSON object only."
-    user = f"<student_text>\n{cleaned}\n</student_text>\n\n{lang_note}{task}"
+    user = f"{student_block(question)}\n\n{lang_note}{task}"
     return Prompt(system=system, user=user, version=PROMPT_VERSION, max_words=1200)
 
 
