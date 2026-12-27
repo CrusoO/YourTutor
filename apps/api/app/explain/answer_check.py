@@ -1158,6 +1158,13 @@ _BEFORE_DENY = frozenset(
     "दोगुना तिगुना "
     "aadha adha minus rin lakh crore hazaar hazar guna".split()
 )
+# the words of `_BEFORE_DENY` that never label a value ("Percent: {v1}" is a label, "minus: {v1}"
+# is not): kept as the sign or the multiplier when a colon, comma or quote stands between
+_SIGN_OR_MULTIPLIER = frozenset(
+    "minus negative plus positive twice thrice double doubled triple tripled treble quadruple "
+    "reciprocal inverse opposite negation half halve times not never over by "
+    "ऋणात्मक माइनस ऋण दोगुना तिगुना rin".split()
+)
 # words that may be skipped to find the nearest one ("minus about {v1}", "twice the {v1}")
 _FILLERS = frozenset(
     "about approximately roughly around nearly the a an of only exactly just as much many".split()
@@ -1211,6 +1218,8 @@ def _bad_before(before: str, whole_number: bool = False) -> bool:
         return bool(rest) and _bad_before(rest + " ", whole_number)
     if direct == "^" and whole_number:
         return not (len(before) > 1 and (before[-2].isalpha() or before[-2] in ")]"))
+    if direct in _QUOTES and len(before) > 1:  # a quote is transparent: -"{v1}" is -{v1}
+        return _bad_before(before[:-1] or " ", whole_number)
     if not direct.isspace():
         if direct == ":":  # "Answer: {v1}", but not "20:{v1}"
             return len(before) > 1 and (before[-2].isdigit() or before[-2] == _MARK)
@@ -1230,6 +1239,8 @@ def _bad_before(before: str, whole_number: bool = False) -> bool:
             or words[-1] in _LINKING
             or any(ch.isdigit() for ch in words[-1])
         )
+    if last in ":,;" and (_words(text[:-1]) or [""])[-1] in _SIGN_OR_MULTIPLIER:
+        return True  # "minus: {v1}", "minus, {v1}": the colon or comma does not undo the sign
     if last in "=:,;.!?।" or last in _QUOTES or last in ")]":
         return False  # a boundary: what is before it does not touch the slot
     if last in _SIGNS_BEFORE or last in "([{" or last.isdigit() or last == _MARK:
