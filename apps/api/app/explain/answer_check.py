@@ -1204,10 +1204,11 @@ def _words(text: str) -> list[str]:
     return [w for w in _TOKEN_BREAK.split(text.lower()) if w]
 
 
-def _bad_before(before: str, whole_number: bool = False) -> bool:
+def _bad_before(before: str, whole_number: bool = False, negative: bool = False) -> bool:
     """Does what stands before a slot (already stripped of the bracket around it) change it?
     `whole_number`: the slot holds a bare whole number (no unit, sign or scale), so it may be the
-    exponent of a letter or a bracket (`x^{v1}`; round 4, finding 1)."""
+    exponent of a letter or a bracket (`x^{v1}`; round 4, finding 1). `negative`: the slot shows a
+    negative value, so "negative: {v1}" says what it shows."""
     if not before:
         return False
     direct = before[-1]
@@ -1215,11 +1216,11 @@ def _bad_before(before: str, whole_number: bool = False) -> bool:
         "\u2248"
     ):  # "I \u2248 {v1}": approximately, then what the line says
         rest = before.rstrip()[:-1].rstrip()  # ("~" stays a sign: it also means "not" and minus)
-        return bool(rest) and _bad_before(rest + " ", whole_number)
+        return bool(rest) and _bad_before(rest + " ", whole_number, negative)
     if direct == "^" and whole_number:
         return not (len(before) > 1 and (before[-2].isalpha() or before[-2] in ")]"))
     if direct in _QUOTES and len(before) > 1:  # a quote is transparent: -"{v1}" is -{v1}
-        return _bad_before(before[:-1] or " ", whole_number)
+        return _bad_before(before[:-1] or " ", whole_number, negative)
     if not direct.isspace():
         if direct == ":":  # "Answer: {v1}", but not "20:{v1}"
             return len(before) > 1 and (before[-2].isdigit() or before[-2] == _MARK)
@@ -1240,7 +1241,9 @@ def _bad_before(before: str, whole_number: bool = False) -> bool:
             or any(ch.isdigit() for ch in words[-1])
         )
     if last in ":,;" and (_words(text[:-1]) or [""])[-1] in _SIGN_OR_MULTIPLIER:
-        return True  # "minus: {v1}", "minus, {v1}": the colon or comma does not undo the sign
+        return not (
+            negative and _words(text[:-1])[-1] == "negative"
+        )  # "minus: {v1}", "minus, {v1}": the colon or comma does not undo the sign
     if last in "=:,;.!?।" or last in _QUOTES or last in ")]":
         return False  # a boundary: what is before it does not touch the slot
     if last in _SIGNS_BEFORE or last in "([{" or last.isdigit() or last == _MARK:
@@ -1366,7 +1369,8 @@ def _slot_misread(
         whole = (
             value is not None and re.fullmatch(r"\d+", value) is not None and name not in percent
         )
-        if _bad_before(text[:low], whole) or _bad_after(
+        negative = value is not None and value.startswith("-")
+        if _bad_before(text[:low], whole, negative) or _bad_after(
             text[high:], bool(unit_text), name in percent
         ):
             return True

@@ -60,3 +60,13 @@ def test_the_sign_and_scale_changes_are_refused(answer: str) -> None:
 )
 def test_plain_labels_and_quotes_are_kept(answer: str) -> None:
     assert _kept(answer)
+
+
+def test_negative_with_a_colon_is_kept_only_when_the_value_is_negative() -> None:
+    negative = {"say": "Take.", "calc": "12 cm - 20 cm", "value_slot": "v1", "unit": "cm"}
+    for step, kept in ((negative, True), (STEP, False)):
+        spec = AnswerSpec.model_validate(
+            {"nudge": "What first?", "answer": "x is negative: {v1}.", "steps": [step]}
+        )
+        checked = check_spec(spec, QUESTION)
+        assert bool(checked and checked.answer) is kept
