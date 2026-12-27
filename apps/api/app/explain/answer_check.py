@@ -1258,8 +1258,10 @@ def _bad_after(after: str, has_unit: bool, percent: bool = False) -> bool:
     if words[0] == "per" and len(words) > 1 and words[1] in ("cent", "centum"):
         return True
     if words[0] in _RELATION:  # "{v1} over 12" is a ratio; "{v1} over the trip" is not
-        nxt = words[2] if len(words) > 2 and words[1] in ("a", "an") else words[1:2] and words[1]
-        return len(words) < 2 or _is_number_word(nxt)
+        if len(words) < 2:
+            return True
+        nxt = words[2] if len(words) > 2 and words[1] in ("a", "an") else words[1]
+        return _is_number_word(nxt)
     if words[0] in _AFTER_OK or words[0] == "times":
         return False
     # Any other ordinary word may follow (round 4, finding 2): "{v1} flows through the resistor".
