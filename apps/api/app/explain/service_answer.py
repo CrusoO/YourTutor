@@ -43,7 +43,7 @@ from app.safety import detection_from_verdict, distress_reply
 logger = logging.getLogger(__name__)
 
 PROMPT_FILE = Path(__file__).parent / "prompts" / "answer.v1.md"
-PROMPT_VERSION = "answer/v2"
+PROMPT_VERSION = "answer/v3"  # v3: values of one kind listed smallest to largest, named
 MAX_TOKENS = 1600
 RETRY_MAX_TOKENS = 2400  # one retry when the first reply was cut off
 MAX_QUESTION_CHARS = 500
@@ -157,7 +157,9 @@ def _call(
     return reply.text, reply.stop_reason
 
 
-def _second_opinion(checked: CheckedAnswer, user: str, model: str, api_key: str) -> str:
+def _second_opinion(
+    checked: CheckedAnswer, user: str, model: str, api_key: str, question: str = ""
+) -> str:
     """Solve the question a second time and compare in code: "agree", or why not (a reason code).
 
     The call gets the learner's cleaned question only, never the first reply. Every way of not
@@ -192,7 +194,13 @@ def _second_opinion(checked: CheckedAnswer, user: str, model: str, api_key: str)
         return "unreadable"
     if not solved.can_solve:
         return "cannot_solve"
-    same = answer_second.agrees(checked.answer_values, solved.values, checked.answer_percents)
+    same = answer_second.agrees(
+        checked.answer_values,
+        solved.values,
+        checked.answer_percents,
+        answer=checked.answer,
+        question=question,
+    )
     return "agree" if same else "disagree"
 
 
@@ -319,7 +327,7 @@ def build_answer(
                     continue
                 return unavailable("checks")  # still giving the answer away: the kind line
         if settings.answer_second_solve and checked.answer_values:
-            code = _second_opinion(checked, user, chosen, api_key)
+            code = _second_opinion(checked, user, chosen, api_key, cleaned.text)
             if code != "agree":
                 logger.info("answer second solve: %s", code)  # a code only: no text, no value
                 checked = withhold_answer(checked, cleaned.text)  # no retry: cost stays bounded

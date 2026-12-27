@@ -92,9 +92,9 @@ def canned_second(question: str) -> dict[str, Any]:
     q = question.lower()
     values: list[dict[str, Any]] = []
     if "ball" in q or "thrown" in q:
-        values = [{"value": 35.35, "unit": "m"}]
+        values = [{"value": 35.35, "unit": "m", "label": "range"}]
     elif "resistor" in q or "ohm" in q:
-        values = [{"value": 1.5, "unit": "A"}]
+        values = [{"value": 1.5, "unit": "A", "label": "current"}]
     return {"working": "", "values": values, "can_solve": bool(values)}
 
 

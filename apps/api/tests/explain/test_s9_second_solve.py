@@ -343,7 +343,7 @@ def test_the_second_call_counts_for_the_app_and_not_for_the_learner(
     assert llm_budget.used() == 2
     assert llm_student_budget.used(world.student_share_id) == 1
     rows = list(db.scalars(select(LlmCallRow).where(LlmCallRow.purpose == "explain.answer")))
-    versions = [service_answer.PROMPT_VERSION, "answer_check/v1"]
+    versions = [service_answer.PROMPT_VERSION, "answer_check/v2"]
     assert sorted(r.prompt_version for r in rows) == versions
     assert all(r.output_text is None for r in rows)
 
@@ -522,17 +522,56 @@ def test_every_known_wrong_value_is_rejected_against_the_right_one() -> None:
 
 def test_two_values_of_one_dimension_in_swapped_order_do_not_agree() -> None:
     shown = ["8", "12"]  # "The larger is 8 and the smaller is 12" (wrong way round)
-    assert not agrees(shown, [SecondValue(value=12, unit=""), SecondValue(value=8, unit="")])
-    assert agrees(shown, [SecondValue(value=8, unit=""), SecondValue(value=12, unit="")])
+    asked = "Find the larger and the smaller number."  # an order is named: position counts
+    swapped = [SecondValue(value=12, unit=""), SecondValue(value=8, unit="")]
+    assert not agrees(shown, swapped, question=asked)
+    assert agrees(
+        shown, [SecondValue(value=8, unit=""), SecondValue(value=12, unit="")], question=asked
+    )
 
 
 def test_order_is_only_asked_within_a_dimension() -> None:
     shown = ["3 A", "12 V"]
     assert agrees(shown, [SecondValue(value=12, unit="V"), SecondValue(value=3, unit="A")])
     assert not agrees(
-        ["3 A", "2 A"], [SecondValue(value=2, unit="A"), SecondValue(value=3, unit="A")]
+        ["3 A", "2 A"],
+        [SecondValue(value=2, unit="A"), SecondValue(value=3, unit="A")],
+        question="Find the first and the second current.",
     )
 
 
 def test_a_value_cited_twice_still_agrees() -> None:
     assert agrees(["2 A", "2 A"], [SecondValue(value=2, unit="A")])
+
+
+# ---- review round 3, finding 2: labels through the whole lane ----
+
+PAIR_Q = "Two numbers add to 20 and differ by 4. Find the larger and the smaller."
+
+
+def _pair(answer: str) -> dict[str, Any]:
+    return _spec(
+        steps=[
+            {"say": "Add and share.", "calc": "(20 + 4) / 2", "value_slot": "v1", "unit": ""},
+            {"say": "Subtract and share.", "calc": "(20 - 4) / 2", "value_slot": "v2", "unit": ""},
+        ],
+        answer=answer,
+        follow_ups=[],
+    )
+
+
+def _labelled(*pairs: tuple[float, str]) -> str:
+    return json.dumps(
+        {
+            "values": [{"value": v, "unit": "", "label": label} for v, label in pairs],
+            "can_solve": True,
+        }
+    )
+
+
+def test_a_swapped_pair_is_withheld_by_label(setup: Any) -> None:
+    second = _labelled((8, "smaller"), (12, "larger"))
+    setup(second, _pair("The smaller is {v1} and the larger is {v2}."))  # 12 and 8: swapped
+    assert build_answer(PAIR_Q, "en", OPEN)["answer"] == ""
+    setup(second, _pair("The smaller is {v2} and the larger is {v1}."))
+    assert build_answer(PAIR_Q, "en", OPEN)["answer"] == "The smaller is 8 and the larger is 12."

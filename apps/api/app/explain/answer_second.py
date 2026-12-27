@@ -19,6 +19,7 @@ import re
 from collections import Counter
 from collections.abc import Sequence
 from dataclasses import dataclass
+from itertools import permutations
 from pathlib import Path
 from typing import Any
 
@@ -35,8 +36,8 @@ from app.explain.answer_check import (
     _spaced_unit,
 )
 
-PROMPT_FILE = Path(__file__).parent / "prompts" / "answer_check.v1.md"
-PROMPT_VERSION = "answer_check/v1"
+PROMPT_FILE = Path(__file__).parent / "prompts" / "answer_check.v2.md"
+PROMPT_VERSION = "answer_check/v2"
 MAX_TOKENS = 500
 MAX_WORKING_CHARS = 800
 MAX_VALUES = 3
@@ -54,8 +55,12 @@ SECOND_SCHEMA: dict[str, Any] = {
             "type": "array",
             "items": {
                 "type": "object",
-                "properties": {"value": {"type": "number"}, "unit": {"type": "string"}},
-                "required": ["value", "unit"],
+                "properties": {
+                    "value": {"type": "number"},
+                    "unit": {"type": "string"},
+                    "label": {"type": "string"},
+                },
+                "required": ["value", "unit", "label"],
                 "additionalProperties": False,
             },
         },
@@ -71,6 +76,8 @@ class SecondValue(BaseModel):
 
     value: float = Field(allow_inf_nan=False)
     unit: str = Field(max_length=40)
+    # a word or two of the question's own ("larger"): lets the answer line be compared by name
+    label: str = Field(default="", max_length=40)
 
 
 class SecondSolve(BaseModel):
@@ -92,8 +99,8 @@ def parse_second(text: str) -> SecondSolve | None:
     """The second solve in a model reply, or None when it is not valid JSON of the right shape."""
     try:
         return SecondSolve.model_validate(json.loads(text))
-    except (ValueError, ValidationError):
-        return None
+    except (ValueError, ValidationError, RecursionError, MemoryError):
+        return None  # also a reply nested so deep that the JSON reader gives up
 
 
 @dataclass(frozen=True)
@@ -169,9 +176,29 @@ def _per_kind(reads: list[_Read]) -> Counter[object]:
     return Counter(read.kind for read in seen)
 
 
-def agrees(shown: list[str], values: list[SecondValue], percent: Sequence[bool] = ()) -> bool:
+# Words that make the order of values matter: "the larger and the smaller", "first and second".
+_ORDER_WORDS = re.compile(
+    r"\b(?:larger|smaller|largest|smallest|bigger|biggest|greater|greatest|less|lesser|least|"
+    r"more|most|first|second|third|former|latter|older|oldest|younger|youngest|elder|eldest|"
+    r"maximum|minimum|max|min|higher|highest|lower|lowest|taller|shorter|heavier|lighter|faster|"
+    r"slower|respectively|initial|final|upper)\b|बड़ा|बड़ी|छोटा|छोटी|पहला|पहली|दूसरा|दूसरी|क्रमशः",
+    re.IGNORECASE,
+)
+
+
+def agrees(
+    shown: list[str],
+    values: list[SecondValue],
+    percent: Sequence[bool] = (),
+    answer: str = "",
+    question: str = "",
+) -> bool:
     """Does every value in the answer line match one of the second solve's values, with no spare
-    values on the second side? `percent` says, for each shown value, that "%" follows its slot."""
+    values on the second side? `percent` says, for each shown value, that "%" follows its slot.
+    `answer` (the line as shown) and `question` decide how two or more values of one dimension are
+    compared: by the label the second solve gave each, where the label is in the answer line;
+    otherwise by position when the question names an order ("larger", "first"); otherwise as a
+    set."""
     mine = [
         _read_shown(text, index < len(percent) and percent[index])
         for index, text in enumerate(shown)
@@ -185,7 +212,80 @@ def agrees(shown: list[str], values: list[SecondValue], percent: Sequence[bool] 
         return False
     if not all(any(_close(m, o) for o in solved) for m in cited):
         return False
-    return all(_same_order(cited, solved, kind) for kind in {read.kind for read in cited})
+    labels = [v.label.strip().lower() for v in values]  # `others` has no None: checked above
+    places = _places(shown, answer)
+    ordered = bool(_ORDER_WORDS.search(question))
+    for kind in {read.kind for read in cited}:
+        verdict = _by_label(cited, solved, labels, places, answer, kind)
+        if verdict is None:  # not every value has a label in the line: position, or a set
+            if ordered and not _same_order(cited, solved, kind):
+                return False
+        elif not verdict:
+            return False
+    return True
+
+
+def _places(shown: list[str], answer: str) -> list[tuple[int, int]] | None:
+    """Where each shown value stands in the answer line (they come in the order of the line)."""
+    spots: list[tuple[int, int]] = []
+    at = 0
+    for text in shown:
+        found = answer.find(text, at)
+        if found < 0:
+            return None
+        spots.append((found, found + len(text)))
+        at = found + len(text)
+    return spots
+
+
+def _label_spot(label: str, answer: str) -> tuple[int, int] | None:
+    """Where a label is in the answer line: the whole label, else one of its words (4 letters or
+    more, "larger" for "larger number")."""
+    low = answer.lower()
+    for word in [label, *[w for w in label.split() if len(w) >= 4]]:
+        found = re.search(rf"(?<!\w){re.escape(word)}", low) if word else None
+        if found:
+            return found.start(), found.end()
+    return None
+
+
+def _by_label(
+    cited: list[_Read],
+    solved: list[_Read],
+    labels: list[str],
+    places: list[tuple[int, int]] | None,
+    answer: str,
+    kind: object,
+) -> bool | None:
+    """Compare the values of one dimension by label. None when two or more values are cited and
+    some cannot be paired with a label (then position or the set decides); False when the line
+    puts a label next to a value that is not the one the second solve gave under it."""
+    mine = [i for i, read in enumerate(cited) if read.kind == kind]
+    if len(mine) < 2 or places is None or len(places) != len(cited):
+        return None
+    named = [
+        (spot, read)
+        for label, read in zip(labels, solved, strict=True)
+        if label and read.kind == kind and (spot := _label_spot(label, answer))
+    ]
+    if not named or len(named) > len(mine):
+        return None
+
+    def gap(spot: tuple[int, int], i: int) -> int:
+        return max(places[i][0] - spot[1], spot[0] - places[i][1], 0)
+
+    # each label goes to the value it stands nearest to, no value taken twice; a tie is no pair
+    plans = sorted(
+        (sum(gap(spot, i) for (spot, _), i in zip(named, pick, strict=True)), pick)
+        for pick in permutations(mine, len(named))
+    )
+    if len(plans) > 1 and plans[0][0] == plans[1][0]:
+        return None
+    best = plans[0][1]
+    if not all(_close(cited[i], read) for (_, read), i in zip(named, best, strict=True)):
+        return False
+    paired = set(best)
+    return True if paired >= set(mine) else None
 
 
 def _same_order(cited: list[_Read], solved: list[_Read], kind: object) -> bool:
