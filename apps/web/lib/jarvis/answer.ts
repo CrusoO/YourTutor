@@ -1,7 +1,8 @@
-import { authFetch, type Helpline } from "@/lib/api";
+import { authFetch } from "@/lib/api";
 import { jarvisModelEnabled } from "@/lib/flags";
 import { currentLocale } from "@/lib/locale";
 import { cleanQuestion } from "./ask";
+import { helplinesOf } from "./helplines";
 import type { AnswerFn, AnswerResult, ReportFn } from "./answer-types";
 
 /**
@@ -25,12 +26,6 @@ export function resetAnswerAccess(): void {
 
 export function answerAvailable(): boolean {
   return jarvisModelEnabled();
-}
-
-/** The helplines a distress or paused reply carries; anything that is not a complete entry is left out. */
-function helplinesOf(value: unknown): Helpline[] {
-  if (!Array.isArray(value)) return [];
-  return value.filter((h): h is Helpline => !!h && typeof h === "object" && typeof (h as Helpline).id === "string" && typeof (h as Helpline).name === "string" && typeof (h as Helpline).number === "string");
 }
 
 function fromBody(body: unknown): AnswerResult {

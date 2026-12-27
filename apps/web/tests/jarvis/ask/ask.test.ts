@@ -89,7 +89,7 @@ describe("failure reasons", () => {
     [{ kind: "unavailable", reason: "daily_limit" }, "limit"],
     [{ kind: "unavailable", reason: "no_key" }, "error"],
     [{ kind: "refused", message: "no" }, "error"],
-    [{ kind: "distress", message: "x" }, "error"],
+    [{ kind: "distress" }, "error"], // a distress reply with a message is "said" now: see helplines.test.ts
     [{ kind: "empty" }, "error"],
     [{ kind: "reply", text: "  " }, "error"],
   ])("body %j -> %s", async (body, reason) => {

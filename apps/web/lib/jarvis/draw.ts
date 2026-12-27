@@ -1,7 +1,9 @@
 import { guestFetch } from "./ui/session";
+import type { Helpline } from "@/lib/api";
 import { jarvisModelEnabled } from "@/lib/flags";
 import { currentLocale } from "@/lib/locale";
 import { cleanQuestion } from "./ask";
+import { helplinesOf } from "./helplines";
 import { sceneFromWire } from "./scene/wire";
 
 /**
@@ -12,7 +14,8 @@ import { sceneFromWire } from "./scene/wire";
  */
 export type DrawResult =
   | { ok: true; sceneId: string }
-  | { ok: false; reason: "disabled" | "consent" | "limit" | "declined" | "error" };
+  | { ok: false; reason: "disabled" | "consent" | "limit" | "declined" | "error" }
+  | { ok: false; reason: "said"; message: string; helplines?: Helpline[] }; // a distress or paused reply: the server's own words and the lines it sent
 
 export type DrawFn = (question: string) => Promise<DrawResult>;
 
@@ -26,7 +29,7 @@ function fromStatus(status: number): DrawResult {
 }
 
 export function fromBody(body: unknown): DrawResult {
-  const b = (body ?? {}) as { kind?: string; scene?: unknown; reason?: unknown };
+  const b = (body ?? {}) as { kind?: string; scene?: unknown; reason?: unknown; message?: unknown; helplines?: unknown };
   if (b.kind === "scene") {
     const scene = sceneFromWire(b.scene);
     return scene ? { ok: true, sceneId: scene.id } : { ok: false, reason: "error" };
@@ -37,7 +40,11 @@ export function fromBody(body: unknown): DrawResult {
     if (b.reason === "consent") return { ok: false, reason: "consent" };
     if (b.reason === "daily_limit" || b.reason === "rate_limit") return { ok: false, reason: "limit" };
   }
-  return { ok: false, reason: "error" }; // distress, empty and the rest: nothing is drawn
+  if (b.kind === "distress" && typeof b.message === "string" && b.message.trim()) {
+    const helplines = helplinesOf(b.helplines);
+    return { ok: false, reason: "said", message: b.message, ...(helplines.length ? { helplines } : {}) };
+  }
+  return { ok: false, reason: "error" }; // empty and the rest: nothing is drawn
 }
 
 export const drawBrownie: DrawFn = async (question) => {

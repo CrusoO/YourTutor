@@ -1,6 +1,8 @@
 import { jarvisConverseEnabled } from "@/lib/flags";
+import type { Helpline } from "@/lib/api";
 import { currentLocale } from "@/lib/locale";
 import { askCopy } from "./copy.ask.en";
+import { helplinesOf } from "./helplines";
 import { type ControlOp, isControlOp, isViewOp } from "./ui/controls";
 import { guestFetch } from "./ui/session";
 
@@ -48,7 +50,8 @@ export interface ScreenCtx {
 
 export type ConverseResult =
   | { ok: true; intent: string; say: string[]; actions: ConverseAction[]; label: string }
-  | { ok: false; reason: "disabled" | "consent" | "limit" | "declined" | "error" };
+  | { ok: false; reason: "disabled" | "consent" | "limit" | "declined" | "error" }
+  | { ok: false; reason: "said"; message: string; helplines?: Helpline[] }; // a distress or paused reply: the server's own words and the lines it sent
 
 export type ConverseFn = (utterance: string, ctx: ScreenCtx, history: { role: "user" | "assistant"; content: string }[]) => Promise<ConverseResult>;
 
@@ -90,7 +93,7 @@ export function checkActions(raw: unknown, ctx: ScreenCtx, sentences = 0): Conve
 }
 
 export function fromBody(body: unknown, ctx: ScreenCtx): ConverseResult {
-  const b = (body ?? {}) as { kind?: string; intent?: unknown; say?: unknown; actions?: unknown; reason?: unknown };
+  const b = (body ?? {}) as { kind?: string; intent?: unknown; say?: unknown; actions?: unknown; reason?: unknown; message?: unknown; helplines?: unknown };
   if (b.kind === "turn" && Array.isArray(b.say)) {
     const say = b.say.filter((s): s is string => typeof s === "string" && s.trim().length > 0).map((s) => s.trim());
     if (say.length) {
@@ -103,7 +106,11 @@ export function fromBody(body: unknown, ctx: ScreenCtx): ConverseResult {
     if (b.reason === "daily_limit" || b.reason === "rate_limit") return { ok: false, reason: "limit" };
   }
   if (b.kind === "refused") return { ok: false, reason: "declined" };
-  return { ok: false, reason: "error" }; // distress, empty and the rest: nothing is acted on
+  if (b.kind === "distress" && typeof b.message === "string" && b.message.trim()) {
+    const helplines = helplinesOf(b.helplines);
+    return { ok: false, reason: "said", message: b.message, ...(helplines.length ? { helplines } : {}) };
+  }
+  return { ok: false, reason: "error" }; // empty and the rest: nothing is acted on
 }
 
 export const converseBrownie: ConverseFn = async (utterance, ctx, history) => {

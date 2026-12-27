@@ -2,6 +2,7 @@ import { authFetch, getFinderRules } from "@/lib/api";
 import { jarvisModelEnabled } from "@/lib/flags";
 import { currentLocale } from "@/lib/locale";
 import { askCopy } from "./copy.ask.en";
+import { helplinesOf } from "./helplines";
 import type { AskFn, AskResult } from "./ask-types";
 
 /**
@@ -47,7 +48,7 @@ function fromStatus(status: number): AskResult {
 }
 
 function fromBody(body: unknown): AskResult {
-  const b = (body ?? {}) as { kind?: string; text?: unknown; reason?: unknown };
+  const b = (body ?? {}) as { kind?: string; text?: unknown; reason?: unknown; message?: unknown; helplines?: unknown };
   if (b.kind === "reply" && typeof b.text === "string" && b.text.trim()) {
     return { ok: true, text: b.text.trim(), label: askCopy["ask.label"] };
   }
@@ -56,7 +57,11 @@ function fromBody(body: unknown): AskResult {
     if (b.reason === "consent") return { ok: false, reason: "consent" };
     if (b.reason === "daily_limit" || b.reason === "rate_limit") return { ok: false, reason: "limit" };
   }
-  return { ok: false, reason: "error" }; // refused, distress, empty and the rest: no model text is shown
+  if (b.kind === "distress" && typeof b.message === "string" && b.message.trim()) {
+    const helplines = helplinesOf(b.helplines); // the server's own words and the lines they point to (also when chat is paused)
+    return { ok: false, reason: "said", message: b.message, ...(helplines.length ? { helplines } : {}) };
+  }
+  return { ok: false, reason: "error" }; // refused, empty and the rest: no model text is shown
 }
 
 export const askBrownie: AskFn = async (question) => {

@@ -22,6 +22,7 @@ import StageModes, { type StageMode } from "./StageModes";
 import VideoStage from "./VideoStage";
 import WhiteBoard from "./WhiteBoard";
 import { readReply } from "@/lib/jarvis/ui/attempt";
+import type { Helpline } from "@/lib/api";
 import type { ConverseResult, ScreenCtx } from "@/lib/jarvis/converse";
 import { httpFetchAudio, LiveVoice } from "@/lib/jarvis/ui/live-voice";
 import { applyView, type ControlOp, DEFAULT_VIEW, opToCommand, type ViewState } from "@/lib/jarvis/ui/controls";
@@ -532,6 +533,10 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
       holdTimer.current = setTimeout(() => setHoldThinking(false), 1800); // never longer than this, if no voice comes
     }
   }
+  /** A distress or paused reply says "call one of the helplines below": the lines the server sent are shown with it, at once, like the on-device safety reply. */
+  function helpExtra(helplines?: Helpline[]): Partial<Omit<Msg, "id" | "who" | "text">> {
+    return helplines?.length ? { helplines, instant: true } : {};
+  }
   /** The how-to line joins the hello in the same card, so the start is one message and not two. */
   function addToHello(content: Say) {
     const text = copy(content);
@@ -937,9 +942,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
       return tell(say(result.reason === "signup" ? "ui.answer.signup" : "ui.answer.agreement"));
     }
     if (result.reason === "limit") return tell(result.message ?? say("ui.answer.limit"));
-    // a distress or paused reply says "call one of the helplines below": the lines the server sent are shown with it, at once, like the on-device safety reply
-    const lines = result.helplines?.length ? { helplines: result.helplines, instant: true } : {};
-    tell(result.message ?? say(result.reason === "scope" ? "ui.answer.scope" : "ui.ask.error"), lines);
+    tell(result.message ?? say(result.reason === "scope" ? "ui.answer.scope" : "ui.ask.error"), helpExtra(result.helplines));
   }
 
   /** "Show the answer": the checked answer, then the steps, then one question to try. Voice speaks the answer only. */
@@ -1023,6 +1026,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
     if (result.ok) return runTurn(result);
     if (result.reason === "disabled") return offerAsk();
     setStage({ k: "idle" });
+    if (result.reason === "said") return tell(result.message, helpExtra(result.helplines));
     const key = result.reason === "consent" ? "ui.ask.consent" : result.reason === "limit" ? "ui.ask.limit" : result.reason === "declined" ? "ui.draw.declined" : "ui.ask.error";
     tell(say(key));
   }
@@ -1127,6 +1131,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
       return tell(say("ui.draw.error"));
     }
     setStage({ k: "idle" });
+    if (result.reason === "said") return tell(result.message, helpExtra(result.helplines));
     if (result.reason === "disabled") {
       drawOff.current = true;
       return tell(say("ui.ask.disabled"));
@@ -1158,6 +1163,7 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
       return;
     }
     setStage({ k: "idle" });
+    if (result.reason === "said") return tell(result.message, helpExtra(result.helplines));
     if (result.reason === "disabled") tell(say("ui.ask.disabled"));
     else tell(say(result.reason === "consent" ? "ui.ask.consent" : "ui.ask.limit"));
   }
