@@ -100,7 +100,9 @@ def _p(text: Any, ns: dict[str, Any]) -> Any:
     text = str(text)
     if "__" in text or "import" in text:
         raise CheckError(f"expression not allowed: {text!r}")
-    return parse_expr(text, local_dict=dict(ns), global_dict=dict(GLOBALS), evaluate=True)
+    return parse_expr(
+        text, local_dict=dict(ns), global_dict={**GLOBALS, "__builtins__": {}}, evaluate=True
+    )
 
 
 def _is_zero(expr: Any) -> bool:

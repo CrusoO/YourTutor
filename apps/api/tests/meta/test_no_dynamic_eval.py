@@ -12,6 +12,9 @@ METHOD_FORBIDDEN = {"eval", "exec", "sympify", "parse_expr"}  # re.compile and f
 ALLOWED = {
     # guards: allowlist regex, length and bracket limits, empty __builtins__ (test_parse_safety)
     ("content/math_parse.py", "parse_expr"),
+    # the offline formula checker: it reads only our own claim files, never learner text; guards: a
+    # sympy-only name table, empty __builtins__, and no "__" or "import" in the text
+    ("content/formulas.py", "parse_expr"),
 }
 
 
