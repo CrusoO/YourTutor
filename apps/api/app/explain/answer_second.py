@@ -177,13 +177,26 @@ def _per_kind(reads: list[_Read]) -> Counter[object]:
 
 
 # Words that make the order of values matter: "the larger and the smaller", "first and second".
-_ORDER_WORDS = re.compile(
-    r"\b(?:larger|smaller|largest|smallest|bigger|biggest|greater|greatest|less|lesser|least|"
-    r"more|most|first|second|third|former|latter|older|oldest|younger|youngest|elder|eldest|"
-    r"maximum|minimum|max|min|higher|highest|lower|lowest|taller|shorter|heavier|lighter|faster|"
-    r"slower|respectively|initial|final|upper)\b|बड़ा|बड़ी|छोटा|छोटी|पहला|पहली|दूसरा|दूसरी|क्रमशः",
+# A STRONG word says it alone. A WEAK word ("maximum", "first", "second") is in many questions that
+# ask for one value ("the maximum height", "after the first hour"): it orders the answer only when
+# a second order word qualifies the other value ("the maximum and the minimum").
+_STRONG_ORDER = re.compile(
+    r"\b(?:larger|smaller|largest|smallest|bigger|biggest|greater|greatest|less|lesser|former|"
+    r"latter|older|oldest|younger|youngest|elder|eldest|higher|highest|lower|lowest|taller|"
+    r"shorter|heavier|lighter|faster|slower|respectively)\b"
+    r"|बड़ा|बड़ी|छोटा|छोटी|पहला|पहली|दूसरा|दूसरी|क्रमशः",
     re.IGNORECASE,
 )
+_WEAK_ORDER = re.compile(
+    r"\b(?:least|more|most|first|second|third|maximum|minimum|max|min|initial|final|upper)\b",
+    re.IGNORECASE,
+)
+
+
+def _asks_order(question: str) -> bool:
+    if _STRONG_ORDER.search(question):
+        return True
+    return len({m.group(0).lower() for m in _WEAK_ORDER.finditer(question)}) >= 2
 
 
 def agrees(
@@ -214,15 +227,100 @@ def agrees(
         return False
     labels = [v.label.strip().lower() for v in values]  # `others` has no None: checked above
     places = _places(shown, answer)
-    ordered = bool(_ORDER_WORDS.search(question))
+    ordered = _asks_order(question)
+    names = _names(answer, places) if places is not None and len(places) == len(cited) else None
     for kind in {read.kind for read in cited}:
-        verdict = _by_label(cited, solved, labels, places, answer, kind)
-        if verdict is None:  # not every value has a label in the line: position, or a set
-            if ordered and not _same_order(cited, solved, kind):
+        idx = [i for i, read in enumerate(cited) if read.kind == kind]
+        if len(idx) >= 2 and names is not None and _names_each(names, idx):
+            # The line gives each value its own name (x = 4 and y = 6, the larger is 12): the
+            # second solve's values must pair with those names, or nothing is shown.
+            verdict = _by_label(cited, solved, labels, places, answer, kind)
+            if verdict is None:
+                verdict = _by_question_order(cited, solved, names, idx, question, kind)
+            if not verdict:
                 return False
-        elif not verdict:
-            return False
+        elif ordered and not _same_order(cited, solved, kind):
+            return False  # no names in the line: the order the question asks for, else a set
     return True
+
+
+# Words that are not a name for a value: they link, introduce or collect it ("the roots are 2 and
+# 3"), or say that it is an answer.
+_NOT_NAMES = frozenset(
+    "a an the is are was were be been being am equals equal equate gets get got gives give given "
+    "has have had having then so thus hence we you i it its this that these those there here "
+    "and or nor but of to for in on at by as with from than also too only both either each "
+    "which what who whom whose when where while if not no yes now therefore answer answers "
+    "solution solutions result results value values number numbers root roots final total "
+    "comes come becomes become makes make takes take means mean about approximately roughly "
+    "है हैं और या का की के को से में पर तो कि था थे थी हुआ हुई ने भी "
+    "hai hain aur ya ka ki ke ko se mein par".split()
+)
+_WORD = re.compile(r"[^\W\d_]+(?:'[^\W\d_]+)?")
+
+
+def _tokens(text: str) -> set[str]:
+    """The words of a stretch of the answer line that could name a value."""
+    words = [w.lower().removesuffix("'s") for w in _WORD.findall(text)]
+    # a plural right before "are" collects the values ("the angles are 50 and 60"): not a name
+    collective = {
+        words[i] for i in range(len(words) - 1) if words[i + 1] in ("are", "were", "hain", "हैं")
+    }
+    return {w for w in words if w not in _NOT_NAMES and w not in collective}
+
+
+def _names(answer: str, places: list[tuple[int, int]] | None) -> list[set[str]] | None:
+    """For each value of the line, the name words in the stretch before it and after it (up to the
+    neighbouring values)."""
+    if places is None:
+        return None
+    out: list[set[str]] = []
+    for i, (start, end) in enumerate(places):
+        before = answer[places[i - 1][1] if i else 0 : start]
+        after = answer[end : places[i + 1][0] if i + 1 < len(places) else len(answer)]
+        out.append(_tokens(before) | _tokens(after))
+    return out
+
+
+def _names_each(names: list[set[str]], mine: list[int]) -> bool:
+    """Does the line give every one of these values a name of its own? "x = 2 or x = 3" and "the
+    roots are 2 and 3" do not: the values are a list, and the order does not matter."""
+    chosen = [names[i] for i in mine]
+    return all(chosen) and len(set().union(*chosen)) >= len(mine)
+
+
+def _by_question_order(
+    cited: list[_Read],
+    solved: list[_Read],
+    names: list[set[str]],
+    mine: list[int],
+    question: str,
+    kind: object,
+) -> bool:
+    """No label paired the values with the second solve's. Last resort: the values in the order the
+    question first names them, against the second solve's own order. That order is only the
+    question's when it is not the smallest-first default, so a list that ascends proves nothing
+    (it may be either): then nothing is shown. A name the question does not contain: nothing."""
+    low = question.lower()
+    ranks: list[int] = []
+    for i in mine:
+        spots = [
+            m.start()
+            for word in names[i]
+            if (m := re.search(rf"(?<!\w){re.escape(word)}(?:s|'s)?(?!\w)", low))
+        ]
+        if not spots:
+            return False
+        ranks.append(min(spots))
+    if len(set(ranks)) < len(ranks):
+        return False
+    theirs = [read for read in solved if read.kind == kind]
+    in_order = [cited[i] for _, i in sorted(zip(ranks, mine, strict=True))]
+    if len(theirs) != len(in_order):
+        return False
+    if all(a.value < b.value for a, b in zip(theirs, theirs[1:], strict=False)):
+        return False
+    return all(_close(a, b) for a, b in zip(in_order, theirs, strict=True))
 
 
 def _places(shown: list[str], answer: str) -> list[tuple[int, int]] | None:
@@ -238,14 +336,26 @@ def _places(shown: list[str], answer: str) -> list[tuple[int, int]] | None:
     return spots
 
 
+_LABEL_FILLER = frozenset({"value", "of", "the", "a", "an", "number", "answer"})
+
+
 def _label_spot(label: str, answer: str) -> tuple[int, int] | None:
-    """Where a label is in the answer line: the whole label, else one of its words (4 letters or
-    more, "larger" for "larger number")."""
+    """Where a label is in the answer line, as a whole word (or words), upper or lower case: the
+    whole label ("larger number"), else its core without "value of" and "the" ("x" for "value of
+    x", "the x"), else one of its words of 4 letters or more. A label that is in the line twice, or
+    not at all, has no place."""
     low = answer.lower()
-    for word in [label, *[w for w in label.split() if len(w) >= 4]]:
-        found = re.search(rf"(?<!\w){re.escape(word)}", low) if word else None
+    core = " ".join(w for w in label.split() if w not in _LABEL_FILLER)
+    for word in dict.fromkeys(
+        [label, core, *[w for w in core.split() if len(w) >= 4]]
+    ):  # longest first
+        if not word:
+            continue
+        found = list(re.finditer(rf"(?<!\w){re.escape(word)}(?:s|'s)?(?!\w)", low))
+        if len(found) == 1:
+            return found[0].start(), found[0].end()
         if found:
-            return found.start(), found.end()
+            return None  # twice: it cannot say which value it names
     return None
 
 
