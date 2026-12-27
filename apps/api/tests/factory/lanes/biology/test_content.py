@@ -31,6 +31,7 @@ def test_skill_counts_per_chapter_and_prerequisites_reach_class_8_9():
         "cbse.10.biology.environment": 4,
         "cbse.10.biology.reproduction": 3,
         "cbse.10.biology.life_processes": 2,
+        "cbse.10.biology.control_and_coordination": 1,
     }
     for skills in by_chapter.values():
         for sid in skills:
@@ -75,7 +76,7 @@ def test_no_board_or_publisher_names_in_student_text():
 
 def test_content_validates_and_templates_are_factory_templates(tmp_path):
     counts = write_content(tmp_path)
-    assert counts["skills"] == 27 and counts["templates"] == 18 and counts["overlays"] == 4
+    assert counts["skills"] == 29 and counts["templates"] == 19 and counts["overlays"] == 5
     report = validator.validate_path(tmp_path)
     assert not report.errors, report.errors[:3]
     for tpl in all_templates().values():
@@ -88,6 +89,6 @@ def test_content_validates_and_templates_are_factory_templates(tmp_path):
 
 def test_overlays_are_not_live():
     docs = overlay_docs()
-    assert len(docs) == 4
+    assert len(docs) == 5
     for doc in docs:
         assert doc["live"] is False and doc["grade"] == 10 and doc["skill_ids"]

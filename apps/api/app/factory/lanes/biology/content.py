@@ -25,6 +25,7 @@ CHAPTER_KEYS = {
     CHAPTERS["ENV"]: "environment",
     CHAPTERS["REPRO"]: "reproduction",
     CHAPTERS["LIFE"]: "life_processes",
+    CHAPTERS["CTRL"]: "control_and_coordination",
 }
 P = "BIO.PREREQ."
 PREREQS: list[tuple[str, str, list[int]]] = [
@@ -41,6 +42,7 @@ PREREQS: list[tuple[str, str, list[int]]] = [
     (P + "CELLS_DIVIDE", "Living things are made of cells, and cells divide", [8, 9]),
     (P + "INHERIT_BASICS", "Offspring get one allele for each gene from each parent", [8, 9]),
     (P + "FORMULA_ATOMS", "Read a chemical formula and count its atoms", [8, 9]),
+    (P + "ORDERED_PATH", "Follow a path in order, one step after another", [8, 9]),
 ]
 # the Class 8-9 stubs each model rests on, by model id
 _BASE = {
@@ -62,6 +64,7 @@ _BASE = {
     "REPRO.FRAGMENTS": ["CELLS_DIVIDE"],
     "LIFE.EQUATION": ["FORMULA_ATOMS", "RATIO_FRACTION"],
     "LIFE.RATES": ["RATE_UNITS"],
+    "CTRL.REFLEX_ARC": ["ORDERED_PATH"],
 }
 
 

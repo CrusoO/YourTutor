@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from app.factory.lanes.biology import environment, heredity, life, reproduction
+from app.factory.lanes.biology import control, environment, heredity, life, reproduction
 from app.factory.lanes.biology.common import Model
 
 ALL_MODELS: dict[str, Model] = {
@@ -10,10 +10,12 @@ ALL_MODELS: dict[str, Model] = {
     **environment.ENV_MODELS,
     **reproduction.REPRO_MODELS,
     **life.LIFE_MODELS,
+    **control.CTRL_MODELS,
 }
 MISC: dict[str, dict[str, tuple[str, str]]] = {
     "HERED": heredity.MISC,
     "ENV": environment.MISC,
     "REPRO": reproduction.MISC,
     "LIFE": life.MISC,
+    "CTRL": control.MISC,
 }
