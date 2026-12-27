@@ -1105,7 +1105,7 @@ _FILLERS = frozenset(
 _AFTER_DENY = frozenset(
     "squared cubed halved doubled tripled factorial lac lacs lakh lakhs crore crores million "
     "millions billion billions trillion thousand thousands hundred hundreds dozen dozens gross "
-    "score base power exponent raised over multiplied divided plus minus mod modulo mn bn k "
+    "score base power exponent raised multiplied divided plus minus mod modulo mn bn k "
     "गुना लाख करोड़ हज़ार "
     "हजार आधा चौथाई "
     "वर्ग घन दोगुना "
@@ -1143,6 +1143,11 @@ def _bad_before(before: str, whole_number: bool = False) -> bool:
     if not before:
         return False
     direct = before[-1]
+    if before.rstrip().endswith(
+        "\u2248"
+    ):  # "I \u2248 {v1}": approximately, then what the line says
+        rest = before.rstrip()[:-1].rstrip()  # ("~" stays a sign: it also means "not" and minus)
+        return bool(rest) and _bad_before(rest + " ", whole_number)
     if direct == "^" and whole_number:
         return not (len(before) > 1 and (before[-2].isalpha() or before[-2] in ")]"))
     if not direct.isspace():
@@ -1178,10 +1183,28 @@ def _bad_before(before: str, whole_number: bool = False) -> bool:
     return words[-1] in _BEFORE_DENY or any(ch.isdigit() for ch in words[-1])
 
 
+# words that say "divided by" or "into" only when a number follows them
+_RELATION = frozenset({"over", "by", "into", "upon"})
+
+
+def _is_number_word(word: str) -> bool:
+    """A digit, a slot or a spelled number: what follows "over" in a ratio."""
+    return (
+        any(ch.isdigit() for ch in word)
+        or _MARK in word
+        or words_to_digits(word) != word
+        or word in ("one", "half", "quarter")
+    )
+
+
+_AFTER_PHRASE = re.compile(r"^(?:and|but)\s+(?:a\s+)?(?:half|negative|minus)\b")
+
+
 def _bad_tail(tail: str) -> bool:
     """After a comma: no word that scales the value comes next ("{v1}, squared")."""
     clause = re.split(r"[.;:!?)\]।]", tail, maxsplit=1)[0]
-    return any(w in _AFTER_DENY for w in _words(clause)[:3])
+    words = _words(clause)
+    return any(w in _AFTER_DENY for w in words[:3]) or bool(_AFTER_PHRASE.match(" ".join(words)))
 
 
 def _bad_after(after: str, has_unit: bool, percent: bool = False) -> bool:
@@ -1228,17 +1251,21 @@ def _bad_after(after: str, has_unit: bool, percent: bool = False) -> bool:
     words = _words(clause)
     if not words:
         return False
-    if any(w in _AFTER_DENY for w in words[:3]):
+    if any(w in _AFTER_DENY for w in words[:3]) or _AFTER_PHRASE.match(" ".join(words)):
         return True
     if words[0] == "times" and len(words) > 1:
         return True  # "{v1} times 6", "{v1} times as many"
     if words[0] == "per" and len(words) > 1 and words[1] in ("cent", "centum"):
         return True
+    if words[0] in _RELATION:  # "{v1} over 12" is a ratio; "{v1} over the trip" is not
+        nxt = words[2] if len(words) > 2 and words[1] in ("a", "an") else words[1:2] and words[1]
+        return len(words) < 2 or _is_number_word(nxt)
     if words[0] in _AFTER_OK or words[0] == "times":
         return False
-    # a plain count noun after a value with no unit ("{v1} pens"); a value with a unit already
-    # had its own unit taken out, so any other word there is not plain
-    return has_unit or len(words[0]) < 3 or any(ch.isdigit() for ch in words[0])
+    # Any other ordinary word may follow (round 4, finding 2): "{v1} flows through the resistor".
+    # What changes a value is a scale word (`_AFTER_DENY`), a digit, a sign or another slot, all
+    # refused above; a one- or two-letter word is refused as well ("{v1} x 3").
+    return len(words[0]) < 3 or any(ch.isdigit() for ch in words[0])
 
 
 def _slot_misread(
