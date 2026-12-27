@@ -11,6 +11,7 @@ reviewed word list from a native speaker; until then they are not caught.
 from __future__ import annotations
 
 import re
+import unicodedata
 
 _UNITS = {
     "zero": 0, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7,
@@ -110,3 +111,57 @@ def _skip_gap(tokens: list[str], start: int, *, allow_and: bool = False) -> int:
             continue
         break
     return k
+
+
+# Hindi number words (Devanagari), zero to twenty, the tens, hundred, thousand and the everyday
+# fractions. "one" (एक) is left out: it is in every other sentence, as in English. Nepali shares
+# many of these words; Nepali-only forms are not read.
+_HI = {
+    "शून्य": 0, "दो": 2, "तीन": 3, "चार": 4, "पाँच": 5, "पांच": 5, "छह": 6, "छः": 6, "छे": 6,
+    "सात": 7, "आठ": 8, "नौ": 9, "दस": 10, "ग्यारह": 11, "बारह": 12, "तेरह": 13, "चौदह": 14,
+    "पंद्रह": 15, "पन्द्रह": 15, "सोलह": 16, "सत्रह": 17, "अठारह": 18, "उन्नीस": 19, "बीस": 20,
+    "तीस": 30, "चालीस": 40, "पचास": 50, "साठ": 60, "सत्तर": 70, "अस्सी": 80, "नब्बे": 90,
+}  # fmt: skip
+_HI_SCALE = {"सौ": 100, "हज़ार": 1000, "हजार": 1000, "लाख": 100_000, "करोड़": 10_000_000}
+_HI_FRACTION = {
+    "आधा": 0.5, "आधी": 0.5, "आधे": 0.5, "चौथाई": 0.25, "तिहाई": 1 / 3, "पौन": 0.75,
+    "डेढ़": 1.5, "डेढ": 1.5, "ढाई": 2.5, "सवा": 1.25,
+}  # fmt: skip
+_HI_PREFIX = {"साढ़े": 0.5, "साढे": 0.5, "सवा": 0.25, "पौने": -0.25}
+_HI_WORD = re.compile(r"[\u0900-\u097f]+")
+
+
+def hindi_numbers(text: str) -> list[float]:
+    """The numbers written as Hindi words ("बारह", "दो सौ", "साढ़े तीन", "आधा", "डेढ़"). The word
+    for one is not read."""
+    norm = lambda w: unicodedata.normalize("NFC", w)  # noqa: E731
+    table = {norm(k): v for k, v in _HI.items()}
+    scales = {norm(k): v for k, v in _HI_SCALE.items()}
+    fractions = {norm(k): v for k, v in _HI_FRACTION.items()}
+    prefixes = {norm(k): v for k, v in _HI_PREFIX.items()}
+    one = norm("एक")
+    words = [norm(w) for w in _HI_WORD.findall(unicodedata.normalize("NFC", text))]
+    found: list[float] = []
+    i = 0
+    while i < len(words):
+        word = words[i]
+        nxt = words[i + 1] if i + 1 < len(words) else ""
+        if word in prefixes and (nxt in table or nxt in scales or nxt == one):
+            base = table.get(nxt, scales.get(nxt, 1))
+            found.append(base + prefixes[word])
+            i += 2
+        elif (word in table or word == one) and nxt in scales:
+            found.append((table.get(word, 1)) * scales[nxt])
+            i += 2
+        elif word in table:
+            found.append(float(table[word]))
+            i += 1
+        elif word in scales:
+            found.append(float(scales[word]))
+            i += 1
+        elif word in fractions:
+            found.append(fractions[word])
+            i += 1
+        else:
+            i += 1
+    return found

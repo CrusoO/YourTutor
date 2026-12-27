@@ -69,7 +69,7 @@ from app.explain.answer_formulas import (
     step_confuses_layout,
 )
 from app.explain.answer_spec import SLOT, AnswerSpec
-from app.explain.number_words import words_to_digits
+from app.explain.number_words import hindi_numbers, words_to_digits
 from app.factory.kernel.constants import atomic_mass, constant
 from app.factory.kernel.exact import Reject
 
@@ -348,11 +348,21 @@ _FRACTION_PARTS = {
     "fifth": "0.2", "sixth": "0.166667", "seventh": "0.142857", "eighth": "0.125",
     "ninth": "0.111111", "tenth": "0.1",
 }  # fmt: skip
+# Every fraction word, in any wording ("half the time", "one-half", "a third", "two thirds"): what
+# a held-back value may be said as.
+_NUMBER_WORD_VALUE = {"a": 1, "an": 1, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5,
+                      "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10}  # fmt: skip
+_FRACTION_UNIT = {"half": 0.5, "halves": 0.5, "quarter": 0.25, "fourth": 0.25, "third": 1 / 3,
+                  "fifth": 0.2, "sixth": 1 / 6, "seventh": 1 / 7, "eighth": 0.125,
+                  "ninth": 1 / 9, "tenth": 0.1}  # fmt: skip
 _FRACTION_ANY = re.compile(
-    r"\b(?:an?|one|two|three|four|five|six|seven|eight|nine|ten)\s+"
-    r"(half|halves|(?:quarter|fourth|third|fifth|sixth|seventh|eighth|ninth|tenth)s?)\b"
-    r"|\b(?:is|are|be|equals?|was|exactly|about|only|just|roughly)\s+(half)\b"
-    r"(?!\s+(?:of|the|an?|as|way|past|term|life))",
+    r"\b(?:(an?|one|two|three|four|five|six|seven|eight|nine|ten)[\s-]+)?"
+    r"(half|halves|quarters?|(?:fourth|third|fifth|sixth|seventh|eighth|ninth|tenth)s?)\b",
+    re.IGNORECASE,
+)
+_A_OVER_B = re.compile(r"(?<![\d./])(\d+(?:\.\d+)?)\s*/\s*(\d+(?:\.\d+)?)(?![\d/])")
+_PERCENT_OF = re.compile(
+    r"(\d+(?:\.\d+)?)\s*(?:%|per\s*cent|percent|\u092a\u094d\u0930\u0924\u093f\u0936\u0924)",
     re.IGNORECASE,
 )
 # A fraction word is a value only where something says so: "is a third", "by a quarter", "than a
@@ -402,8 +412,10 @@ def _word_numbers(text: str, small_words: bool, loose: bool = False) -> list[str
         _FRACTION_PARTS[
             (m.group(1) or m.group(2)).lower().removesuffix("s").replace("halve", "half")
         ]
-        for m in (_FRACTION_ANY if loose else _FRACTION_WORD).finditer(text)
+        for m in _FRACTION_WORD.finditer(text)
     ]
+    if loose:
+        found = _loose_values(text)
     for m in _SCALE_WORD.finditer(words_to_digits(_ONE_UNIT.sub("uno", text))):
         lead = 1 if m.group(1).lower() in ("a", "an") else Decimal(m.group(1))
         found.append(str(int(lead * _SCALE_VALUES[m.group(2).lower()])))
@@ -440,6 +452,25 @@ def _harmless_exponent(plain: str, power: re.Match[str]) -> bool:
             i -= 1
         return any(ch.isalpha() for ch in before[max(i, 0) :])
     return False
+
+
+def _loose_values(text: str) -> list[str]:
+    """Numbers said as a fraction word in any wording, as a/b, as a percent or as a Hindi word,
+    each written as `format_value` writes a value (so they compare with a held value)."""
+    values: list[float] = []
+    for m in _FRACTION_ANY.finditer(text):
+        count = _NUMBER_WORD_VALUE.get((m.group(1) or "a").lower(), 1)
+        word = m.group(2).lower()
+        unit = _FRACTION_UNIT[
+            word.removesuffix("s").replace("halve", "half").replace("quarter", "quarter")
+        ]
+        values.append(count * unit)
+    for m in _A_OVER_B.finditer(text):
+        if float(m.group(2)):
+            values.append(float(m.group(1)) / float(m.group(2)))
+    values += [float(m.group(1)) / 100 for m in _PERCENT_OF.finditer(text)]
+    values += hindi_numbers(text)
+    return [format_value(v) for v in values]
 
 
 def _numbers_in(text: str, small_words: bool = True, loose: bool = False) -> list[str]:
@@ -1291,17 +1322,36 @@ def withhold_answer(checked: CheckedAnswer, question: str) -> CheckedAnswer:
     computed = {n for value in values for n in _value_numbers(value)} | checked.held_numbers
 
     def safe(text: str) -> bool:
-        numbers = {_canon(n) for n in _numbers_in(text, loose=True)}
-        return numbers <= asked and not numbers & computed
+        return _hides(text, asked, computed)
 
     return CheckedAnswer(
         answer="",
         steps=[s for s in _setup_steps(checked.steps) if safe(s.say)],
-        nudge=checked.nudge,
+        nudge=checked.nudge if safe(checked.nudge) else "",  # "" shows the generic nudge
         follow_ups=[t for t in checked.follow_ups if safe(t)],
         numbers_unchecked=True,
         topic_guess=checked.topic_guess if safe(checked.topic_guess or "") else None,
     )
+
+
+def _rounded_forms(numbers: set[str]) -> set[str]:
+    """The held numbers and their roundings (0.3333 also as 0.333 and 0.33): a held value said a
+    little rounder is still the held value."""
+    forms = set(numbers)
+    for number in numbers:
+        try:
+            value = float(number)
+        except ValueError:
+            continue
+        forms |= {_canon(f"{value:.{digits}g}") for digits in range(2, 7)}
+    return forms
+
+
+def _hides(text: str, allowed: set[str], hidden: set[str]) -> bool:
+    """Is `text` free of every number the learner did not give and of every held-back value, said
+    as digits, words, a/b, a percent or a Hindi word (`loose` reading)?"""
+    numbers = {_canon(n) for n in _numbers_in(text, loose=True)}
+    return numbers <= allowed and not numbers & _rounded_forms(hidden)
 
 
 def _held_numbers(result: Quantity) -> set[str]:
@@ -1499,8 +1549,7 @@ def check_spec(
         hidden = held | {_canon(n) for value in shown.values() for n in _numbers_in(value)}
 
         def safe(text: str) -> bool:
-            numbers = {_canon(n) for n in _numbers_in(text, loose=True)}
-            return numbers <= allowed and not numbers & hidden
+            return _hides(text, allowed, hidden)
 
         return CheckedAnswer(
             answer="",
