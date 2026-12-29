@@ -30,22 +30,24 @@ async function openStudent() {
   return screen.getByTestId("student-form");
 }
 
-describe("role chooser", () => {
-  it("asks who is signing in and shows four large cards", () => {
+describe("sign-in sheet", () => {
+  it("opens on the Student tab with the code and PIN form, and the Adult tab beside it", () => {
     render(<LoginPage />);
-    expect(screen.getByText("Who is signing in?")).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 1, name: "Sign in to Brownie" })).toBeInTheDocument();
-    for (const name of [/^Student/, /^Parent or guardian/, /^Teacher/, /^Adult learner/]) {
-      expect(screen.queryByRole("link", { name }) ?? screen.queryByRole("button", { name })).toBeTruthy();
-    }
-    expect(screen.queryByTestId("student-form")).not.toBeInTheDocument();
+    expect(screen.getByTestId("role-student")).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByTestId("tab-adult")).toHaveAttribute("aria-pressed", "false");
+    expect(screen.getByTestId("student-form")).toBeInTheDocument();
+    expect(screen.queryByText("Who is signing in?")).not.toBeInTheDocument();
   });
 
-  it("sends each non-student card to its own route", () => {
+  it("the Adult tab explains the email code and sends one route to the email sign-in", async () => {
     render(<LoginPage />);
-    expect(screen.getByTestId("role-guardian")).toHaveAttribute("href", "/staff/login?as=guardian");
-    expect(screen.getByTestId("role-teacher")).toHaveAttribute("href", "/staff/login?as=teacher");
+    await userEvent.click(screen.getByTestId("tab-adult"));
+    expect(screen.getByTestId("adult-panel")).toBeInTheDocument();
+    expect(screen.queryByTestId("student-form")).not.toBeInTheDocument();
     expect(screen.getByTestId("role-adult")).toHaveAttribute("href", "/staff/login?as=adult");
+    await userEvent.click(screen.getByTestId("role-student"));
+    expect(screen.getByTestId("student-form")).toBeInTheDocument();
   });
 
   it("keeps guest secondary, plus the legal links, the draft banner and the language switcher", () => {
@@ -56,24 +58,29 @@ describe("role chooser", () => {
     expect(screen.getByRole("button", { name: "हिन्दी" })).toBeInTheDocument();
   });
 
-  it("the Student card shows the code and PIN form, with the join and start links", async () => {
+  it("has the one-click light/dark switch, a single button", () => {
+    render(<LoginPage />);
+    const toggle = screen.getByTestId("login-theme-toggle");
+    expect(toggle.tagName).toBe("BUTTON");
+    expect(toggle).toHaveAccessibleName(/light and dark/i);
+  });
+
+  it("the Student tab shows the code and PIN form, with the join and start links", async () => {
     const form = await openStudent();
     expect(form).toBeInTheDocument();
     expect(screen.getByLabelText(/family code/i)).toHaveAttribute("autocomplete", "username");
     expect(screen.getByLabelText(/^pin$/i)).toHaveAttribute("autocomplete", "current-password");
     expect(screen.getByRole("link", { name: /join a class/i })).toHaveAttribute("href", "/join");
     expect(screen.getByRole("link", { name: /i am new: start/i })).toHaveAttribute("href", "/start/child");
-    await userEvent.click(screen.getByTestId("back-to-roles"));
-    expect(screen.getByText("Who is signing in?")).toBeInTheDocument();
   });
 
-  it("works from the keyboard: tab to a card and press Enter", async () => {
+  it("works from the keyboard: tab to the Adult tab and press Enter", async () => {
     render(<LoginPage />);
-    const card = screen.getByTestId("role-student");
-    card.focus();
-    expect(card).toHaveFocus();
+    const tab = screen.getByTestId("tab-adult");
+    tab.focus();
+    expect(tab).toHaveFocus();
     await userEvent.keyboard("{Enter}");
-    expect(screen.getByTestId("student-form")).toBeInTheDocument();
+    expect(screen.getByTestId("adult-panel")).toBeInTheDocument();
   });
 });
 

@@ -51,7 +51,6 @@ test("sign-in speaks Hindi and Nepali when asked, and goes back to English", asy
   await expect(page.getByRole("heading", { name: "Brownie में साइन इन करें" })).toBeVisible();
   await page.getByTestId("role-student").click();
   await expect(page.getByLabel("परिवार कोड")).toBeVisible();
-  await page.getByTestId("back-to-roles").click();
   await page.getByRole("button", { name: "English" }).click();
   await expect(page.getByRole("heading", { name: "Sign in to Brownie" })).toBeVisible();
   await page.reload();
