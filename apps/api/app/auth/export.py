@@ -35,6 +35,7 @@ from app.db.models import (
     VideoJobRow,
 )
 from app.learner.profile.store import export_rows
+from app.safety import shown_to_guardian
 
 # Columns that are credentials, or that reveal where files sit on the server.
 STUDENT_HIDDEN = frozenset({"pin_hash", "pin_failed_attempts", "pin_locked_until", "family_code"})
@@ -111,8 +112,12 @@ def learner_export(session: Session, student: StudentRow) -> dict[str, Any]:
             row_dict(r) for r in _rows(session, LoopBRecordRow, LoopBRecordRow.student_id, sid)
         ],
         "method_profile": export_rows(session, student.id),
+        # An abuse disclosure is never shown to a guardian (the reader may be the person the child
+        # is afraid of), so it is not in the guardian's download either.
         "safety_flags": [
-            row_dict(r) for r in _rows(session, SafetyFlagRow, SafetyFlagRow.student_id, sid)
+            row_dict(r)
+            for r in _rows(session, SafetyFlagRow, SafetyFlagRow.student_id, sid)
+            if shown_to_guardian(r)
         ],
         "teacher_alerts": [
             row_dict(r) for r in _rows(session, TeacherAlertRow, TeacherAlertRow.student_id, sid)

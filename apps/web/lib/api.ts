@@ -815,6 +815,10 @@ export type SafetyNotice = {
   last_at: string;
   paused: boolean;
 };
+/** The Ask page screens typed text on the device and never sends it. After a worrying message it sends this one signal: a category and nothing else. A failure is ignored; the child already has the reply. */
+export const sendDeviceSignal = (category: "abuse" | "other"): void => {
+  void req("/safety/device-signal", { method: "POST", body: JSON.stringify({ category }) }).catch(() => undefined);
+};
 export const safetyNotices = (): Promise<{ notices: SafetyNotice[]; helplines: Helpline[] }> =>
   staffReq("/parents/me/safety-notices");
 export const acknowledgeSafetyFlag = (studentId: string, flagId: string) =>

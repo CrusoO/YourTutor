@@ -820,6 +820,24 @@
     "title": "DecisionIn",
     "type": "object"
    },
+   "DeviceSignalIn": {
+    "additionalProperties": false,
+    "properties": {
+     "category": {
+      "enum": [
+       "abuse",
+       "other"
+      ],
+      "title": "Category",
+      "type": "string"
+     }
+    },
+    "required": [
+     "category"
+    ],
+    "title": "DeviceSignalIn",
+    "type": "object"
+   },
    "EmailIn": {
     "description": "Sign-in contact: an email, or (when phone sign-in is on) a phone number.",
     "properties": {
@@ -6706,6 +6724,66 @@
      }
     },
     "summary": "Ready"
+   }
+  },
+  "/safety/device-signal": {
+   "post": {
+    "operationId": "device_signal_safety_device_signal_post",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DeviceSignalIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": {
+          "type": "string"
+         },
+         "title": "Response Device Signal Safety Device Signal Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Device Signal"
    }
   },
   "/sessions": {

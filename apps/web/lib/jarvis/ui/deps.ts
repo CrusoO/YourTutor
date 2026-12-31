@@ -48,6 +48,8 @@ export interface JarvisDeps {
     reset(): LearnerState;
   };
   loadScreen(): Promise<ScreenFn>;
+  /** Tells the server, with no words, that a worrying message was typed, so an adult can hear (a guardian, unless it was abuse). Fire and forget. Absent: nothing is sent. */
+  signalDistress?(category: "abuse" | "other"): void;
   /** The learner's class words, so the tutor can tell "not in your books" from "not understood". Absent for guests. */
   loadScope?(): Promise<ScopeFn | undefined>;
   /** A checked practice problem like this one with new numbers (n = 0, 1, 2 ...), or null when there is none. Absent: no practice button. */

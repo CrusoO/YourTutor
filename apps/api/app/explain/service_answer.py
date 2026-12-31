@@ -32,6 +32,7 @@ from app.explain.service import (
     OUT_OF_SCOPE_MESSAGE,
     REQUEST_TIMEOUT_S,
     Gate,
+    off_reply,
     unavailable,
 )
 from app.factory.kernel.constants import PHYSICAL
@@ -251,7 +252,7 @@ def build_answer(
     level = level if level in LEVELS else None
     style = style if style in STYLES else None
     if not gate.enabled:
-        return unavailable("off")
+        return off_reply(question, language)
     cleaned = clean_question(question, MAX_QUESTION_CHARS)
     if cleaned.empty:
         return {"kind": "empty"}

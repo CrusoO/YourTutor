@@ -165,7 +165,37 @@ def raise_distress(
             )
         )
     db.flush()
+    tell_guardian(db, student, flag)
     return flag
+
+
+def tell_guardian(db: Session, student: StudentRow, flag: SafetyFlagRow) -> bool:
+    """Send the guardian a short message that someone should check on the child. Best effort: a
+    mail or SMS failure never changes the child's reply. Nothing is sent for a learner recorded as
+    an adult or for a flag the guardian may not see. The message holds no words and no category."""
+    from app.auth.consent import is_guest
+    from app.auth.notify import NotifyUnavailable, get_notifier
+    from app.db.models import UserRow
+
+    if student.is_adult is True or not shown_to_guardian(flag) or is_guest(db, student.id):
+        return False
+    parent = db.get(UserRow, student.parent_id)
+    if parent is None:
+        return False
+    phone_only = bool(parent.phone) and parent.email.endswith(".invalid")
+    kind, contact = ("phone", parent.phone or "") if phone_only else ("email", parent.email)
+    text = (
+        f"YourTutor: {student.display_name} wrote something that may mean they are very upset "
+        "or not safe. Please talk with them as soon as you can. Sign in to YourTutor to see "
+        "support lines and to turn chat and practice back on. We do not keep their words."
+    )
+    try:
+        get_notifier().send(
+            kind, contact, f"YourTutor: please check on {student.display_name}", text
+        )
+    except NotifyUnavailable:
+        return False
+    return True
 
 
 def apply_distress(

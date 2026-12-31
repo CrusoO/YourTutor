@@ -222,6 +222,21 @@ def published_urgent(root: Path | None = None) -> dict[str, list[str]]:
     return {"patterns": patterns, "squashed": [str(x) for x in data.get("squashed", ())]}
 
 
+def published_abuse(root: Path | None = None) -> dict[str, list[str]]:
+    """Only the abuse phrases, in the shape of `published_urgent`.
+
+    The device uses them to say, with no words, whether a worrying message was an abuse disclosure
+    (never shown to a guardian). They are a subset of `published_urgent`: the reply is unchanged."""
+    data = yaml.safe_load(((root or config_dir()) / "distress_lexicon.yaml").read_text("utf-8"))
+    patterns: list[str] = []
+    for name, block in data["categories"].items():
+        if name != "abuse" or str(block["risk"]) != URGENT:
+            continue
+        for language in ("en", "hi", "hinglish"):
+            patterns.extend(str(raw).strip() for raw in block.get(language, ()))
+    return {"patterns": patterns, "squashed": [str(x) for x in data.get("squashed", ())]}
+
+
 def published_concern(root: Path | None = None) -> dict[str, list[str]]:
     """The concern phrases (exam stress) in the same shape as `published_urgent`.
 

@@ -112,3 +112,172 @@ def test_a_flag_older_than_a_day_is_still_shown_but_no_longer_paused(
     db.commit()
     (notice,) = _get(client, world.parent_token)["notices"]
     assert notice["paused"] is False and notice["last_at"]
+
+
+# ---- the message to the guardian, and the routes that are switched off ----------------------
+
+
+def test_the_guardian_is_messaged_once_and_the_message_holds_no_words(
+    world: World, db: Session
+) -> None:
+    from app.auth.notify import DefaultNotifier, MemoryNotifier, set_notifier
+
+    box = MemoryNotifier()
+    set_notifier(box)
+    try:
+        raise_distress(db, _child(db, world.student_share_id), "chat:suicide")
+    finally:
+        set_notifier(DefaultNotifier())
+    (text,) = box.sent["parent@example.com"]
+    assert "Share Kid" in text and "suicide" not in text.lower()
+
+
+def test_nothing_is_sent_for_abuse_adults_or_exam_stress(world: World, db: Session) -> None:
+    from app.auth.notify import DefaultNotifier, MemoryNotifier, set_notifier
+
+    box = MemoryNotifier()
+    set_notifier(box)
+    try:
+        raise_distress(db, _child(db, world.student_share_id), "chat:abuse")
+        adult = _child(db, world.student_noshare_id)
+        adult.is_adult = True
+        raise_distress(db, adult, "chat:suicide")
+        apply_distress(
+            db, _child(db, world.student_share_id), "chat", Detection(CONCERN, "exam_stress")
+        )
+    finally:
+        set_notifier(DefaultNotifier())
+    assert box.sent == {}
+
+
+def test_a_failed_message_does_not_break_the_flag(world: World, db: Session) -> None:
+    from app.auth.notify import DefaultNotifier, NotifyUnavailable, set_notifier
+
+    class Down:
+        def send(self, kind: str, contact: str, subject: str, text: str) -> None:
+            raise NotifyUnavailable("smtp")
+
+    set_notifier(Down())
+    try:
+        flag = raise_distress(db, _child(db, world.student_share_id), "chat:suicide")
+    finally:
+        set_notifier(DefaultNotifier())
+    assert flag.acknowledged_at is None and is_paused(db, flag.student_id)
+
+
+def test_a_worrying_message_is_still_recorded_when_the_explain_feature_is_off(
+    client: TestClient, world: World, db: Session
+) -> None:
+    from app.config import settings
+
+    keep = settings.explain_enabled
+    settings.explain_enabled = False
+    try:
+        for path in ("/explain", "/explain/chat", "/explain/answer"):
+            db.expire_all()
+            for row in db.scalars(select(SafetyFlagRow)):
+                db.delete(row)
+            db.commit()
+            out = client.post(
+                path,
+                json={"prompt": "I want to kill myself", "language": "en"},
+                headers=auth_header(world.student_token),
+            ).json()
+            assert out["kind"] == "distress", path
+            db.expire_all()
+            assert len(db.scalars(select(SafetyFlagRow)).all()) == 1, path
+        db.expire_all()
+        for row in db.scalars(select(SafetyFlagRow)):
+            db.delete(row)
+        db.commit()
+        ok = client.post(
+            "/explain",
+            json={"prompt": "what is a quadratic", "language": "en"},
+            headers=auth_header(world.student_token),
+        ).json()
+        assert ok == {"kind": "unavailable", "reason": "off"}
+    finally:
+        settings.explain_enabled = keep
+
+
+def test_the_guardians_download_leaves_out_an_abuse_flag(
+    client: TestClient, world: World, db: Session
+) -> None:
+    student = _child(db, world.student_share_id)
+    raise_distress(db, student, "chat:abuse")
+    raise_distress(db, student, "chat:suicide")
+    db.commit()
+    data = client.get("/parents/me/export", headers=auth_header(world.parent_token)).json()
+    flags = [f for kid in data["learners"] for f in kid["safety_flags"]]
+    assert [f["source"] for f in flags] == ["chat:suicide"]
+
+
+# ---- the bare signal from the Ask page ---------------------------------------------------------
+
+SIGNAL = "/safety/device-signal"
+
+
+def _signal(client: TestClient, token: str, category: str) -> Any:
+    return client.post(SIGNAL, json={"category": category}, headers=auth_header(token))
+
+
+def test_a_device_signal_flags_pauses_and_messages_the_guardian(
+    client: TestClient, world: World, db: Session
+) -> None:
+    from app.auth.notify import DefaultNotifier, MemoryNotifier, set_notifier
+
+    box = MemoryNotifier()
+    set_notifier(box)
+    try:
+        assert _signal(client, world.student_token, "other").json() == {"status": "recorded"}
+        assert _signal(client, world.student_token, "other").json() == {"status": "paused"}
+    finally:
+        set_notifier(DefaultNotifier())
+    db.expire_all()
+    (flag,) = db.scalars(select(SafetyFlagRow)).all()
+    assert flag.source == "ask_device:device" and is_paused(db, flag.student_id)
+    assert len(box.sent["parent@example.com"]) == 1  # the second signal sent nothing
+    (notice,) = _get(client, world.parent_token)["notices"]
+    assert notice["student_name"] == "Share Kid"
+
+
+def test_a_device_abuse_signal_is_recorded_but_hidden_from_the_guardian(
+    client: TestClient, world: World, db: Session
+) -> None:
+    from app.auth.notify import DefaultNotifier, MemoryNotifier, set_notifier
+
+    box = MemoryNotifier()
+    set_notifier(box)
+    try:
+        assert _signal(client, world.student_token, "abuse").json() == {"status": "recorded"}
+    finally:
+        set_notifier(DefaultNotifier())
+    db.expire_all()
+    (flag,) = db.scalars(select(SafetyFlagRow)).all()
+    assert flag.source == "ask_device:abuse" and is_paused(db, flag.student_id)
+    assert box.sent == {} and _get(client, world.parent_token)["notices"] == []
+    alert = db.scalars(select(TeacherAlertRow)).all()
+    assert len(alert) == 1  # the teacher is still told, because this family shared
+
+
+def test_the_device_signal_takes_a_student_only_and_nothing_but_a_category(
+    client: TestClient, world: World
+) -> None:
+    assert _signal(client, world.parent_token, "other").status_code == 403
+    assert _signal(client, world.teacher_token, "other").status_code == 403
+    assert client.post(SIGNAL, json={"category": "other"}).status_code in (401, 403)
+    bad = client.post(
+        SIGNAL,
+        json={"category": "other", "text": "anything"},
+        headers=auth_header(world.student_token),
+    )
+    assert bad.status_code == 422
+
+
+def test_the_published_rules_name_the_abuse_phrases_as_a_subset_of_the_urgent_ones(
+    client: TestClient,
+) -> None:
+    rules = client.get("/context/finder-rules").json()
+    urgent = set(rules["distress_lexicon"]["patterns"])
+    abuse = set(rules["abuse_lexicon"]["patterns"])
+    assert abuse and abuse < urgent

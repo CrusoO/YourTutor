@@ -1,7 +1,7 @@
 import { answerBrownie, reportMistake } from "@/lib/jarvis/answer";
 import { askBrownie } from "@/lib/jarvis/ask";
 import { askDemo, drawDemo } from "@/lib/jarvis/demo";
-import { improveStatus, sendImproveEvent, setImprove } from "@/lib/api";
+import { improveStatus, sendDeviceSignal, sendImproveEvent, setImprove } from "@/lib/api";
 import { jarvisConverseEnabled, jarvisDemoEnabled, jarvisImproveEnabled } from "@/lib/flags";
 import { converseBrownie } from "@/lib/jarvis/converse";
 import { drawBrownie } from "@/lib/jarvis/draw";
@@ -59,6 +59,7 @@ export function defaultDeps(): JarvisDeps {
       reset: resetLearner,
     },
     loadScreen,
+    signalDistress: sendDeviceSignal,
     loadScope,
     // Only variants whose lesson the code has fully checked are offered.
     practice: (problem, n) => {
