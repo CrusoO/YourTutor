@@ -594,6 +594,11 @@ def guardian_view(
     return service.guardian_view(db, actor, student_id, lang)
 
 
+@router.get("/parents/me/safety-notices")
+def safety_notices(db: DbSession, actor: ActorDep) -> dict[str, Any]:
+    return service.guardian_safety_notices(db, actor)
+
+
 @router.post("/students/{student_id}/safety-flags/{flag_id}/acknowledge")
 def acknowledge_flag(
     student_id: uuid.UUID, flag_id: uuid.UUID, db: DbSession, actor: ActorDep

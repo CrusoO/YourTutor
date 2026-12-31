@@ -1145,6 +1145,17 @@ def guardian_view(
     return build(session, student, now_utc(), lang)
 
 
+def guardian_safety_notices(session: Session, actor: Actor) -> dict[str, Any]:
+    from app.helplines import helplines_for
+    from app.safety import guardian_notices
+
+    if not actor.is_parent or actor.user_id is None:
+        raise HTTPException(status_code=403, detail="forbidden")
+    notices = guardian_notices(session, actor.user_id)
+    lines = helplines_for(("mental_health", "child_protection")) if notices else []
+    return {"notices": notices, "helplines": [h.public() for h in lines]}
+
+
 def acknowledge_safety_flag(
     session: Session, actor: Actor, student_id: uuid.UUID, flag_id: uuid.UUID
 ) -> dict[str, str]:

@@ -115,6 +115,8 @@ for a week without practice.
 
 * **Students cannot start a session, "paused":** a distress flag is open. The guardian sees it on
   their page and acknowledges it; otherwise it lifts by itself after 24 hours.
+  Nothing is emailed, so a guardian who does not open the page does not know. An abuse disclosure
+  (`source` ends in `:abuse`) is never shown to the guardian: read those flags yourself.
 * **429 Too many requests:** the per-address limits in `config/limits.yaml`. Raise a limit there;
   `RATE_LIMIT_ENABLED=false` turns them off (do not, in production).
 * **A 500 error:** the browser shows only "something went wrong" and a request id. Search the API

@@ -808,6 +808,17 @@ export async function verifyStaffCode(contact: string | Contact, code: string) {
 export const whoAmI = () => staffReq("/auth/me");
 export const familyExport = () => staffReq("/parents/me/export");
 export const deleteFamily = () => staffReq("/parents/me", { method: "DELETE" });
+export type SafetyNotice = {
+  student_id: string;
+  student_name: string;
+  flag_ids: string[];
+  last_at: string;
+  paused: boolean;
+};
+export const safetyNotices = (): Promise<{ notices: SafetyNotice[]; helplines: Helpline[] }> =>
+  staffReq("/parents/me/safety-notices");
+export const acknowledgeSafetyFlag = (studentId: string, flagId: string) =>
+  staffReq(`/students/${studentId}/safety-flags/${flagId}/acknowledge`, { method: "POST" });
 export const guardianView = (studentId: string, lang?: string) =>
   staffReq(`/students/${studentId}/guardian-view${lang ? `?lang=${encodeURIComponent(lang)}` : ""}`);
 export const setChildLanguage = (studentId: string, home_language: string) =>
