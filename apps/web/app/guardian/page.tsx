@@ -15,8 +15,10 @@ import {
 
 import ClassRequests from "@/components/staff/ClassRequests";
 import SafetyNotices from "@/components/staff/SafetyNotices";
+import AddChild from "@/components/agreement/AddChild";
 import LoginDetails from "@/components/agreement/LoginDetails";
 import LegalLinks from "@/components/legal/LegalLinks";
+import { addChildCopy } from "@/lib/agreement-copy";
 import { isLiveLocale, useCopy } from "@/lib/locale";
 
 type Child = { id: string; display_name: string };
@@ -44,11 +46,29 @@ const STATUS_KEY: Record<string, string> = {
   coming_soon: "comingSoon",
 };
 
+function SignOut() {
+  const router = useRouter();
+  const copy = useCopy();
+  return (
+    <button
+      type="button"
+      className="secondary"
+      onClick={() => {
+        setStaffToken("");
+        router.push("/staff/login");
+      }}
+    >
+      {copy.staffSignOut}
+    </button>
+  );
+}
+
 /** The guardian's page: where the child is in each chapter, what changed this week. */
 export default function GuardianPage() {
   const router = useRouter();
   const copy = (useCopy() as unknown as Record<string, string>);
-  const [children, setChildren] = useState<Child[]>([]);
+  const [children, setChildren] = useState<Child[] | null>(null);
+  const [adding, setAdding] = useState(false);
   const [current, setCurrent] = useState("");
   const [view, setView] = useState<View | null>(null);
   const [languages, setLanguages] = useState<{ code: string; name: string }[]>([]);
@@ -66,6 +86,13 @@ export default function GuardianPage() {
       .catch(() => router.push("/staff/login"));
     getContextOptions().then((o) => setLanguages(o.languages.filter((l) => isLiveLocale(l.code))));
   }, [router]);
+
+  async function added(id: string) {
+    setAdding(false);
+    setView(null);
+    setChildren((await familyExport()).students);
+    setCurrent(id);
+  }
 
   useEffect(() => {
     if (current) void guardianView(current).then(setView);
@@ -93,8 +120,17 @@ export default function GuardianPage() {
   }
 
   // First on the page, and before the progress view, so a slow or failed view never hides it.
-  const safety = children.length ? <SafetyNotices /> : null;
-  if (!view)
+  const safety = children?.length ? <SafetyNotices /> : null;
+  if (children && (children.length === 0 || adding))
+    return (
+      <main className="stack">
+        {safety}
+        <AddChild onDone={(id) => void added(id)} onCancel={children.length ? () => setAdding(false) : undefined} />
+        <SignOut />
+        <LegalLinks />
+      </main>
+    );
+  if (!children || !view)
     return (
       <main className="stack">
         {safety}
@@ -121,6 +157,10 @@ export default function GuardianPage() {
           ))}
         </div>
       ) : null}
+
+      <button type="button" className="secondary" onClick={() => setAdding(true)}>
+        {addChildCopy.another}
+      </button>
 
       <ClassRequests />
       <LoginDetails studentId={current} />
@@ -189,16 +229,7 @@ export default function GuardianPage() {
       <button type="button" className="secondary" onClick={() => void remove()}>
         {copy.guardianDelete}
       </button>
-      <button
-        type="button"
-        className="secondary"
-        onClick={() => {
-          setStaffToken("");
-          router.push("/staff/login");
-        }}
-      >
-        {copy.staffSignOut}
-      </button>
+      <SignOut />
       <LegalLinks />
     </main>
   );

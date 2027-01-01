@@ -311,6 +311,29 @@ export const login = {
   usernameHint: "A child can use the short username a guardian made instead of the family code.",
 };
 
+/** The guardian's "add your child" screen. */
+export const addChildCopy = {
+  title: "Add your child",
+  another: "Add another child",
+  intro: "Choose a class and a PIN. Your child signs in with the PIN and a family code we give you.",
+  name: "Child's first name or nickname",
+  nameHint: "You see this name, and so does a teacher if you allow sharing.",
+  grade: "Class",
+  pin: "Choose a PIN (4 to 6 numbers)",
+  pinHint: "Each child in your family needs a different PIN.",
+  submit: "Add child",
+  cancel: "Cancel",
+  pinInUse: "Another child in your family already has this PIN. Please choose a different one.",
+  loadFailed: "We could not load this page. Please try again.",
+  retry: "Try again",
+  addedTitle: "{name} is added",
+  addedIntro: "Write these down. Your child uses them on the sign-in page, under Student.",
+  familyCode: "Family code",
+  pinLabel: "PIN",
+  lost: "If you lose them, you can make a new username and PIN on your page.",
+  done: "Go to my page",
+};
+
 export const loginDetails = {
   button: "Make a username and PIN",
   result: "Give these to your child. The PIN is shown only now.",

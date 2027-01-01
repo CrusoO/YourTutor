@@ -43,6 +43,7 @@ class StudentIn(BaseModel):
     exam_language: str = "en"
     parent_id: uuid.UUID | None = None
     current_chapter_id: str | None = None
+    pin: str | None = None  # the guardian's chosen sign-in PIN, saved with the child or not at all
 
 
 class ConsentIn(BaseModel):
@@ -279,6 +280,7 @@ def create_student(body: StudentIn, db: DbSession, actor: ActorDep) -> dict[str,
         exam_language=body.exam_language,
         parent_id=body.parent_id,
         current_chapter_id=body.current_chapter_id,
+        pin=body.pin,
     )
     # a guardian who already agreed does not tick again for the next child
     agreements.apply_to_new_child(db, actor, student)
