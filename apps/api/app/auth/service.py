@@ -317,6 +317,7 @@ def create_student(
     parent_id: uuid.UUID | None = None,
     current_chapter_id: str | None = None,
     family_code: str | None = None,
+    pin: str | None = None,
 ) -> StudentRow:
     if actor.role in {"student", "teacher", "comparison", "reviewer"}:
         raise HTTPException(status_code=403, detail="forbidden")
@@ -336,6 +337,8 @@ def create_student(
     home_language = ensure_locale(session, home_language)
     exam_language = ensure_locale(session, exam_language)
     code = family_code or _family_code_for_parent(session, owner)
+    if pin is not None:  # before the row exists: a refused PIN must not leave half a child behind
+        _check_new_pin(session, code, pin)
     student = StudentRow(
         id=uuid.uuid4(),
         parent_id=owner,
@@ -349,6 +352,7 @@ def create_student(
         current_chapter_id=current_chapter_id,
         timezone="UTC",
         family_code=code,
+        pin_hash=hash_pin(pin) if pin is not None else None,
         pin_failed_attempts=0,
         created_at=now_utc(),
     )
@@ -478,11 +482,33 @@ def revoke_consent(session: Session, actor: Actor, student_id: uuid.UUID) -> Non
     delete_student_rows(session, student_id)  # revoking deletes the profile at once
 
 
+def _pin_in_use(
+    session: Session, family_code: str | None, pin: str, student_id: uuid.UUID | None = None
+) -> bool:
+    """Whether another child with this family code has this PIN. Children of one family share the
+    code, so the PIN alone decides whose account opens."""
+    if not family_code:
+        return False
+    others = session.scalars(select(StudentRow).where(StudentRow.family_code == family_code)).all()
+    return any(s.id != student_id and s.pin_hash and verify_pin(pin, s.pin_hash) for s in others)
+
+
+def _check_new_pin(
+    session: Session, family_code: str | None, pin: str, student_id: uuid.UUID | None = None
+) -> None:
+    if not (pin.isascii() and pin.isdigit()) or not (4 <= len(pin) <= 6):
+        raise HTTPException(status_code=400, detail="pin must be 4-6 digits")
+    if _pin_in_use(session, family_code, pin, student_id):
+        raise HTTPException(
+            status_code=409,
+            detail={"code": "pin_in_use", "message": "another child in this family has this PIN"},
+        )
+
+
 def set_pin(session: Session, actor: Actor, student_id: uuid.UUID, pin: str) -> None:
     student = student_or_404(session, student_id)
     require(can_manage_student(actor, student))
-    if not pin.isdigit() or not (4 <= len(pin) <= 6):
-        raise HTTPException(status_code=400, detail="pin must be 4-6 digits")
+    _check_new_pin(session, student.family_code, pin, student.id)
     student.pin_hash = hash_pin(pin)
     student.pin_failed_attempts = 0
     student.pin_locked_until = None
@@ -537,6 +563,8 @@ def create_login_details(session: Session, actor: Actor, student_id: uuid.UUID) 
     if student.username is None:
         student.username = new_username(session)
     pin = new_student_pin()
+    while _pin_in_use(session, student.family_code, pin, student.id):
+        pin = new_student_pin()
     student.pin_hash = hash_pin(pin)
     student.pin_failed_attempts = 0
     student.pin_locked_until = None

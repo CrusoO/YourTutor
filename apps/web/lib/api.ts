@@ -807,6 +807,10 @@ export async function verifyStaffCode(contact: string | Contact, code: string) {
 
 export const whoAmI = () => staffReq("/auth/me");
 export const familyExport = () => staffReq("/parents/me/export");
+export type NewChild = { display_name: string; grade: number; board: string; home_language: string; pin: string };
+/** A guardian adds a child. The PIN is saved with the child or not at all (409 pin_in_use when a sibling has it). */
+export const addChild = (child: NewChild): Promise<{ id: string; family_code: string }> =>
+  staffReq("/students", { method: "POST", body: JSON.stringify(child) });
 export const deleteFamily = () => staffReq("/parents/me", { method: "DELETE" });
 export type SafetyNotice = {
   student_id: string;
