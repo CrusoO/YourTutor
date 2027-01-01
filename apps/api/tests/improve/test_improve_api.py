@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import uuid
+from collections.abc import Iterator
 
 import pytest
 from fastapi.testclient import TestClient
@@ -18,7 +19,7 @@ EVENT = {"family": "equation", "helped": True, "correct": True, "gap": "undo-ste
 
 
 @pytest.fixture(autouse=True)
-def _flag_on() -> None:
+def _flag_on() -> Iterator[None]:
     settings.improve_events_enabled = True
     settings.adult_learners_assumed = False  # restored by the conftest fixture
     yield
