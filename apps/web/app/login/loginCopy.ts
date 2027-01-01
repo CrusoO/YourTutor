@@ -13,6 +13,13 @@ export const signin = {
     teacher: { name: "Teacher", hint: "See your classes. We send you a one-time code" },
     adult: { name: "Adult learner", hint: "College student, working professional or anyone else" },
   },
+  adult: {
+    tab: "Adult",
+    title: "Parent, teacher or adult",
+    intro: "For parents and guardians, teachers and adult learners. We email you a one-time code.",
+    cta: "Continue with email",
+    newHere: "New here? Your first sign-in makes your account.",
+  },
   student: {
     title: "Student sign-in",
     intro: "Type the code and PIN your guardian or teacher gave you.",
@@ -39,7 +46,7 @@ export const signin = {
   staffTitles: {
     guardian: "Parent or guardian sign-in",
     teacher: "Teacher sign-in",
-    adult: "Adult learner sign-in",
+    adult: "Parent, teacher or adult sign-in",
     any: "Guardian and teacher sign-in",
   },
   guest: "Try without an account",

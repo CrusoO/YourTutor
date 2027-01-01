@@ -14,6 +14,7 @@ import {
 } from "@/lib/api";
 
 import ClassRequests from "@/components/staff/ClassRequests";
+import SafetyNotices from "@/components/staff/SafetyNotices";
 import LoginDetails from "@/components/agreement/LoginDetails";
 import LegalLinks from "@/components/legal/LegalLinks";
 import { isLiveLocale, useCopy } from "@/lib/locale";
@@ -91,11 +92,20 @@ export default function GuardianPage() {
     router.push("/staff/login");
   }
 
-  if (!view) return <p>…</p>;
+  // First on the page, and before the progress view, so a slow or failed view never hides it.
+  const safety = children.length ? <SafetyNotices /> : null;
+  if (!view)
+    return (
+      <main className="stack">
+        {safety}
+        <p>…</p>
+      </main>
+    );
   const week = view.this_week;
   const status = (key: string) => copy[STATUS_KEY[key] ?? ""] ?? key;
   return (
     <main className="stack" data-testid="guardian-page">
+      {safety}
       <h1>{copy.guardianTitle.replace("{name}", view.student.display_name)}</h1>
       {children.length > 1 ? (
         <div className="stack">

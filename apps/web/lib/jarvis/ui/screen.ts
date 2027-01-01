@@ -1,7 +1,7 @@
 import { getFinderRules, getScopeTable } from "@/lib/api";
 import { scopeFromTable, type ScopeFn, type ScopeTable } from "@/lib/jarvis/scope";
 import { currentLocale } from "@/lib/locale";
-import { concernMatches, prepare, type FinderRules } from "@/lib/chat/finder";
+import { abuseMatches, concernMatches, prepare, type FinderRules } from "@/lib/chat/finder";
 import type { Helpline } from "@/lib/api";
 
 /**
@@ -10,7 +10,7 @@ import type { Helpline } from "@/lib/api";
  */
 export type ScreenVerdict = "ok" | "distress" | "concern" | "blocked" | "too_long" | "empty";
 /** `helplines` are the support lines the server published with the rules (none when it could not be reached). */
-export type ScreenFn = ((text: string) => ScreenVerdict) & { helplines?: Helpline[] };
+export type ScreenFn = ((text: string) => ScreenVerdict) & { helplines?: Helpline[]; isAbuse?: (text: string) => boolean };
 
 /** Used only when the rule table cannot be fetched. Short and cautious: it can only add a safe reply, never remove one. */
 export const FALLBACK_RULES: FinderRules = {
@@ -28,6 +28,7 @@ export function screenFromRules(rules: FinderRules): ScreenFn {
     return concernMatches(rules, p.text) ? "concern" : "ok";
   };
   screen.helplines = rules.helplines;
+  screen.isAbuse = (text) => abuseMatches(rules, text);
   return screen;
 }
 

@@ -17,7 +17,7 @@ from app.ask.guard import clean_question, screen
 from app.config import ANTHROPIC_PREFIX, key_for_model, settings
 from app.conversation.voice import Register, trim_to_words
 from app.explain import usage
-from app.explain.service import REQUEST_TIMEOUT_S, Gate, unavailable
+from app.explain.service import REQUEST_TIMEOUT_S, Gate, off_reply, unavailable
 from app.explain.text_numbers import numbers_of, scrub_text
 from app.llm import anthropic_client
 from app.llm.prompt import strip_student_tags, student_block
@@ -195,7 +195,7 @@ def prepare_chat(
     language = language if language in LANGUAGES else "en"
 
     if not gate.enabled:
-        return unavailable("off")
+        return off_reply(question, language)
 
     cleaned = clean_question(question, MAX_QUESTION_CHARS)
     if cleaned.empty:

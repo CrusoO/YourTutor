@@ -218,7 +218,7 @@ def finder_rules_route(response: Response, language: str = "en") -> dict[str, An
     from app.ask.guard import EMAIL, PHONE, URL
     from app.helplines import helplines_for
     from app.llm.rules import default_rules
-    from app.safety_lexicon import published_concern, published_urgent
+    from app.safety_lexicon import published_abuse, published_concern, published_urgent
     from app.topic_aliases import load_topic_aliases
 
     lists = load_safety(language)
@@ -228,6 +228,7 @@ def finder_rules_route(response: Response, language: str = "en") -> dict[str, An
         "distress_terms": list(lists.distress_terms),
         # The lexicon's urgent phrases (Layer 1): the device screens with the server's table.
         "distress_lexicon": published_urgent(),
+        "abuse_lexicon": published_abuse(),
         # Exam-stress phrases: a gentle reply and the lines on the device, never a pause.
         "concern_lexicon": published_concern(),
         "blocked_patterns": list(lists.injection_patterns),
@@ -592,6 +593,22 @@ def guardian_view(
     student_id: uuid.UUID, db: DbSession, actor: ActorDep, lang: str | None = None
 ) -> dict[str, Any]:
     return service.guardian_view(db, actor, student_id, lang)
+
+
+class DeviceSignalIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    category: Literal["abuse", "other"]
+
+
+@router.post("/safety/device-signal")
+def device_signal(body: DeviceSignalIn, db: DbSession, actor: ActorDep) -> dict[str, str]:
+    return service.record_device_signal(db, actor, body.category)
+
+
+@router.get("/parents/me/safety-notices")
+def safety_notices(db: DbSession, actor: ActorDep) -> dict[str, Any]:
+    return service.guardian_safety_notices(db, actor)
 
 
 @router.post("/students/{student_id}/safety-flags/{flag_id}/acknowledge")

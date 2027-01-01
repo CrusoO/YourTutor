@@ -185,6 +185,17 @@ def unavailable(reason: str) -> dict[str, Any]:
     return {"kind": "unavailable", "reason": reason}
 
 
+def off_reply(question: str, language: str) -> dict[str, Any]:
+    """The answer when the feature is switched off. A distress phrase is still met with the authored
+    support reply, so the shared flow records it and an adult hears; everything else is "off"."""
+    cleaned = clean_question(question, MAX_QUESTION_CHARS)
+    if not cleaned.empty and not cleaned.too_long:
+        verdict = screen(cleaned.text, load_safety(language))
+        if verdict.kind == "distress":
+            return distress_reply(detection_from_verdict(verdict), language)
+    return unavailable("off")
+
+
 def precheck(
     question: str,
     language: str,
@@ -198,7 +209,7 @@ def precheck(
     cleaned question and the model to use. `need_model=False` skips the key and model check, for
     a path that builds its answer by code and calls no model."""
     if not gate.enabled:
-        return unavailable("off"), "", ""
+        return off_reply(question, language), "", ""
     cleaned = clean_question(question, MAX_QUESTION_CHARS)
     if cleaned.empty:
         return {"kind": "empty"}, "", ""

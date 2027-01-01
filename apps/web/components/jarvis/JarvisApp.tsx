@@ -741,7 +741,10 @@ export default function JarvisApp({ deps }: { deps: JarvisDeps }) {
     const midLesson = before.k === "lesson" && !!sessionRef.current && sessionRef.current.phase !== "done";
     setStage({ k: "busy" });
     try {
-      const r = await deps.route(text, { screen: await screen(), prefer, scope: await scopeOf() });
+      const checker = await screen();
+      const r = await deps.route(text, { screen: checker, prefer, scope: await scopeOf() });
+      // Only a category leaves the device, never the words: an adult can then hear about it (not for abuse).
+      if (r.kind === "safety" && r.reason === "distress") deps.signalDistress?.(checker.isAbuse?.(text) ? "abuse" : "other");
       if (epoch !== epochRef.current || !alive.current) return;
       // The help ladder: each repeat of "I don't get it" gets a smaller next step; any other route starts it over.
       if (r.kind === "unsure" && r.reason === "help_seeking") {

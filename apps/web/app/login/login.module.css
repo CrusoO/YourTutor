@@ -10,7 +10,7 @@
 
 .column {
   width: 100%;
-  max-width: 44rem;
+  max-width: 28rem;
   display: flex;
   flex-direction: column;
   gap: 18px;
@@ -292,4 +292,88 @@
 .lang:focus-visible {
   outline: 3px solid var(--c-focus);
   outline-offset: 2px;
+}
+
+/* One sheet holds the heading, the Student/Adult switch and the form. Tokens only: both themes follow. */
+.sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 28px 24px;
+  background: var(--c-surface);
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+.sheet .panel {
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+}
+
+.topRight {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.themeButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  min-height: 44px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--c-line);
+  background: transparent;
+  color: var(--c-text);
+  cursor: pointer;
+}
+
+.themeButton:focus-visible,
+.tab:focus-visible,
+.cta:focus-visible {
+  outline: 3px solid var(--c-focus);
+  outline-offset: 2px;
+}
+
+.tabs {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--c-line);
+  border-radius: var(--r-pill);
+  background: var(--c-bg);
+}
+
+.tab {
+  flex: 1;
+  min-height: 44px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--c-muted);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tab[aria-pressed="true"] {
+  background: var(--c-accent);
+  color: var(--c-accent-fg);
+}
+
+.cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  border-radius: 14px;
+  background: var(--c-accent);
+  color: var(--c-accent-fg);
+  font-weight: 700;
+  text-decoration: none;
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ensureDevStudent, skipLogin } from "@/lib/dev-auth";
 import { DRAFT_BANNER } from "@/lib/legal-copy";
@@ -9,17 +9,12 @@ import { Brand } from "@/components/ui/brand";
 import StorageNotice from "@/components/StorageNotice";
 import LegalLinks from "@/components/legal/LegalLinks";
 import { LandingLanguageProvider, useLandingLanguage } from "../brownie/LandingLanguage";
-import { AdultIcon, Chevron, GuardianIcon, StudentIcon, TeacherIcon } from "./icons";
-import { signin, type SigninRole } from "./loginCopy";
+import { toggleTheme } from "@/lib/comfort";
+import { useCopy } from "@/lib/locale";
+import { ThemeIcon } from "../brownie/LandingArt";
+import { signin } from "./loginCopy";
 import StudentForm from "./StudentForm";
 import styles from "./login.module.css";
-
-const CARDS: { role: SigninRole; icon: ReactNode; href?: string }[] = [
-  { role: "student", icon: <StudentIcon /> },
-  { role: "guardian", icon: <GuardianIcon />, href: "/staff/login?as=guardian" },
-  { role: "teacher", icon: <TeacherIcon />, href: "/staff/login?as=teacher" },
-  { role: "adult", icon: <AdultIcon />, href: "/staff/login?as=adult" },
-];
 
 /** English, Hindi, Nepali: the same landing-language setting the homepage uses, with 44 px targets. */
 function Languages() {
@@ -42,12 +37,26 @@ function Languages() {
   );
 }
 
+function ThemeSwitch() {
+  const copy = useCopy();
+  return (
+    <button
+      type="button"
+      className={styles.themeButton}
+      onClick={(event) => toggleTheme(event)}
+      aria-label={copy.homeThemeToggle}
+      title={copy.homeThemeToggle}
+      data-testid="login-theme-toggle"
+    >
+      <ThemeIcon />
+    </button>
+  );
+}
+
 function LoginPageContent() {
   const router = useRouter();
   const { copy, language } = useLandingLanguage();
-  const [role, setRole] = useState<"student" | null>(null);
-  const heading = useRef<HTMLHeadingElement>(null);
-  const chosen = useRef(false);
+  const [tab, setTab] = useState<"student" | "adult">("student");
 
   // Login UI skipped while NEXT_PUBLIC_SKIP_LOGIN=true (dev learning-flow testing).
   useEffect(() => {
@@ -57,11 +66,6 @@ function LoginPageContent() {
       .catch(() => {});
   }, [router]);
 
-  // Move focus to the new step's heading so a keyboard or screen-reader user lands on it.
-  useEffect(() => {
-    if (chosen.current) heading.current?.focus();
-  }, [role]);
-
   return (
     <div className={styles.page}>
       <main className={styles.column} lang={language} data-testid="login-page">
@@ -70,84 +74,47 @@ function LoginPageContent() {
             <Brand showName={false} />
             <span className={styles.name}>Brownie</span>
           </Link>
-          <Languages />
+          <div className={styles.topRight}>
+            <Languages />
+            <ThemeSwitch />
+          </div>
         </div>
-        <aside className={styles.draft} role="note" aria-label={signin.draft} data-testid="draft-banner" lang="en">
-          <strong>{DRAFT_BANNER}</strong>
-        </aside>
-        <StorageNotice />
-        <h1 className={styles.heading} tabIndex={-1} ref={heading}>
-          {copy.auth.title}
-        </h1>
-
-        {role === "student" ? (
-          <>
-            <button
-              type="button"
-              className={styles.backButton}
-              onClick={() => {
-                chosen.current = true;
-                setRole(null);
-              }}
-              data-testid="back-to-roles"
-            >
-              ← {signin.back}
+        <section className={styles.sheet}>
+          <h1 className={styles.heading}>{copy.auth.title}</h1>
+          <div className={styles.tabs} role="group" aria-label={signin.who}>
+            <button type="button" className={styles.tab} aria-pressed={tab === "student"} onClick={() => setTab("student")} data-testid="role-student">
+              {signin.roles.student.name}
             </button>
+            <button type="button" className={styles.tab} aria-pressed={tab === "adult"} onClick={() => setTab("adult")} data-testid="tab-adult">
+              {signin.adult.tab}
+            </button>
+          </div>
+          {tab === "student" ? (
             <StudentForm
               mismatch={copy.auth.loginError}
               labels={{ code: copy.auth.familyCode, pin: copy.auth.pin, submit: copy.auth.signIn }}
             />
-          </>
-        ) : (
-          <>
-            <p className={styles.lead} id="who-lead">
-              <strong>{signin.who}</strong> {signin.whoHint}
-            </p>
-            <ul className={styles.cards} aria-labelledby="who-lead" data-testid="role-cards">
-              {CARDS.map(({ role: r, icon, href }) => {
-                const text = signin.roles[r];
-                const body = (
-                  <>
-                    <span className={styles.icon}>{icon}</span>
-                    <span className={styles.cardText}>
-                      <span className={styles.cardName}>{text.name}</span>
-                      <span className={styles.cardHint}>{text.hint}</span>
-                    </span>
-                    <span className={styles.chevron}><Chevron /></span>
-                  </>
-                );
-                return (
-                  <li key={r}>
-                    {href ? (
-                      <Link href={href} className={styles.card} data-testid={`role-${r}`}>
-                        {body}
-                      </Link>
-                    ) : (
-                      <button
-                        type="button"
-                        className={styles.card}
-                        data-testid={`role-${r}`}
-                        onClick={() => {
-                          chosen.current = true;
-                          setRole("student");
-                        }}
-                      >
-                        {body}
-                      </button>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
-          </>
-        )}
-
-        <div className={styles.guest}>
-          <Link href="/start" className={styles.link} data-testid="try-guest">
-            {copy.auth.tryAsGuest}
-          </Link>
-          <span className={styles.hint}>{signin.guestHint}</span>
-        </div>
+          ) : (
+            <section className={styles.panel} aria-labelledby="adult-title" data-testid="adult-panel">
+              <h2 id="adult-title">{signin.adult.title}</h2>
+              <p className={styles.hint}>{signin.adult.intro}</p>
+              <Link href="/staff/login?as=adult" className={styles.cta} data-testid="role-adult">
+                {signin.adult.cta}
+              </Link>
+              <p className={styles.hint}>{signin.adult.newHere}</p>
+            </section>
+          )}
+          <div className={styles.guest}>
+            <Link href="/start" className={styles.link} data-testid="try-guest">
+              {copy.auth.tryAsGuest}
+            </Link>
+            <span className={styles.hint}>{signin.guestHint}</span>
+          </div>
+        </section>
+        <aside className={styles.draft} role="note" aria-label={signin.draft} data-testid="draft-banner" lang="en">
+          <strong>{DRAFT_BANNER}</strong>
+        </aside>
+        <StorageNotice />
         <div className={styles.footer}>
           <LegalLinks />
         </div>

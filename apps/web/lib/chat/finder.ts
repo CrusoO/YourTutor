@@ -19,6 +19,8 @@ export type FinderRules = {
   distress_lexicon?: DistressLexicon;
   /** Exam-stress phrases (concern, not urgent): the tutor answers kindly and shows the lines, nothing more (optional). */
   concern_lexicon?: DistressLexicon;
+  /** The abuse phrases only, a subset of the urgent ones: used to say, without sending any words, that an abuse disclosure was typed (optional). */
+  abuse_lexicon?: DistressLexicon;
   blocked_patterns: string[];
   blocked_terms: string[];
   /** Support lines the device shows when it answers a distress phrase itself (optional: older servers omit it). */
@@ -62,6 +64,11 @@ function lexiconMatches(lex: DistressLexicon | undefined, text: string): boolean
     matchers.set(lex, match);
   }
   return match(text);
+}
+
+/** True when the text matches an abuse phrase. Used only to pick the category of a bare signal; the text is never sent. */
+export function abuseMatches(rules: FinderRules, text: string): boolean {
+  return lexiconMatches(rules.abuse_lexicon, text);
 }
 
 /** Clean and screen typed text. Returns what the matcher may use, or why it must not. */

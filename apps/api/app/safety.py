@@ -165,7 +165,37 @@ def raise_distress(
             )
         )
     db.flush()
+    tell_guardian(db, student, flag)
     return flag
+
+
+def tell_guardian(db: Session, student: StudentRow, flag: SafetyFlagRow) -> bool:
+    """Send the guardian a short message that someone should check on the child. Best effort: a
+    mail or SMS failure never changes the child's reply. Nothing is sent for a learner recorded as
+    an adult or for a flag the guardian may not see. The message holds no words and no category."""
+    from app.auth.consent import is_guest
+    from app.auth.notify import NotifyUnavailable, get_notifier
+    from app.db.models import UserRow
+
+    if student.is_adult is True or not shown_to_guardian(flag) or is_guest(db, student.id):
+        return False
+    parent = db.get(UserRow, student.parent_id)
+    if parent is None:
+        return False
+    phone_only = bool(parent.phone) and parent.email.endswith(".invalid")
+    kind, contact = ("phone", parent.phone or "") if phone_only else ("email", parent.email)
+    text = (
+        f"YourTutor: {student.display_name} wrote something that may mean they are very upset "
+        "or not safe. Please talk with them as soon as you can. Sign in to YourTutor to see "
+        "support lines and to turn chat and practice back on. We do not keep their words."
+    )
+    try:
+        get_notifier().send(
+            kind, contact, f"YourTutor: please check on {student.display_name}", text
+        )
+    except NotifyUnavailable:
+        return False
+    return True
 
 
 def apply_distress(
@@ -267,6 +297,44 @@ def open_flags(db: Session, student_id: uuid.UUID) -> list[SafetyFlagRow]:
     )
 
 
+def shown_to_guardian(flag: SafetyFlagRow) -> bool:
+    """Whether a guardian's page may show this flag. An abuse disclosure is held back: the adult who
+    would read it may be the one the child is afraid of. The child still got the helplines, and the
+    teacher is still alerted when the family shared."""
+    return flag.source.rpartition(":")[2] != "abuse"
+
+
+def guardian_notices(
+    db: Session, parent_id: uuid.UUID, now: datetime | None = None
+) -> list[dict[str, Any]]:
+    """One notice per child with an open flag, for every child of this guardian. A learner recorded
+    as an adult is left out: that flag is their own business. Never the words or the category."""
+    moment = now or now_utc()
+    rows = db.execute(
+        select(SafetyFlagRow, StudentRow)
+        .join(StudentRow, StudentRow.id == SafetyFlagRow.student_id)
+        .where(StudentRow.parent_id == parent_id, SafetyFlagRow.acknowledged_at.is_(None))
+        .order_by(SafetyFlagRow.created_at)
+    ).all()
+    notices: dict[uuid.UUID, dict[str, Any]] = {}
+    for flag, student in rows:
+        if student.is_adult is True or not shown_to_guardian(flag):
+            continue
+        notice = notices.setdefault(
+            student.id,
+            {
+                "student_id": str(student.id),
+                "student_name": student.display_name,
+                "flag_ids": [],
+                "paused": False,
+            },
+        )
+        notice["flag_ids"].append(str(flag.id))
+        notice["last_at"] = as_utc(flag.created_at).isoformat()
+        notice["paused"] = notice["paused"] or moment - as_utc(flag.created_at) < PAUSE
+    return list(notices.values())
+
+
 def is_paused(db: Session, student_id: uuid.UUID, now: datetime | None = None) -> bool:
     moment = now or now_utc()
     return any(moment - as_utc(f.created_at) < PAUSE for f in open_flags(db, student_id))
@@ -277,10 +345,12 @@ def acknowledge(db: Session, student_id: uuid.UUID, flag_id: uuid.UUID) -> bool:
     if flag is None or flag.student_id != student_id or flag.acknowledged_at is not None:
         return False
     flag.acknowledged_at = now_utc()
+    # Only the alert raised with this flag: the guardian may not have seen another one.
     for alert in db.scalars(
         select(TeacherAlertRow).where(
             TeacherAlertRow.student_id == student_id,
             TeacherAlertRow.type == "distress",
+            TeacherAlertRow.created_at == flag.created_at,
             TeacherAlertRow.resolved_at.is_(None),
         )
     ):

@@ -1145,6 +1145,34 @@ def guardian_view(
     return build(session, student, now_utc(), lang)
 
 
+def guardian_safety_notices(session: Session, actor: Actor) -> dict[str, Any]:
+    from app.helplines import helplines_for
+    from app.safety import guardian_notices
+
+    if not actor.is_parent or actor.user_id is None:
+        raise HTTPException(status_code=403, detail="forbidden")
+    notices = guardian_notices(session, actor.user_id)
+    lines = helplines_for(("mental_health", "child_protection")) if notices else []
+    return {"notices": notices, "helplines": [h.public() for h in lines]}
+
+
+def record_device_signal(session: Session, actor: Actor, category: str) -> dict[str, str]:
+    """The Ask page screens typed text on the device and sends no words; after a worrying message
+    it sends this bare signal so the shared distress flow runs (an abuse disclosure stays hidden
+    from the guardian). A student who is already paused gets no second flag or message."""
+    from app.safety import apply_distress, is_paused
+    from app.safety_lexicon import URGENT, Detection
+
+    require(actor.is_student and actor.student_id is not None)
+    assert actor.student_id is not None
+    student = student_or_404(session, actor.student_id)
+    if is_paused(session, student.id):
+        return {"status": "paused"}
+    kind = "abuse" if category == "abuse" else "device"
+    apply_distress(session, student, "ask_device", Detection(URGENT, kind))
+    return {"status": "recorded"}
+
+
 def acknowledge_safety_flag(
     session: Session, actor: Actor, student_id: uuid.UUID, flag_id: uuid.UUID
 ) -> dict[str, str]:
