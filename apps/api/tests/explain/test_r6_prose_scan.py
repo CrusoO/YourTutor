@@ -6,7 +6,6 @@ Squares and cubes of a letter, ion charges and "a quarter turn" are not claims a
 from __future__ import annotations
 
 import re
-from typing import Any
 
 import pytest
 
@@ -122,5 +121,5 @@ def test_twice_the_angle_stays_a_documented_limit_in_the_answer_lane() -> None:
 
 
 def test_the_exponent_a_learner_typed_is_still_allowed_when_it_is_above_three() -> None:
-    allowed: dict[str, Any] = {"4"}
+    allowed: set[str] = {"4"}
     assert scrub_text("Use x^4 here.", allowed) == "Use x^4 here."

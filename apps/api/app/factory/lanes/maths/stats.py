@@ -94,11 +94,11 @@ class GroupedMean(Family):
         freq, classes, w = _rows(p)
         marks = [F(lo + hi, 2) for lo, hi in classes]
         n = sum(freq)
-        total = sum(f * x for f, x in zip(freq, marks, strict=True))
+        total = sum((f * x for f, x in zip(freq, marks, strict=True)), F(0))
         key = total / n
         _need_whole(key)
         wrong = [
-            ("MC.STAT.MEAN_UNWEIGHTED", sum(marks) / len(marks)),
+            ("MC.STAT.MEAN_UNWEIGHTED", sum(marks, F(0)) / len(marks)),
             ("MC.STAT.MEAN_DIVIDED_BY_CLASSES", total / len(freq)),
             (
                 "MC.STAT.MEAN_LOWER_LIMITS",
@@ -121,7 +121,7 @@ class GroupedMean(Family):
             data: list[Fraction] = []
             for i, f in enumerate(m["freq"]):  # write every observation out, one by one
                 data.extend([F(2 * m["lower"] + m["w"] * (2 * i + 1), 2)] * f)
-            return _ans(sum(data) / len(data))
+            return _ans(sum(data, F(0)) / len(data))
 
         def sym(spec: Mapping[str, Any]) -> Any:
             m = spec["model"]
