@@ -149,6 +149,27 @@ export default function SessionPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [params.id]);
 
+  // A worked example with nothing to show (no text, no question) is skipped: go on to the practice
+  // question instead of stopping on a blank step. One try only, so a second empty step shows the
+  // plain "did not load" screen rather than looping.
+  const emptyStep = !!action && action.type === "worked_example" && !action.lesson && hasNoQuestion(action);
+  const skipTries = useRef(0);
+  const [skipFailed, setSkipFailed] = useState(false);
+  useEffect(() => {
+    if (!emptyStep) {
+      skipTries.current = 0;
+      setSkipFailed(false);
+      return;
+    }
+    if (skipTries.current >= 1) {
+      setSkipFailed(true);
+      return;
+    }
+    skipTries.current += 1;
+    send("continue", {}).catch(() => setSkipFailed(true));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [emptyStep, action]);
+
   // Practice: "I don't know" is its own event (hint, no mastery change). The assessment keeps
   // its answer-text form, which the server scores as "don't know" there.
   const dontKnowButton =
@@ -295,6 +316,7 @@ export default function SessionPage() {
     );
   }
 
+  if (emptyStep && !skipFailed) return <main className="stack column" aria-busy="true" data-testid="skipping-empty-step" />;
   if (hasNoQuestion(action)) return <BlockedState kind="no_question" />;
   if (action.type === "content_gap") return <BlockedState kind="content_gap" />;
 

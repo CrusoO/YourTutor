@@ -231,10 +231,28 @@ describe("SessionPage action rendering", () => {
     );
   });
 
-  it("a worked example with nothing to show (no item, no lesson) is the blocked state too", async () => {
+  it("a worked example with nothing to show (no item, no lesson) is skipped to the practice question", async () => {
+    const empty = { ...actionFixtures.worked_example, item: null, text: null };
+    mockSession(empty);
+    vi.mocked(postEvent).mockImplementation(async () => ({
+      id: "sess-test",
+      session_id: "sess-test",
+      type: "practice",
+      student_id: "stu-1",
+      action: actionFixtures.show_item,
+      progress: { items_completed: 0, active_ms: 0, resumable: false },
+    }));
+    render(<SessionPage />);
+    await waitFor(() => expect(postEvent).toHaveBeenCalledWith("sess-test", "continue", {}, empty.item_id));
+    await waitFor(() => expect(screen.queryByTestId("blocked-state")).not.toBeInTheDocument());
+    expect(screen.queryByTestId("skipping-empty-step")).not.toBeInTheDocument();
+  });
+
+  it("if the next step is empty too, it stops on the blocked state instead of looping", async () => {
     mockSession({ ...actionFixtures.worked_example, item: null, text: null });
     render(<SessionPage />);
     expect(await screen.findByTestId("blocked-state")).toHaveAttribute("data-kind", "no_question");
+    expect(postEvent).toHaveBeenCalledTimes(1);
   });
 
   it("content_gap explains itself and links back to the chat and the chapters", async () => {
